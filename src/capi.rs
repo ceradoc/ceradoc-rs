@@ -184,6 +184,23 @@ pub extern "C" fn ceradoc_engine_parse_to_core(
     })
 }
 
+/// Parse `input` and transform the format model into CoreModel hub JSON,
+/// including in-memory definition-list inline children fields.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_to_core_rich(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        let value = engine.parse_to_core_rich(&input)?;
+        json_text(&value)
+    })
+}
+
 /// The raw capture tree of `input` at `entry`.
 #[no_mangle]
 pub extern "C" fn ceradoc_engine_parse_shape(
@@ -346,6 +363,55 @@ pub extern "C" fn ceradoc_md_from_core(
         let core: Value =
             serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
         let value = crate::md_from_core(&core)?;
+        json_text(&value)
+    })
+}
+
+/// Transform an AsciiDoc format-model node, array, or document JSON text
+/// to CoreModel hub JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_adoc_transform_value(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&text).map_err(|e| format!("format model json: {e}"))?;
+        let value = crate::adoc_core::adoc_element_to_core(&model)?;
+        json_text(&value)
+    })
+}
+
+/// Transform AsciiDoc format-model wire JSON text to CoreModel hub JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_adoc_to_core(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&text).map_err(|e| format!("format model json: {e}"))?;
+        let value = crate::adoc_core::adoc_to_core(&model)?;
+        json_text(&value)
+    })
+}
+
+/// Transform CoreModel hub JSON text to AsciiDoc format-model wire JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_adoc_from_core(
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        let value = crate::adoc_serialize::from_core_model(&core)?;
         json_text(&value)
     })
 }

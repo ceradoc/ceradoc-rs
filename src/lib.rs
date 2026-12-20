@@ -223,6 +223,14 @@ impl Engine {
         crate::adoc_core::transform_with_engine(self, &format_model)
     }
 
+    /// Like `parse_to_core`, carrying the in-memory definition-list inline
+    /// children fields (`term_children`, `definition_children`) used by the
+    /// Ruby DefinitionItem model and the Markdown serializer.
+    pub fn parse_to_core_rich(&self, input: &str) -> Result<Value, Error> {
+        let format_model = self.parse("document", input)?;
+        crate::adoc_core::transform_with_engine_rich(self, &format_model)
+    }
+
     /// Bytes-in → bytes-out AsciiDoc to Markdown conversion through the
     /// shared engine (the Rust fast path for `Ceradoc.convert`).
     pub fn convert_asciidoc_to_markdown(&self, input: &str) -> Result<String, Error> {

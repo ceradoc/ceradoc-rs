@@ -17,10 +17,26 @@ use crate::wire;
 // Public entry points
 // ---------------------------------------------------------------------------
 
-/// Transform a Markdown format-model `Document` JSON value into the
-/// CoreModel `DocumentElement` hub JSON value (Ruby `ToCoreModel`).
+/// Transform a Markdown format-model `Document` (or an individual node /
+/// array of nodes) JSON value into the CoreModel hub JSON value (Ruby
+/// `ToCoreModel`).
 pub fn md_to_core(format_model: &Value) -> Result<Value, String> {
-    ToCore.transform_document(format_model)
+    match format_model {
+        Value::Array(items) => {
+            let mut out = Vec::new();
+            for item in items {
+                out.push(md_to_core(item)?);
+            }
+            Ok(Value::Array(out))
+        }
+        Value::Object(map) if map.get("model").and_then(Value::as_str) == Some("Document") => {
+            ToCore.transform_document(format_model)
+        }
+        Value::Object(_) => ToCore
+            .transform_node(format_model)
+            .ok_or_else(|| "unsupported Markdown model node".to_string()),
+        other => Ok(other.clone()),
+    }
 }
 
 /// Transform a CoreModel hub JSON value into the Markdown format-model JSON
@@ -835,7 +851,15 @@ fn parse_yaml_timestamp(raw: &str) -> Option<String> {
     }
     let date = &s[..10];
     let time = &s[11..19];
-    let offset_raw = s[19..].trim();
+    let mut rest = &s[19..];
+    if let Some(after_dot) = rest.strip_prefix('.') {
+        let digits = after_dot.chars().take_while(|c| c.is_ascii_digit()).count();
+        if digits == 0 {
+            return None;
+        }
+        rest = &after_dot[digits..];
+    }
+    let offset_raw = rest.trim();
     let offset = if offset_raw.is_empty() {
         String::new()
     } else {
@@ -1647,6 +1671,7 @@ impl FromCore {
             "TocEntry" => Ok(Res::Model(self.transform_toc_entry(core))),
             "Include" => Ok(Res::Model(self.transform_include(core))),
             "TextContent" => Ok(Res::Text(str_or_empty(get(core, "text")))),
+            "RawInlineElement" => Ok(Res::Text(cgi_escape_html(&str_or_empty(get(core, "content"))))),
             t if is_block_like_type(t) => self.transform_block(core),
             t if is_inline_core_type(t) => self.transform_inline(core),
             _ => Ok(Res::Model(core.clone())),
