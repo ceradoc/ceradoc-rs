@@ -350,6 +350,38 @@ pub extern "C" fn ceradoc_md_from_core(
     })
 }
 
+/// Transform AsciiDoc format-model wire JSON text to CoreModel hub JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_adoc_to_core(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&text).map_err(|e| format!("format model json: {e}"))?;
+        let value = crate::adoc_core::adoc_to_core(&model)?;
+        json_text(&value)
+    })
+}
+
+/// Transform CoreModel hub JSON text to AsciiDoc format-model wire JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_adoc_from_core(
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        let value = crate::adoc_serialize::from_core_model(&core)?;
+        json_text(&value)
+    })
+}
+
 /// Release a result buffer returned by any FFI function.
 #[no_mangle]
 pub extern "C" fn ceradoc_string_free(ptr: *mut u8, len: usize) {
