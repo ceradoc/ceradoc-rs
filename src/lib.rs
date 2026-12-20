@@ -29,6 +29,12 @@ pub mod md_transform;
 pub mod models_gen;
 pub mod wire;
 
+/// The sealed AsciiDoc grammar artifact shipped with the crate.
+pub const ADOC_ARTIFACT: &str = include_str!("../grammar/ceradoc-adoc.artifact.json");
+
+/// The sealed Markdown grammar artifact shipped with the crate.
+pub const MARKDOWN_ARTIFACT: &str = include_str!("../grammar/ceradoc-markdown.artifact.json");
+
 pub use artifact::{load_artifact, ModelBindings};
 pub use bindings::{Binding, Inflater, Via};
 pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
@@ -238,6 +244,25 @@ impl Engine {
     /// Serialize CoreModel hub JSON to AsciiDoc text.
     pub fn serialize_core_to_adoc(&self, core: &Value) -> Result<String, Error> {
         crate::adoc_serialize::adoc_to_adoc(core)
+    }
+
+    /// Parse Markdown input directly to the CoreModel hub JSON.
+    pub fn parse_markdown_to_core(&self, input: &str) -> Result<Value, Error> {
+        let format_model = self.parse_markdown(input)?;
+        crate::md_transform::md_to_core(&format_model)
+    }
+
+    /// Serialize CoreModel hub JSON to Markdown text.
+    pub fn serialize_core_to_markdown(&self, core: &Value) -> Result<String, Error> {
+        let format_model = crate::md_transform::md_from_core(core)?;
+        crate::md_serializer::serialize_md_model(&format_model)
+    }
+
+    /// Bytes-in → bytes-out Markdown to AsciiDoc conversion through the
+    /// shared engine.
+    pub fn convert_markdown_to_asciidoc(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_markdown_to_core(input)?;
+        crate::adoc_serialize::adoc_to_adoc(&core)
     }
 }
 

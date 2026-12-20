@@ -1,8 +1,8 @@
 = Ceradoc
 
 image:https://img.shields.io/gem/v/ceradoc.svg[RubyGems Version]
-image:https://img.shields.io/github/license/ceradoc/ceradoc.svg[License]
-image:https://github.com/ceradoc/ceradoc/actions/workflows/rake.yml/badge.svg["Build Status", link="https://github.com/ceradoc/ceradoc/actions/workflows/rake.yml"]
+image:https://img.shields.io/github/license/ceradoc/ceradoc-ruby.svg[License]
+image:https://github.com/ceradoc/ceradoc-ruby/actions/workflows/rake.yml/badge.svg["Build Status", link="https://github.com/ceradoc/ceradoc-ruby/actions/workflows/rake.yml"]
 
 [IMPORTANT]
 ====
@@ -15,11 +15,12 @@ what it presses into every format: faithful, verifiable, round-trip-intact.
 
 History: Coradoc -> Coridoc -> Ceradoc. The project lives at
 link:https://github.com/ceradoc[github.com/ceradoc] and
-link:https://www.ceradoc.org[www.ceradoc.org]. Gems are published as
-(`ceradoc`, `ceradoc-adoc`, `ceradoc-markdown`, `ceradoc-html`, `ceradoc-docx`,
-`ceradoc-mirror`); the legacy `coradoc*` and `coridoc*` gems on RubyGems.org are
-frozen and will not receive further releases. Module namespace: `Ceradoc`;
-CLI: `ceradoc`; environment variables: `CERADOC_*`.
+link:https://www.ceradoc.org[www.ceradoc.org]. The Ruby package is published as
+the single `ceradoc` gem; the older `ceradoc-adoc`, `ceradoc-markdown`,
+`ceradoc-html`, `ceradoc-docx`, and `ceradoc-mirror` names are deprecated shims
+that depend on `ceradoc`. The legacy `coradoc*` and `coridoc*` gems on
+RubyGems.org are frozen and will not receive further releases. Module namespace:
+`Ceradoc`; CLI: `ceradoc`; environment variables: `CERADOC_*`.
 ====
 
 == Purpose
@@ -27,6 +28,19 @@ CLI: `ceradoc`; environment variables: `CERADOC_*`.
 Ceradoc is a hub-and-spoke document transformation library for Ruby.
 It provides a canonical CoreModel that serves as the transformation hub,
 enabling seamless conversions between AsciiDoc, HTML, Markdown, DOCX, and other formats.
+
+The parsing, inflation, CoreModel transformation, and serialization engine is
+implemented once in Rust (`ceradoc-rs`) and bound from each runtime under the
+same contract and parity gates:
+
+* Ruby — `ceradoc` gem (this repository)
+* Rust — https://github.com/ceradoc/ceradoc-rs[`ceradoc-rs`] crate `ceradoc`
+* Python — https://github.com/ceradoc/ceradoc-py[`ceradoc-py`] package `ceradoc`
+* TypeScript/WASM — https://github.com/ceradoc/ceradoc-ts[`ceradoc-ts`] package `ceradoc`
+
+The Ruby gem loads the native Rust engine by default. Set `CERADOC_NATIVE=0` to
+force the pure-Ruby fallback lane; `CERADOC_NATIVE_FFI_LIB` selects an explicit
+C ABI library when no prebuilt extension matches.
 
 == Features
 
@@ -95,11 +109,12 @@ Add this line to your application's Gemfile:
 [source,ruby]
 ----
 gem 'ceradoc'
-
-# For DOCX support, also add:
-gem 'ceradoc-docx'
-gem 'uniword'        # DOCX reader
 ----
+
+Precompiled platform gems ship the native engine for macOS, Linux, and Windows
+(x86_64 and arm64), so `bundle install` needs no Rust toolchain. The source gem
+compiles the extension on install when cargo is available; otherwise the gem
+still loads the pure-Ruby fallback lane.
 
 And then execute:
 

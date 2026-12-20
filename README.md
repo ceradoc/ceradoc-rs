@@ -1,13 +1,95 @@
 # ceradoc-rs
 
-The Rust core for Ceradoc: a sealed-PARG PEG engine (parsanol-rs) executing
-the AsciiDoc and Markdown grammars, typed wire IR, and the AsciiDoc/Markdown
-to/from CoreModel transforms and serializers.
+The Rust core for [Ceradoc](https://www.ceradoc.org): a sealed-PARG PEG
+engine executing the AsciiDoc and Markdown grammars, a typed wire IR, and the
+AsciiDoc/Markdown CoreModel transforms and serializers.
 
-```rust
-let artifact = std::fs::read_to_string("grammar/ceradoc-adoc.artifact.json")?;
-let inflated = ceradoc::parse(&artifact, "document", "= Title\n\nhello\n")?;
+This crate is the single engine behind all Ceradoc runtime bindings:
+
+- Ruby — [`ceradoc-ruby`](https://github.com/ceradoc/ceradoc-ruby) (`ceradoc` gem)
+- Rust — this crate, published on crates.io as `ceradoc`
+- Python — [`ceradoc-py`](https://github.com/ceradoc/ceradoc-py) (`ceradoc` wheel)
+- TypeScript/WASM — [`ceradoc-ts`](https://github.com/ceradoc/ceradoc-ts) (`ceradoc` npm package)
+
+All projections pass the same sealed parity vector corpus and share the
+`schema/model_schema.json` model definitions.
+
+## Install
+
+```toml
+[dependencies]
+ceradoc = "0.1"
 ```
 
-Other runtimes bind this crate from their own repositories:
-`ceradoc-ruby` (magnus), `ceradoc-py` (pyo3), `ceradoc-ts` (wasm-bindgen).
+The crate ships the sealed grammar artifacts and the shared model schema, so
+there are no runtime assets to install separately.
+
+## Quick start
+
+```rust
+fn main() -> Result<(), ceradoc::Error> {
+    // The sealed AsciiDoc grammar ships with the crate.
+    let artifact = ceradoc::ADOC_ARTIFACT;
+
+    // Parse + inflate the AsciiDoc format model.
+    let model = ceradoc::parse(artifact, "document", "= Title\n\nhello\n")?;
+
+    // AsciiDoc -> CoreModel hub JSON.
+    let engine = ceradoc::Engine::new(artifact)?;
+    let core = engine.parse_to_core("= Title\n\nhello\n")?;
+
+    // CoreModel -> AsciiDoc text.
+    let adoc = engine.serialize_core_to_adoc(&core)?;
+
+    // Bytes-in -> bytes-out AsciiDoc -> Markdown conversion.
+    let markdown = engine.convert_asciidoc_to_markdown("= Title\n\nhello\n")?;
+
+    println!("{model}\n{adoc}\n{markdown}");
+    Ok(())
+}
+```
+
+See `examples/quickstart.rs` for a runnable example:
+
+```bash
+cargo run --example quickstart
+```
+
+## API
+
+| Function | Purpose |
+| --- | --- |
+| `ADOC_ARTIFACT` / `MARKDOWN_ARTIFACT` | bundled sealed grammar artifacts |
+| `parse(artifact, entry, input)` | parse + inflate to format-model JSON |
+| `parse_shape(artifact, entry, input)` | raw capture tree (position-annotated terminals) |
+| `parse_with_groups(artifact, entry, input, groups)` | parse + inflate with a rule-group filter |
+| `inflate(artifact, raw)` | apply the embedded model-bindings table |
+| `parse_markdown(input)` | parse Markdown into the format-model JSON |
+| `md_to_core(model)` / `md_from_core(core)` | Markdown format model ↔ CoreModel hub transforms |
+| `serialize_md_model(model)` | Markdown format model → Markdown text |
+| `compile_artifact(source, bindings)` | compile a PARG source into a sealed artifact |
+| `Engine::new(artifact)` | loaded engine reused across inputs |
+| `Engine::parse_to_core(input)` | AsciiDoc → CoreModel hub |
+| `Engine::to_adoc(input)` | AsciiDoc → AsciiDoc through CoreModel |
+| `Engine::serialize_core_to_adoc(core)` | CoreModel hub → AsciiDoc text |
+| `Engine::convert_asciidoc_to_markdown(input)` | bytes-in/bytes-out AsciiDoc → Markdown |
+| `Engine::parse_markdown(input)` | Markdown format-model JSON |
+| `Engine::parse_markdown_to_core(input)` | Markdown → CoreModel hub |
+| `Engine::serialize_core_to_markdown(core)` | CoreModel hub → Markdown text |
+| `Engine::convert_markdown_to_asciidoc(input)` | bytes-in/bytes-out Markdown → AsciiDoc |
+
+The engine is pure Rust over JSON `Value`s and `String`s; the C ABI is exposed
+in `capi` for the Ruby FFI fallback, and the WASM/Python crates wrap the same
+functions.
+
+## Development
+
+```bash
+cargo test --release   # parity, artifact integrity, fuzz/no-panic, perf gates
+cargo doc --open       # API documentation
+```
+
+The test suite covers the sealed AsciiDoc and Markdown vectors in
+`roundtrip/vectors/` plus cross-runtime expected fixtures in `tests/fixtures/`.
+The grammar artifacts and `schema/model_schema.json` are the single source of
+truth shared with the other runtime repositories.
