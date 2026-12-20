@@ -101,3 +101,15 @@ fn model_schema_defaults_cover_every_class() {
         }
     }
 }
+
+#[test]
+fn bundled_artifacts_match_shipped_grammar_files() {
+    for (name, bundled) in [
+        ("ceradoc-adoc.artifact.json", ceradoc::ADOC_ARTIFACT),
+        ("ceradoc-markdown.artifact.json", ceradoc::MARKDOWN_ARTIFACT),
+    ] {
+        let on_disk = fs::read_to_string(repo_root().join("grammar").join(name))
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!(bundled.replace("\r\n", "\n"), on_disk.replace("\r\n", "\n"), "{name}");
+    }
+}

@@ -137,3 +137,82 @@ fn markdown_to_core_matches_every_hub_vector() {
     );
     println!("checked {} markdown hub vectors, 0 diffs", files.len());
 }
+
+#[test]
+fn engine_markdown_helpers_match_free_functions() {
+    let artifact =
+        fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.artifact.json"))
+            .expect("adoc artifact");
+    let engine = ceradoc::Engine::new(&artifact).expect("engine loads");
+    let hub_root = repo_root().join("roundtrip/vectors/markdown/hub");
+    let mut files = Vec::new();
+    collect_json(&hub_root, &mut files);
+    files.sort();
+    assert_eq!(files.len(), 239, "expected 239 sealed markdown hub vectors");
+
+    let mut failures = Vec::new();
+    for path in &files {
+        let name = path.strip_prefix(&hub_root).unwrap_or(path).display().to_string();
+        let input = fs::read_to_string(path.with_extension("input")).expect("input");
+        let core: Value =
+            serde_json::from_str(&fs::read_to_string(path).expect("hub json"))
+                .expect("hub json parses");
+
+        let expected_core = ceradoc::parse_markdown(&input)
+            .and_then(|model| ceradoc::md_to_core(&model));
+        let actual_core = engine.parse_markdown_to_core(&input);
+        if actual_core != expected_core {
+            failures.push(format!("{name}: parse_markdown_to_core differs from free functions"));
+        }
+
+        let expected_md = ceradoc::md_from_core(&core)
+            .and_then(|model| ceradoc::serialize_md_model(&model));
+        let actual_md = engine.serialize_core_to_markdown(&core);
+        if actual_md != expected_md {
+            failures.push(format!("{name}: serialize_core_to_markdown differs from free functions"));
+        }
+
+        let expected_adoc = expected_core
+            .clone()
+            .and_then(|core| ceradoc::adoc_serialize::adoc_to_adoc(&core));
+        let actual_adoc = engine.convert_markdown_to_asciidoc(&input);
+        if actual_adoc != expected_adoc {
+            failures.push(format!("{name}: convert_markdown_to_asciidoc differs from free functions"));
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} of {} vectors diverge:\n{}",
+        failures.len(),
+        files.len(),
+        failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n")
+    );
+    println!("checked {} markdown engine helper vectors, 0 diffs", files.len());
+}
+
+#[test]
+fn markdown_to_asciidoc_matches_expected_fixture() {
+    let artifact =
+        fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.artifact.json"))
+            .expect("adoc artifact");
+    let engine = ceradoc::Engine::new(&artifact).expect("engine loads");
+    let fixture: Value = serde_json::from_str(
+        &fs::read_to_string(repo_root().join("tests/fixtures/markdown_to_asciidoc_expected.json"))
+            .expect("fixture json"),
+    )
+    .expect("fixture parses");
+    let fixtures = fixture.as_object().expect("fixture object");
+    let hub_root = repo_root().join("roundtrip/vectors/markdown/hub");
+    let mut failures = Vec::new();
+    for (rel, want) in fixtures {
+        let input = fs::read_to_string(hub_root.join(format!("{rel}.input")))
+            .unwrap_or_else(|e| panic!("{rel}: {e}"));
+        match engine.convert_markdown_to_asciidoc(&input) {
+            Ok(actual) if actual == want.as_str().unwrap_or_default() => {}
+            Ok(actual) => failures.push(format!("{rel}: got {:?}, want {:?}", actual, want)),
+            Err(err) => failures.push(format!("{rel}: {err}")),
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    println!("checked {} markdown -> asciidoc fixtures", fixtures.len());
+}

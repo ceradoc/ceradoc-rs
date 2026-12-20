@@ -74,6 +74,9 @@ cargo run --example quickstart
 | `Engine::serialize_core_to_adoc(core)` | CoreModel hub → AsciiDoc text |
 | `Engine::convert_asciidoc_to_markdown(input)` | bytes-in/bytes-out AsciiDoc → Markdown |
 | `Engine::parse_markdown(input)` | Markdown format-model JSON |
+| `Engine::parse_markdown_to_core(input)` | Markdown → CoreModel hub |
+| `Engine::serialize_core_to_markdown(core)` | CoreModel hub → Markdown text |
+| `Engine::convert_markdown_to_asciidoc(input)` | bytes-in/bytes-out Markdown → AsciiDoc |
 
 The engine is pure Rust over JSON `Value`s and `String`s; the C ABI is exposed
 in `capi` for the Ruby FFI fallback, and the WASM/Python crates wrap the same
