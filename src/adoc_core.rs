@@ -42,6 +42,17 @@ pub fn transform_with_engine(engine: &Engine, format_model: &Value) -> Result<Va
     Xf { engine, rich: false }.transform_document(format_model)
 }
 
+/// Transform a single AsciiDoc format-model node (or array) to its
+/// CoreModel wire representation, using the embedded engine for inline
+/// re-parsing. Documents route through the full document transform.
+pub fn adoc_element_to_core(format_model: &Value) -> Result<Value, String> {
+    let engine = embedded_engine()?;
+    let xf = Xf { engine, rich: false };
+    xf.transform_value(format_model)?
+        .ok_or_else(|| "transform produced no value".to_string())
+}
+
+
 /// Like [`transform_with_engine`] but carries the in-memory
 /// `term_children`/`definition_children` collections on DefinitionItem
 /// nodes (the fields Ruby's DefinitionItem keeps outside the wire
