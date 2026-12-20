@@ -1,0 +1,164 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Heading
+  attributes: []
+  level: 1
+  text: '08: Markdown FromCoreModel returns raw strings instead of model instances'
+- model: Heading
+  attributes: []
+  level: 2
+  text: 'Status: FIXED'
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: Markdown `FromCoreModel#transform_inline` now returns model instances for
+      all inline element types (subscript, superscript, underline, xref)
+    children:
+    - model: Text
+      attributes: []
+      content: 'Markdown '
+    - model: Code
+      attributes: []
+      text: FromCoreModel#transform_inline
+    - model: Text
+      attributes: []
+      content: " now returns model instances for all inline element types (subscript,
+        superscript, underline, xref)"
+  - model: ListItem
+    attributes: []
+    text: Proper Markdown model classes handle string representation via the serializer
+      layer
+    children:
+    - model: Text
+      attributes: []
+      content: Proper Markdown model classes handle string representation via the
+        serializer layer
+  start_number: 1
+- model: Paragraph
+  attributes: []
+  text: "**Severity:** LOW  \n**Location:** `ceradoc-markdown/lib/ceradoc/markdown/transform/from_core_model.rb`"
+  children:
+  - model: Strong
+    attributes: []
+    text: 'Severity:'
+  - model: Text
+    attributes: []
+    content: " LOW  "
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Strong
+    attributes: []
+    text: 'Location:'
+  - model: Text
+    attributes: []
+    content: " "
+  - model: Code
+    attributes: []
+    text: ceradoc-markdown/lib/ceradoc/markdown/transform/from_core_model.rb
+- model: Heading
+  attributes: []
+  level: 2
+  text: Problem
+- model: Paragraph
+  attributes: []
+  text: The Markdown `FromCoreModel#transform_inline` method returns raw HTML/Markdown
+    strings for four inline element types instead of proper Markdown model instances.
+    This bypasses the serializer layer and breaks the model pipeline.
+  children:
+  - model: Text
+    attributes: []
+    content: 'The Markdown '
+  - model: Code
+    attributes: []
+    text: FromCoreModel#transform_inline
+  - model: Text
+    attributes: []
+    content: " method returns raw HTML/Markdown strings for four inline element types
+      instead of proper Markdown model instances. This bypasses the serializer layer
+      and breaks the model pipeline."
+- model: Heading
+  attributes: []
+  level: 2
+  text: Evidence
+- model: Paragraph
+  attributes: []
+  text: "`from_core_model.rb:258-264`:"
+  children:
+  - model: Code
+    attributes: []
+    text: from_core_model.rb:258-264
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    when 'subscript'
+      "<sub>#{element.content}</sub>"       # raw HTML string
+    when 'superscript'
+      "<sup>#{element.content}</sup>"       # raw HTML string
+    when 'underline'
+      "<u>#{element.content}</u>"           # raw HTML string
+    when 'xref'
+      "[#{element.content}](##{element.target})"  # raw Markdown string
+- model: Paragraph
+  attributes: []
+  text: Other inline types in the same method correctly return `Ceradoc::Markdown::*`
+    model instances.
+  children:
+  - model: Text
+    attributes: []
+    content: 'Other inline types in the same method correctly return '
+  - model: Code
+    attributes: []
+    text: Ceradoc::Markdown::*
+  - model: Text
+    attributes: []
+    content: " model instances."
+- model: Heading
+  attributes: []
+  level: 2
+  text: Fix
+- model: Paragraph
+  attributes: []
+  text: Create proper Markdown model classes for `Subscript`, `Superscript`, `Underline`,
+    and `Xref` (or add these types to existing inline model classes). Return model
+    instances from the FromCoreModel transformer and let the serializer handle the
+    string representation.
+  children:
+  - model: Text
+    attributes: []
+    content: 'Create proper Markdown model classes for '
+  - model: Code
+    attributes: []
+    text: Subscript
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: Superscript
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: Underline
+  - model: Text
+    attributes: []
+    content: ", and "
+  - model: Code
+    attributes: []
+    text: Xref
+  - model: Text
+    attributes: []
+    content: " (or add these types to existing inline model classes). Return model
+      instances from the FromCoreModel transformer and let the serializer handle the
+      string representation."

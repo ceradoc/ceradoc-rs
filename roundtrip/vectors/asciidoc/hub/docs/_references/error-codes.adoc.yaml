@@ -1,0 +1,1180 @@
+---
+type: DocumentElement
+title: Error Codes Reference
+children:
+- type: FrontmatterBlock
+  children: []
+  callouts: []
+  entries:
+  - type: FrontmatterEntry
+    key: title
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Error Codes Reference
+  - type: FrontmatterEntry
+    key: parent
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: References
+  - type: FrontmatterEntry
+    key: nav_order
+    value:
+      type: FrontmatterValue
+      value_type: integer
+      integer_value: 41
+- type: HeaderElement
+  id: _error_codes_reference
+  title: Error Codes Reference
+  level: 0
+  content: Error Codes Reference
+- type: ParagraphBlock
+  source_line: 3
+  children:
+  - type: TextContent
+    text: This document describes error classes, codes, and recovery strategies for
+      Ceradoc.
+  content: This document describes error classes, codes, and recovery strategies for
+    Ceradoc.
+  lines:
+  - This document describes error classes, codes, and recovery strategies for Ceradoc.
+  callouts: []
+- type: SectionElement
+  id: _error_class_hierarchy
+  title: Error Class Hierarchy
+  source_line: 5
+  level: 1
+  children:
+  - type: SourceBlock
+    title: Ceradoc Error Hierarchy
+    source_line: 7
+    children: []
+    content: |-
+      Ceradoc::Error < StandardError (root base class)
+      │
+      ├── Ceradoc::ParseError
+      │   └── Raised when document parsing fails
+      │
+      ├── Ceradoc::ValidationError
+      │   └── Raised when document validation fails
+      │
+      ├── Ceradoc::TransformationError
+      │   └── Raised when model transformation fails
+      │
+      ├── Ceradoc::UnsupportedFormatError
+      │   └── Raised for unknown format requests
+      │
+      ├── Ceradoc::ConfigurationError
+      │   └── Raised for configuration issues
+      │
+      ├── Ceradoc::AsciiDoc::Error
+      │   ├── Ceradoc::AsciiDoc::ParseError
+      │   └── Ceradoc::AsciiDoc::Model::Serialization::Errors::AsciidocError
+      │       ├── ParseError
+      │       ├── MappingError
+      │       ├── ValidationError
+      │       └── SerializationError
+      │
+      ├── Ceradoc::Html::Error
+      │   ├── UnknownTagError
+      │   └── InvalidConfigurationError
+      │
+      ├── Ceradoc::Html::ConverterBase::ValidationError
+      ├── Ceradoc::Html::ConverterBase::UnsupportedDocumentError
+      │
+      └── Ceradoc::Markdown::Error
+          ├── ParseError
+          ├── SerializationError
+          ├── UnsupportedFeatureError
+          └── TransformationError
+    lines:
+    - Ceradoc::Error < StandardError (root base class)
+    - "│"
+    - "├── Ceradoc::ParseError"
+    - "│   └── Raised when document parsing fails"
+    - "│"
+    - "├── Ceradoc::ValidationError"
+    - "│   └── Raised when document validation fails"
+    - "│"
+    - "├── Ceradoc::TransformationError"
+    - "│   └── Raised when model transformation fails"
+    - "│"
+    - "├── Ceradoc::UnsupportedFormatError"
+    - "│   └── Raised for unknown format requests"
+    - "│"
+    - "├── Ceradoc::ConfigurationError"
+    - "│   └── Raised for configuration issues"
+    - "│"
+    - "├── Ceradoc::AsciiDoc::Error"
+    - "│   ├── Ceradoc::AsciiDoc::ParseError"
+    - "│   └── Ceradoc::AsciiDoc::Model::Serialization::Errors::AsciidocError"
+    - "│       ├── ParseError"
+    - "│       ├── MappingError"
+    - "│       ├── ValidationError"
+    - "│       └── SerializationError"
+    - "│"
+    - "├── Ceradoc::Html::Error"
+    - "│   ├── UnknownTagError"
+    - "│   └── InvalidConfigurationError"
+    - "│"
+    - "├── Ceradoc::Html::ConverterBase::ValidationError"
+    - "├── Ceradoc::Html::ConverterBase::UnsupportedDocumentError"
+    - "│"
+    - "└── Ceradoc::Markdown::Error"
+    - "    ├── ParseError"
+    - "    ├── SerializationError"
+    - "    ├── UnsupportedFeatureError"
+    - "    └── TransformationError"
+    callouts: []
+- type: SectionElement
+  id: _base_error_classes
+  title: Base Error Classes
+  source_line: 49
+  level: 1
+  children:
+  - type: SectionElement
+    id: _base_error_classes_ceradocerror
+    title: Ceradoc::Error
+    source_line: 51
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 53
+      children:
+      - type: TextContent
+        text: The root error class for all Ceradoc errors.
+      content: The root error class for all Ceradoc errors.
+      lines:
+      - The root error class for all Ceradoc errors.
+      callouts: []
+    - type: SourceBlock
+      source_line: 55
+      children: []
+      content: |-
+        begin
+          # Ceradoc operations
+        rescue Ceradoc::Error => e
+          puts "Ceradoc error: #{e.message}"
+        end
+      lines:
+      - begin
+      - "  # Ceradoc operations"
+      - rescue Ceradoc::Error => e
+      - '  puts "Ceradoc error: #{e.message}"'
+      - end
+      language: ruby
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 64
+      items:
+      - type: DefinitionItem
+        source_line: 66
+        term: message
+        terms:
+        - message
+        definitions:
+        - String - Error message
+        attached_children: []
+  - type: SectionElement
+    id: _base_error_classes_ceradocparseerror
+    title: Ceradoc::ParseError
+    source_line: 68
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 70
+      children:
+      - type: TextContent
+        text: Raised when document parsing fails.
+      content: Raised when document parsing fails.
+      lines:
+      - Raised when document parsing fails.
+      callouts: []
+    - type: SourceBlock
+      source_line: 72
+      children: []
+      content: |-
+        class Ceradoc::ParseError < Ceradoc::Error
+          attr_reader :line      # Integer - Line number where error occurred
+          attr_reader :column     # Integer - Column number where error occurred
+          attr_reader :source     # String - Source text snippet
+          attr_reader :suggestion # String - Suggested fix (optional)
+        end
+      lines:
+      - class Ceradoc::ParseError < Ceradoc::Error
+      - "  attr_reader :line      # Integer - Line number where error occurred"
+      - "  attr_reader :column     # Integer - Column number where error occurred"
+      - "  attr_reader :source     # String - Source text snippet"
+      - "  attr_reader :suggestion # String - Suggested fix (optional)"
+      - end
+      language: ruby
+      callouts: []
+    - type: SourceBlock
+      title: Example
+      source_line: 82
+      children: []
+      content: |-
+        begin
+          doc = Ceradoc.parse(invalid_input, format: :asciidoc, strict: true)
+        rescue Ceradoc::ParseError => e
+          puts "Parse error at line #{e.line}, column #{e.column}"
+          puts "Source: #{e.source}"
+          puts "Suggestion: #{e.suggestion}" if e.suggestion
+        end
+      lines:
+      - begin
+      - "  doc = Ceradoc.parse(invalid_input, format: :asciidoc, strict: true)"
+      - rescue Ceradoc::ParseError => e
+      - '  puts "Parse error at line #{e.line}, column #{e.column}"'
+      - '  puts "Source: #{e.source}"'
+      - '  puts "Suggestion: #{e.suggestion}" if e.suggestion'
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _base_error_classes_ceradocvalidationerror
+    title: Ceradoc::ValidationError
+    source_line: 94
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 96
+      children:
+      - type: TextContent
+        text: Raised when document validation fails against a schema.
+      content: Raised when document validation fails against a schema.
+      lines:
+      - Raised when document validation fails against a schema.
+      callouts: []
+    - type: SourceBlock
+      source_line: 98
+      children: []
+      content: |-
+        class Ceradoc::ValidationError < Ceradoc::Error
+          attr_reader :errors    # Array<ValidationError> - List of errors
+          attr_reader :path      # String - Path to invalid element
+          attr_reader :expected   # String - Expected value/type
+          attr_reader :actual     # Object - Actual value found
+        end
+      lines:
+      - class Ceradoc::ValidationError < Ceradoc::Error
+      - "  attr_reader :errors    # Array<ValidationError> - List of errors"
+      - "  attr_reader :path      # String - Path to invalid element"
+      - "  attr_reader :expected   # String - Expected value/type"
+      - "  attr_reader :actual     # Object - Actual value found"
+      - end
+      language: ruby
+      callouts: []
+    - type: SourceBlock
+      title: Example
+      source_line: 108
+      children: []
+      content: |-
+        begin
+          result = schema.validate(document)
+          raise result.to_error unless result.valid?
+        rescue Ceradoc::ValidationError => e
+          e.errors.each do |err|
+            puts "#{err.path}: #{err.message}"
+            puts "  Expected: #{err.expected}"
+            puts "  Actual: #{err.actual}"
+          end
+        end
+      lines:
+      - begin
+      - "  result = schema.validate(document)"
+      - "  raise result.to_error unless result.valid?"
+      - rescue Ceradoc::ValidationError => e
+      - "  e.errors.each do |err|"
+      - '    puts "#{err.path}: #{err.message}"'
+      - '    puts "  Expected: #{err.expected}"'
+      - '    puts "  Actual: #{err.actual}"'
+      - "  end"
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _base_error_classes_ceradocunsupportedformaterror
+    title: Ceradoc::UnsupportedFormatError
+    source_line: 123
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 125
+      children:
+      - type: TextContent
+        text: Raised when requesting an unsupported format.
+      content: Raised when requesting an unsupported format.
+      lines:
+      - Raised when requesting an unsupported format.
+      callouts: []
+    - type: SourceBlock
+      source_line: 127
+      children: []
+      content: |-
+        class Ceradoc::UnsupportedFormatError < Ceradoc::Error
+          attr_reader :format    # Symbol - The requested format
+          attr_reader :supported # Array<Symbol> - List of supported formats
+        end
+      lines:
+      - class Ceradoc::UnsupportedFormatError < Ceradoc::Error
+      - "  attr_reader :format    # Symbol - The requested format"
+      - "  attr_reader :supported # Array<Symbol> - List of supported formats"
+      - end
+      language: ruby
+      callouts: []
+    - type: SourceBlock
+      title: Example
+      source_line: 135
+      children: []
+      content: |-
+        begin
+          Ceradoc.convert(input, from: :asciidoc, to: :pdf)
+        rescue Ceradoc::UnsupportedFormatError => e
+          puts "Format '#{e.format}' is not supported"
+          puts "Supported formats: #{e.supported.join(', ')}"
+        end
+      lines:
+      - begin
+      - "  Ceradoc.convert(input, from: :asciidoc, to: :pdf)"
+      - rescue Ceradoc::UnsupportedFormatError => e
+      - '  puts "Format ''#{e.format}'' is not supported"'
+      - '  puts "Supported formats: #{e.supported.join('', '')}"'
+      - end
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _asciidoc_errors
+  title: AsciiDoc Errors
+  source_line: 146
+  level: 1
+  children:
+  - type: SectionElement
+    id: _asciidoc_errors_ceradocasciidocerror
+    title: Ceradoc::AsciiDoc::Error
+    source_line: 148
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 150
+      children:
+      - type: TextContent
+        text: Base error for AsciiDoc-specific errors.
+      content: Base error for AsciiDoc-specific errors.
+      lines:
+      - Base error for AsciiDoc-specific errors.
+      callouts: []
+    - type: SourceBlock
+      source_line: 152
+      children: []
+      content: |-
+        begin
+          doc = Ceradoc::AsciiDoc.parse(input)
+        rescue Ceradoc::AsciiDoc::Error => e
+          puts "AsciiDoc error: #{e.message}"
+        end
+      lines:
+      - begin
+      - "  doc = Ceradoc::AsciiDoc.parse(input)"
+      - rescue Ceradoc::AsciiDoc::Error => e
+      - '  puts "AsciiDoc error: #{e.message}"'
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _asciidoc_errors_ceradocasciidocparseerror
+    title: Ceradoc::AsciiDoc::ParseError
+    source_line: 161
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 163
+      children:
+      - type: TextContent
+        text: Raised during AsciiDoc parsing.
+      content: Raised during AsciiDoc parsing.
+      lines:
+      - Raised during AsciiDoc parsing.
+      callouts: []
+    - type: ListBlock
+      title: Common Causes
+      source_line: 165
+      marker_type: unordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 166
+        children:
+        - type: TextContent
+          text: Invalid block delimiters
+        marker: "-"
+        content: Invalid block delimiters
+      - type: ListItem
+        source_line: 167
+        children:
+        - type: TextContent
+          text: Malformed tables
+        marker: "-"
+        content: Malformed tables
+      - type: ListItem
+        source_line: 168
+        children:
+        - type: TextContent
+          text: Unclosed inline formatting
+        marker: "-"
+        content: Unclosed inline formatting
+      - type: ListItem
+        source_line: 169
+        children:
+        - type: TextContent
+          text: Invalid attribute syntax
+        marker: "-"
+        content: Invalid attribute syntax
+    - type: SourceBlock
+      title: Example Error Message
+      source_line: 171
+      children: []
+      content: |-
+        Parse error at line 42, column 15:
+          |=== invalid table
+                      ^
+        Expected: cell delimiter after format specification
+        Suggestion: Check table cell formatting
+      lines:
+      - 'Parse error at line 42, column 15:'
+      - "  |=== invalid table"
+      - "              ^"
+      - 'Expected: cell delimiter after format specification'
+      - 'Suggestion: Check table cell formatting'
+      callouts: []
+- type: SectionElement
+  id: _html_errors
+  title: HTML Errors
+  source_line: 180
+  level: 1
+  children:
+  - type: SectionElement
+    id: _html_errors_ceradochtmlerror
+    title: Ceradoc::Html::Error
+    source_line: 182
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 184
+      children:
+      - type: TextContent
+        text: Base error for HTML-related errors.
+      content: Base error for HTML-related errors.
+      lines:
+      - Base error for HTML-related errors.
+      callouts: []
+  - type: SectionElement
+    id: _html_errors_ceradochtmlunknowntagerror
+    title: Ceradoc::Html::UnknownTagError
+    source_line: 186
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 188
+      children:
+      - type: TextContent
+        text: Raised when encountering unsupported HTML tags.
+      content: Raised when encountering unsupported HTML tags.
+      lines:
+      - Raised when encountering unsupported HTML tags.
+      callouts: []
+    - type: SourceBlock
+      source_line: 190
+      children: []
+      content: |-
+        class Ceradoc::Html::UnknownTagError < Ceradoc::Html::Error
+          attr_reader :tag_name # String - The unknown tag
+          attr_reader :position  # Integer - Position in document
+        end
+      lines:
+      - class Ceradoc::Html::UnknownTagError < Ceradoc::Html::Error
+      - "  attr_reader :tag_name # String - The unknown tag"
+      - "  attr_reader :position  # Integer - Position in document"
+      - end
+      language: ruby
+      callouts: []
+    - type: SourceBlock
+      title: Example
+      source_line: 198
+      children: []
+      content: |-
+        begin
+          doc = Ceradoc.parse(html_input, format: :html)
+        rescue Ceradoc::Html::UnknownTagError => e
+          puts "Unknown tag: <#{e.tag_name}> at position #{e.position}"
+        end
+      lines:
+      - begin
+      - "  doc = Ceradoc.parse(html_input, format: :html)"
+      - rescue Ceradoc::Html::UnknownTagError => e
+      - '  puts "Unknown tag: <#{e.tag_name}> at position #{e.position}"'
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _html_errors_ceradochtmlinvalidconfigurationerror
+    title: Ceradoc::Html::InvalidConfigurationError
+    source_line: 208
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 210
+      children:
+      - type: TextContent
+        text: Raised for invalid HTML converter configuration.
+      content: Raised for invalid HTML converter configuration.
+      lines:
+      - Raised for invalid HTML converter configuration.
+      callouts: []
+    - type: SourceBlock
+      source_line: 212
+      children: []
+      content: |-
+        begin
+          Ceradoc::Html.serialize(doc, theme: :nonexistent)
+        rescue Ceradoc::Html::InvalidConfigurationError => e
+          puts "Invalid configuration: #{e.message}"
+        end
+      lines:
+      - begin
+      - "  Ceradoc::Html.serialize(doc, theme: :nonexistent)"
+      - rescue Ceradoc::Html::InvalidConfigurationError => e
+      - '  puts "Invalid configuration: #{e.message}"'
+      - end
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _markdown_errors
+  title: Markdown Errors
+  source_line: 221
+  level: 1
+  children:
+  - type: SectionElement
+    id: _markdown_errors_ceradocmarkdownerror
+    title: Ceradoc::Markdown::Error
+    source_line: 223
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 225
+      children:
+      - type: TextContent
+        text: Base error for Markdown-specific errors.
+      content: Base error for Markdown-specific errors.
+      lines:
+      - Base error for Markdown-specific errors.
+      callouts: []
+  - type: SectionElement
+    id: _markdown_errors_ceradocmarkdownparseerror
+    title: Ceradoc::Markdown::ParseError
+    source_line: 227
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 229
+      children:
+      - type: TextContent
+        text: Raised during Markdown parsing.
+      content: Raised during Markdown parsing.
+      lines:
+      - Raised during Markdown parsing.
+      callouts: []
+    - type: ListBlock
+      title: Common Causes
+      source_line: 231
+      marker_type: unordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 232
+        children:
+        - type: TextContent
+          text: Invalid link syntax
+        marker: "-"
+        content: Invalid link syntax
+      - type: ListItem
+        source_line: 233
+        children:
+        - type: TextContent
+          text: Unclosed code fences
+        marker: "-"
+        content: Unclosed code fences
+      - type: ListItem
+        source_line: 234
+        children:
+        - type: TextContent
+          text: Malformed tables
+        marker: "-"
+        content: Malformed tables
+      - type: ListItem
+        source_line: 235
+        children:
+        - type: TextContent
+          text: Invalid emphasis markers
+        marker: "-"
+        content: Invalid emphasis markers
+  - type: SectionElement
+    id: _markdown_errors_ceradocmarkdownunsupportedfeatureerror
+    title: Ceradoc::Markdown::UnsupportedFeatureError
+    source_line: 237
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 239
+      children:
+      - type: TextContent
+        text: Raised when using unsupported Markdown features.
+      content: Raised when using unsupported Markdown features.
+      lines:
+      - Raised when using unsupported Markdown features.
+      callouts: []
+    - type: SourceBlock
+      source_line: 241
+      children: []
+      content: |-
+        class Ceradoc::Markdown::UnsupportedFeatureError < Ceradoc::Markdown::Error
+          attr_reader :feature # String - The unsupported feature
+        end
+      lines:
+      - class Ceradoc::Markdown::UnsupportedFeatureError < Ceradoc::Markdown::Error
+      - "  attr_reader :feature # String - The unsupported feature"
+      - end
+      language: ruby
+      callouts: []
+    - type: SourceBlock
+      title: Example
+      source_line: 248
+      children: []
+      content: |-
+        begin
+          doc = Ceradoc.parse(markdown_with_math, format: :markdown)
+        rescue Ceradoc::Markdown::UnsupportedFeatureError => e
+          puts "Feature '#{e.feature}' is not supported in Markdown"
+        end
+      lines:
+      - begin
+      - "  doc = Ceradoc.parse(markdown_with_math, format: :markdown)"
+      - rescue Ceradoc::Markdown::UnsupportedFeatureError => e
+      - '  puts "Feature ''#{e.feature}'' is not supported in Markdown"'
+      - end
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _error_message_format
+  title: Error Message Format
+  source_line: 258
+  level: 1
+  children:
+  - type: SectionElement
+    id: _error_message_format_standard_format
+    title: Standard Format
+    source_line: 260
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 262
+      children:
+      - type: TextContent
+        text: 'All error messages follow this format:'
+      content: 'All error messages follow this format:'
+      lines:
+      - 'All error messages follow this format:'
+      callouts: []
+    - type: SourceBlock
+      source_line: 264
+      children: []
+      content: |-
+        [ERROR_TYPE] Error at line X, column Y:
+          Source line content here
+               ^-- Indicator
+        Message: Description of the error
+        Suggestion: How to fix it (if available)
+      lines:
+      - "[ERROR_TYPE] Error at line X, column Y:"
+      - "  Source line content here"
+      - "       ^-- Indicator"
+      - 'Message: Description of the error'
+      - 'Suggestion: How to fix it (if available)'
+      callouts: []
+  - type: SectionElement
+    id: _error_message_format_example_parse_error
+    title: Example Parse Error
+    source_line: 272
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 274
+      children: []
+      content: |-
+        [PARSE_ERROR] Error at line 15, column 8:
+          | Cell 1 | Cell 2 | Cell 3
+                  ^
+        Expected: cell delimiter '|'
+        Message: Unexpected content in table cell
+        Suggestion: Ensure cells are separated by '|'
+      lines:
+      - "[PARSE_ERROR] Error at line 15, column 8:"
+      - "  | Cell 1 | Cell 2 | Cell 3"
+      - "          ^"
+      - 'Expected: cell delimiter ''|'''
+      - 'Message: Unexpected content in table cell'
+      - 'Suggestion: Ensure cells are separated by ''|'''
+      callouts: []
+- type: SectionElement
+  id: _error_recovery_strategies
+  title: Error Recovery Strategies
+  source_line: 283
+  level: 1
+  children:
+  - type: SectionElement
+    id: _error_recovery_strategies_graceful_degradation
+    title: Graceful Degradation
+    source_line: 285
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 287
+      children: []
+      content: |-
+        begin
+          doc = Ceradoc.parse(input, format: :asciidoc, strict: true)
+        rescue Ceradoc::ParseError => e
+          # Try parsing in non-strict mode
+          doc = Ceradoc.parse(input, format: :asciidoc, strict: false)
+          warn "Parsed with errors: #{e.message}"
+        end
+      lines:
+      - begin
+      - "  doc = Ceradoc.parse(input, format: :asciidoc, strict: true)"
+      - rescue Ceradoc::ParseError => e
+      - "  # Try parsing in non-strict mode"
+      - "  doc = Ceradoc.parse(input, format: :asciidoc, strict: false)"
+      - '  warn "Parsed with errors: #{e.message}"'
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _error_recovery_strategies_validation_with_fallback
+    title: Validation with Fallback
+    source_line: 298
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 300
+      children: []
+      content: |-
+        result = schema.validate(document)
+        unless result.valid?
+          # Log errors but continue
+          result.errors.each { |e| logger.warn("Validation: #{e.message}") }
+          # Use document anyway if errors are not critical
+          document = result.document if result.errors.none?(&:critical?)
+        end
+      lines:
+      - result = schema.validate(document)
+      - unless result.valid?
+      - "  # Log errors but continue"
+      - '  result.errors.each { |e| logger.warn("Validation: #{e.message}") }'
+      - "  # Use document anyway if errors are not critical"
+      - "  document = result.document if result.errors.none?(&:critical?)"
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _error_recovery_strategies_format_detection
+    title: Format Detection
+    source_line: 312
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 314
+      children: []
+      content: |-
+        def safe_convert(input, to:)
+          # Try to detect format
+          format = detect_format(input)
+          begin
+            Ceradoc.convert(input, from: format, to: to)
+          rescue Ceradoc::UnsupportedFormatError => e
+            # Fall back to AsciiDoc
+            Ceradoc.convert(input, from: :asciidoc, to: to)
+          end
+        end
+      lines:
+      - def safe_convert(input, to:)
+      - "  # Try to detect format"
+      - "  format = detect_format(input)"
+      - "  begin"
+      - "    Ceradoc.convert(input, from: format, to: to)"
+      - "  rescue Ceradoc::UnsupportedFormatError => e"
+      - "    # Fall back to AsciiDoc"
+      - "    Ceradoc.convert(input, from: :asciidoc, to: to)"
+      - "  end"
+      - end
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _debugging_tips
+  title: Debugging Tips
+  source_line: 329
+  level: 1
+  children:
+  - type: SectionElement
+    id: _debugging_tips_enable_debug_mode
+    title: Enable Debug Mode
+    source_line: 331
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 333
+      children: []
+      content: |-
+        # Enable verbose error output
+        Ceradoc.debug = true
+        # Or via environment variable
+        ENV['CERADOC_DEBUG'] = 'true'
+      lines:
+      - "# Enable verbose error output"
+      - Ceradoc.debug = true
+      - "# Or via environment variable"
+      - ENV['CERADOC_DEBUG'] = 'true'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _debugging_tips_capture_full_error_context
+    title: Capture Full Error Context
+    source_line: 342
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 344
+      children: []
+      content: |-
+        begin
+          doc = Ceradoc.parse(input, format: :asciidoc)
+        rescue Ceradoc::ParseError => e
+          puts "Error: #{e.class}"
+          puts "Message: #{e.message}"
+          puts "Location: line #{e.line}, column #{e.column}"
+          puts "Source: #{e.source}" if e.respond_to?(:source)
+          puts "Backtrace:"
+          puts e.backtrace.first(5).join("\n")
+        end
+      lines:
+      - begin
+      - "  doc = Ceradoc.parse(input, format: :asciidoc)"
+      - rescue Ceradoc::ParseError => e
+      - '  puts "Error: #{e.class}"'
+      - '  puts "Message: #{e.message}"'
+      - '  puts "Location: line #{e.line}, column #{e.column}"'
+      - '  puts "Source: #{e.source}" if e.respond_to?(:source)'
+      - '  puts "Backtrace:"'
+      - '  puts e.backtrace.first(5).join("\n")'
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _debugging_tips_log_errors_for_analysis
+    title: Log Errors for Analysis
+    source_line: 358
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 360
+      children: []
+      content: |-
+        require 'logger'
+        logger = Logger.new('ceradoc_errors.log')
+        begin
+          result = Ceradoc.parse(input, format: format)
+        rescue Ceradoc::Error => e
+          logger.error({
+            error_class: e.class.name,
+            message: e.message,
+            input_length: input.length,
+            format: format,
+            backtrace: e.backtrace
+          }.to_json)
+          raise
+        end
+      lines:
+      - require 'logger'
+      - logger = Logger.new('ceradoc_errors.log')
+      - begin
+      - "  result = Ceradoc.parse(input, format: format)"
+      - rescue Ceradoc::Error => e
+      - "  logger.error({"
+      - "    error_class: e.class.name,"
+      - "    message: e.message,"
+      - "    input_length: input.length,"
+      - "    format: format,"
+      - "    backtrace: e.backtrace"
+      - "  }.to_json)"
+      - "  raise"
+      - end
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _common_error_scenarios
+  title: Common Error Scenarios
+  source_line: 380
+  level: 1
+  children:
+  - type: SectionElement
+    id: _common_error_scenarios_table_parsing_errors
+    title: Table Parsing Errors
+    source_line: 382
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 384
+      children:
+      - type: TextContent
+        text: "| Error | Cause | Solution | |-------|-------|----------| | Unclosed
+          table | Missing "
+      - type: MonospaceElement
+        source_line: 386
+        children: []
+        content: "\\|==="
+        constraint: constrained
+      - type: TextContent
+        text: " | Add closing delimiter | | Invalid cell format | Wrong format spec
+          | Check colspan/rowspan syntax | | Missing delimiter | No cell separator
+          | Add "
+      - type: MonospaceElement
+        source_line: 388
+        children: []
+        content: "\\|"
+        constraint: constrained
+      - type: TextContent
+        text: " between cells |"
+      content: "| Error | Cause | Solution | |-------|-------|----------| | Unclosed
+        table | Missing \\|=== | Add closing delimiter | | Invalid cell format | Wrong
+        format spec | Check colspan/rowspan syntax | | Missing delimiter | No cell
+        separator | Add \\| between cells |"
+      lines:
+      - "| Error | Cause | Solution | |-------|-------|----------| | Unclosed table
+        | Missing \\|=== | Add closing delimiter | | Invalid cell format | Wrong format
+        spec | Check colspan/rowspan syntax | | Missing delimiter | No cell separator
+        | Add \\| between cells |"
+      callouts: []
+  - type: SectionElement
+    id: _common_error_scenarios_list_parsing_errors
+    title: List Parsing Errors
+    source_line: 390
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 392
+      children:
+      - type: TextContent
+        text: "| Error | Cause | Solution | |-------|-------|----------| | Invalid
+          nesting | Wrong indentation | Check list level markers | | Unclosed continuation
+          | Missing content | Add content after "
+      - type: MonospaceElement
+        source_line: 395
+        children: []
+        content: "+"
+        constraint: constrained
+      - type: TextContent
+        text: " | | Mixed markers | Inconsistent markers | Use consistent list markers
+          |"
+      content: "| Error | Cause | Solution | |-------|-------|----------| | Invalid
+        nesting | Wrong indentation | Check list level markers | | Unclosed continuation
+        | Missing content | Add content after + | | Mixed markers | Inconsistent markers
+        | Use consistent list markers |"
+      lines:
+      - "| Error | Cause | Solution | |-------|-------|----------| | Invalid nesting
+        | Wrong indentation | Check list level markers | | Unclosed continuation |
+        Missing content | Add content after + | | Mixed markers | Inconsistent markers
+        | Use consistent list markers |"
+      callouts: []
+  - type: SectionElement
+    id: _common_error_scenarios_inline_formatting_errors
+    title: Inline Formatting Errors
+    source_line: 398
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 400
+      children:
+      - type: TextContent
+        text: "| Error | Cause | Solution | |-------|-------|----------| | Unclosed
+          emphasis | Missing closing marker | Add closing "
+      - type: MonospaceElement
+        source_line: 402
+        children: []
+        content: _
+        constraint: constrained
+      - type: TextContent
+        text: " or "
+      - type: MonospaceElement
+        source_line: 402
+        children: []
+        content: "*"
+        constraint: constrained
+      - type: TextContent
+        text: " | | Invalid link | Missing URL | Add URL in "
+      - type: MonospaceElement
+        source_line: 403
+        children: []
+        content: "[]"
+        constraint: constrained
+      - type: TextContent
+        text: " or "
+      - type: MonospaceElement
+        source_line: 403
+        children: []
+        content: "()"
+        constraint: constrained
+      - type: TextContent
+        text: " | | Nested formatting | Conflicting markers | Check nesting rules
+          |"
+      content: "| Error | Cause | Solution | |-------|-------|----------| | Unclosed
+        emphasis | Missing closing marker | Add closing _ or * | | Invalid link |
+        Missing URL | Add URL in [] or () | | Nested formatting | Conflicting markers
+        | Check nesting rules |"
+      lines:
+      - "| Error | Cause | Solution | |-------|-------|----------| | Unclosed emphasis
+        | Missing closing marker | Add closing _ or * | | Invalid link | Missing URL
+        | Add URL in [] or () | | Nested formatting | Conflicting markers | Check
+        nesting rules |"
+      callouts: []
+- type: SectionElement
+  id: _exit_codes_cli
+  title: Exit Codes (CLI)
+  source_line: 406
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 408
+    children:
+    - type: TextContent
+      text: "| Code | Meaning | Recovery | |------|---------|----------| | 0 | Success
+        | - | | 1 | General error | Check error message | | 2 | Parse error | Fix
+        input syntax | | 3 | Validation error | Fix validation issues | | 4 | Unsupported
+        format | Use supported format | | 5 | File not found | Check file path | |
+        6 | Configuration error | Check config file | | 7 | Permission denied | Check
+        file permissions |"
+    content: "| Code | Meaning | Recovery | |------|---------|----------| | 0 | Success
+      | - | | 1 | General error | Check error message | | 2 | Parse error | Fix input
+      syntax | | 3 | Validation error | Fix validation issues | | 4 | Unsupported
+      format | Use supported format | | 5 | File not found | Check file path | | 6
+      | Configuration error | Check config file | | 7 | Permission denied | Check
+      file permissions |"
+    lines:
+    - "| Code | Meaning | Recovery | |------|---------|----------| | 0 | Success |
+      - | | 1 | General error | Check error message | | 2 | Parse error | Fix input
+      syntax | | 3 | Validation error | Fix validation issues | | 4 | Unsupported
+      format | Use supported format | | 5 | File not found | Check file path | | 6
+      | Configuration error | Check config file | | 7 | Permission denied | Check
+      file permissions |"
+    callouts: []
+- type: SectionElement
+  id: _reporting_errors
+  title: Reporting Errors
+  source_line: 419
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 421
+    children:
+    - type: TextContent
+      text: 'When reporting errors, include:'
+    content: 'When reporting errors, include:'
+    lines:
+    - 'When reporting errors, include:'
+    callouts: []
+  - type: ListBlock
+    source_line: 423
+    marker_type: ordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 423
+      children:
+      - type: BoldElement
+        source_line: 423
+        children: []
+        content: Error class and message
+        constraint: unconstrained
+      - type: TextContent
+        text: " - From the exception"
+      marker: '1.'
+      content: Error class and message - From the exception
+    - type: ListItem
+      source_line: 424
+      children:
+      - type: BoldElement
+        source_line: 424
+        children: []
+        content: Input that caused the error
+        constraint: unconstrained
+      - type: TextContent
+        text: " - Minimal reproducible example"
+      marker: '2.'
+      content: Input that caused the error - Minimal reproducible example
+    - type: ListItem
+      source_line: 425
+      children:
+      - type: BoldElement
+        source_line: 425
+        children: []
+        content: Expected behavior
+        constraint: unconstrained
+      - type: TextContent
+        text: " - What should have happened"
+      marker: '3.'
+      content: Expected behavior - What should have happened
+    - type: ListItem
+      source_line: 426
+      children:
+      - type: BoldElement
+        source_line: 426
+        children: []
+        content: Environment
+        constraint: unconstrained
+      - type: TextContent
+        text: " - Ruby version, Ceradoc version"
+      marker: '4.'
+      content: Environment - Ruby version, Ceradoc version
+  - type: SourceBlock
+    source_line: 428
+    children: []
+    content: |-
+      # Generate error report
+      def error_report(error, input)
+        <<~REPORT
+          Error Class: #{error.class}
+          Message: #{error.message}
+          Location: line #{error.line}, column #{error.column}
+          Ruby: #{RUBY_VERSION}
+          Ceradoc: #{Ceradoc::VERSION}
+          Input (first 500 chars):
+          #{input[0, 500]}
+        REPORT
+      end
+    lines:
+    - "# Generate error report"
+    - def error_report(error, input)
+    - "  <<~REPORT"
+    - "    Error Class: #{error.class}"
+    - "    Message: #{error.message}"
+    - "    Location: line #{error.line}, column #{error.column}"
+    - "    Ruby: #{RUBY_VERSION}"
+    - "    Ceradoc: #{Ceradoc::VERSION}"
+    - "    Input (first 500 chars):"
+    - "    #{input[0, 500]}"
+    - "  REPORT"
+    - end
+    language: ruby
+    callouts: []
+attributes:
+  type: Metadata

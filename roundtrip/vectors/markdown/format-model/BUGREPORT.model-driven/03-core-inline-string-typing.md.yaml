@@ -1,0 +1,630 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Heading
+  attributes: []
+  level: 1
+  text: '03: InlineElement string-based format_type vs Block subclass pattern'
+- model: Heading
+  attributes: []
+  level: 2
+  text: 'Status: FIXED'
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: 'Typed `InlineElement` subclasses created: `BoldElement`, `ItalicElement`,
+      `MonospaceElement`, `UnderlineElement`, `StrikethroughElement`, `SubscriptElement`,
+      `SuperscriptElement`, `HighlightElement`, `LinkElement`, `XrefElement`, `StemElement`,
+      `FootnoteElement`, `HardLineBreakElement`'
+    children:
+    - model: Text
+      attributes: []
+      content: 'Typed '
+    - model: Code
+      attributes: []
+      text: InlineElement
+    - model: Text
+      attributes: []
+      content: " subclasses created: "
+    - model: Code
+      attributes: []
+      text: BoldElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: ItalicElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: MonospaceElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: UnderlineElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: StrikethroughElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: SubscriptElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: SuperscriptElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: HighlightElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: LinkElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: XrefElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: StemElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: FootnoteElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: HardLineBreakElement
+  - model: ListItem
+    attributes: []
+    text: "`FORMAT_TYPE_CLASS_MAP` hash added for string-to-class lookup (backward
+      compatibility)"
+    children:
+    - model: Code
+      attributes: []
+      text: FORMAT_TYPE_CLASS_MAP
+    - model: Text
+      attributes: []
+      content: " hash added for string-to-class lookup (backward compatibility)"
+  - model: ListItem
+    attributes: []
+    text: "`constrained` attribute removed from `InlineElement` (AsciiDoc-only concept)"
+    children:
+    - model: Code
+      attributes: []
+      text: constrained
+    - model: Text
+      attributes: []
+      content: " attribute removed from "
+    - model: Code
+      attributes: []
+      text: InlineElement
+    - model: Text
+      attributes: []
+      content: " (AsciiDoc-only concept)"
+  - model: ListItem
+    attributes: []
+    text: Two divergent type lists consolidated into single canonical source on `InlineElement`
+    children:
+    - model: Text
+      attributes: []
+      content: 'Two divergent type lists consolidated into single canonical source
+        on '
+    - model: Code
+      attributes: []
+      text: InlineElement
+  start_number: 1
+- model: Paragraph
+  attributes: []
+  text: "**Severity:** HIGH  \n**Location:** `lib/ceradoc/core_model/inline_element.rb`,
+    `lib/ceradoc/core_model/builder/detection.rb`"
+  children:
+  - model: Strong
+    attributes: []
+    text: 'Severity:'
+  - model: Text
+    attributes: []
+    content: " HIGH  "
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Strong
+    attributes: []
+    text: 'Location:'
+  - model: Text
+    attributes: []
+    content: " "
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/inline_element.rb
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/builder/detection.rb
+- model: Heading
+  attributes: []
+  level: 2
+  text: Problem
+- model: Paragraph
+  attributes: []
+  text: "`CoreModel::InlineElement` uses a `format_type` string attribute (`'bold'`,
+    `'italic'`, `'monospace'`) to distinguish inline types, while `Block` correctly
+    uses typed subclasses (`SourceBlock < Block`, `QuoteBlock < Block`). This architectural
+    inconsistency forces every consumer to use `case format_type` instead of polymorphic
+    dispatch."
+  children:
+  - model: Code
+    attributes: []
+    text: CoreModel::InlineElement
+  - model: Text
+    attributes: []
+    content: " uses a "
+  - model: Code
+    attributes: []
+    text: format_type
+  - model: Text
+    attributes: []
+    content: " string attribute ("
+  - model: Code
+    attributes: []
+    text: "'bold'"
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: "'italic'"
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: "'monospace'"
+  - model: Text
+    attributes: []
+    content: ") to distinguish inline types, while "
+  - model: Code
+    attributes: []
+    text: Block
+  - model: Text
+    attributes: []
+    content: " correctly uses typed subclasses ("
+  - model: Code
+    attributes: []
+    text: SourceBlock < Block
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: QuoteBlock < Block
+  - model: Text
+    attributes: []
+    content: "). This architectural inconsistency forces every consumer to use "
+  - model: Code
+    attributes: []
+    text: case format_type
+  - model: Text
+    attributes: []
+    content: " instead of polymorphic dispatch."
+- model: Paragraph
+  attributes: []
+  text: Additionally, the `constrained` attribute on `InlineElement` is an AsciiDoc-only
+    concept.
+  children:
+  - model: Text
+    attributes: []
+    content: 'Additionally, the '
+  - model: Code
+    attributes: []
+    text: constrained
+  - model: Text
+    attributes: []
+    content: " attribute on "
+  - model: Code
+    attributes: []
+    text: InlineElement
+  - model: Text
+    attributes: []
+    content: " is an AsciiDoc-only concept."
+- model: Heading
+  attributes: []
+  level: 2
+  text: Evidence
+- model: Heading
+  attributes: []
+  level: 3
+  text: 3A. String-based `format_type` with divergent type lists
+- model: Paragraph
+  attributes: []
+  text: "`lib/ceradoc/core_model/inline_element.rb:49-61`:"
+  children:
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/inline_element.rb:49-61
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    FORMAT_TYPES = %w[
+      bold italic monospace underline strikethrough
+      subscript superscript highlight
+      link xref stem footnote
+      hard_line_break
+    ].freeze
+
+    attribute :format_type, :string
+- model: Paragraph
+  attributes: []
+  text: 'The Builder''s `Detection#inline_format_types` (`builder/detection.rb:178-183`)
+    defines a DIFFERENT list:'
+  children:
+  - model: Text
+    attributes: []
+    content: 'The Builder''s '
+  - model: Code
+    attributes: []
+    text: Detection#inline_format_types
+  - model: Text
+    attributes: []
+    content: " ("
+  - model: Code
+    attributes: []
+    text: builder/detection.rb:178-183
+  - model: Text
+    attributes: []
+    content: ") defines a DIFFERENT list:"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    %i[bold italic monospace superscript subscript highlight span link
+       cross_reference bold_constrained bold_unconstrained
+       italic_constrained italic_unconstrained monospace_constrained
+       monospace_unconstrained]
+- model: Paragraph
+  attributes: []
+  text: 'Divergence:'
+  children:
+  - model: Text
+    attributes: []
+    content: 'Divergence:'
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: "`FORMAT_TYPES` has: `underline`, `strikethrough`, `xref`, `stem`, `footnote`,
+      `hard_line_break`"
+    children:
+    - model: Code
+      attributes: []
+      text: FORMAT_TYPES
+    - model: Text
+      attributes: []
+      content: " has: "
+    - model: Code
+      attributes: []
+      text: underline
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: strikethrough
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: xref
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: stem
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: footnote
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: hard_line_break
+  - model: ListItem
+    attributes: []
+    text: "`inline_format_types` has: `span`, `cross_reference`, `*_constrained`,
+      `*_unconstrained`"
+    children:
+    - model: Code
+      attributes: []
+      text: inline_format_types
+    - model: Text
+      attributes: []
+      content: " has: "
+    - model: Code
+      attributes: []
+      text: span
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: cross_reference
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: "*_constrained"
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: "*_unconstrained"
+  - model: ListItem
+    attributes: []
+    text: "`xref` vs `cross_reference` — two names for the same concept"
+    children:
+    - model: Code
+      attributes: []
+      text: xref
+    - model: Text
+      attributes: []
+      content: " vs "
+    - model: Code
+      attributes: []
+      text: cross_reference
+    - model: Text
+      attributes: []
+      content: " — two names for the same concept"
+  - model: ListItem
+    attributes: []
+    text: Strings vs symbols inconsistency
+    children:
+    - model: Text
+      attributes: []
+      content: Strings vs symbols inconsistency
+  start_number: 1
+- model: Heading
+  attributes: []
+  level: 3
+  text: 3B. Cascading `case`/`when` chains in every transformer
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: "`ceradoc-html/lib/ceradoc/html/converters/base.rb:109-152` — 20-case chain"
+    children:
+    - model: Code
+      attributes: []
+      text: ceradoc-html/lib/ceradoc/html/converters/base.rb:109-152
+    - model: Text
+      attributes: []
+      content: " — 20-case chain"
+  - model: ListItem
+    attributes: []
+    text: "`ceradoc-adoc/lib/ceradoc/asciidoc/transform/from_core_model.rb:225-260`
+      — 15-case chain"
+    children:
+    - model: Code
+      attributes: []
+      text: ceradoc-adoc/lib/ceradoc/asciidoc/transform/from_core_model.rb:225-260
+    - model: Text
+      attributes: []
+      content: " — 15-case chain"
+  - model: ListItem
+    attributes: []
+    text: "`ceradoc-markdown/lib/ceradoc/markdown/transform/from_core_model.rb:172-206`
+      — 15-case chain"
+    children:
+    - model: Code
+      attributes: []
+      text: ceradoc-markdown/lib/ceradoc/markdown/transform/from_core_model.rb:172-206
+    - model: Text
+      attributes: []
+      content: " — 15-case chain"
+  - model: ListItem
+    attributes: []
+    text: "`ceradoc-docx/lib/ceradoc/docx/transform/from_core_model.rb:43-57` — catches
+      all InlineElement then re-dispatches"
+    children:
+    - model: Code
+      attributes: []
+      text: ceradoc-docx/lib/ceradoc/docx/transform/from_core_model.rb:43-57
+    - model: Text
+      attributes: []
+      content: " — catches all InlineElement then re-dispatches"
+  start_number: 1
+- model: Heading
+  attributes: []
+  level: 3
+  text: 3C. `constrained` attribute — AsciiDoc-only concept
+- model: Paragraph
+  attributes: []
+  text: "`lib/ceradoc/core_model/inline_element.rb:63-66`:"
+  children:
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/inline_element.rb:63-66
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    # whether the formatting uses constrained syntax (true for *text*, false for **text**)
+    attribute :constrained, :boolean, default: -> { true }
+- model: Paragraph
+  attributes: []
+  text: Constrained/unconstrained is uniquely AsciiDoc. Markdown uses `*` vs `**`
+    for italic vs bold — a different semantic. HTML has no such concept.
+  children:
+  - model: Text
+    attributes: []
+    content: 'Constrained/unconstrained is uniquely AsciiDoc. Markdown uses '
+  - model: Code
+    attributes: []
+    text: "*"
+  - model: Text
+    attributes: []
+    content: " vs "
+  - model: Code
+    attributes: []
+    text: "**"
+  - model: Text
+    attributes: []
+    content: " for italic vs bold — a different semantic. HTML has no such concept."
+- model: Heading
+  attributes: []
+  level: 3
+  text: 3D. Builder detection of `_constrained`/`_unconstrained` AST keys
+- model: Paragraph
+  attributes: []
+  text: "`lib/ceradoc/core_model/builder/detection.rb:126-153`:"
+  children:
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/builder/detection.rb:126-153
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    def detect_inline_format(ast)
+      ast.each_key do |key|
+        key_str = key.to_s
+        return key_str if key_str.end_with?('_constrained', '_unconstrained')
+      end
+    end
+
+    def detect_constrained(ast, format_type)
+      if format_type.end_with?('_constrained')
+        return true
+      elsif format_type.end_with?('_unconstrained')
+        return false
+      end
+    end
+- model: Paragraph
+  attributes: []
+  text: These AST key names are artifacts of the AsciiDoc parser's AST structure.
+  children:
+  - model: Text
+    attributes: []
+    content: These AST key names are artifacts of the AsciiDoc parser's AST structure.
+- model: Heading
+  attributes: []
+  level: 2
+  text: Fix
+- model: List
+  attributes: []
+  ordered: true
+  items:
+  - model: ListItem
+    attributes: []
+    text: 'Create typed InlineElement subclasses matching the Block pattern: `BoldElement`,
+      `ItalicElement`, `LinkElement`, etc.'
+    children:
+    - model: Text
+      attributes: []
+      content: 'Create typed InlineElement subclasses matching the Block pattern: '
+    - model: Code
+      attributes: []
+      text: BoldElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: ItalicElement
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: LinkElement
+    - model: Text
+      attributes: []
+      content: ", etc."
+  - model: ListItem
+    attributes: []
+    text: Move `constrained` to the AsciiDoc format gem's own inline model.
+    children:
+    - model: Text
+      attributes: []
+      content: 'Move '
+    - model: Code
+      attributes: []
+      text: constrained
+    - model: Text
+      attributes: []
+      content: " to the AsciiDoc format gem's own inline model."
+  - model: ListItem
+    attributes: []
+    text: Consolidate the two divergent type lists into a single canonical source.
+    children:
+    - model: Text
+      attributes: []
+      content: Consolidate the two divergent type lists into a single canonical source.
+  - model: ListItem
+    attributes: []
+    text: Transformers use class-based dispatch (`when Ceradoc::CoreModel::BoldElement`)
+      instead of string matching.
+    children:
+    - model: Text
+      attributes: []
+      content: Transformers use class-based dispatch (
+    - model: Code
+      attributes: []
+      text: when Ceradoc::CoreModel::BoldElement
+    - model: Text
+      attributes: []
+      content: ") instead of string matching."
+  start_number: 1

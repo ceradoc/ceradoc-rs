@@ -1,0 +1,2002 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Custom Inline Elements",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Guides",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 2",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Custom Inline Elements Guide",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Task",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Create a custom inline element in Ceradoc to handle specialized inline formatting.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Approach",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "To add a custom inline element:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Create an inline class inheriting from "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "Ceradoc::Model::Inline::Base"
+                            }
+                          ]
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Define the element's attributes"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Create a serializer class"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "4.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Register the serializer in the ElementRegistry"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Step-by-Step",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 1: Create the Inline Class",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Define your custom inline element by inheriting from "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Inline::Base"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ":"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        module Inline",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          class Highlight < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            attribute :text, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            attribute :color, :string, default: -> { \"yellow\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Key attributes:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "text"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " or "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "content"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - The text content"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Custom attributes for your element's specific properties"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 2: Create the Serializer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Implement the serializer for your custom inline element:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Output",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      module Serializers",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        module Inline",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          class HighlightSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            def initialize(model)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              @model = model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Generate AsciiDoc representation",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              \"##{@model.text}#\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Key considerations:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Choose AsciiDoc syntax that won't conflict with existing markup"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Return a string from "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "serialize_to_adoc"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Handle all attributes your element defines"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 3: Register the Serializer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Register your serializer in the ElementRegistry:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc::Output::Adoc::ElementRegistry.register(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Inline::Highlight,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Output::Adoc::Serializers::Inline::HighlightSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Complete Example",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Creating a Highlight Inline Element",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Here's a complete example of a custom highlight element:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# 1. Define the inline class",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Inline",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      class Highlight < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :text, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :marker, :string, default: -> { \"#\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# 2. Define the serializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Output",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      module Serializers",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        module Inline",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          class HighlightSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            def initialize(model)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              @model = model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              \"#{@model.marker}#{@model.text}#{@model.marker}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# 3. Register the serializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Output::Adoc::ElementRegistry.register(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Inline::Highlight,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Output::Adoc::Serializers::Inline::HighlightSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# 4. Use the custom inline element",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "highlight = Ceradoc::Model::Inline::Highlight.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "highlight.text = \"important text\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "highlight.marker = \"#\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts highlight.to_adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "#important text#",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Creating Different Inline Types",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Simple Text Wrapper",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "For elements that wrap text with delimiters:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Underline < Ceradoc::Model::Inline::Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :text, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :delimiter, :string, default: -> { \"_\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "class UnderlineSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def initialize(model)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @model = model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"#{@model.delimiter}#{@model.text}#{@model.delimiter}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Attribute-Based Inline",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "For elements with attributes:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class StyledText < Ceradoc::Model::Inline::Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :text, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :style, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "class StyledTextSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def initialize(model)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @model = model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"[#{@model.style}]##{@model.text}#\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Link-like Inline",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "For elements similar to links:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Reference < Ceradoc::Model::Inline::Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :target, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :text, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "class ReferenceSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def initialize(model)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @model = model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    if @model.text",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      \"#{@model.target}[#{@model.text}]\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    else",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      @model.target",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Using Custom Inline Elements\n\n=== In Paragraphs\n\n[source,ruby]\n----\nparagraph = Ceradoc::Model::Paragraph.new\nparagraph.content = [\n  Ceradoc::Model::TextElement.new(\"This has \"),\n  Ceradoc::Model::Inline::Highlight.new(text: \"highlighted\"),\n  Ceradoc::Model::TextElement.new(\" text.\")\n]\n\nputs paragraph.to_adoc\n----\n\n=== Nested Formatting\n\n[source,ruby]\n----\nparagraph = Ceradoc::Model::Paragraph.new\nparagraph.content = [\n  Ceradoc::Model::TextElement.new(\"Text with \"),\n  Ceradoc::Model::Inline::Bold.new(\n    content: [\n      Ceradoc::Model::Inline::Highlight.new(text: \"nested\")\n    ]\n  )\n]\n----\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Common Patterns"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Conditional Delimiters",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Choose delimiters based on attributes:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class FlexibleHighlight < Ceradoc::Model::Inline::Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :text, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :level, :integer, default: -> { 1 }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "class FlexibleHighlightSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def initialize(model)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @model = model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def delimiter",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    case @model.level",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    when 1 then \"#\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    when 2 then \"##\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    else \"###\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"#{delimiter}#{@model.text}#{delimiter}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Escaped Content",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Handle special characters properly:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class CodeInline < Ceradoc::Model::Inline::Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :text, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def escaped_text",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @text.gsub('\\\\', '\\\\\\\\\\\\\\\\')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "class CodeInlineSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def initialize(model)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @model = model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"`#{@model.escaped_text}`\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Caveats\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "# Parser Integration"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Like custom blocks, custom inline elements require parser extensions to be recognized during parsing. The class alone handles serialization.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "#"
+                          },
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Delimiter Conflicts\n\nChoose delimiters that don't conflict with existing AsciiDoc markup:\n\n* Avoid: `*`, `_`, `` ` ``, `^`, `~`\n* Safe: Custom sequences like `"
+                              }
+                            ]
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": ", "
+                              }
+                            ]
+                          },
+                          {
+                            "text": "@@"
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": ", "
+                              }
+                            ]
+                          },
+                          {
+                            "text": "++`"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "#"
+                          },
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Character Encoding\n\nEnsure special characters are properly escaped:\n\n[source,ruby]\n----\ndef escape_text(text)\n  text\n    .gsub('\\\\', '\\\\\\\\\\\\\\\\')\n    .gsub('[', '\\[')\n    .gsub(']', '\\]')\nend\n----\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Complete Paragraph Example"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Define custom inline element",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Inline",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      class Mark < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :text, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :color, :string, default: -> { \"yellow\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Define serializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Output",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      module Serializers",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        module Inline",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          class MarkSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            def initialize(model)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              @model = model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              \"##{@model.text}#\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Register",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Output::Adoc::ElementRegistry.register(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Inline::Mark,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Output::Adoc::Serializers::Inline::MarkSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Use in paragraph",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph = Ceradoc::Model::Paragraph.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph.content = [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::TextElement.new(\"This is \"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Inline::Mark.new(text: \"marked\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::TextElement.new(\" text with \"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Inline::Bold.new(content: \"bold\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::TextElement.new(\" formatting.\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts paragraph.to_adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "This is #marked# text with *bold* formatting.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Troubleshooting\n\n**Problem:** My inline element isn't being serialized.\n\n**Solution:** Verify the serializer is registered correctly and implements `serialize_to_adoc`.\n\n**Problem:** Delimiters conflict with existing markup.\n\n**Solution:** Choose unique delimiter characters or sequences. Consider using double characters like `"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "`."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Problem:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Special characters aren't rendering correctly."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Solution:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Properly escape backslashes and special characters in your serializer."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Summary\n\nIn this guide you learned:\n\n* How to create a custom inline class\n* How to implement an inline serializer\n* How to register the serializer\n* Common inline element patterns\n* Using custom inline in paragraphs\n* Caveats and troubleshooting\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Related Documentation"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "custom-blocks",
+                                  "text": "Custom Blocks Guide"
+                                }
+                              },
+                              {
+                                "text": " - Create block types"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "/ceradoc/pages/model",
+                                  "text": "Document Model"
+                                }
+                              },
+                              {
+                                "text": " - Inline element architecture"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "/ceradoc/references/extension-points",
+                                  "text": "Extension Points"
+                                }
+                              },
+                              {
+                                "text": " - Extension API"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://github.com/ceradoc/ceradoc/tree/main/examples/custom_inline.rb",
+                                  "text": "examples/custom_inline.rb"
+                                }
+                              },
+                              {
+                                "text": " - Example code"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Bibliography",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/#text-formatting",
+                                  "text": "AsciiDoc Text Formatting"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://github.com/lutaml/lutaml-model",
+                                  "text": "lutaml-model documentation"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

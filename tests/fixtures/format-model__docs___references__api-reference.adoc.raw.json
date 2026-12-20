@@ -1,0 +1,3334 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: API Reference",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 1",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "API Reference",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Complete API documentation for Ceradoc's public interface.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Core Module",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The main Ceradoc module provides the primary API for parsing and converting documents.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  VERSION: String",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Parse an AsciiDoc string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def self.parse(input, **options) -> Ceradoc::Model::Document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Parse an AsciiDoc file",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def self.parse_file(filename, **options) -> Ceradoc::Model::Document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Convert a document to a format",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def self.convert(document, to:, **options) -> String",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Core Methods",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc.parse(input, **options)",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Parse an AsciiDoc string into a document model.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "signature: parse(input, **options) -> Ceradoc::Model::Document",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Parameters:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "input"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (String) - AsciiDoc string to parse"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "schema"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Symbol) - Schema to use for parsing ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ":default"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ":iso"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", custom)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "strict"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Boolean) - Whether to raise on parse errors (default: "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "false"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "preserve_whitespace"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Boolean) - Preserve whitespace in text (default: "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "false"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "attributes"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Hash) - Default document attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Returns:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Model::Document"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Raises:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::ParseError"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " if parsing fails and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "strict: true"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Examples:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Basic parsing",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(\"== Title\\n\\nContent\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# With schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, schema: :iso)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# With attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, attributes: { \"author\" => \"John Doe\" })",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Strict mode",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "begin",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  doc = Ceradoc.parse(input, strict: true)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "rescue Ceradoc::ParseError => e",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"Parse error: #{e.message}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc.parse_file(filename, **options)",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Parse an AsciiDoc file into a document model.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "signature: parse_file(filename, **options) -> Ceradoc::Model::Document",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Parameters:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "filename"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (String) - Path to AsciiDoc file"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "schema"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Symbol) - Schema to use for parsing"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "strict"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Boolean) - Whether to raise on parse errors"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "preserve_whitespace"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Boolean) - Preserve whitespace"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "attributes"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Hash) - Default document attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "encoding"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (String) - File encoding (default: "
+                              },
+                              {
+                                "typographic_quote": "`\""
+                              },
+                              {
+                                "text": "UTF-8"
+                              },
+                              {
+                                "typographic_quote": "\"`"
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "base_dir"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (String) - Base directory for include resolution"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Returns:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Model::Document"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Raises:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::ParseError"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Errno::ENOENT"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (file not found)"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Examples:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Basic file parsing",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"document.adoc\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# With encoding",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"document.adoc\", encoding: \"ISO-8859-1\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# With base directory for includes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"main.adoc\", base_dir: \"/path/to/docs\")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc.convert(document, to:, **options)",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Convert a document model to a specified format.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "signature: convert(document, to:, **options) -> String",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Parameters:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "document"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Ceradoc::Model::Base) - Document model to convert"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "to"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Symbol) - Target format ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ":adoc"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ":html"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "indent"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Integer) - Output indentation (default: "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "0"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "line_width"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Integer, nil) - Maximum line width (default: "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "sort_attributes"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (Boolean) - Sort attributes alphabetically"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Returns:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " String output in specified format"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Raises:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::SerializationError"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " if serialization fails"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Examples:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "doc = Ceradoc.parse(\"= Title\\n\\nContent\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Convert to AsciiDoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "asciidoc = Ceradoc.convert(doc, to: :adoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Convert with formatting",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "asciidoc = Ceradoc.convert(doc, to: :adoc, indent: 2, line_width: 80)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Write to file",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "File.write(\"output.adoc\", Ceradoc.convert(doc, to: :adoc))",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Model Classes",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::Base",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Base class for all model elements.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Serialize to AsciiDoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def to_adoc(**options) -> String",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Convert to format",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def convert(to:, **options) -> String",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::Document",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Root document container.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::Document < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :header        # Ceradoc::Model::Header",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :document_attributes  # Ceradoc::Model::DocumentAttributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :sections       # Array<Ceradoc::Model::Section>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::Section",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Document section with title and content.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::Section < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :title          # Ceradoc::Model::Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :sections       # Array<Ceradoc::Model::Section> (nested)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :paragraphs     # Array<Ceradoc::Model::Paragraph>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :blocks         # Array<Ceradoc::Model::Block::Core>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::Paragraph",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Text paragraph with inline elements.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::Paragraph < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :content        # Array<TextElement, Inline>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :attributes     # Ceradoc::Model::AttributeList",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::Header",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Document metadata.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::Header",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :title          # String",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :author         # Array<Ceradoc::Model::Author>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :revision       # Ceradoc::Model::Revision",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::Title",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Section or block title.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :level_int      # Integer (1-6)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :content        # Array<String>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Block Classes",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::Block::Core",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Base class for delimited blocks.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::Block::Core < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :delimiter_char # String",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :delimiter_len  # Integer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :lines          # Array<String>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :attributes     # Ceradoc::Model::AttributeList",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Block Types",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Block::Listing"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Code listing block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Block::Literal"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Literal text block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Block::Example"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Example block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Block::Quote"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Quoted text block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Block::Pass"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Pass-through content"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "List Classes",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::List::Core",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Base list class.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::List::Core < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :items          # Array<Ceradoc::Model::ListItem>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "List Types",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::List::Unordered"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Bulleted list"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::List::Ordered"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Numbered list"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::List::Definition"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Definition list"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::ListItem",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "List item.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::ListItem",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :content        # Array<TextElement, Inline>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :nested_list    # Ceradoc::Model::List::Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Table Classes",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::Table",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Table structure.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::Table < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :rows           # Array<Ceradoc::Model::TableRow>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :attributes     # Ceradoc::Model::AttributeList",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::TableRow",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Table row.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::TableRow",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :columns        # Array<Ceradoc::Model::TableCell>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::TableCell",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Table cell.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::TableCell",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :content        # Array<TextElement, Inline>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :attributes     # Ceradoc::Model::AttributeList",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Inline Classes",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::Inline::Base",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Base class for inline elements.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::Inline::Base < Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :content        # String or Array",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Inline Types",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Inline::Bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Bold text ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "*text*"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Inline::Italic"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Italic text ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "_text_"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Inline::Monospace"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Monospace text (`` "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "text"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " ``)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Inline::Link"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Hyperlink ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "https://example.com[label]"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Inline::Anchor"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Cross-reference target ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "[[id]]"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Ceradoc::Model::Inline::CrossReference"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Cross-reference ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "<<id,text>>"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::TextElement",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Plain text content.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::TextElement",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :text           # String",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Helper Classes",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::AttributeList",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Block or inline attributes.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::AttributeList",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def add_positional(value) -> void",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def add_named(name, value) -> void",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def get(name) -> String, nil",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def to_h -> Hash",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Model::DocumentAttributes",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Document-level metadata.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::Model::DocumentAttributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_accessor :data           # Hash<String, String>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Configuration",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc.configure",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Configure global settings.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc.configure do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.default_schema = :iso",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.strict = false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.parser.warn_on_undefined = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc.debug",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Enable/disable debug mode.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc.debug = true  # Enable debug output",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc.debug = false # Disable debug output",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Input Conversion",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Input::HTML.convert",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Convert HTML to Document Model.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "signature: Ceradoc::Input::HTML.convert(html) -> Ceradoc::Model::Document",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Parameters:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "html"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (String) - HTML string to convert"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Returns:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Model::Document"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Examples:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "html = \"<h1>Title</h1><p>Content</p>\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc::Input::HTML.convert(html)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "asciidoc = doc.to_adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Error Classes",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::ParseError",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Raised when parsing fails.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::ParseError < StandardError",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_reader :line           # Integer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_reader :column         # Integer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::SerializationError",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Raised when serialization fails.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::SerializationError < StandardError",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attr_reader :model          # Ceradoc::Model::Base",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::SchemaError",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Raised for schema-related errors.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class Ceradoc::SchemaError < StandardError",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Version Information",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc::VERSION  # => \"0.x.x\"",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Related Documentation\n\n* link:model-classes[Model Classes] - Complete model class catalog\n* link:/ceradoc/guides/configuration[Configuration Guide] - Configuration options\n* link:/ceradoc/pages/architecture[Architecture] - System architecture\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Bibliography"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://rubydoc.info/gems/ceradoc",
+                                  "text": "YARD Documentation"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://github.com/ceradoc/ceradoc",
+                                  "text": "Source Code"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

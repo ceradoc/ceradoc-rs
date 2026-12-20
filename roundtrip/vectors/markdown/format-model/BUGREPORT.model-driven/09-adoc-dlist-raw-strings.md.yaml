@@ -1,0 +1,556 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Heading
+  attributes: []
+  level: 1
+  text: '09: AsciiDoc parser stores definition list terms and definitions as raw strings'
+- model: Heading
+  attributes: []
+  level: 2
+  text: 'Status: FIXED'
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: "`dlist_term` parser updated to parse `[[anchor]]` syntax and extract IDs"
+    children:
+    - model: Code
+      attributes: []
+      text: dlist_term
+    - model: Text
+      attributes: []
+      content: " parser updated to parse "
+    - model: Code
+      attributes: []
+      text: "[[anchor]]"
+    - model: Text
+      attributes: []
+      content: " syntax and extract IDs"
+  - model: ListItem
+    attributes: []
+    text: Transformer handles `TextElement` case for ID extraction from terms
+    children:
+    - model: Text
+      attributes: []
+      content: 'Transformer handles '
+    - model: Code
+      attributes: []
+      text: TextElement
+    - model: Text
+      attributes: []
+      content: " case for ID extraction from terms"
+  - model: ListItem
+    attributes: []
+    text: ToCoreModel transformer re-parses definition content via `parse_inline_text`
+      and `transform_inline_content`
+    children:
+    - model: Text
+      attributes: []
+      content: 'ToCoreModel transformer re-parses definition content via '
+    - model: Code
+      attributes: []
+      text: parse_inline_text
+    - model: Text
+      attributes: []
+      content: " and "
+    - model: Code
+      attributes: []
+      text: transform_inline_content
+  - model: ListItem
+    attributes: []
+    text: Duplicate rule in `list_rules.rb` removed
+    children:
+    - model: Text
+      attributes: []
+      content: 'Duplicate rule in '
+    - model: Code
+      attributes: []
+      text: list_rules.rb
+    - model: Text
+      attributes: []
+      content: " removed"
+  - model: ListItem
+    attributes: []
+    text: "`dlist_definition` parser still uses raw text capture but inline structure
+      is recovered in the ToCoreModel transformer"
+    children:
+    - model: Code
+      attributes: []
+      text: dlist_definition
+    - model: Text
+      attributes: []
+      content: " parser still uses raw text capture but inline structure is recovered
+        in the ToCoreModel transformer"
+  start_number: 1
+- model: Paragraph
+  attributes: []
+  text: |-
+    **Severity:** HIGH
+    **Location:** `ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb`, `ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb`
+  children:
+  - model: Strong
+    attributes: []
+    text: 'Severity:'
+  - model: Text
+    attributes: []
+    content: " HIGH"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Strong
+    attributes: []
+    text: 'Location:'
+  - model: Text
+    attributes: []
+    content: " "
+  - model: Code
+    attributes: []
+    text: ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb
+- model: Heading
+  attributes: []
+  level: 2
+  text: Test file
+- model: Paragraph
+  attributes: []
+  text: "`/Users/mulgogi/src/chinese/cham-format/sections/03-terms.adoc` — contains
+    a definition list with `[[term-cham-file]]CHAM file:: ...See <<file-format>>.`
+    entries, and backtick monospace in descriptions."
+  children:
+  - model: Code
+    attributes: []
+    text: "/Users/mulgogi/src/chinese/cham-format/sections/03-terms.adoc"
+  - model: Text
+    attributes: []
+    content: " — contains a definition list with "
+  - model: Code
+    attributes: []
+    text: "[[term-cham-file]]CHAM file:: ...See <<file-format>>."
+  - model: Text
+    attributes: []
+    content: " entries, and backtick monospace in descriptions."
+- model: Heading
+  attributes: []
+  level: 2
+  text: Problem
+- model: Paragraph
+  attributes: []
+  text: The AsciiDoc parser captures definition list terms and definitions as raw
+    strings without processing inline markup. The `[[anchor]]` syntax, `<<cross-reference>>`
+    syntax, and backtick monospace inside definition list items are never parsed into
+    inline model objects. They pass through as literal text.
+  children:
+  - model: Text
+    attributes: []
+    content: 'The AsciiDoc parser captures definition list terms and definitions as
+      raw strings without processing inline markup. The '
+  - model: Code
+    attributes: []
+    text: "[[anchor]]"
+  - model: Text
+    attributes: []
+    content: " syntax, "
+  - model: Code
+    attributes: []
+    text: "<<cross-reference>>"
+  - model: Text
+    attributes: []
+    content: " syntax, and backtick monospace inside definition list items are never
+      parsed into inline model objects. They pass through as literal text."
+- model: Heading
+  attributes: []
+  level: 2
+  text: Evidence
+- model: Heading
+  attributes: []
+  level: 3
+  text: 9A. Parser captures term as raw characters
+- model: Paragraph
+  attributes: []
+  text: "`ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb:109-111`:"
+  children:
+  - model: Code
+    attributes: []
+    text: ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb:109-111
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    def dlist_term(_delimiter)
+      match("[^\n:]").repeat(1)
+                     .as(:dlist_term) >> dlist_delimiter
+    end
+- model: Paragraph
+  attributes: []
+  text: This captures everything before `::` as an opaque string. The `[[term-cham-file]]`
+    anchor prefix and any inline formatting in the term text are captured as raw characters.
+  children:
+  - model: Text
+    attributes: []
+    content: 'This captures everything before '
+  - model: Code
+    attributes: []
+    text: "::"
+  - model: Text
+    attributes: []
+    content: " as an opaque string. The "
+  - model: Code
+    attributes: []
+    text: "[[term-cham-file]]"
+  - model: Text
+    attributes: []
+    content: " anchor prefix and any inline formatting in the term text are captured
+      as raw characters."
+- model: Heading
+  attributes: []
+  level: 3
+  text: 9B. Parser captures definition as raw text
+- model: Paragraph
+  attributes: []
+  text: "`ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb:114-117`:"
+  children:
+  - model: Code
+    attributes: []
+    text: ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb:114-117
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    def dlist_definition
+      text # >> empty_line.repeat(0)
+        .as(:definition) >> line_ending >> empty_line.repeat(0)
+    end
+- model: Paragraph
+  attributes: []
+  text: The `text` parser atom does not invoke the `inline` sub-parser, so backticks,
+    `<<xref>>`, and other inline markup in the definition are never recognized.
+  children:
+  - model: Text
+    attributes: []
+    content: 'The '
+  - model: Code
+    attributes: []
+    text: text
+  - model: Text
+    attributes: []
+    content: " parser atom does not invoke the "
+  - model: Code
+    attributes: []
+    text: inline
+  - model: Text
+    attributes: []
+    content: " sub-parser, so backticks, "
+  - model: Code
+    attributes: []
+    text: "<<xref>>"
+  - model: Text
+    attributes: []
+    content: ", and other inline markup in the definition are never recognized."
+- model: Heading
+  attributes: []
+  level: 3
+  text: 9C. Transformer converts to raw string
+- model: Paragraph
+  attributes: []
+  text: "`ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb:65-67`:"
+  children:
+  - model: Code
+    attributes: []
+    text: ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb:65-67
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    rule(dlist_term: simple(:term), delimiter: simple(:_delim)) do
+      term.to_s
+    end
+- model: Paragraph
+  attributes: []
+  text: The transformer rule calls `.to_s` on the term, producing a plain string.
+    No `Model::Term` object is created with structured content.
+  children:
+  - model: Text
+    attributes: []
+    content: 'The transformer rule calls '
+  - model: Code
+    attributes: []
+    text: ".to_s"
+  - model: Text
+    attributes: []
+    content: " on the term, producing a plain string. No "
+  - model: Code
+    attributes: []
+    text: Model::Term
+  - model: Text
+    attributes: []
+    content: " object is created with structured content."
+- model: Heading
+  attributes: []
+  level: 3
+  text: 9D. Transformer stores definition as string
+- model: Paragraph
+  attributes: []
+  text: "`ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb:100-104`:"
+  children:
+  - model: Code
+    attributes: []
+    text: ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb:100-104
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    contents = definition.to_s
+    Model::List::DefinitionItem.new(terms: terms, contents: contents)
+- model: Paragraph
+  attributes: []
+  text: "`definition.to_s` collapses everything to a flat string."
+  children:
+  - model: Code
+    attributes: []
+    text: definition.to_s
+  - model: Text
+    attributes: []
+    content: " collapses everything to a flat string."
+- model: Heading
+  attributes: []
+  level: 3
+  text: 9E. Confirmed parser output
+- model: Paragraph
+  attributes: []
+  text: 'Running the parser on `[[term-cham-file]]CHAM file:: A thing. See <<file-format>>.`
+    produces:'
+  children:
+  - model: Text
+    attributes: []
+    content: 'Running the parser on '
+  - model: Code
+    attributes: []
+    text: "[[term-cham-file]]CHAM file:: A thing. See <<file-format>>."
+  - model: Text
+    attributes: []
+    content: " produces:"
+- model: CodeBlock
+  attributes: []
+  code: |-
+    Item 0: DefinitionItem
+      id: nil
+      terms: ["[[term-cham-file]]CHAM file"]
+      contents: "A thing. See <<file-format>>."
+- model: Paragraph
+  attributes: []
+  text: Both the `[[anchor]]` prefix and `<<xref>>` are raw strings. No `Model::Inline::CrossReference`
+    or anchor model exists.
+  children:
+  - model: Text
+    attributes: []
+    content: 'Both the '
+  - model: Code
+    attributes: []
+    text: "[[anchor]]"
+  - model: Text
+    attributes: []
+    content: " prefix and "
+  - model: Code
+    attributes: []
+    text: "<<xref>>"
+  - model: Text
+    attributes: []
+    content: " are raw strings. No "
+  - model: Code
+    attributes: []
+    text: Model::Inline::CrossReference
+  - model: Text
+    attributes: []
+    content: " or anchor model exists."
+- model: Heading
+  attributes: []
+  level: 3
+  text: 9F. Same issue in Admonition model
+- model: Paragraph
+  attributes: []
+  text: "`ceradoc-adoc/lib/ceradoc/asciidoc/model/admonition.rb:31`:"
+  children:
+  - model: Code
+    attributes: []
+    text: ceradoc-adoc/lib/ceradoc/asciidoc/model/admonition.rb:31
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: attribute :content, :string
+- model: Paragraph
+  attributes: []
+  text: Admonition content is stored as `:string`, so even if the parser recognized
+    inline markup in NOTE content, the model can't hold it.
+  children:
+  - model: Text
+    attributes: []
+    content: 'Admonition content is stored as '
+  - model: Code
+    attributes: []
+    text: ":string"
+  - model: Text
+    attributes: []
+    content: ", so even if the parser recognized inline markup in NOTE content, the
+      model can't hold it."
+- model: Heading
+  attributes: []
+  level: 2
+  text: Impact
+- model: Paragraph
+  attributes: []
+  text: Any consumer that needs to render cross-references as links, anchors as `id`
+    attributes, or backtick text as monospace gets literal strings instead of structured
+    inline elements. The HTML gem currently works around this by pattern-matching
+    on the rendered HTML text (see Bug 07 for the broader architectural issue).
+  children:
+  - model: Text
+    attributes: []
+    content: 'Any consumer that needs to render cross-references as links, anchors
+      as '
+  - model: Code
+    attributes: []
+    text: id
+  - model: Text
+    attributes: []
+    content: " attributes, or backtick text as monospace gets literal strings instead
+      of structured inline elements. The HTML gem currently works around this by pattern-matching
+      on the rendered HTML text (see Bug 07 for the broader architectural issue)."
+- model: Heading
+  attributes: []
+  level: 2
+  text: Fix
+- model: List
+  attributes: []
+  ordered: true
+  items:
+  - model: ListItem
+    attributes: []
+    text: "**Parser**: In `dlist_term`, invoke `element_id_inline` before the term
+      text to capture `[[anchor]]` syntax. In `dlist_definition`, invoke the `inline`
+      sub-parser to recognize backticks, cross-references, and other inline markup."
+    children:
+    - model: Strong
+      attributes: []
+      text: Parser
+    - model: Text
+      attributes: []
+      content: ": In "
+    - model: Code
+      attributes: []
+      text: dlist_term
+    - model: Text
+      attributes: []
+      content: ", invoke "
+    - model: Code
+      attributes: []
+      text: element_id_inline
+    - model: Text
+      attributes: []
+      content: " before the term text to capture "
+    - model: Code
+      attributes: []
+      text: "[[anchor]]"
+    - model: Text
+      attributes: []
+      content: " syntax. In "
+    - model: Code
+      attributes: []
+      text: dlist_definition
+    - model: Text
+      attributes: []
+      content: ", invoke the "
+    - model: Code
+      attributes: []
+      text: inline
+    - model: Text
+      attributes: []
+      content: " sub-parser to recognize backticks, cross-references, and other inline
+        markup."
+  - model: ListItem
+    attributes: []
+    text: "**Transformer**: Convert the parsed AST into structured model objects.
+      Terms should produce `Model::Term` instances with structured content (not plain
+      strings). Definitions should produce `Model::TextElement` instances with inline
+      content arrays."
+    children:
+    - model: Strong
+      attributes: []
+      text: Transformer
+    - model: Text
+      attributes: []
+      content: ": Convert the parsed AST into structured model objects. Terms should
+        produce "
+    - model: Code
+      attributes: []
+      text: Model::Term
+    - model: Text
+      attributes: []
+      content: " instances with structured content (not plain strings). Definitions
+        should produce "
+    - model: Code
+      attributes: []
+      text: Model::TextElement
+    - model: Text
+      attributes: []
+      content: " instances with inline content arrays."
+  - model: ListItem
+    attributes: []
+    text: "**Admonition model**: Change `attribute :content, :string` to support structured
+      content with inline elements, matching the pattern used by `Model::TextElement`."
+    children:
+    - model: Strong
+      attributes: []
+      text: Admonition model
+    - model: Text
+      attributes: []
+      content: ": Change "
+    - model: Code
+      attributes: []
+      text: attribute :content, :string
+    - model: Text
+      attributes: []
+      content: " to support structured content with inline elements, matching the
+        pattern used by "
+    - model: Code
+      attributes: []
+      text: Model::TextElement
+    - model: Text
+      attributes: []
+      content: "."
+  - model: ListItem
+    attributes: []
+    text: "**CoreModel**: See report 10 for DefinitionItem model changes needed to
+      receive this structured content."
+    children:
+    - model: Strong
+      attributes: []
+      text: CoreModel
+    - model: Text
+      attributes: []
+      content: ": See report 10 for DefinitionItem model changes needed to receive
+        this structured content."
+  start_number: 1

@@ -1,0 +1,1187 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Architecture",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Core Pages",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 2",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Ceradoc Architecture",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "This page explains Ceradoc's architecture, including the data flow pipeline and layer structure. Understanding the architecture helps you use Ceradoc effectively and extend it when needed.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Data Flow Pipeline",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Ceradoc processes documents through a hub-and-spoke pipeline:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ascii"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "                 ┌─────────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │   Input     │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │ (adoc/md/   │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │  html/docx) │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 └─────┬───────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                       │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                       ▼",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 ┌─────────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │    Parser   │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │  (format-   │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │  specific)  │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 └─────┬───────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                       │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                       ▼",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 ┌─────────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │ ToCoreModel │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │ Transformer │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 └─────┬───────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                       │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                       ▼",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 ┌─────────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │  CoreModel  │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 │    Hub      │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                 └─────┬───────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                       │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "           ┌───────────┴───────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "           ▼                       ▼",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    ┌──────────┐            ┌──────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │FromCore  │            │ Query /  │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │ Model    │            │ Validate │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │Transform │            │ / Edit   │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    └────┬─────┘            └──────────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "         │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "         ▼",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    ┌──────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │Serialize │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │  Output  │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │(adoc/md/ │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │  html)   │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    └──────────┘",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Pipeline Stages",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "bold_unconstrained": [
+                                  {
+                                    "text": "Input"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Text or file is received (AsciiDoc, Markdown, HTML, or DOCX)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "bold_unconstrained": [
+                                  {
+                                    "text": "Parser"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Format-specific parser produces a format model tree"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "bold_unconstrained": [
+                                  {
+                                    "text": "ToCoreModel"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Transforms format model into canonical CoreModel"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "bold_unconstrained": [
+                                  {
+                                    "text": "CoreModel"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Hub representation; can be queried, validated, or edited"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "5.",
+                          "lines": {
+                            "text": [
+                              {
+                                "bold_unconstrained": [
+                                  {
+                                    "text": "FromCoreModel"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Transforms CoreModel to a target format model"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "6.",
+                          "lines": {
+                            "text": [
+                              {
+                                "bold_unconstrained": [
+                                  {
+                                    "text": "Serialize"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Produces output text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "DOCX Pipeline",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "DOCX files follow a specialized path through Uniword:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "delimiter": "....",
+                    "lines": [
+                      {
+                        "text": "DOCX file",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  → Uniword::DocumentFactory.from_file",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  → OOXML model tree (Uniword::Wordprocessingml::*)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  → Ceradoc::Docx::Transform::ToCoreModel (rule-based dispatch)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  → CoreModel tree (canonical hub)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  → FromCoreModel (AsciiDoc or Markdown)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  → Format model tree → Serializer → .adoc or .md file",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The DOCX transform uses a "
+                          },
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "rule registry"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " with priority-based dispatch."
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Each OOXML element type has a dedicated rule class that produces a typed",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "CoreModel node. Style-based semantic detection (headings, lists, quotes)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "is handled by "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "StyleResolver"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "NumberingResolver"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Layer Structure",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Ceradoc is organized into logical layers:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Parser Layer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Location:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lib/ceradoc/parser/"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Parses AsciiDoc text using Parslet parsing expressions. This layer produces an AST that represents the syntactic structure of the input.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Transformer Layer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Location:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lib/ceradoc/transformer.rb"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Converts the AST into Model objects. This is where syntactic structures become semantic document elements.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Model Layer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Location:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lib/ceradoc/model/"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Defines the document structure as Ruby objects. All model elements inherit from "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Model::Base"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Serialization Layer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Location:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lib/ceradoc/output/"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Converts Model objects back to AsciiDoc text. Each model class has a corresponding serializer.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Schema Layer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Location:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lib/ceradoc/schema/"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Provides customizable schemas for different document types (e.g., ISO documents, standards).",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Model Class Hierarchy",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "                    ┌─────────────────────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                    │     Ceradoc::Model::Base    │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                    │     (All Model classes     │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                    │      inherit from Base)      │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                    └───────────────┬─────────────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                                    │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                ┌───────────────────┴───────────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                │                                       │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      ┌─────────┴────────┐      ┌──────────────┴─────────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      │                  │      │                            │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  ┌───┴──┐          ┌───┴──┐  │   ┌──────┴──────┐    ┌──────┴──────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  │Block│          │List  │  │   │   Section  │    │    Inline    │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  │     │          │      │  │   │           │    │             │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  └───┬──┘          └───┬──┘  │   └──────┬──────┘    └──────────────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      │                │     │          │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      │      ┌─────────┴─────│──────────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      │      │                   │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      │   ┌───┴────────┐   ┌──┴──────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      │   │            │   │             │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      └───┴──Paragraph│   │Ordered      │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "         │Unordered   │   │Definition  │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "         │            │   │             │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "         └────────────┘   └─────────────┘",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Key Design Principles",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Object-Oriented Model",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Every document element is a Ruby object with methods for manipulation and serialization.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Semantic Preservation",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The model preserves semantic meaning, not just formatting. This enables round-tripping.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Extensibility",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "New block types, inline elements, and serializers can be added through inheritance and registration.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Related Documentation",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "parsing",
+                            "text": "Parsing Layer"
+                          }
+                        },
+                        {
+                          "text": " - Detailed parser documentation"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "transformation",
+                            "text": "Transformation Layer"
+                          }
+                        },
+                        {
+                          "text": " - Transformer explanation"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "model",
+                            "text": "Document Model"
+                          }
+                        },
+                        {
+                          "text": " - Model class details"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "serialization",
+                            "text": "Serialization"
+                          }
+                        },
+                        {
+                          "text": " - Serializer architecture"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Bibliography",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://github.com/kschiess/parslet",
+                            "text": "Parslet"
+                          }
+                        },
+                        {
+                          "text": " - Parsing expression grammar library"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://github.com/lutaml/lutaml-model",
+                            "text": "lutaml-model"
+                          }
+                        },
+                        {
+                          "text": " - Model definition library"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

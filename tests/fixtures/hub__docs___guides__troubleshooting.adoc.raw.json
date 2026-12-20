@@ -1,0 +1,3350 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Troubleshooting",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Guides",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 5",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Troubleshooting Guide",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "This guide helps you diagnose and resolve common issues when working with Ceradoc.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Quick Diagnosis",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Use this checklist to quickly identify issues:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "[ ] Can you parse a simple document?"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "[ ] Do you get error messages? What do they say?"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "[ ] Does the issue occur with parsing or serialization?"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "[ ] Is the issue reproducible with minimal input?"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "[ ] Are you using a custom schema or extensions?"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Common Issues",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Issue: \"Cannot parse document\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Symptoms:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Parsing fails with an error or returns "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "nil"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Diagnosis:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "begin",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  doc = Ceradoc.parse(input)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "rescue Ceradoc::ParseError => e",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  puts \"Parse error: #{e.message}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  puts \"Line: #{e.line}, Column: #{e.column}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Possible Causes:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Invalid AsciiDoc syntax"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Check for syntax errors"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Unsupported features"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Some AsciiDoc features may not be supported"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Encoding issues"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Ensure input is UTF-8 encoded"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solutions:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# 1. Validate syntax",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Use a simple document first",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(\"= Test\\n\\nContent\")",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 2. Check encoding",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "input = File.read(\"file.adoc\", encoding: \"UTF-8\")",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(input)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 3. Use non-strict mode",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(input, strict: false)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Issue: \"Serialization output is empty\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Symptoms:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "to_adoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " returns empty string or incomplete output."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Diagnosis:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "doc = Ceradoc.parse(input)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "output = doc.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Document: #{doc.inspect}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Output length: #{output.length}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Output: #{output}\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Possible Causes:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Missing serializer"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Custom element without registered serializer"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Empty document"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Document has no content"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Serializer error"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Silent failure in serializer"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solutions:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# 1. Check document structure",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Sections: #{doc.sections.size}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Header: #{doc.header.title}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 2. Verify serializers are registered",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Ceradoc::Output::Adoc::ElementRegistry.each do |klass, serializer|",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  puts \"#{klass} => #{serializer}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 3. Test individual elements",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc.sections.each do |section|",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  puts \"Section serializes: #{section.to_adoc.length > 0}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Issue: \"Round-trip changes the document\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Symptoms:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Parse/serialize cycle produces different output."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Diagnosis:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "original = \"= Title\\n\\nContent\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(original)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "roundtrip = doc.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc2 = Ceradoc.parse(roundtrip)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Original: #{original}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Round-trip: #{roundtrip}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Structurally equivalent: #{equivalent?(doc, doc2)}\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Possible Causes:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Whitespace normalization"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Extra spaces are removed"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Attribute ordering"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Attributes may be reordered"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Syntactic variations"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Equivalent syntax may differ"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solutions:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# 1. Compare semantic structure, not exact text",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "def equivalent?(doc1, doc2)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  doc1.header.title == doc2.header.title &&",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    doc1.sections.size == doc2.sections.size",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 2. Use preserve option",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(input, preserve_whitespace: true)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Issue: \"Custom elements aren't recognized\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Symptoms:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Custom blocks or inline elements aren't parsed."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Diagnosis:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Check if custom class is defined",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "p Ceradoc::Model::Block::MyCustomBlock",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Check if serializer is registered",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "registry = Ceradoc::Output::Adoc::ElementRegistry",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "p registry[Ceradoc::Model::Block::MyCustomBlock]",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Possible Causes:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Class not loaded"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Custom class not required"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Serializer not registered"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Registration missing"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Parser doesn't recognize"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Parser needs extension"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solutions:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# 1. Require custom classes",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "require 'my_custom_blocks'",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 2. Register serializers",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Ceradoc::Output::Adoc::ElementRegistry.register(",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Model::Block::MyCustomBlock,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  MyCustomBlockSerializer",
+                  "line_break": "\n"
+                },
+                {
+                  "text": ")",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 3. Extend parser (for parsing support)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# See Schema System guide",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Issue: \"Schema not found\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Symptoms:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Error \"Unknown schema: :name\""
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Diagnosis:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Check registered schemas",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts Ceradoc::Schema.registry.keys",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Possible Causes:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Schema not registered"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Schema class not registered"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Name mismatch"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Using wrong schema name"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Schema not loaded"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Schema file not required"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solutions:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# 1. Register schema",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Ceradoc::Schema.register(:my_schema, MySchemaClass)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 2. Use correct name",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(input, schema: :my_schema)  # not \"my_schema\"",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 3. Require schema file",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "require 'ceradoc/schema/my_schema'",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Issue: \"Memory usage is high\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Symptoms:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Processing large documents consumes excessive memory."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Diagnosis:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "require 'memory_profiler'",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report = MemoryProfiler.report do",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  doc = Ceradoc.parse_file(\"large.adoc\")",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report.pretty_print",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Possible Causes:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Large documents"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Document is genuinely large"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Memory leak"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Unreleased references"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Inefficient parsing"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Parser creating unnecessary objects"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solutions:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# 1. Process in chunks",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Split large documents and process separately",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 2. Enable caching",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Ceradoc::Cache.configure do |config|",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  config.enabled = true",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 3. Stream processing (if available)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse_file(file, stream: true)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Issue: \"DOCX conversion fails\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Symptoms:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Error when converting DOCX files."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Diagnosis:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "begin",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  core = Ceradoc.parse(\"document.docx\", format: :docx)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "rescue => e",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  puts \"Error: #{e.class}: #{e.message}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Possible Causes:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Missing gem"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "ceradoc-docx"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " or "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "uniword"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " gem not installed"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Invalid file"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - File is not a valid DOCX (ZIP archive)"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Unsupported format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - File uses complex OOXML features not yet supported"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solutions:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# 1. Install required gems",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# gem install ceradoc-docx uniword",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 2. Verify file is valid DOCX",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "require 'zip'",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "File.open(\"document.docx\") do |f|",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  puts \"Valid ZIP: #{Zip::File.valid_io?(f)}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 3. Parse with error handling",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "begin",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  require 'ceradoc/docx'",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  adoc = Ceradoc.convert(\"document.docx\", from: :docx, to: :asciidoc)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "rescue LoadError",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  warn \"Install ceradoc-docx: gem install ceradoc-docx\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "rescue => e",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  warn \"Conversion failed: #{e.message}\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Issue: \"Performance is slow\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Symptoms:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Parsing or serialization takes too long."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Diagnosis:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "require 'benchmark'",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "time = Benchmark.realtime do",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  doc = Ceradoc.parse(input)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Parsing took: #{time.round(2)}s\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Possible Causes:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Complex documents"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Many nested elements"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Inefficient extensions"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Custom extensions slowing processing"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "No caching"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Re-parsing same content"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solutions:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# 1. Enable caching",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(input, cache: true)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 2. Optimize custom serializers",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Avoid unnecessary string operations",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# 3. Use parallel processing for multiple files",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "files.map { |f| Thread.new { Ceradoc.parse_file(f) } }.map(&:value)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Error Messages Reference\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# Parse Errors"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "text"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "Ceradoc::ParseError: Unexpected character at line 10, column 5",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Cause:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Invalid AsciiDoc syntax at the specified location."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solution:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Check AsciiDoc syntax around the specified line/column."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "text"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "Ceradoc::ParseError: Unclosed delimiter starting at line 5",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Cause:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " A delimited block (quotes, code) is not properly closed."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solution:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Ensure all delimited blocks have closing delimiters."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Serialization Errors\n\n[source,text]\n----\nCeradoc::SerializationError: No serializer found for MyClass\n----\n\n**Cause:** Custom model class without registered serializer.\n\n**Solution:** Register a serializer for the class.\n\n[source,text]\n----\nCeradoc::SerializationError: Circular reference detected\n----\n\n**Cause:** Document model contains circular references.\n\n**Solution:** Remove circular references in the model.\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# Schema Errors"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "text"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "Ceradoc::SchemaError: Unknown schema: :custom",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Cause:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Schema not registered."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solution:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Register the schema before use."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "text"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "Ceradoc::SchemaError: Validation failed: missing required section",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Cause:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Document doesn't meet schema requirements."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "Solution:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Add missing required sections."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "## Debug Mode",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Enable debug output for troubleshooting:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Enable debug mode",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Ceradoc.debug = true",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(input)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Or with environment variable",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# CERADOC_DEBUG=1 ruby script.rb",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Getting Help\n\nIf you can't resolve the issue:\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# 1. Check Documentation"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/pages/",
+                            "text": "Core Pages"
+                          }
+                        },
+                        {
+                          "text": " - Conceptual documentation"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/guides/",
+                            "text": "Guides"
+                          }
+                        },
+                        {
+                          "text": " - Task-oriented help"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/references/api-reference",
+                            "text": "API Reference"
+                          }
+                        },
+                        {
+                          "text": " - Complete API"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " 2. Search Issues\n\nhttps://github.com/ceradoc/ceradoc/issues[GitHub Issues]\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# 3. Ask for Help"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Create a minimal reproducible example"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Include Ceradoc version ("
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "Ceradoc::VERSION"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ")"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Include error messages and stack traces"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Describe what you expected vs. what happened"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " 4. Report a Bug\n\nIf you've found a bug:\n\n1. Search existing issues first\n2. Create a minimal example that reproduces the issue\n3. Include the example in the bug report\n4. Tag with `bug` label\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Preventive Measures"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Testing Your Setup",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# test_ceradoc.rb",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "require 'ceradoc'",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Test basic parsing",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(\"= Test\\n\\nContent\")",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "raise \"Parsing failed\" unless doc.header.title == \"Test\"",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Test serialization",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "output = doc.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "raise \"Serialization failed\" unless output.include?(\"Test\")",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"All tests passed!\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Validating Input",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Validate before parsing",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "def validate_asciidoc(input)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  # Check for common issues",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  if input.include?(\"\\r\")",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    warn \"Input contains Windows line endings\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  end",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  # Check for balanced delimiters",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  delimiter_count = input.scan(/^----$/).count",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  if delimiter_count.odd?",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    warn \"Unbalanced delimiters detected\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  end",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "validate_asciidoc(input)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(input)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Monitoring Resources",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Monitor memory during processing",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "require 'objspace'",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "GC.start",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "before = ObjectSpace.memsize_of_all",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse_file(\"large.adoc\")",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "GC.start",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "after = ObjectSpace.memsize_of_all",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Memory used: #{(after - before) / 1024.0 / 1024.0} MB\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Summary\n\nIn this guide you learned:\n\n* How to diagnose common issues\n* Solutions for frequent problems\n* How to use debug mode\n* Where to get help\n* Preventive measures\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Related Documentation"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/guides/configuration",
+                            "text": "Configuration Guide"
+                          }
+                        },
+                        {
+                          "text": " - Configuration options"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/guides/schema-system",
+                            "text": "Schema System Guide"
+                          }
+                        },
+                        {
+                          "text": " - Schema issues"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/references/api-reference",
+                            "text": "API Reference"
+                          }
+                        },
+                        {
+                          "text": " - API details"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://github.com/ceradoc/ceradoc/issues",
+                            "text": "GitHub Issues"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "## Bibliography",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://www.thegeekstuff.com/2016/01/ruby-debug/",
+                            "text": "Ruby Debugging Guide"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://guides.github.com/features/master-markdown/",
+                            "text": "GitHub Markdown Guide"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

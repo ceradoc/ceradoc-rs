@@ -1,0 +1,927 @@
+---
+type: DocumentElement
+title: Parsing Layer
+children:
+- type: FrontmatterBlock
+  children: []
+  callouts: []
+  entries:
+  - type: FrontmatterEntry
+    key: title
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Parsing
+  - type: FrontmatterEntry
+    key: parent
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Core Pages
+  - type: FrontmatterEntry
+    key: nav_order
+    value:
+      type: FrontmatterValue
+      value_type: integer
+      integer_value: 3
+- type: HeaderElement
+  id: _parsing_layer
+  title: Parsing Layer
+  level: 0
+  content: Parsing Layer
+- type: SectionElement
+  id: _purpose
+  title: Purpose
+  source_line: 3
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 5
+    children:
+    - type: TextContent
+      text: This page explains how Ceradoc parses AsciiDoc documents into a structured
+        document model. You'll learn about the parser layer, what it produces, and
+        how to work with parsed documents.
+    content: This page explains how Ceradoc parses AsciiDoc documents into a structured
+      document model. You'll learn about the parser layer, what it produces, and how
+      to work with parsed documents.
+    lines:
+    - This page explains how Ceradoc parses AsciiDoc documents into a structured document
+      model. You'll learn about the parser layer, what it produces, and how to work
+      with parsed documents.
+    callouts: []
+- type: SectionElement
+  id: _overview
+  title: Overview
+  source_line: 7
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 9
+    children:
+    - type: TextContent
+      text: 'Ceradoc parses AsciiDoc documents into a rich object model using the '
+    - type: LinkElement
+      source_line: 9
+      children: []
+      content: Parslet
+      target: https://github.com/kschiess/parslet
+      edges:
+      - kind: link
+        address:
+          scheme: url
+          target: https://github.com/kschiess/parslet
+        label: Parslet
+        options:
+          type: LinkOptions
+    - type: TextContent
+      text: " parsing expression grammar library. The parser converts text into an
+        Abstract Syntax Tree (AST), which is then transformed into Model objects."
+    content: Ceradoc parses AsciiDoc documents into a rich object model using the
+      Parslet parsing expression grammar library. The parser converts text into an
+      Abstract Syntax Tree (AST), which is then transformed into Model objects.
+    lines:
+    - Ceradoc parses AsciiDoc documents into a rich object model using the Parslet
+      parsing expression grammar library. The parser converts text into an Abstract
+      Syntax Tree (AST), which is then transformed into Model objects.
+    callouts: []
+- type: SectionElement
+  id: _parsing_methods
+  title: Parsing Methods
+  source_line: 11
+  level: 1
+  children:
+  - type: SectionElement
+    id: _parsing_methods_ceradocparseinput_options
+    title: Ceradoc.parse(input, **options)
+    source_line: 13
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 15
+      children:
+      - type: TextContent
+        text: Parse an AsciiDoc string into a document model.
+      content: Parse an AsciiDoc string into a document model.
+      lines:
+      - Parse an AsciiDoc string into a document model.
+      callouts: []
+    - type: SourceBlock
+      source_line: 17
+      children: []
+      content: doc = Ceradoc.parse("== Title\n\nContent")
+      lines:
+      - doc = Ceradoc.parse("== Title\n\nContent")
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 22
+      children:
+      - type: BoldElement
+        source_line: 22
+        children: []
+        content: 'Parameters:'
+        constraint: constrained
+      content: 'Parameters:'
+      lines:
+      - 'Parameters:'
+      callouts: []
+    - type: ListBlock
+      source_line: 24
+      marker_type: unordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 24
+        children:
+        - type: MonospaceElement
+          source_line: 24
+          children: []
+          content: input
+          constraint: constrained
+        - type: TextContent
+          text: " (String) - AsciiDoc string to parse"
+        marker: "*"
+        content: input (String) - AsciiDoc string to parse
+      - type: ListItem
+        source_line: 25
+        children:
+        - type: MonospaceElement
+          source_line: 25
+          children: []
+          content: "**options"
+          constraint: constrained
+        - type: TextContent
+          text: " (Hash) - Optional parsing parameters"
+        marker: "*"
+        content: "**options (Hash) - Optional parsing parameters"
+    - type: ParagraphBlock
+      source_line: 27
+      children:
+      - type: BoldElement
+        source_line: 27
+        children: []
+        content: 'Returns:'
+        constraint: constrained
+      - type: TextContent
+        text: " "
+      - type: MonospaceElement
+        source_line: 27
+        children: []
+        content: Ceradoc::Model::Document
+        constraint: constrained
+      content: 'Returns: Ceradoc::Model::Document'
+      lines:
+      - 'Returns: Ceradoc::Model::Document'
+      callouts: []
+  - type: SectionElement
+    id: _parsing_methods_ceradocparsefilefilename_options
+    title: Ceradoc.parse_file(filename, **options)
+    source_line: 29
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 31
+      children:
+      - type: TextContent
+        text: Parse an AsciiDoc file into a document model.
+      content: Parse an AsciiDoc file into a document model.
+      lines:
+      - Parse an AsciiDoc file into a document model.
+      callouts: []
+    - type: SourceBlock
+      source_line: 33
+      children: []
+      content: doc = Ceradoc.parse_file("document.adoc")
+      lines:
+      - doc = Ceradoc.parse_file("document.adoc")
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 38
+      children:
+      - type: BoldElement
+        source_line: 38
+        children: []
+        content: 'Parameters:'
+        constraint: constrained
+      content: 'Parameters:'
+      lines:
+      - 'Parameters:'
+      callouts: []
+    - type: ListBlock
+      source_line: 40
+      marker_type: unordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 40
+        children:
+        - type: MonospaceElement
+          source_line: 40
+          children: []
+          content: filename
+          constraint: constrained
+        - type: TextContent
+          text: " (String) - Path to AsciiDoc file"
+        marker: "*"
+        content: filename (String) - Path to AsciiDoc file
+      - type: ListItem
+        source_line: 41
+        children:
+        - type: MonospaceElement
+          source_line: 41
+          children: []
+          content: "**options"
+          constraint: constrained
+        - type: TextContent
+          text: " (Hash) - Optional parsing parameters"
+        marker: "*"
+        content: "**options (Hash) - Optional parsing parameters"
+    - type: ParagraphBlock
+      source_line: 43
+      children:
+      - type: BoldElement
+        source_line: 43
+        children: []
+        content: 'Returns:'
+        constraint: constrained
+      - type: TextContent
+        text: " "
+      - type: MonospaceElement
+        source_line: 43
+        children: []
+        content: Ceradoc::Model::Document
+        constraint: constrained
+      content: 'Returns: Ceradoc::Model::Document'
+      lines:
+      - 'Returns: Ceradoc::Model::Document'
+      callouts: []
+- type: SectionElement
+  id: _the_parsing_process
+  title: The Parsing Process
+  source_line: 45
+  level: 1
+  children:
+  - type: SectionElement
+    id: _the_parsing_process_stage_1_lexical_analysis
+    title: 'Stage 1: Lexical Analysis'
+    source_line: 47
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 49
+      children:
+      - type: TextContent
+        text: 'The AsciiDoc text is tokenized into meaningful elements:'
+      content: 'The AsciiDoc text is tokenized into meaningful elements:'
+      lines:
+      - 'The AsciiDoc text is tokenized into meaningful elements:'
+      callouts: []
+    - type: ListBlock
+      source_line: 51
+      marker_type: unordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 51
+        children:
+        - type: TextContent
+          text: Headings (
+        - type: MonospaceElement
+          source_line: 51
+          children: []
+          content: "== Title"
+          constraint: constrained
+        - type: TextContent
+          text: ")"
+        marker: "*"
+        content: Headings (== Title)
+      - type: ListItem
+        source_line: 52
+        children:
+        - type: TextContent
+          text: Delimiters (
+        - type: MonospaceElement
+          source_line: 52
+          children: []
+          content: "----"
+          constraint: constrained
+        - type: TextContent
+          text: ", "
+        - type: MonospaceElement
+          source_line: 52
+          children: []
+          content: ____
+          constraint: constrained
+        - type: TextContent
+          text: ")"
+        marker: "*"
+        content: Delimiters (----, ____)
+      - type: ListItem
+        source_line: 53
+        children:
+        - type: TextContent
+          text: List markers (
+        - type: MonospaceElement
+          source_line: 53
+          children: []
+          content: "*"
+          constraint: constrained
+        - type: TextContent
+          text: ", "
+        - type: MonospaceElement
+          source_line: 53
+          children: []
+          content: "."
+          constraint: constrained
+        - type: TextContent
+          text: ")"
+        marker: "*"
+        content: List markers (*, .)
+      - type: ListItem
+        source_line: 54
+        children:
+        - type: TextContent
+          text: Inline formatting (
+        - type: MonospaceElement
+          source_line: 54
+          children:
+          - type: BoldElement
+            source_line: 1
+            children: []
+            content: bold
+            constraint: constrained
+          content: "*bold*"
+          constraint: constrained
+        - type: TextContent
+          text: ", "
+        - type: MonospaceElement
+          source_line: 54
+          children:
+          - type: ItalicElement
+            source_line: 1
+            children: []
+            content: italic
+            constraint: constrained
+          content: _italic_
+          constraint: constrained
+        - type: TextContent
+          text: ")"
+        marker: "*"
+        content: Inline formatting (*bold*, _italic_)
+      - type: ListItem
+        source_line: 55
+        children:
+        - type: TextContent
+          text: Attributes (
+        - type: MonospaceElement
+          source_line: 55
+          children: []
+          content: ":name: value"
+          constraint: constrained
+        - type: TextContent
+          text: ")"
+        marker: "*"
+        content: 'Attributes (:name: value)'
+  - type: SectionElement
+    id: _the_parsing_process_stage_2_ast_generation
+    title: 'Stage 2: AST Generation'
+    source_line: 57
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 59
+      children:
+      - type: TextContent
+        text: 'Parslet constructs an Abstract Syntax Tree representing the syntactic
+          structure of the document. The AST captures:'
+      content: 'Parslet constructs an Abstract Syntax Tree representing the syntactic
+        structure of the document. The AST captures:'
+      lines:
+      - 'Parslet constructs an Abstract Syntax Tree representing the syntactic structure
+        of the document. The AST captures:'
+      callouts: []
+    - type: ListBlock
+      source_line: 61
+      marker_type: unordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 61
+        children:
+        - type: TextContent
+          text: Hierarchical heading structure
+        marker: "*"
+        content: Hierarchical heading structure
+      - type: ListItem
+        source_line: 62
+        children:
+        - type: TextContent
+          text: Block boundaries and types
+        marker: "*"
+        content: Block boundaries and types
+      - type: ListItem
+        source_line: 63
+        children:
+        - type: TextContent
+          text: List nesting
+        marker: "*"
+        content: List nesting
+      - type: ListItem
+        source_line: 64
+        children:
+        - type: TextContent
+          text: Inline element boundaries
+        marker: "*"
+        content: Inline element boundaries
+  - type: SectionElement
+    id: _the_parsing_process_stage_3_transformation
+    title: 'Stage 3: Transformation'
+    source_line: 66
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 68
+      children:
+      - type: TextContent
+        text: 'The AST is transformed into Model objects by the Transformer layer.
+          This is where syntax becomes semantics:'
+      content: 'The AST is transformed into Model objects by the Transformer layer.
+        This is where syntax becomes semantics:'
+      lines:
+      - 'The AST is transformed into Model objects by the Transformer layer. This
+        is where syntax becomes semantics:'
+      callouts: []
+    - type: ListBlock
+      source_line: 70
+      marker_type: unordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 70
+        children:
+        - type: TextContent
+          text: 'AST heading node → '
+        - type: MonospaceElement
+          source_line: 70
+          children: []
+          content: Ceradoc::Model::Title
+          constraint: constrained
+        marker: "*"
+        content: AST heading node → Ceradoc::Model::Title
+      - type: ListItem
+        source_line: 71
+        children:
+        - type: TextContent
+          text: 'AST paragraph node → '
+        - type: MonospaceElement
+          source_line: 71
+          children: []
+          content: Ceradoc::Model::Paragraph
+          constraint: constrained
+        marker: "*"
+        content: AST paragraph node → Ceradoc::Model::Paragraph
+      - type: ListItem
+        source_line: 72
+        children:
+        - type: TextContent
+          text: 'AST list node → '
+        - type: MonospaceElement
+          source_line: 72
+          children: []
+          content: Ceradoc::Model::List::Unordered
+          constraint: constrained
+        marker: "*"
+        content: AST list node → Ceradoc::Model::List::Unordered
+- type: SectionElement
+  id: _working_with_parsed_documents
+  title: Working with Parsed Documents
+  source_line: 74
+  level: 1
+  children:
+  - type: SectionElement
+    id: _working_with_parsed_documents_accessing_the_header
+    title: Accessing the Header
+    source_line: 76
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 78
+      children: []
+      content: |-
+        doc = Ceradoc.parse("= Document Title\n\nContent")
+        doc.header.title              # => "Document Title"
+        doc.header.author             # => Array of Author objects
+        doc.header.revision           # => Revision object
+      lines:
+      - doc = Ceradoc.parse("= Document Title\n\nContent")
+      - 'doc.header.title              # => "Document Title"'
+      - 'doc.header.author             # => Array of Author objects'
+      - 'doc.header.revision           # => Revision object'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _working_with_parsed_documents_accessing_sections
+    title: Accessing Sections
+    source_line: 87
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 89
+      children: []
+      content: |-
+        doc = Ceradoc.parse("== Section 1\n\nContent\n\n== Section 2\n\nContent")
+        # All top-level sections
+        doc.sections.each do |section|
+          puts section.title.content
+        end
+        # First section
+        section = doc.sections.first
+        puts section.title.level_int  # => 2
+        puts section.paragraphs       # => Array of paragraphs
+        # Nested sections
+        section.sections.each do |subsection|
+          puts subsection.title.content
+        end
+      lines:
+      - doc = Ceradoc.parse("== Section 1\n\nContent\n\n== Section 2\n\nContent")
+      - "# All top-level sections"
+      - doc.sections.each do |section|
+      - "  puts section.title.content"
+      - end
+      - "# First section"
+      - section = doc.sections.first
+      - 'puts section.title.level_int  # => 2'
+      - 'puts section.paragraphs       # => Array of paragraphs'
+      - "# Nested sections"
+      - section.sections.each do |subsection|
+      - "  puts subsection.title.content"
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _working_with_parsed_documents_accessing_document_attributes
+    title: Accessing Document Attributes
+    source_line: 109
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 111
+      children: []
+      content: |-
+        doc = Ceradoc.parse(":author: John Doe\n\n== Title\n\nContent")
+        # All attributes
+        doc.document_attributes.data.each do |key, value|
+          puts "#{key}: #{value}"
+        end
+        # Specific attribute
+        doc.document_attributes.data["author"]  # => "John Doe"
+      lines:
+      - 'doc = Ceradoc.parse(":author: John Doe\n\n== Title\n\nContent")'
+      - "# All attributes"
+      - doc.document_attributes.data.each do |key, value|
+      - '  puts "#{key}: #{value}"'
+      - end
+      - "# Specific attribute"
+      - 'doc.document_attributes.data["author"]  # => "John Doe"'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _working_with_parsed_documents_accessing_blocks
+    title: Accessing Blocks
+    source_line: 124
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 126
+      children: []
+      content: |-
+        doc = Ceradoc.parse("== Section\n\nParagraph 1.\n\nParagraph 2.")
+        section = doc.sections.first
+        # Paragraphs
+        section.paragraphs.each do |para|
+          puts para.content
+        end
+        # All blocks (paragraphs, lists, tables, etc.)
+        section.blocks.each do |block|
+          puts block.class.name
+        end
+      lines:
+      - doc = Ceradoc.parse("== Section\n\nParagraph 1.\n\nParagraph 2.")
+      - section = doc.sections.first
+      - "# Paragraphs"
+      - section.paragraphs.each do |para|
+      - "  puts para.content"
+      - end
+      - "# All blocks (paragraphs, lists, tables, etc.)"
+      - section.blocks.each do |block|
+      - "  puts block.class.name"
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _working_with_parsed_documents_accessing_inline_elements
+    title: Accessing Inline Elements
+    source_line: 143
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 145
+      children: []
+      content: |-
+        doc = Ceradoc.parse("= Title\n\nThis has *bold* and _italic_ text.")
+        paragraph = doc.sections.first.paragraphs.first
+        paragraph.content.each do |element|
+          case element
+          when Ceradoc::Model::TextElement
+            puts "Text: #{element.text}"
+          when Ceradoc::Model::Inline::Bold
+            puts "Bold: #{element.content}"
+          when Ceradoc::Model::Inline::Italic
+            puts "Italic: #{element.content}"
+          end
+        end
+      lines:
+      - doc = Ceradoc.parse("= Title\n\nThis has *bold* and _italic_ text.")
+      - paragraph = doc.sections.first.paragraphs.first
+      - paragraph.content.each do |element|
+      - "  case element"
+      - "  when Ceradoc::Model::TextElement"
+      - '    puts "Text: #{element.text}"'
+      - "  when Ceradoc::Model::Inline::Bold"
+      - '    puts "Bold: #{element.content}"'
+      - "  when Ceradoc::Model::Inline::Italic"
+      - '    puts "Italic: #{element.content}"'
+      - "  end"
+      - end
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _what_gets_parsed
+  title: What Gets Parsed
+  source_line: 163
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 165
+    children:
+    - type: TextContent
+      text: 'Ceradoc parses the following AsciiDoc elements:'
+    content: 'Ceradoc parses the following AsciiDoc elements:'
+    lines:
+    - 'Ceradoc parses the following AsciiDoc elements:'
+    callouts: []
+  - type: ListBlock
+    source_line: 167
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 167
+      children:
+      - type: BoldElement
+        source_line: 167
+        children: []
+        content: 'Structure:'
+        constraint: unconstrained
+      - type: TextContent
+        text: " Document title, sections, headers"
+      marker: "*"
+      content: 'Structure: Document title, sections, headers'
+    - type: ListItem
+      source_line: 168
+      children:
+      - type: BoldElement
+        source_line: 168
+        children: []
+        content: 'Blocks:'
+        constraint: unconstrained
+      - type: TextContent
+        text: " Paragraphs, delimited blocks, lists, tables"
+      marker: "*"
+      content: 'Blocks: Paragraphs, delimited blocks, lists, tables'
+    - type: ListItem
+      source_line: 169
+      children:
+      - type: BoldElement
+        source_line: 169
+        children: []
+        content: 'Inline:'
+        constraint: unconstrained
+      - type: TextContent
+        text: " Bold, italic, monospace, links, anchors"
+      marker: "*"
+      content: 'Inline: Bold, italic, monospace, links, anchors'
+    - type: ListItem
+      source_line: 170
+      children:
+      - type: BoldElement
+        source_line: 170
+        children: []
+        content: 'Attributes:'
+        constraint: unconstrained
+      - type: TextContent
+        text: " Document attributes, block attributes"
+      marker: "*"
+      content: 'Attributes: Document attributes, block attributes'
+    - type: ListItem
+      source_line: 171
+      children:
+      - type: BoldElement
+        source_line: 171
+        children: []
+        content: 'Metadata:'
+        constraint: unconstrained
+      - type: TextContent
+        text: " Author, revision info"
+      marker: "*"
+      content: 'Metadata: Author, revision info'
+- type: SectionElement
+  id: _parser_limitations
+  title: Parser Limitations
+  source_line: 173
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 175
+    children:
+    - type: TextContent
+      text: 'The parser focuses on semantic AsciiDoc elements. Some advanced features
+        may not be fully supported:'
+    content: 'The parser focuses on semantic AsciiDoc elements. Some advanced features
+      may not be fully supported:'
+    lines:
+    - 'The parser focuses on semantic AsciiDoc elements. Some advanced features may
+      not be fully supported:'
+    callouts: []
+  - type: ListBlock
+    source_line: 177
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 177
+      children:
+      - type: TextContent
+        text: Complex include directives
+      marker: "*"
+      content: Complex include directives
+    - type: ListItem
+      source_line: 178
+      children:
+      - type: TextContent
+        text: All macro types
+      marker: "*"
+      content: All macro types
+    - type: ListItem
+      source_line: 179
+      children:
+      - type: TextContent
+        text: Conditional processing
+      marker: "*"
+      content: Conditional processing
+  - type: ParagraphBlock
+    source_line: 181
+    children:
+    - type: TextContent
+      text: 'See '
+    - type: LinkElement
+      source_line: 181
+      children: []
+      content: Troubleshooting
+      target: "/ceradoc/guides/troubleshooting"
+      edges:
+      - kind: link
+        address:
+          scheme: path
+          target: "/ceradoc/guides/troubleshooting"
+        label: Troubleshooting
+        options:
+          type: LinkOptions
+    - type: TextContent
+      text: " for known limitations."
+    content: See Troubleshooting for known limitations.
+    lines:
+    - See Troubleshooting for known limitations.
+    callouts: []
+- type: SectionElement
+  id: _related_documentation
+  title: Related Documentation
+  source_line: 183
+  level: 1
+  children:
+  - type: ListBlock
+    source_line: 185
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 185
+      children:
+      - type: LinkElement
+        source_line: 185
+        children: []
+        content: Transformation Layer
+        target: transformation
+        edges:
+        - kind: link
+          address:
+            scheme: anchor
+            target: transformation
+          label: Transformation Layer
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " - How AST becomes Model"
+      marker: "*"
+      content: Transformation Layer - How AST becomes Model
+    - type: ListItem
+      source_line: 186
+      children:
+      - type: LinkElement
+        source_line: 186
+        children: []
+        content: Document Model
+        target: model
+        edges:
+        - kind: link
+          address:
+            scheme: anchor
+            target: model
+          label: Document Model
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " - Model object details"
+      marker: "*"
+      content: Document Model - Model object details
+    - type: ListItem
+      source_line: 187
+      children:
+      - type: LinkElement
+        source_line: 187
+        children: []
+        content: Basic Parsing Tutorial
+        target: "/ceradoc/tutorials/basic-parsing"
+        edges:
+        - kind: link
+          address:
+            scheme: path
+            target: "/ceradoc/tutorials/basic-parsing"
+          label: Basic Parsing Tutorial
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " - Hands-on examples"
+      marker: "*"
+      content: Basic Parsing Tutorial - Hands-on examples
+- type: SectionElement
+  id: _bibliography
+  title: Bibliography
+  source_line: 189
+  level: 1
+  children:
+  - type: ListBlock
+    source_line: 191
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 191
+      children:
+      - type: LinkElement
+        source_line: 191
+        children: []
+        content: AsciiDoc Syntax Quick Reference
+        target: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
+          label: AsciiDoc Syntax Quick Reference
+          options:
+            type: LinkOptions
+      marker: "*"
+      content: AsciiDoc Syntax Quick Reference
+    - type: ListItem
+      source_line: 192
+      children:
+      - type: LinkElement
+        source_line: 192
+        children: []
+        content: Parslet Documentation
+        target: https://github.com/kschiess/parslet
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: https://github.com/kschiess/parslet
+          label: Parslet Documentation
+          options:
+            type: LinkOptions
+      marker: "*"
+      content: Parslet Documentation
+attributes:
+  type: Metadata

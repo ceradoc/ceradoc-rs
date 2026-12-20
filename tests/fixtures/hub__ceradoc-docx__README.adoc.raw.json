@@ -1,0 +1,1492 @@
+{
+  "document": [
+    {
+      "header": {
+        "title": "ceradoc-docx",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": [
+              {
+                "inline_image": {
+                  "path": "https://img.shields.io/gem/v/ceradoc-docx.svg",
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "RubyGems Version"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "DOCX (OOXML) format support for the",
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "link": {
+                  "path": "https://github.com/ceradoc/ceradoc",
+                  "text": "Ceradoc"
+                }
+              },
+              {
+                "text": " document transformation library."
+              }
+            ],
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "ceradoc-docx reads Microsoft Word "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": ".docx"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " files via"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "link": {
+                        "path": "https://github.com/lutaml/uniword",
+                        "text": "Uniword"
+                      }
+                    },
+                    {
+                      "text": " and transforms the OOXML model"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "tree into Ceradoc's canonical CoreModel. Once in CoreModel, the document can",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "be serialized to AsciiDoc, Markdown, or any other supported output format.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Installation",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Add to your Gemfile:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "gem 'ceradoc-docx'",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Or install directly:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "bash"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "gem install ceradoc-docx",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The gem depends on "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "uniword"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", which will be installed"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "automatically.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Usage",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Convert DOCX to AsciiDoc",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "require 'ceradoc/docx'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "adoc = Ceradoc.convert(\"input.docx\", from: :docx, to: :asciidoc)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Convert DOCX to Markdown",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "md = Ceradoc.convert(\"input.docx\", from: :docx, to: :markdown)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Parse DOCX to CoreModel",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "core = Ceradoc.parse(\"input.docx\", format: :docx)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "core.title         # => \"Document Title\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "core.children      # => Array of sections, paragraphs, tables, etc.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Serialize to any format",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "adoc = Ceradoc.serialize(core, to: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "html = Ceradoc.serialize(core, to: :html)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "CLI",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "bash"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Convert DOCX to AsciiDoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc convert document.docx -o output.adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Convert DOCX to Markdown",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc convert document.docx -o output.md",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "How It Works",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The DOCX pipeline uses Uniword to parse the OOXML zip archive into a typed",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "model tree, then transforms it to CoreModel:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "delimiter": "....",
+              "lines": [
+                {
+                  "text": "DOCX file",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  → Uniword::DocumentFactory.from_file",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  → OOXML model tree (Uniword::Wordprocessingml::*)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  → Ceradoc::Docx::Transform::ToCoreModel (rule-based dispatch)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  → CoreModel tree (canonical hub)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  → FromCoreModel (AsciiDoc or Markdown)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  → Format model tree → Serializer → .adoc or .md file",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The transform uses a "
+                    },
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "rule registry"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " with priority-based dispatch. Each"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "OOXML element type has a dedicated rule class that produces a typed CoreModel",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "node. Style-based semantic detection (headings, lists, quotes) is handled by",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "StyleResolver"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "NumberingResolver"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Supported OOXML Elements",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "| OOXML Element | Style/Condition | CoreModel Target |",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "|---------------|-----------------|------------------|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:p"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (Heading style) | pStyle=HeadingN | StructuralElement (section) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:p"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (numPr) | numbering reference | ListBlock + ListItem |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:p"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (Quote style) | style detection | Block (quote) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:p"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (Code style) | style detection | Block (source/listing) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:p"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (default) | - | Block (paragraph) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:r"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (bold) | rPr/bold | InlineElement (bold) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:r"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (italic) | rPr/italic | InlineElement (italic) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:r"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (underline) | rPr/underline | InlineElement (underline) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:r"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (strike) | rPr/strike | InlineElement (strikethrough) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:r"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (sub/sup) | rPr/vertAlign | InlineElement (subscript/superscript) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:hyperlink"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " | r:id or w:anchor | InlineElement (link) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:tbl"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " | - | Table |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:drawing"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " / "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:pict"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " | inline or anchor | Image |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "m:oMathPara"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " / "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "m:oMath"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " | - | Block or InlineElement (stem) |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "| "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "w:footnoteReference"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " | - | FootnoteReference |"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Limitations",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Parse only"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " -- DOCX to CoreModel is supported; CoreModel to DOCX is not"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "yet implemented."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Print layout"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " -- Page size, margins, headers/footers as page regions are"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "discarded (CoreModel is semantic, not print layout)."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Complex fields"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " -- Field characters (TOC, PAGE) are partially handled."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Tracked changes"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " -- Deleted text is currently skipped."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "VML shapes"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " -- Only inline drawings are extracted."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Architecture",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Rule Classes",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Each OOXML element type is handled by a dedicated rule class in",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Docx::Transform::Rules"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ":"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "HeadingRule"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " -- Detects heading paragraphs via style or outline level"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "ListItemRule"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " -- Detects numbered/bulleted paragraphs via numbering resolver"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "ParagraphRule"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " -- Default paragraph transform"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "RunRule"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " -- Inline formatting (bold, italic, monospace, links, etc.)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "TableRule"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " -- Table structure with rowspan/colspan"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "HyperlinkRule"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " -- External links and bookmarks"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "ImageRule"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " -- Inline and anchored drawings"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "FootnoteRule"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " -- Footnote references"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "MathRule"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " -- OMML math via Plurimath/LaTeX"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Resolvers",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": [
+                            {
+                              "text": [
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "StyleResolver"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " -- Walks the OOXML style definitions to detect semantic"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "roles (heading levels, code style, quote style) including "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "basedOn"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " chains"
+                                }
+                              ],
+                              "line_break": "\n"
+                            }
+                          ],
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "-",
+                          "lines": [
+                            {
+                              "text": [
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "NumberingResolver"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " -- Resolves numbering definitions to detect ordered vs."
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "unordered lists and their marker types"
+                                }
+                              ],
+                              "line_break": "\n"
+                            }
+                          ],
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Development",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Run tests:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "bash"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "bundle exec rake spec:ceradoc_docx",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "License",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "Copyright"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "2024-2026 Ribose Inc."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Licensed under the "
+                    },
+                    {
+                      "link": {
+                        "path": "https://www.apache.org/licenses/LICENSE-2.0.html",
+                        "text": "Apache License, Version 2.0"
+                      }
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

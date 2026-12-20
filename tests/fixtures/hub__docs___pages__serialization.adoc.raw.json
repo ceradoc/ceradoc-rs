@@ -1,0 +1,1416 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Serialization",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Core Pages",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 6",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Serialization",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "This page explains how Ceradoc serializes Document Models back to AsciiDoc text. You'll learn about the serialization layer, how it works, and how to customize it for your needs.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Overview",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "All Model objects in Ceradoc can be serialized to AsciiDoc through the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "to_adoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " method. The serialization layer converts the rich object model back into AsciiDoc text, enabling round-trip document processing."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Basic Serialization",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Serializing Individual Elements",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Any Model object can be serialized to AsciiDoc:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Serialize a paragraph",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Serialize a section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Serialize a complete document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "document.to_adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Example: Paragraph Serialization",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "paragraph = Ceradoc::Model::Paragraph.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph.content = [Ceradoc::Model::TextElement.new(\"Hello\")]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph.to_adoc  # => \"Hello\\n\"",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Example: Section Serialization",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "section = Ceradoc::Model::Section.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.title = Ceradoc::Model::Title.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.title.level_int = 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.title.content = [\"Chapter 1\"]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "para = Ceradoc::Model::Paragraph.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "para.content = [Ceradoc::Model::TextElement.new(\"Section content\")]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.blocks = [para]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# => \"== Chapter 1\\n\\nSection content\\n\"",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Serialization Methods",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Model#to_adoc",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Serialize any Model object to AsciiDoc.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "paragraph.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "section.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "table.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "document.to_adoc",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "Returns:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " (String) AsciiDoc representation"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Ceradoc::Output::Adoc.serialize\n\nExplicit serialization through the Output module.\n\n[source,ruby]\n----\nCeradoc::Output::Adoc.serialize(paragraph)\nCeradoc::Output::Adoc.serialize(section)\n----\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# Ceradoc.convert"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Convert with explicit format specification.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "doc = Ceradoc.parse_file(\"input.adoc\")",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Convert to AsciiDoc (same as to_adoc)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "output = Ceradoc.convert(doc, to: :adoc)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "Parameters:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "document"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " (Ceradoc::Model::Base) - Document model to convert"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "to"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " (Symbol) - Target format ("
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": ":adoc"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": ":html"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ")"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "**options"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " (Hash) - Conversion options"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "Returns:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " String output in specified format"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Serialization Architecture",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Element Registry\n\nThe ElementRegistry maps Model classes to their serializers:\n\n[source,ruby]\n----\nCeradoc::Output::Adoc::ElementRegistry.register(\n  Ceradoc::Model::Block::Custom,\n  Ceradoc::Output::Adoc::Serializers::Block::CustomSerializer\n)\n----\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# Serializer Classes"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Each Model type has a corresponding serializer:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "DocumentSerializer"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Serializes documents"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "SectionSerializer"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Serializes sections"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "ParagraphSerializer"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Serializes paragraphs"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "ListSerializer"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Serializes lists"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "TableSerializer"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Serializes tables"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "InlineSerializer"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Serializes inline elements"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Serialization Examples\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# Serializing Lists"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Unordered list",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "list = Ceradoc::Model::List::Unordered.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "item1 = Ceradoc::Model::ListItem.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "item1.content = [Ceradoc::Model::TextElement.new(\"First item\")]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "list.items << item1",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "item2 = Ceradoc::Model::ListItem.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "item2.content = [Ceradoc::Model::TextElement.new(\"Second item\")]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "list.items << item2",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts list.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# => * First item\\n* Second item\\n",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Serializing Tables",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "table = Ceradoc::Model::Table.new",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Add header row",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "header_row = Ceradoc::Model::TableRow.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "%w[Name Age City].each do |header_text|",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  cell = Ceradoc::Model::TableCell.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  cell.content = [Ceradoc::Model::TextElement.new(header_text)]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  header_row.columns << cell",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "table.rows << header_row",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Add data row",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "data_row = Ceradoc::Model::TableRow.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "%w[Alice 25 NYC].each do |cell_text|",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  cell = Ceradoc::Model::TableCell.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  cell.content = [Ceradoc::Model::TextElement.new(cell_text)]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  data_row.columns << cell",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "table.rows << data_row",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts table.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# => |===\\n|Name |Age |City\\n\\n|Alice |25 |NYC\\n|===\\n\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Serializing Blocks",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Listing block",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "listing = Ceradoc::Model::Block::Listing.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "listing.lines = [\"def hello\", \"  puts 'Hello, World!'\", \"end\"]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "listing.attributes = Ceradoc::Model::AttributeList.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "listing.attributes.add_positional(\"ruby\")",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts listing.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# => [source,ruby]\\n----\\ndef hello\\n  puts 'Hello, World!'\\nend\\n----\\n",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Quote block",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "quote = Ceradoc::Model::Block::Quote.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "quote.lines = [\"This is a quote.\", \"It spans multiple lines.\"]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts quote.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# => ____\\nThis is a quote.\\nIt spans multiple lines.\\n____\\n",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "### Serializing Inline Elements",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Create paragraph with various inline elements",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "paragraph = Ceradoc::Model::Paragraph.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "paragraph.content = [",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Model::TextElement.new(\"Text with \"),",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Model::Inline::Bold.new(content: \"bold\"),",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Model::TextElement.new(\", \"),",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Model::Inline::Italic.new(content: \"italic\"),",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Model::TextElement.new(\", and \"),",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Model::Inline::Monospace.new(content: \"monospace\"),",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Model::TextElement.new(\" text.\"),",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "]",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts paragraph.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# => Text with *bold*, _italic_, and `monospace` text.\\n",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Link",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "link = Ceradoc::Model::Inline::Link.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "link.path = \"https://example.com\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "link.name = \"Example Site\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts link.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# => https://example.com[Example Site]",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Anchor",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "anchor = Ceradoc::Model::Inline::Anchor.new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "anchor.id = \"section1\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts anchor.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# => [[section1]]",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "## Round-Trip Serialization",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Serialization is designed for round-trip processing:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "original = \"== My Document\\n\\nThis is content.\"",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Parse to model",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(original)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Serialize back to AsciiDoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "regenerated = doc.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Parse again to verify semantic equivalence",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc2 = Ceradoc.parse(regenerated)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# The models should be semantically equivalent",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# (formatting may differ, but meaning is preserved)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Custom Serializers",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "To add a serializer for a custom element:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " 1. Create the Serializer Class\n\n[source,ruby]\n----\nmodule Ceradoc\n  module Output\n    module Adoc\n      module Serializers\n        class CustomSerializer < Core\n          def serialize_to_adoc\n            parts = []\n            parts << @model.gen_delimiter << \"\\n\"\n            parts << @model.gen_title\n            parts << @model.gen_attributes\n            parts << @model.gen_lines\n            parts << @model.gen_delimiter << \"\\n\"\n            parts.join\n          end\n        end\n      end\n    end\n  end\nend\n----\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# 2. Register the Serializer"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "Ceradoc::Output::Adoc::ElementRegistry.register(",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Model::Block::Custom,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  Ceradoc::Output::Adoc::Serializers::Block::CustomSerializer",
+                  "line_break": "\n"
+                },
+                {
+                  "text": ")",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Related Documentation\n\n* link:architecture[Architecture] - Serialization layer overview\n* link:model[Document Model] - Model class details\n* link:/ceradoc/tutorials/serialization[Serialization Tutorial] - Hands-on examples\n* link:/ceradoc/references/output-formats[Output Formats] - Format options\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Bibliography"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/",
+                            "text": "AsciiDoc Syntax Reference"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

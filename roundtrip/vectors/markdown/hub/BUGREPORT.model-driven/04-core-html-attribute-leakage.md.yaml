@@ -1,0 +1,245 @@
+---
+type: DocumentElement
+title: '04: HTML-specific attributes in CoreModel'
+children:
+- type: SectionElement
+  title: '04: HTML-specific attributes in CoreModel'
+  level: 1
+  children: []
+- type: SectionElement
+  title: 'Status: FIXED'
+  level: 2
+  children: []
+- type: ListBlock
+  marker_type: unordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: MonospaceElement
+      children: []
+      content: bgcolor
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      children: []
+      content: color
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      children: []
+      content: width
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      children: []
+      content: height
+    - type: TextContent
+      text: " removed from "
+    - type: MonospaceElement
+      children: []
+      content: TableCell
+    marker: "*"
+    content: "`bgcolor`, `color`, `width`, `height` removed from `TableCell`"
+  - type: ListItem
+    children:
+    - type: MonospaceElement
+      children: []
+      content: frame
+    - type: TextContent
+      text: " removed from "
+    - type: MonospaceElement
+      children: []
+      content: Table
+    marker: "*"
+    content: "`frame` removed from `Table`"
+  - type: ListItem
+    children:
+    - type: MonospaceElement
+      children: []
+      content: caption
+    - type: TextContent
+      text: " retained on "
+    - type: MonospaceElement
+      children: []
+      content: Image
+    - type: TextContent
+      text: " (format-neutral concept, not HTML-specific)"
+    marker: "*"
+    content: "`caption` retained on `Image` (format-neutral concept, not HTML-specific)"
+  - type: ListItem
+    children:
+    - type: MonospaceElement
+      children: []
+      content: width
+    - type: TextContent
+      text: "/"
+    - type: MonospaceElement
+      children: []
+      content: height
+    - type: TextContent
+      text: " retained on "
+    - type: MonospaceElement
+      children: []
+      content: Image
+    - type: TextContent
+      text: " (used by both AsciiDoc and HTML output)"
+    marker: "*"
+    content: "`width`/`height` retained on `Image` (used by both AsciiDoc and HTML
+      output)"
+- type: ParagraphBlock
+  children:
+  - type: BoldElement
+    children: []
+    content: 'Severity:'
+  - type: TextContent
+    text: " MEDIUM  "
+  - type: TextContent
+    text: "\n"
+  - type: BoldElement
+    children: []
+    content: 'Location:'
+  - type: TextContent
+    text: " "
+  - type: MonospaceElement
+    children: []
+    content: lib/ceradoc/core_model/table.rb
+  - type: TextContent
+    text: ", "
+  - type: MonospaceElement
+    children: []
+    content: lib/ceradoc/core_model/image.rb
+  content: "**Severity:** MEDIUM  \n**Location:** `lib/ceradoc/core_model/table.rb`,
+    `lib/ceradoc/core_model/image.rb`"
+  callouts: []
+- type: SectionElement
+  title: Problem
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: CoreModel carries CSS/HTML-specific attributes that the comments explicitly
+      mark as "HTML converter only". These attributes are meaningless for AsciiDoc,
+      Markdown, and DOCX formats.
+  content: CoreModel carries CSS/HTML-specific attributes that the comments explicitly
+    mark as "HTML converter only". These attributes are meaningless for AsciiDoc,
+    Markdown, and DOCX formats.
+  callouts: []
+- type: SectionElement
+  title: Evidence
+  level: 2
+  children: []
+- type: SectionElement
+  title: '4A. TableCell: `bgcolor`, `color`, `width`, `height` — marked "HTML converter
+    only"'
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: lib/ceradoc/core_model/table.rb:53-71
+  - type: TextContent
+    text: ":"
+  content: "`lib/ceradoc/core_model/table.rb:53-71`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    # @note Populated by HTML converter only
+    attribute :bgcolor, :string
+
+    # @note Populated by HTML converter only
+    attribute :color, :string
+
+    # @note Populated by HTML converter only
+    attribute :width, :string
+
+    # @note Populated by HTML converter only
+    attribute :height, :string
+  language: ruby
+  callouts: []
+- type: SectionElement
+  title: '4B. Table: `frame` — marked "HTML converter only"'
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: lib/ceradoc/core_model/table.rb:149-152
+  - type: TextContent
+    text: ":"
+  content: "`lib/ceradoc/core_model/table.rb:149-152`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    # @note Populated by HTML converter only
+    attribute :frame, :string
+  language: ruby
+  callouts: []
+- type: SectionElement
+  title: '4C. Image: `caption` — marked "HTML converter only"'
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: lib/ceradoc/core_model/image.rb:34-36
+  - type: TextContent
+    text: ":"
+  content: "`lib/ceradoc/core_model/image.rb:34-36`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    # @note Populated by HTML converter only
+    attribute :caption, :string
+  language: ruby
+  callouts: []
+- type: SectionElement
+  title: Fix
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Move these to the HTML format gem''s model extensions. Either:'
+  content: 'Move these to the HTML format gem''s model extensions. Either:'
+  callouts: []
+- type: ListBlock
+  marker_type: unordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'Create '
+    - type: MonospaceElement
+      children: []
+      content: HtmlTableCell
+    - type: TextContent
+      text: " that wraps CoreModel's "
+    - type: MonospaceElement
+      children: []
+      content: TableCell
+    - type: TextContent
+      text: " with HTML-specific attributes, or"
+    marker: "*"
+    content: Create `HtmlTableCell` that wraps CoreModel's `TableCell` with HTML-specific
+      attributes, or
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'Use the existing '
+    - type: MonospaceElement
+      children: []
+      content: element_attributes
+    - type: TextContent
+      text: " mechanism to carry format-specific key-value pairs."
+    marker: "*"
+    content: Use the existing `element_attributes` mechanism to carry format-specific
+      key-value pairs.

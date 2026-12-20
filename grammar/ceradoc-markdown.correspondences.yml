@@ -1,0 +1,107 @@
+# Correspondence tables (SSOT stage 3, ceradoc#387): the declared
+# class<->class maps behind the ToCoreModel/FromCoreModel dispatch.
+# Keys are class short names under Ceradoc::Markdown (to_core_model)
+# and Ceradoc::CoreModel (from_core_model).
+# `hook` names the transformer method that owns the semantics for the
+# pair (attribute correspondences live inside the hook); `args` are
+# extra call arguments. Lookup walks the class ancestors, so a
+# subclass entry takes precedence over its parent's (AnnotationBlock
+# and CommentBlock before Block, as the case/when ordered it).
+version: '1.0'
+
+to_core_model:
+  Document:
+      hook: transform_document
+  Heading:
+      hook: transform_heading
+  Paragraph:
+      hook: transform_paragraph
+  CodeBlock:
+      hook: transform_code_block
+  Blockquote:
+      hook: transform_blockquote
+  List:
+      hook: transform_list
+  DefinitionList:
+      hook: transform_definition_list
+  Table:
+      hook: transform_table
+  Image:
+      hook: transform_image
+  Link:
+      hook: transform_link
+  Text:
+      hook: transform_text_content
+  Emphasis:
+      hook: transform_inline
+      args: ['italic']
+  Strong:
+      hook: transform_inline
+      args: ['bold']
+  Code:
+      hook: transform_inline
+      args: ['monospace']
+  Highlight:
+      hook: transform_inline
+      args: ['highlight']
+  Strikethrough:
+      hook: transform_inline
+      args: ['strikethrough']
+  Footnote:
+      hook: transform_footnote
+  FootnoteReference:
+      hook: transform_footnote_reference
+  Abbreviation:
+      hook: transform_abbreviation
+  HorizontalRule:
+      hook: transform_horizontal_rule
+  Math:
+      hook: transform_math
+  Extension:
+      hook: transform_extension
+  AttributeList:
+      hook: transform_orphan_ial
+  Comment:
+      hook: transform_comment_block
+
+from_core_model:
+  StructuralElement:
+      hook: transform_structural_element
+  AnnotationBlock:
+      hook: transform_annotation_block
+  CommentBlock:
+      hook: transform_comment_block
+  Block:
+      hook: transform_block
+  ListBlock:
+      hook: transform_list
+  DefinitionList:
+      hook: transform_definition_list
+  Table:
+      hook: transform_table
+  Image:
+      hook: transform_image
+  InlineElement:
+      hook: transform_inline
+  Footnote:
+      hook: transform_footnote
+  FootnoteReference:
+      hook: transform_footnote_reference
+  Abbreviation:
+      hook: transform_abbreviation
+  Toc:
+      hook: transform_toc
+  Term:
+      hook: transform_term
+  Bibliography:
+      hook: transform_bibliography
+  BibliographyEntry:
+      hook: transform_bibliography_entry
+  TocEntry:
+      hook: transform_toc_entry
+  CommentLine:
+      hook: transform_comment_line
+  Include:
+      hook: transform_include
+  TextContent:
+      hook: transform_text_content

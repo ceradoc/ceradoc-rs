@@ -1,0 +1,328 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Docker
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Paragraph
+  source_line: 3
+  content:
+  - model: TextElement
+    source_line: 3
+    content:
+    - This Docker image is only meant to be used for development, and contains some
+    line_break: "\n"
+  - model: TextElement
+    source_line: 4
+    content:
+    - necessary setup to spin up docker containers with multiple ruby environment.
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Section
+  source_line: 6
+  title:
+    model: Title
+    source_line: 6
+    content: Setup
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 8
+    content:
+    - model: TextElement
+      source_line: 8
+      content:
+      - By default it uses the most recent ruby version for docker environment, but
+        if
+      line_break: "\n"
+    - model: TextElement
+      source_line: 9
+      content:
+      - you want to run it in any specific version then you can set it up by exporting
+      line_break: "\n"
+    - model: TextElement
+      source_line: 10
+      content:
+      - model: Inline::Monospace
+        source_line: 10
+        content:
+        - model: TextElement
+          source_line: 10
+          content:
+          - RUBY_IMAGE
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 10
+        content:
+        - " environment variable in your shell:"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 12
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 12
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: sh
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 14
+      content:
+      - export RUBY_IMAGE=ruby:3.0-buster
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 17
+    content:
+    - model: TextElement
+      source_line: 17
+      content:
+      - Once everything is set then you would need to build the development images
+        for
+      line_break: "\n"
+    - model: TextElement
+      source_line: 18
+      content:
+      - 'the first time and you can do that using:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 20
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 20
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: sh
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 22
+      content:
+      - make setup
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 25
+    content:
+    - model: TextElement
+      source_line: 25
+      content:
+      - The setup process will install all dependencies and it will also setup a volume
+      line_break: "\n"
+    - model: TextElement
+      source_line: 26
+      content:
+      - to speed up the repeated gem installation.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 28
+  title:
+    model: Title
+    source_line: 28
+    content: Playground
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 30
+    content:
+    - model: TextElement
+      source_line: 30
+      content:
+      - model: TextElement
+        source_line: 30
+        content:
+        - 'The '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 30
+        content:
+        - model: TextElement
+          source_line: 30
+          content:
+          - Makefile
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 30
+        content:
+        - " contains two target for tests, and you can run the tests using"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 31
+      content:
+      - 'any of the following commands:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 33
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 33
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: sh
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 35
+      content:
+      - make test
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 36
+      line_break: "\n"
+    - model: TextElement
+      source_line: 37
+      content:
+      - "# or"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 38
+      content:
+      - make rspec
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 41
+    content:
+    - model: TextElement
+      source_line: 41
+      content:
+      - If you need more control, and you want to do some development on the go then
+        you
+      line_break: "\n"
+    - model: TextElement
+      source_line: 42
+      content:
+      - 'can get into the container using:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 44
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 44
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: sh
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 46
+      content:
+      - make ssh
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 49
+  title:
+    model: Title
+    source_line: 49
+    content: Cleanup
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 51
+    content:
+    - model: TextElement
+      source_line: 51
+      content:
+      - Once you are done with your experiment then you can cleanup the docker
+      line_break: "\n"
+    - model: TextElement
+      source_line: 52
+      content:
+      - environment using the following command.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 54
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 54
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: sh
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 56
+      content:
+      - make down
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:

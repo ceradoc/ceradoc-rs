@@ -1,0 +1,4685 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: CoreModel Types Reference",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 30",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "CoreModel Types Reference",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "The CoreModel is Ceradoc's canonical document representation. All format transformations use CoreModel as the hub.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Architecture",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "title": "Hub-and-Spoke Model",
+              "delimiter": "....",
+              "lines": [
+                {
+                  "text": "                    ┌─────────────────────────────────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                    │           Source Formats            │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                    │                                     │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    ┌─────────┐     │  ┌─────────┐  ┌─────────┐  ┌──────┐ │     ┌─────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │AsciiDoc │────►│  │ ToCore  │  │  From  │  │ HTML │────►│   HTML  │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │  .adoc  │     │  │         │  │  Core  │  │Render│ │     │  .html  │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    └─────────┘     │  │         │  │         │  │      │ │     └─────────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                    │  │         ▼  ▼         │  │      │ │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    ┌─────────┐     │  │      ┌─────────┐     │  │      │ │     ┌─────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │Markdown │────►│  │      │CoreModel│     │  │      │────►│Markdown │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │   .md   │     │  │      │   Hub   │     │  │      │ │     │   .md   │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    └─────────┘     │  │      └─────────┘     │  │      │ │     └─────────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                    │  │                     │  │      │ │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    ┌─────────┐     │  │                     │  │      │ │     ┌─────────┐",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │  HTML   │────►│  │                     │  │      │────►│ AsciiDoc│",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    │  .html  │     │  └─────────────────────┘  └──────┘ │     │  .adoc  │",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    └─────────┘     │                                      │     └─────────┘",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                    └──────────────────────────────────────┘",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Base Class",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::Base",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "All CoreModel elements inherit from "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Base"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Class Methods",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`new(attributes = {})`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Create new instance with attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`attribute(name, type, options = {})`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Define an attribute"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Instance Methods",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`to_h`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Convert to hash representation"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`to_json(*args)`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Convert to JSON"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`==(other)`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Equality comparison"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`eql?(other)`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Hash equality"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Structural Elements",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::StructuralElement",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Represents document structure (document, section).",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`element_type`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Element type (\"document\", \"section\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`title`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Element title"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`level`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Integer, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Section level (1-5, nil for document)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`id`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Element identifier"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`children`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<Base>"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Child elements"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`attributes`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Hash, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Additional attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Create a document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc::CoreModel::StructuralElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"document\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"My Document\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  id: \"my-doc\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  children: []",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Create a section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section = Ceradoc::CoreModel::StructuralElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"section\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  level: 1,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"Introduction\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  id: \"intro\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  children: []",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Block Elements",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::Block",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Generic content block.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`element_type`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Block type (\"paragraph\", \"block\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`content`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Block content"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`delimiter_type`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Delimiter string (\"----\", \"====\", etc.)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`language`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Code language"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`title`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Block title"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`id`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Block identifier"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`attributes`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Hash, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Additional attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Delimiter Types",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"----\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Source/listing block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"====\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Example block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"____\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Quote block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"****\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Sidebar block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"++++\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Pass block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"....\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Literal block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"--\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Open block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Paragraph",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "para = Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"paragraph\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"This is a paragraph.\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Code block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "code = Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"block\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  delimiter_type: \"----\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"def hello; puts 'world'; end\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  language: \"ruby\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"Hello World Example\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Quote block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "quote = Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"block\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  delimiter_type: \"____\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"To be or not to be.\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attributes: { \"attribution\" => \"Shakespeare\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::AnnotationBlock",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Admonition block (NOTE, TIP, WARNING, etc.).",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`annotation_type`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Type (\"NOTE\", \"TIP\", \"WARNING\", \"IMPORTANT\", \"CAUTION\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`content`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Block content"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`title`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Block title"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`id`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Block identifier"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "note = Ceradoc::CoreModel::AnnotationBlock.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  annotation_type: \"NOTE\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"This is an important note.\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "List Elements",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::ListBlock",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "List container (ordered, unordered, definition).",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`marker_type`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - List type (\"ordered\", \"unordered\", \"definition\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`items`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<ListItem>"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - List items"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`title`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - List title"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`id`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - List identifier"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Marker Types",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"ordered\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Numbered list ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ". item"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"unordered\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Bulleted list ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "* item"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"definition\"`"
+                              },
+                              "delimiter": "::"
+                            },
+                            {
+                              "dlist_term": {
+                                "text": " Definition list (`term"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "definition`)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Unordered list",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ulist = Ceradoc::CoreModel::ListBlock.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  marker_type: \"unordered\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  items: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListItem.new(content: \"First item\", marker: \"*\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListItem.new(content: \"Second item\", marker: \"*\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Ordered list",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "olist = Ceradoc::CoreModel::ListBlock.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  marker_type: \"ordered\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  items: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListItem.new(content: \"Step one\", marker: \".\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListItem.new(content: \"Step two\", marker: \".\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::ListItem",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Individual list item.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`content`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Item content"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`marker`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Item marker (\"*\", \".\", \"**\", \"..\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`id`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Item identifier"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`attached`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<Base>, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Attached blocks (continuation)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`nested`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<ListBlock>, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Nested lists"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "item = Ceradoc::CoreModel::ListItem.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Main item text\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  marker: \"*\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attached: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      element_type: \"paragraph\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      content: \"Attached paragraph via continuation\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ],",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  nested: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListBlock.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      marker_type: \"unordered\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      items: [...]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::DefinitionItem",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Definition list item.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`term`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - The term being defined"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`definitions`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<String>"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Collection of definitions for the term"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "def_item = Ceradoc::CoreModel::DefinitionItem.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  term: \"API\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  definitions: [\"Application Programming Interface\"]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Table Elements",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::Table",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Table container.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`rows`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<TableRow>"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Table rows"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`title`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Table title"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`id`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Table identifier"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`frame`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Frame style (\"all\", \"topbot\", \"sides\", \"none\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`grid`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Grid style (\"all\", \"cols\", \"rows\", \"none\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`width`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Table width (e.g., \"100%\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`float`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Float position (\"left\", \"right\", \"center\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`cols`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<String>, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Column width specifications"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`col_alignments`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<String>, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Column alignments"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`col_styles`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<String>, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Column styles"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`bgcolor`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Background color (CSS)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "table = Ceradoc::CoreModel::Table.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"Data Table\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  frame: \"all\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  grid: \"all\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  cols: [\"1\", \"2\", \"1\"],",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  rows: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::TableRow.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      header: true,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      cells: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::TableCell.new(content: \"Name\", header: true),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::TableCell.new(content: \"Value\", header: true)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    ),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::TableRow.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      cells: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::TableCell.new(content: \"Item 1\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::TableCell.new(content: \"100\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::TableRow",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Table row container.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`cells`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<TableCell>"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Row cells"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`header`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Boolean"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Is header row (default: false)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "header_row = Ceradoc::CoreModel::TableRow.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  header: true,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  cells: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::TableCell.new(content: \"Column A\", header: true),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::TableCell.new(content: \"Column B\", header: true)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::TableCell",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Table cell with full formatting support.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`content`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Cell content"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`alignment`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Horizontal alignment (\"left\", \"center\", \"right\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`vertical_alignment`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Vertical alignment (\"top\", \"middle\", \"bottom\")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`colspan`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Integer, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Column span count"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`rowspan`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Integer, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Row span count"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`header`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Boolean"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Is header cell (default: false)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`style`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Cell style (\"default\", \"strong\", \"emphasis\", \"monospace\", etc.)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`bgcolor`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Background color (CSS)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`color`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Text color (CSS)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`width`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Cell width (CSS)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`height`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Cell height (CSS)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`repeat`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Boolean"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Repeat last cell (default: false)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Cell Styles",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"default\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Normal text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"strong\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Bold/strong text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"emphasis\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Itic/emphasis text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"monospace\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Code/mono text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"asciidoc\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parse nested AsciiDoc content"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"literal\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Preserve whitespace"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"verse\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Verse/poetry format"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Basic cell",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "cell = Ceradoc::CoreModel::TableCell.new(content: \"Data\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Header cell",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "header = Ceradoc::CoreModel::TableCell.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Title\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  header: true,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  alignment: \"center\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Spanning cell",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "spanning = Ceradoc::CoreModel::TableCell.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Spans 2 columns\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  colspan: 2,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  alignment: \"center\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Styled cell",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "styled = Ceradoc::CoreModel::TableCell.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Important\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  style: \"strong\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  bgcolor: \"#ffcccc\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Inline Elements",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::InlineElement",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Inline formatting element.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`format_type`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Format type"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`content`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Element content"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`target`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Link target (for links)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`attributes`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Hash, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Additional attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Format Types",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"bold\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Bold text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"italic\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Italic text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"monospace\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Monospace/code text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"link\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Hyperlink"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"xref\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Cross-reference"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"highlight\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Highlighted text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"subscript\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Subscript text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`\"superscript\"`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Superscript text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Bold text",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "bold = Ceradoc::CoreModel::InlineElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  format_type: \"bold\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Important text\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Link",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "link = Ceradoc::CoreModel::InlineElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  format_type: \"link\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Click here\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  target: \"https://example.com\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Cross-reference",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "xref = Ceradoc::CoreModel::InlineElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  format_type: \"xref\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"See Section 1\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  target: \"section-1\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Image Elements",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::CoreModel::Image",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Block image.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Attributes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`src`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Image source path or URL"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`alt`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Alt text"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`title`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Image title/caption"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`width`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Image width"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`height`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Image height"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`id`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Image identifier"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`link`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "String, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Link target (clickable image)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "image = Ceradoc::CoreModel::Image.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  src: \"images/diagram.png\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  alt: \"System Architecture\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"Figure 1: System Architecture\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  width: \"800\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Working with CoreModel",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Creating Documents",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Build a document programmatically",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc::CoreModel::StructuralElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"document\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"Generated Document\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  children: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::StructuralElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      element_type: \"section\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      level: 1,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      title: \"Introduction\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      children: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          element_type: \"paragraph\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          content: \"This is the introduction.\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Modifying Documents",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Parse existing document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, format: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Modify structure",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc.title = \"Updated Title\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc.children.each do |child|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  if child.is_a?(Ceradoc::CoreModel::Block)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    child.content = child.content.upcase",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Serialize to another format",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "html = Ceradoc.serialize(doc, to: :html)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Querying Documents",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Find all sections",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "sections = doc.query('section')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find paragraphs",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraphs = doc.query('paragraph')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find by ID",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "intro = doc.query('#intro').first",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find by class",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "examples = doc.query('.example')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Complex query",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "results = doc.query('section > paragraph:first-child')",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Validation",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Validate document structure",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "schema = Ceradoc::Validation::Schema.define do",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  required :title, type: String, min_length: 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  required :children, type: Array",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result = schema.validate(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "if result.valid?",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"Document is valid\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "else",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  result.errors.each { |e| puts \"#{e.path}: #{e.message}\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Type Reference",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "title": "Attribute Types",
+              "attribute_list": {
+                "attribute_array": [
+                  {
+                    "positional": "horizontal"
+                  }
+                ]
+              },
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`:string`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "String value"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`:integer`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Integer value"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`:boolean`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "True/false value"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`:float`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Floating-point number"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`:date`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Date value"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`:time`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Time value"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`ClassName`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Nested model (e.g., "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "TableRow"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ")"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`Array<ClassName>`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Collection of models"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "title": "Collection Syntax",
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Single nested model",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "attribute :image, Image",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Collection of models",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "attribute :rows, TableRow, collection: true",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Optional attribute",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "attribute :title, :string, default: nil",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# With default value",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "attribute :level, :integer, default: -> { 1 }",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

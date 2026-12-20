@@ -1,0 +1,504 @@
+---
+type: DocumentElement
+title: '09: AsciiDoc parser stores definition list terms and definitions as raw strings'
+children:
+- type: SectionElement
+  title: '09: AsciiDoc parser stores definition list terms and definitions as raw
+    strings'
+  level: 1
+  children: []
+- type: SectionElement
+  title: 'Status: FIXED'
+  level: 2
+  children: []
+- type: ListBlock
+  marker_type: unordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: MonospaceElement
+      children: []
+      content: dlist_term
+    - type: TextContent
+      text: " parser updated to parse "
+    - type: MonospaceElement
+      children: []
+      content: "[[anchor]]"
+    - type: TextContent
+      text: " syntax and extract IDs"
+    marker: "*"
+    content: "`dlist_term` parser updated to parse `[[anchor]]` syntax and extract
+      IDs"
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'Transformer handles '
+    - type: MonospaceElement
+      children: []
+      content: TextElement
+    - type: TextContent
+      text: " case for ID extraction from terms"
+    marker: "*"
+    content: Transformer handles `TextElement` case for ID extraction from terms
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'ToCoreModel transformer re-parses definition content via '
+    - type: MonospaceElement
+      children: []
+      content: parse_inline_text
+    - type: TextContent
+      text: " and "
+    - type: MonospaceElement
+      children: []
+      content: transform_inline_content
+    marker: "*"
+    content: ToCoreModel transformer re-parses definition content via `parse_inline_text`
+      and `transform_inline_content`
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'Duplicate rule in '
+    - type: MonospaceElement
+      children: []
+      content: list_rules.rb
+    - type: TextContent
+      text: " removed"
+    marker: "*"
+    content: Duplicate rule in `list_rules.rb` removed
+  - type: ListItem
+    children:
+    - type: MonospaceElement
+      children: []
+      content: dlist_definition
+    - type: TextContent
+      text: " parser still uses raw text capture but inline structure is recovered
+        in the ToCoreModel transformer"
+    marker: "*"
+    content: "`dlist_definition` parser still uses raw text capture but inline structure
+      is recovered in the ToCoreModel transformer"
+- type: ParagraphBlock
+  children:
+  - type: BoldElement
+    children: []
+    content: 'Severity:'
+  - type: TextContent
+    text: " HIGH"
+  - type: TextContent
+    text: "\n"
+  - type: BoldElement
+    children: []
+    content: 'Location:'
+  - type: TextContent
+    text: " "
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb
+  - type: TextContent
+    text: ", "
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb
+  content: |-
+    **Severity:** HIGH
+    **Location:** `ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb`, `ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb`
+  callouts: []
+- type: SectionElement
+  title: Test file
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: "/Users/mulgogi/src/chinese/cham-format/sections/03-terms.adoc"
+  - type: TextContent
+    text: " — contains a definition list with "
+  - type: MonospaceElement
+    children: []
+    content: "[[term-cham-file]]CHAM file:: ...See <<file-format>>."
+  - type: TextContent
+    text: " entries, and backtick monospace in descriptions."
+  content: "`/Users/mulgogi/src/chinese/cham-format/sections/03-terms.adoc` — contains
+    a definition list with `[[term-cham-file]]CHAM file:: ...See <<file-format>>.`
+    entries, and backtick monospace in descriptions."
+  callouts: []
+- type: SectionElement
+  title: Problem
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The AsciiDoc parser captures definition list terms and definitions as raw
+      strings without processing inline markup. The '
+  - type: MonospaceElement
+    children: []
+    content: "[[anchor]]"
+  - type: TextContent
+    text: " syntax, "
+  - type: MonospaceElement
+    children: []
+    content: "<<cross-reference>>"
+  - type: TextContent
+    text: " syntax, and backtick monospace inside definition list items are never
+      parsed into inline model objects. They pass through as literal text."
+  content: The AsciiDoc parser captures definition list terms and definitions as raw
+    strings without processing inline markup. The `[[anchor]]` syntax, `<<cross-reference>>`
+    syntax, and backtick monospace inside definition list items are never parsed into
+    inline model objects. They pass through as literal text.
+  callouts: []
+- type: SectionElement
+  title: Evidence
+  level: 2
+  children: []
+- type: SectionElement
+  title: 9A. Parser captures term as raw characters
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb:109-111
+  - type: TextContent
+    text: ":"
+  content: "`ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb:109-111`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    def dlist_term(_delimiter)
+      match("[^\n:]").repeat(1)
+                     .as(:dlist_term) >> dlist_delimiter
+    end
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'This captures everything before '
+  - type: MonospaceElement
+    children: []
+    content: "::"
+  - type: TextContent
+    text: " as an opaque string. The "
+  - type: MonospaceElement
+    children: []
+    content: "[[term-cham-file]]"
+  - type: TextContent
+    text: " anchor prefix and any inline formatting in the term text are captured
+      as raw characters."
+  content: This captures everything before `::` as an opaque string. The `[[term-cham-file]]`
+    anchor prefix and any inline formatting in the term text are captured as raw characters.
+  callouts: []
+- type: SectionElement
+  title: 9B. Parser captures definition as raw text
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb:114-117
+  - type: TextContent
+    text: ":"
+  content: "`ceradoc-adoc/lib/ceradoc/asciidoc/parser/list.rb:114-117`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    def dlist_definition
+      text # >> empty_line.repeat(0)
+        .as(:definition) >> line_ending >> empty_line.repeat(0)
+    end
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The '
+  - type: MonospaceElement
+    children: []
+    content: text
+  - type: TextContent
+    text: " parser atom does not invoke the "
+  - type: MonospaceElement
+    children: []
+    content: inline
+  - type: TextContent
+    text: " sub-parser, so backticks, "
+  - type: MonospaceElement
+    children: []
+    content: "<<xref>>"
+  - type: TextContent
+    text: ", and other inline markup in the definition are never recognized."
+  content: The `text` parser atom does not invoke the `inline` sub-parser, so backticks,
+    `<<xref>>`, and other inline markup in the definition are never recognized.
+  callouts: []
+- type: SectionElement
+  title: 9C. Transformer converts to raw string
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb:65-67
+  - type: TextContent
+    text: ":"
+  content: "`ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb:65-67`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    rule(dlist_term: simple(:term), delimiter: simple(:_delim)) do
+      term.to_s
+    end
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The transformer rule calls '
+  - type: MonospaceElement
+    children: []
+    content: ".to_s"
+  - type: TextContent
+    text: " on the term, producing a plain string. No "
+  - type: MonospaceElement
+    children: []
+    content: Model::Term
+  - type: TextContent
+    text: " object is created with structured content."
+  content: The transformer rule calls `.to_s` on the term, producing a plain string.
+    No `Model::Term` object is created with structured content.
+  callouts: []
+- type: SectionElement
+  title: 9D. Transformer stores definition as string
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb:100-104
+  - type: TextContent
+    text: ":"
+  content: "`ceradoc-adoc/lib/ceradoc/asciidoc/transformer/list_rules.rb:100-104`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    contents = definition.to_s
+    Model::List::DefinitionItem.new(terms: terms, contents: contents)
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: definition.to_s
+  - type: TextContent
+    text: " collapses everything to a flat string."
+  content: "`definition.to_s` collapses everything to a flat string."
+  callouts: []
+- type: SectionElement
+  title: 9E. Confirmed parser output
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Running the parser on '
+  - type: MonospaceElement
+    children: []
+    content: "[[term-cham-file]]CHAM file:: A thing. See <<file-format>>."
+  - type: TextContent
+    text: " produces:"
+  content: 'Running the parser on `[[term-cham-file]]CHAM file:: A thing. See <<file-format>>.`
+    produces:'
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    Item 0: DefinitionItem
+      id: nil
+      terms: ["[[term-cham-file]]CHAM file"]
+      contents: "A thing. See <<file-format>>."
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Both the '
+  - type: MonospaceElement
+    children: []
+    content: "[[anchor]]"
+  - type: TextContent
+    text: " prefix and "
+  - type: MonospaceElement
+    children: []
+    content: "<<xref>>"
+  - type: TextContent
+    text: " are raw strings. No "
+  - type: MonospaceElement
+    children: []
+    content: Model::Inline::CrossReference
+  - type: TextContent
+    text: " or anchor model exists."
+  content: Both the `[[anchor]]` prefix and `<<xref>>` are raw strings. No `Model::Inline::CrossReference`
+    or anchor model exists.
+  callouts: []
+- type: SectionElement
+  title: 9F. Same issue in Admonition model
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/model/admonition.rb:31
+  - type: TextContent
+    text: ":"
+  content: "`ceradoc-adoc/lib/ceradoc/asciidoc/model/admonition.rb:31`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: attribute :content, :string
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Admonition content is stored as '
+  - type: MonospaceElement
+    children: []
+    content: ":string"
+  - type: TextContent
+    text: ", so even if the parser recognized inline markup in NOTE content, the model
+      can't hold it."
+  content: Admonition content is stored as `:string`, so even if the parser recognized
+    inline markup in NOTE content, the model can't hold it.
+  callouts: []
+- type: SectionElement
+  title: Impact
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Any consumer that needs to render cross-references as links, anchors as '
+  - type: MonospaceElement
+    children: []
+    content: id
+  - type: TextContent
+    text: " attributes, or backtick text as monospace gets literal strings instead
+      of structured inline elements. The HTML gem currently works around this by pattern-matching
+      on the rendered HTML text (see Bug 07 for the broader architectural issue)."
+  content: Any consumer that needs to render cross-references as links, anchors as
+    `id` attributes, or backtick text as monospace gets literal strings instead of
+    structured inline elements. The HTML gem currently works around this by pattern-matching
+    on the rendered HTML text (see Bug 07 for the broader architectural issue).
+  callouts: []
+- type: SectionElement
+  title: Fix
+  level: 2
+  children: []
+- type: ListBlock
+  marker_type: ordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: BoldElement
+      children: []
+      content: Parser
+    - type: TextContent
+      text: ": In "
+    - type: MonospaceElement
+      children: []
+      content: dlist_term
+    - type: TextContent
+      text: ", invoke "
+    - type: MonospaceElement
+      children: []
+      content: element_id_inline
+    - type: TextContent
+      text: " before the term text to capture "
+    - type: MonospaceElement
+      children: []
+      content: "[[anchor]]"
+    - type: TextContent
+      text: " syntax. In "
+    - type: MonospaceElement
+      children: []
+      content: dlist_definition
+    - type: TextContent
+      text: ", invoke the "
+    - type: MonospaceElement
+      children: []
+      content: inline
+    - type: TextContent
+      text: " sub-parser to recognize backticks, cross-references, and other inline
+        markup."
+    marker: '1.'
+    content: "**Parser**: In `dlist_term`, invoke `element_id_inline` before the term
+      text to capture `[[anchor]]` syntax. In `dlist_definition`, invoke the `inline`
+      sub-parser to recognize backticks, cross-references, and other inline markup."
+  - type: ListItem
+    children:
+    - type: BoldElement
+      children: []
+      content: Transformer
+    - type: TextContent
+      text: ": Convert the parsed AST into structured model objects. Terms should
+        produce "
+    - type: MonospaceElement
+      children: []
+      content: Model::Term
+    - type: TextContent
+      text: " instances with structured content (not plain strings). Definitions should
+        produce "
+    - type: MonospaceElement
+      children: []
+      content: Model::TextElement
+    - type: TextContent
+      text: " instances with inline content arrays."
+    marker: '1.'
+    content: "**Transformer**: Convert the parsed AST into structured model objects.
+      Terms should produce `Model::Term` instances with structured content (not plain
+      strings). Definitions should produce `Model::TextElement` instances with inline
+      content arrays."
+  - type: ListItem
+    children:
+    - type: BoldElement
+      children: []
+      content: Admonition model
+    - type: TextContent
+      text: ": Change "
+    - type: MonospaceElement
+      children: []
+      content: attribute :content, :string
+    - type: TextContent
+      text: " to support structured content with inline elements, matching the pattern
+        used by "
+    - type: MonospaceElement
+      children: []
+      content: Model::TextElement
+    - type: TextContent
+      text: "."
+    marker: '1.'
+    content: "**Admonition model**: Change `attribute :content, :string` to support
+      structured content with inline elements, matching the pattern used by `Model::TextElement`."
+  - type: ListItem
+    children:
+    - type: BoldElement
+      children: []
+      content: CoreModel
+    - type: TextContent
+      text: ": See report 10 for DefinitionItem model changes needed to receive this
+        structured content."
+    marker: '1.'
+    content: "**CoreModel**: See report 10 for DefinitionItem model changes needed
+      to receive this structured content."

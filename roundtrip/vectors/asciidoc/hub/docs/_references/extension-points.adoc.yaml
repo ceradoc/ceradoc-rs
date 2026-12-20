@@ -1,0 +1,1409 @@
+---
+type: DocumentElement
+title: Extension Points Reference
+children:
+- type: FrontmatterBlock
+  children: []
+  callouts: []
+  entries:
+  - type: FrontmatterEntry
+    key: title
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Extension Points
+  - type: FrontmatterEntry
+    key: parent
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: References
+  - type: FrontmatterEntry
+    key: nav_order
+    value:
+      type: FrontmatterValue
+      value_type: integer
+      integer_value: 4
+- type: HeaderElement
+  id: _extension_points_reference
+  title: Extension Points Reference
+  level: 0
+  content: Extension Points Reference
+- type: SectionElement
+  id: _purpose
+  title: Purpose
+  source_line: 3
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 5
+    children:
+    - type: TextContent
+      text: Complete reference for extending Ceradoc with custom elements, parsers,
+        serializers, and schemas.
+    content: Complete reference for extending Ceradoc with custom elements, parsers,
+      serializers, and schemas.
+    lines:
+    - Complete reference for extending Ceradoc with custom elements, parsers, serializers,
+      and schemas.
+    callouts: []
+- type: SectionElement
+  id: _extension_architecture
+  title: Extension Architecture
+  source_line: 7
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 9
+    children:
+    - type: TextContent
+      text: 'Ceradoc''s extension architecture allows you to:'
+    content: 'Ceradoc''s extension architecture allows you to:'
+    lines:
+    - 'Ceradoc''s extension architecture allows you to:'
+    callouts: []
+  - type: ListBlock
+    source_line: 11
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 11
+      children:
+      - type: TextContent
+        text: Add custom block types
+      marker: "*"
+      content: Add custom block types
+    - type: ListItem
+      source_line: 12
+      children:
+      - type: TextContent
+        text: Add custom inline elements
+      marker: "*"
+      content: Add custom inline elements
+    - type: ListItem
+      source_line: 13
+      children:
+      - type: TextContent
+        text: Create custom serializers
+      marker: "*"
+      content: Create custom serializers
+    - type: ListItem
+      source_line: 14
+      children:
+      - type: TextContent
+        text: Define custom schemas
+      marker: "*"
+      content: Define custom schemas
+    - type: ListItem
+      source_line: 15
+      children:
+      - type: TextContent
+        text: Extend the parser
+      marker: "*"
+      content: Extend the parser
+- type: SectionElement
+  id: _element_registry
+  title: Element Registry
+  source_line: 17
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 19
+    children:
+    - type: TextContent
+      text: The ElementRegistry maps Model classes to their serializers.
+    content: The ElementRegistry maps Model classes to their serializers.
+    lines:
+    - The ElementRegistry maps Model classes to their serializers.
+    callouts: []
+  - type: SectionElement
+    id: _element_registry_registering_elements
+    title: Registering Elements
+    source_line: 21
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 23
+      children: []
+      content: |-
+        Ceradoc::Output::Adoc::ElementRegistry.register(
+          Ceradoc::Model::Block::CustomBlock,
+          Ceradoc::Output::Adoc::Serializers::Block::CustomBlockSerializer
+        )
+      lines:
+      - Ceradoc::Output::Adoc::ElementRegistry.register(
+      - "  Ceradoc::Model::Block::CustomBlock,"
+      - "  Ceradoc::Output::Adoc::Serializers::Block::CustomBlockSerializer"
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _element_registry_querying_registry
+    title: Querying Registry
+    source_line: 31
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 33
+      children: []
+      content: |-
+        # Check if a serializer exists
+        serializer = Ceradoc::Output::Adoc::ElementRegistry[Ceradoc::Model::Block::Quote]
+        # List all registered serializers
+        Ceradoc::Output::Adoc::ElementRegistry.each do |klass, serializer|
+          puts "#{klass} => #{serializer}"
+        end
+      lines:
+      - "# Check if a serializer exists"
+      - serializer = Ceradoc::Output::Adoc::ElementRegistry[Ceradoc::Model::Block::Quote]
+      - "# List all registered serializers"
+      - Ceradoc::Output::Adoc::ElementRegistry.each do |klass, serializer|
+      - '  puts "#{klass} => #{serializer}"'
+      - end
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _custom_block_types
+  title: Custom Block Types
+  source_line: 44
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 46
+    children:
+    - type: TextContent
+      text: "#"
+    - type: HighlightElement
+      source_line: 46
+      children: []
+      content: |2+
+         Block Class Definition
+
+        [source,ruby]
+        ----
+        module Ceradoc
+          module Model
+            module Block
+              class CustomBlock < Core
+                attribute :custom_attr, :string
+                attribute :lines, :array, default: -> { [] }
+              end
+            end
+          end
+        end
+        ----
+
+        **Required Attributes:**
+
+        * `delimiter_char` (String) - Character for block delimiters
+        * `delimiter_len` (Integer) - Length of delimiter line
+
+        **Custom Attributes:**
+
+        Any attributes your block needs.
+
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Block Serializer Definition"
+    content: |-
+      # Block Class Definition
+
+      [source,ruby]
+      ----
+      module Ceradoc
+        module Model
+          module Block
+            class CustomBlock < Core
+              attribute :custom_attr, :string
+              attribute :lines, :array, default: -> { [] }
+            end
+          end
+        end
+      end
+      ----
+
+      **Required Attributes:**
+
+      * `delimiter_char` (String) - Character for block delimiters
+      * `delimiter_len` (Integer) - Length of delimiter line
+
+      **Custom Attributes:**
+
+      Any attributes your block needs.
+
+      # Block Serializer Definition
+    lines:
+    - |-
+      # Block Class Definition
+
+      [source,ruby]
+      ----
+      module Ceradoc
+        module Model
+          module Block
+            class CustomBlock < Core
+              attribute :custom_attr, :string
+              attribute :lines, :array, default: -> { [] }
+            end
+          end
+        end
+      end
+      ----
+
+      **Required Attributes:**
+
+      * `delimiter_char` (String) - Character for block delimiters
+      * `delimiter_len` (Integer) - Length of delimiter line
+
+      **Custom Attributes:**
+
+      Any attributes your block needs.
+
+      # Block Serializer Definition
+    callouts: []
+  - type: SourceBlock
+    source_line: 73
+    children: []
+    content: |-
+      module Ceradoc
+        module Output
+          module Adoc
+            module Serializers
+              module Block
+                class CustomBlockSerializer < Core
+                  def serialize_to_adoc
+                    parts = []
+                    parts << @model.gen_delimiter << "\n"
+                    parts << @model.gen_title
+                    parts << @model.gen_attributes
+                    parts << @model.gen_lines
+                    parts << @model.gen_delimiter << "\n"
+                    parts.join
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    lines:
+    - module Ceradoc
+    - "  module Output"
+    - "    module Adoc"
+    - "      module Serializers"
+    - "        module Block"
+    - "          class CustomBlockSerializer < Core"
+    - "            def serialize_to_adoc"
+    - "              parts = []"
+    - '              parts << @model.gen_delimiter << "\n"'
+    - "              parts << @model.gen_title"
+    - "              parts << @model.gen_attributes"
+    - "              parts << @model.gen_lines"
+    - '              parts << @model.gen_delimiter << "\n"'
+    - "              parts.join"
+    - "            end"
+    - "          end"
+    - "        end"
+    - "      end"
+    - "    end"
+    - "  end"
+    - end
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 98
+    children:
+    - type: BoldElement
+      source_line: 98
+      children: []
+      content: 'Required Methods:'
+      constraint: unconstrained
+    content: 'Required Methods:'
+    lines:
+    - 'Required Methods:'
+    callouts: []
+  - type: ListBlock
+    source_line: 100
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 100
+      children:
+      - type: MonospaceElement
+        source_line: 100
+        children: []
+        content: serialize_to_adoc
+        constraint: constrained
+      - type: TextContent
+        text: " - Return AsciiDoc string representation"
+      marker: "*"
+      content: serialize_to_adoc - Return AsciiDoc string representation
+  - type: ParagraphBlock
+    source_line: 102
+    children:
+    - type: BoldElement
+      source_line: 102
+      children: []
+      content: 'Helper Methods (inherited from Core):'
+      constraint: unconstrained
+    content: 'Helper Methods (inherited from Core):'
+    lines:
+    - 'Helper Methods (inherited from Core):'
+    callouts: []
+  - type: ListBlock
+    source_line: 104
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 104
+      children:
+      - type: MonospaceElement
+        source_line: 104
+        children: []
+        content: gen_delimiter
+        constraint: constrained
+      - type: TextContent
+        text: " - Generate delimiter line"
+      marker: "*"
+      content: gen_delimiter - Generate delimiter line
+    - type: ListItem
+      source_line: 105
+      children:
+      - type: MonospaceElement
+        source_line: 105
+        children: []
+        content: gen_title
+        constraint: constrained
+      - type: TextContent
+        text: " - Generate title line"
+      marker: "*"
+      content: gen_title - Generate title line
+    - type: ListItem
+      source_line: 106
+      children:
+      - type: MonospaceElement
+        source_line: 106
+        children: []
+        content: gen_attributes
+        constraint: constrained
+      - type: TextContent
+        text: " - Generate attribute lines"
+      marker: "*"
+      content: gen_attributes - Generate attribute lines
+    - type: ListItem
+      source_line: 107
+      children:
+      - type: MonospaceElement
+        source_line: 107
+        children: []
+        content: gen_lines
+        constraint: constrained
+      - type: TextContent
+        text: " - Generate content lines"
+      marker: "*"
+      content: gen_lines - Generate content lines
+  - type: ParagraphBlock
+    source_line: 109
+    children:
+    - type: HighlightElement
+      source_line: 109
+      children: []
+      content: " Custom Inline Elements\n\n"
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Inline Class Definition"
+    content: |2-
+       Custom Inline Elements
+
+      # Inline Class Definition
+    lines:
+    - |2-
+       Custom Inline Elements
+
+      # Inline Class Definition
+    callouts: []
+  - type: SourceBlock
+    source_line: 113
+    children: []
+    content: |-
+      module Ceradoc
+        module Model
+              module Inline
+                class CustomInline < Base
+                  attribute :text, :string
+                  attribute :custom_attr, :string
+                end
+              end
+        end
+      end
+    lines:
+    - module Ceradoc
+    - "  module Model"
+    - "        module Inline"
+    - "          class CustomInline < Base"
+    - "            attribute :text, :string"
+    - "            attribute :custom_attr, :string"
+    - "          end"
+    - "        end"
+    - "  end"
+    - end
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 127
+    children:
+    - type: TextContent
+      text: "### Inline Serializer Definition"
+    content: "### Inline Serializer Definition"
+    lines:
+    - "### Inline Serializer Definition"
+    callouts: []
+  - type: SourceBlock
+    source_line: 129
+    children: []
+    content: |-
+      module Ceradoc
+        module Output
+          module Adoc
+            module Serializers
+              module Inline
+                class CustomInlineSerializer
+                  def initialize(model)
+                    @model = model
+                  end
+                  def serialize_to_adoc
+                    # Return AsciiDoc representation
+                    "##{@model.text}#"
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    lines:
+    - module Ceradoc
+    - "  module Output"
+    - "    module Adoc"
+    - "      module Serializers"
+    - "        module Inline"
+    - "          class CustomInlineSerializer"
+    - "            def initialize(model)"
+    - "              @model = model"
+    - "            end"
+    - "            def serialize_to_adoc"
+    - "              # Return AsciiDoc representation"
+    - '              "##{@model.text}#"'
+    - "            end"
+    - "          end"
+    - "        end"
+    - "      end"
+    - "    end"
+    - "  end"
+    - end
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 153
+    children:
+    - type: HighlightElement
+      source_line: 153
+      children: []
+      content: " Custom Serializers\n\n"
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Serializer Interface"
+    content: |2-
+       Custom Serializers
+
+      # Serializer Interface
+    lines:
+    - |2-
+       Custom Serializers
+
+      # Serializer Interface
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 157
+    children:
+    - type: TextContent
+      text: 'All serializers must implement:'
+    content: 'All serializers must implement:'
+    lines:
+    - 'All serializers must implement:'
+    callouts: []
+  - type: SourceBlock
+    source_line: 159
+    children: []
+    content: |-
+      class CustomSerializer
+        def initialize(model)
+          @model = model
+        end
+        def serialize_to_adoc
+          # Return String
+        end
+      end
+    lines:
+    - class CustomSerializer
+    - "  def initialize(model)"
+    - "    @model = model"
+    - "  end"
+    - "  def serialize_to_adoc"
+    - "    # Return String"
+    - "  end"
+    - end
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 172
+    children:
+    - type: TextContent
+      text: "### Serializer Base Classes"
+    content: "### Serializer Base Classes"
+    lines:
+    - "### Serializer Base Classes"
+    callouts: []
+  - type: SourceBlock
+    source_line: 174
+    children: []
+    content: |-
+      # Block serializer base
+      Ceradoc::Output::Adoc::Serializers::Block::Core
+      # Inline serializer base
+      Ceradoc::Output::Adoc::Serializers::Inline::Base
+      # Section serializer base
+      Ceradoc::Output::Adoc::Serializers::Section
+    lines:
+    - "# Block serializer base"
+    - Ceradoc::Output::Adoc::Serializers::Block::Core
+    - "# Inline serializer base"
+    - Ceradoc::Output::Adoc::Serializers::Inline::Base
+    - "# Section serializer base"
+    - Ceradoc::Output::Adoc::Serializers::Section
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 186
+    children:
+    - type: HighlightElement
+      source_line: 186
+      children: []
+      content: " Custom Schemas\n\n"
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Schema Class Definition"
+    content: |2-
+       Custom Schemas
+
+      # Schema Class Definition
+    lines:
+    - |2-
+       Custom Schemas
+
+      # Schema Class Definition
+    callouts: []
+  - type: SourceBlock
+    source_line: 190
+    children: []
+    content: |-
+      module Ceradoc
+        module Schema
+          class CustomSchema < Schema
+            def schema_name
+              :custom
+            end
+            def default_attributes
+              {
+                "doctype" => "custom",
+                "version" => "1.0"
+              }
+            end
+            def parsing_rules
+              {
+                custom_element: ->(node) { parse_custom(node) }
+              }
+            end
+            def serialization_rules
+              {
+                custom_element: ->(model) { serialize_custom(model) }
+              }
+            end
+            def validate_document(doc)
+              # Validation logic
+            end
+          end
+        end
+      end
+    lines:
+    - module Ceradoc
+    - "  module Schema"
+    - "    class CustomSchema < Schema"
+    - "      def schema_name"
+    - "        :custom"
+    - "      end"
+    - "      def default_attributes"
+    - "        {"
+    - '          "doctype" => "custom",'
+    - '          "version" => "1.0"'
+    - "        }"
+    - "      end"
+    - "      def parsing_rules"
+    - "        {"
+    - "          custom_element: ->(node) { parse_custom(node) }"
+    - "        }"
+    - "      end"
+    - "      def serialization_rules"
+    - "        {"
+    - "          custom_element: ->(model) { serialize_custom(model) }"
+    - "        }"
+    - "      end"
+    - "      def validate_document(doc)"
+    - "        # Validation logic"
+    - "      end"
+    - "    end"
+    - "  end"
+    - end
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 226
+    children:
+    - type: TextContent
+      text: "#"
+    - type: HighlightElement
+      source_line: 226
+      children: []
+      content: |2+
+         Schema Methods
+
+        **Required:**
+
+        * `schema_name` - Return symbol identifying the schema
+
+        **Optional:**
+
+        * `default_attributes` - Hash of default document attributes
+        * `parsing_rules` - Hash of parsing rule procs
+        * `serialization_rules` - Hash of serialization rule procs
+        * `validate_document(doc)` - Validate document structure
+        * `pre_parse(input)` - Transform input before parsing
+        * `post_serialize(output)` - Transform output after serialization
+
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Schema Registration"
+    content: |-
+      # Schema Methods
+
+      **Required:**
+
+      * `schema_name` - Return symbol identifying the schema
+
+      **Optional:**
+
+      * `default_attributes` - Hash of default document attributes
+      * `parsing_rules` - Hash of parsing rule procs
+      * `serialization_rules` - Hash of serialization rule procs
+      * `validate_document(doc)` - Validate document structure
+      * `pre_parse(input)` - Transform input before parsing
+      * `post_serialize(output)` - Transform output after serialization
+
+      # Schema Registration
+    lines:
+    - |-
+      # Schema Methods
+
+      **Required:**
+
+      * `schema_name` - Return symbol identifying the schema
+
+      **Optional:**
+
+      * `default_attributes` - Hash of default document attributes
+      * `parsing_rules` - Hash of parsing rule procs
+      * `serialization_rules` - Hash of serialization rule procs
+      * `validate_document(doc)` - Validate document structure
+      * `pre_parse(input)` - Transform input before parsing
+      * `post_serialize(output)` - Transform output after serialization
+
+      # Schema Registration
+    callouts: []
+  - type: SourceBlock
+    source_line: 243
+    children: []
+    content: Ceradoc::Schema.register(:custom, Ceradoc::Schema::CustomSchema)
+    lines:
+    - Ceradoc::Schema.register(:custom, Ceradoc::Schema::CustomSchema)
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 248
+    children:
+    - type: HighlightElement
+      source_line: 248
+      children: []
+      content: " Parser Extensions\n\n"
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Parser Rule Definition"
+    content: |2-
+       Parser Extensions
+
+      # Parser Rule Definition
+    lines:
+    - |2-
+       Parser Extensions
+
+      # Parser Rule Definition
+    callouts: []
+  - type: SourceBlock
+    source_line: 252
+    children: []
+    content: |-
+      module Ceradoc
+        class Parser
+          class AsciiDoc
+            # Add custom rule
+            rule(:custom_block) do
+              # Parslet parsing expression
+              str('!!!').repeat(4) >> space?
+            end
+          end
+        end
+      end
+    lines:
+    - module Ceradoc
+    - "  class Parser"
+    - "    class AsciiDoc"
+    - "      # Add custom rule"
+    - "      rule(:custom_block) do"
+    - "        # Parslet parsing expression"
+    - "        str('!!!').repeat(4) >> space?"
+    - "      end"
+    - "    end"
+    - "  end"
+    - end
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 267
+    children:
+    - type: TextContent
+      text: "#"
+    - type: HighlightElement
+      source_line: 267
+      children: []
+      content: |2+
+         Transformer Rule Definition
+
+        [source,ruby]
+        ----
+        module Ceradoc
+          class Transformer
+            class CustomBlockTransformer
+              def self.transform(ast_node)
+                Ceradoc::Model::Block::CustomBlock.new(
+                  lines: ast_node[:lines],
+                  attributes: transform_attributes(ast_node[:attributes])
+                )
+              end
+            end
+          end
+        end
+        ----
+
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Register Transformer"
+    content: |-
+      # Transformer Rule Definition
+
+      [source,ruby]
+      ----
+      module Ceradoc
+        class Transformer
+          class CustomBlockTransformer
+            def self.transform(ast_node)
+              Ceradoc::Model::Block::CustomBlock.new(
+                lines: ast_node[:lines],
+                attributes: transform_attributes(ast_node[:attributes])
+              )
+            end
+          end
+        end
+      end
+      ----
+
+      # Register Transformer
+    lines:
+    - |-
+      # Transformer Rule Definition
+
+      [source,ruby]
+      ----
+      module Ceradoc
+        class Transformer
+          class CustomBlockTransformer
+            def self.transform(ast_node)
+              Ceradoc::Model::Block::CustomBlock.new(
+                lines: ast_node[:lines],
+                attributes: transform_attributes(ast_node[:attributes])
+              )
+            end
+          end
+        end
+      end
+      ----
+
+      # Register Transformer
+    callouts: []
+  - type: SourceBlock
+    source_line: 287
+    children: []
+    content: |-
+      Ceradoc::TransformerRouter.register(
+        :custom_block,
+        Ceradoc::Transformer::CustomBlockTransformer
+      )
+    lines:
+    - Ceradoc::TransformerRouter.register(
+    - "  :custom_block,"
+    - "  Ceradoc::Transformer::CustomBlockTransformer"
+    - ")"
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 295
+    children:
+    - type: HighlightElement
+      source_line: 295
+      children: []
+      content: " Plugin System\n\n"
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Creating Plugins"
+    content: |2-
+       Plugin System
+
+      # Creating Plugins
+    lines:
+    - |2-
+       Plugin System
+
+      # Creating Plugins
+    callouts: []
+  - type: SourceBlock
+    source_line: 299
+    children: []
+    content: |-
+      module CeradocPlugin
+        class MyCustomBlock < Ceradoc::Model::Block::Core
+          attribute :my_attr, :string
+        end
+        class MyCustomBlockSerializer
+          def initialize(model)
+            @model = model
+          end
+          def serialize_to_adoc
+            "!!!\n#{@model.my_attr}\n!!!\n"
+          end
+        end
+      end
+      # Register plugin
+      Ceradoc::Plugin.register do |plugin|
+        plugin.block :my_custom_block,
+                    class: CeradocPlugin::MyCustomBlock,
+                    serializer: CeradocPlugin::MyCustomBlockSerializer
+      end
+    lines:
+    - module CeradocPlugin
+    - "  class MyCustomBlock < Ceradoc::Model::Block::Core"
+    - "    attribute :my_attr, :string"
+    - "  end"
+    - "  class MyCustomBlockSerializer"
+    - "    def initialize(model)"
+    - "      @model = model"
+    - "    end"
+    - "    def serialize_to_adoc"
+    - '      "!!!\n#{@model.my_attr}\n!!!\n"'
+    - "    end"
+    - "  end"
+    - end
+    - "# Register plugin"
+    - Ceradoc::Plugin.register do |plugin|
+    - "  plugin.block :my_custom_block,"
+    - "              class: CeradocPlugin::MyCustomBlock,"
+    - "              serializer: CeradocPlugin::MyCustomBlockSerializer"
+    - end
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 325
+    children:
+    - type: TextContent
+      text: "## Extension Hooks"
+    content: "## Extension Hooks"
+    lines:
+    - "## Extension Hooks"
+    callouts: []
+  - type: SectionElement
+    id: _custom_block_types_before_parse_hook
+    title: Before Parse Hook
+    source_line: 327
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 329
+      children: []
+      content: |-
+        Ceradoc.config.before_parse do |input, options|
+          # Transform input before parsing
+          input.gsub(/custom/, "replaced")
+        end
+      lines:
+      - Ceradoc.config.before_parse do |input, options|
+      - "  # Transform input before parsing"
+      - '  input.gsub(/custom/, "replaced")'
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _custom_block_types_after_parse_hook
+    title: After Parse Hook
+    source_line: 337
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 339
+      children: []
+      content: |-
+        Ceradoc.config.after_parse do |document, options|
+          # Transform document after parsing
+          document.header.title = document.header.title.upcase
+        end
+      lines:
+      - Ceradoc.config.after_parse do |document, options|
+      - "  # Transform document after parsing"
+      - "  document.header.title = document.header.title.upcase"
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _custom_block_types_before_serialize_hook
+    title: Before Serialize Hook
+    source_line: 347
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 349
+      children: []
+      content: |-
+        Ceradoc.config.before_serialize do |model, options|
+          # Transform model before serialization
+        end
+      lines:
+      - Ceradoc.config.before_serialize do |model, options|
+      - "  # Transform model before serialization"
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _custom_block_types_after_serialize_hook
+    title: After Serialize Hook
+    source_line: 356
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 358
+      children: []
+      content: |-
+        Ceradoc.config.after_serialize do |output, options|
+          # Transform output after serialization
+          output.gsub(/<[^>]+>/, "") # Remove HTML tags
+        end
+      lines:
+      - Ceradoc.config.after_serialize do |output, options|
+      - "  # Transform output after serialization"
+      - '  output.gsub(/<[^>]+>/, "") # Remove HTML tags'
+      - end
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 366
+      children:
+      - type: HighlightElement
+        source_line: 366
+        children: []
+        content: " Extension Best Practices\n\n"
+        constraint: unconstrained
+      - type: TextContent
+        text: "# 1. Namespace Your Extensions"
+      content: |2-
+         Extension Best Practices
+
+        # 1. Namespace Your Extensions
+      lines:
+      - |2-
+         Extension Best Practices
+
+        # 1. Namespace Your Extensions
+      callouts: []
+    - type: SourceBlock
+      source_line: 370
+      children: []
+      content: |-
+        # Good
+        module MyProject
+          module CeradocExtensions
+            class CustomBlock < Ceradoc::Model::Block::Core
+            end
+          end
+        end
+        # Avoid
+        class CustomBlock < Ceradoc::Model::Block::Core
+        end
+      lines:
+      - "# Good"
+      - module MyProject
+      - "  module CeradocExtensions"
+      - "    class CustomBlock < Ceradoc::Model::Block::Core"
+      - "    end"
+      - "  end"
+      - end
+      - "# Avoid"
+      - class CustomBlock < Ceradoc::Model::Block::Core
+      - end
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 385
+      children:
+      - type: TextContent
+        text: "### 2. Use Inheritance Properly"
+      content: "### 2. Use Inheritance Properly"
+      lines:
+      - "### 2. Use Inheritance Properly"
+      callouts: []
+    - type: SourceBlock
+      source_line: 387
+      children: []
+      content: |-
+        # Good: Inherit from appropriate base
+        class MyBlock < Ceradoc::Model::Block::Core
+        end
+        class MyInline < Ceradoc::Model::Inline::Base
+        end
+        # Avoid: Don't inherit from unrelated classes
+        class MyBlock < Ceradoc::Model::Inline::Base  # Wrong!
+      lines:
+      - "# Good: Inherit from appropriate base"
+      - class MyBlock < Ceradoc::Model::Block::Core
+      - end
+      - class MyInline < Ceradoc::Model::Inline::Base
+      - end
+      - "# Avoid: Don't inherit from unrelated classes"
+      - 'class MyBlock < Ceradoc::Model::Inline::Base  # Wrong!'
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 400
+      children:
+      - type: TextContent
+        text: "### 3. Register Serializers"
+      content: "### 3. Register Serializers"
+      lines:
+      - "### 3. Register Serializers"
+      callouts: []
+    - type: SourceBlock
+      source_line: 402
+      children: []
+      content: |-
+        # Always register after defining both class and serializer
+        class MyBlock < Ceradoc::Model::Block::Core
+        end
+        class MyBlockSerializer
+          def serialize_to_adoc
+            "..."
+          end
+        end
+        # Register after both are defined
+        Ceradoc::Output::Adoc::ElementRegistry.register(
+          MyBlock,
+          MyBlockSerializer
+        )
+      lines:
+      - "# Always register after defining both class and serializer"
+      - class MyBlock < Ceradoc::Model::Block::Core
+      - end
+      - class MyBlockSerializer
+      - "  def serialize_to_adoc"
+      - '    "..."'
+      - "  end"
+      - end
+      - "# Register after both are defined"
+      - Ceradoc::Output::Adoc::ElementRegistry.register(
+      - "  MyBlock,"
+      - "  MyBlockSerializer"
+      - ")"
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 421
+      children:
+      - type: TextContent
+        text: "### 4. Handle Errors Gracefully"
+      content: "### 4. Handle Errors Gracefully"
+      lines:
+      - "### 4. Handle Errors Gracefully"
+      callouts: []
+    - type: SourceBlock
+      source_line: 423
+      children: []
+      content: |-
+        class MySerializer
+          def serialize_to_adoc
+            begin
+              generate_output
+            rescue StandardError => e
+              raise Ceradoc::SerializationError, "Failed to serialize: #{e.message}"
+            end
+          end
+        end
+      lines:
+      - class MySerializer
+      - "  def serialize_to_adoc"
+      - "    begin"
+      - "      generate_output"
+      - "    rescue StandardError => e"
+      - '      raise Ceradoc::SerializationError, "Failed to serialize: #{e.message}"'
+      - "    end"
+      - "  end"
+      - end
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 436
+      children:
+      - type: HighlightElement
+        source_line: 436
+        children: []
+        content: " Extension Testing\n\n"
+        constraint: unconstrained
+      - type: TextContent
+        text: "# Test Custom Elements"
+      content: |2-
+         Extension Testing
+
+        # Test Custom Elements
+      lines:
+      - |2-
+         Extension Testing
+
+        # Test Custom Elements
+      callouts: []
+    - type: SourceBlock
+      source_line: 440
+      children: []
+      content: |-
+        require 'ceradoc'
+        require 'my_extensions'
+        RSpec.describe MyCustomBlock do
+          it "serializes correctly" do
+            block = MyCustomBlock.new
+            block.my_attr = "test"
+            expect(block.to_adoc).to include("test")
+          end
+        end
+      lines:
+      - require 'ceradoc'
+      - require 'my_extensions'
+      - RSpec.describe MyCustomBlock do
+      - '  it "serializes correctly" do'
+      - "    block = MyCustomBlock.new"
+      - '    block.my_attr = "test"'
+      - '    expect(block.to_adoc).to include("test")'
+      - "  end"
+      - end
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 455
+      children:
+      - type: HighlightElement
+        source_line: 455
+        children: []
+        content: " Extension Distribution\n\n"
+        constraint: unconstrained
+      - type: TextContent
+        text: "# Gem Structure"
+      content: |2-
+         Extension Distribution
+
+        # Gem Structure
+      lines:
+      - |2-
+         Extension Distribution
+
+        # Gem Structure
+      callouts: []
+    - type: SourceBlock
+      source_line: 459
+      children: []
+      content: |-
+        my-ceradoc-extension/
+          lib/
+            my-ceradoc-extension.rb
+            my-ceradoc-extension/
+              version.rb
+              custom_block.rb
+              custom_serializer.rb
+          spec/
+            spec_helper.rb
+            custom_block_spec.rb
+          my-ceradoc-extension.gemspec
+          README.md
+      lines:
+      - my-ceradoc-extension/
+      - "  lib/"
+      - "    my-ceradoc-extension.rb"
+      - "    my-ceradoc-extension/"
+      - "      version.rb"
+      - "      custom_block.rb"
+      - "      custom_serializer.rb"
+      - "  spec/"
+      - "    spec_helper.rb"
+      - "    custom_block_spec.rb"
+      - "  my-ceradoc-extension.gemspec"
+      - "  README.md"
+      language: text
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 475
+      children:
+      - type: TextContent
+        text: "### Entry Point"
+      content: "### Entry Point"
+      lines:
+      - "### Entry Point"
+      callouts: []
+    - type: SourceBlock
+      source_line: 477
+      children: []
+      content: |-
+        # lib/my-ceradoc-extension.rb
+        require 'ceradoc'
+        require 'my-ceradoc-extension/version'
+        require 'my-ceradoc-extension/custom_block'
+        require 'my-ceradoc-extension/custom_serializer'
+        module MyCeradocExtension
+          class Railtie < Rails::Railtie
+            # Auto-register if Rails
+          end
+        end
+        # Register extension
+        Ceradoc::Output::Adoc::ElementRegistry.register(
+          MyCeradocExtension::CustomBlock,
+          MyCeradocExtension::CustomBlockSerializer
+        )
+      lines:
+      - "# lib/my-ceradoc-extension.rb"
+      - require 'ceradoc'
+      - require 'my-ceradoc-extension/version'
+      - require 'my-ceradoc-extension/custom_block'
+      - require 'my-ceradoc-extension/custom_serializer'
+      - module MyCeradocExtension
+      - "  class Railtie < Rails::Railtie"
+      - "    # Auto-register if Rails"
+      - "  end"
+      - end
+      - "# Register extension"
+      - Ceradoc::Output::Adoc::ElementRegistry.register(
+      - "  MyCeradocExtension::CustomBlock,"
+      - "  MyCeradocExtension::CustomBlockSerializer"
+      - ")"
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 498
+      children:
+      - type: HighlightElement
+        source_line: 498
+        children: []
+        content: |2+
+           Related Documentation
+
+          * link:/ceradoc/guides/custom-blocks[Custom Blocks Guide] - Creating custom blocks
+          * link:/ceradoc/guides/custom-inline[Custom Inline Guide] - Creating inline elements
+          * link:/ceradoc/guides/schema-system[Schema System Guide] - Creating schemas
+          * link:/ceradoc/pages/architecture[Architecture] - Extension architecture
+
+        constraint: unconstrained
+      - type: TextContent
+        text: " Bibliography"
+      content: |2-
+         Related Documentation
+
+        * link:/ceradoc/guides/custom-blocks[Custom Blocks Guide] - Creating custom blocks
+        * link:/ceradoc/guides/custom-inline[Custom Inline Guide] - Creating inline elements
+        * link:/ceradoc/guides/schema-system[Schema System Guide] - Creating schemas
+        * link:/ceradoc/pages/architecture[Architecture] - Extension architecture
+
+         Bibliography
+      lines:
+      - |2-
+         Related Documentation
+
+        * link:/ceradoc/guides/custom-blocks[Custom Blocks Guide] - Creating custom blocks
+        * link:/ceradoc/guides/custom-inline[Custom Inline Guide] - Creating inline elements
+        * link:/ceradoc/guides/schema-system[Schema System Guide] - Creating schemas
+        * link:/ceradoc/pages/architecture[Architecture] - Extension architecture
+
+         Bibliography
+      callouts: []
+    - type: ListBlock
+      source_line: 507
+      marker_type: unordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 507
+        children:
+        - type: LinkElement
+          source_line: 507
+          children: []
+          content: ElementRegistry Source
+          target: https://github.com/ceradoc/ceradoc/tree/main/lib/ceradoc/output/adoc/element_registry.rb
+          edges:
+          - kind: link
+            address:
+              scheme: url
+              target: https://github.com/ceradoc/ceradoc/tree/main/lib/ceradoc/output/adoc/element_registry.rb
+            label: ElementRegistry Source
+            options:
+              type: LinkOptions
+        marker: "*"
+        content: ElementRegistry Source
+      - type: ListItem
+        source_line: 508
+        children:
+        - type: LinkElement
+          source_line: 508
+          children: []
+          content: lutaml-model documentation
+          target: https://github.com/lutaml/lutaml-model
+          edges:
+          - kind: link
+            address:
+              scheme: url
+              target: https://github.com/lutaml/lutaml-model
+            label: lutaml-model documentation
+            options:
+              type: LinkOptions
+        marker: "*"
+        content: lutaml-model documentation
+attributes:
+  type: Metadata

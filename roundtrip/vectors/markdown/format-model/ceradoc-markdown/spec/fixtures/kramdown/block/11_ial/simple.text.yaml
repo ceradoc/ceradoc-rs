@@ -1,0 +1,159 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Paragraph
+  attributes: []
+  text: |-
+    Some paragraph.
+    {:.class .-class id key="val"}
+  children:
+  - model: Text
+    attributes: []
+    content: Some paragraph.
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: '{:.class .-class id key="val"}'
+- model: Paragraph
+  attributes: []
+  text: Some paragraph.
+  children:
+  - model: Text
+    attributes: []
+    content: Some paragraph.
+- model: AttributeList
+  id: id
+  classes:
+  - cls1
+  - cls2
+  attributes: []
+- model: Blockquote
+  attributes: []
+  content: quote
+- model: AttributeList
+  id: id
+  classes: []
+  attributes: []
+- model: AttributeList
+  classes:
+  - class
+  attributes: []
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: |-
+      list
+      {: key="val"}
+    children:
+    - model: Text
+      attributes: []
+      content: list
+    - model: Text
+      attributes: []
+      content: "\n"
+    - model: Text
+      attributes: []
+      content: '{: key="val"}'
+  start_number: 1
+- model: CodeBlock
+  attributes: []
+  code: code block
+- model: AttributeList
+  id: other
+  classes: []
+  attributes: []
+- model: CodeBlock
+  attributes: []
+  code: other code block
+- model: Heading
+  attributes: []
+  level: 2
+  text: A header
+- model: AttributeList
+  id: myid
+  classes: []
+  attributes: []
+- model: AttributeList
+  classes:
+  - cls
+  attributes: []
+- model: Paragraph
+  attributes: []
+  text: Some paragraph here
+  children:
+  - model: Text
+    attributes: []
+    content: Some paragraph here
+- model: AttributeList
+  classes:
+  - cls1
+  attributes: []
+- model: AttributeList
+  classes:
+  - cls2
+  attributes: []
+- model: Paragraph
+  attributes: []
+  text: Some paragraph here
+  children:
+  - model: Text
+    attributes: []
+    content: Some paragraph here
+- model: Paragraph
+  attributes: []
+  text: Paragraph
+  children:
+  - model: Text
+    attributes: []
+    content: Paragraph
+- model: AttributeList
+  classes:
+  - cls
+  attributes: []
+- model: Paragraph
+  attributes: []
+  text: Paragraph
+  children:
+  - model: Text
+    attributes: []
+    content: Paragraph
+- model: Heading
+  attributes: []
+  level: 1
+  text: Another header
+- model: AttributeList
+  id: other
+  classes:
+  - class
+  attributes: []
+- model: Paragraph
+  attributes: []
+  text: |-
+    {:id: #other .myclass other}
+    {:other: key1="val\""  - ig.nored as_is#this key2='val\'' .other-class}
+  children:
+  - model: Text
+    attributes: []
+    content: "{:id: #other .myclass other}"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: '{:other: key1="val""  - ig.nored as'
+  - model: Text
+    attributes: []
+    content: _
+  - model: Text
+    attributes: []
+    content: is#this key2='val'' .other-class}
+- model: AttributeList
+  classes:
+  - invalid
+  attributes: []

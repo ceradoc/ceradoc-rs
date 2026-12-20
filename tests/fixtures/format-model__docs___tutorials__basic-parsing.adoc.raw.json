@@ -1,0 +1,1950 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Basic Parsing",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Tutorials",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 1",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Basic Parsing Tutorial",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "This tutorial teaches you how to parse AsciiDoc documents with Ceradoc. You'll learn to parse strings, files, and access document structure.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Prerequisites",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Ruby installed on your machine"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Ceradoc gem installed (see "
+                        },
+                        {
+                          "link": {
+                            "path": "/ceradoc/pages/getting-started",
+                            "text": "Getting Started"
+                          }
+                        },
+                        {
+                          "text": ")"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Basic familiarity with AsciiDoc syntax"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Tutorial Overview",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "You'll learn to:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Parse a simple AsciiDoc string"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Parse an AsciiDoc file"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Access document header information"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Navigate sections"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Work with paragraphs and blocks"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Parse lists and inline formatting"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 1: Parse a Simple Document",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "input = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Hello World",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  This is a paragraph.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  == Section 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  This is content in section 1.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Document title: #{doc.header.title}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Number of sections: #{doc.sections.size}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find the first actual Section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section = doc.sections.find { |s| s.is_a?(Ceradoc::Model::Section) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "if section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"First section title: #{section.title.content}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses an AsciiDoc string containing a title and section"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Accesses the document title from the header"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Counts the sections"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Prints the first section's title"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Document title: Hello World",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Number of sections: 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "First section title: [\"Section 1\"]",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 2: Parse from File",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Create a temporary file",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "temp_file = \"/tmp/ceradoc_example.adoc\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "File.write(temp_file, <<~ASCIIDOC)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Author Name <author@example.com>",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  == Introduction",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  This is the introduction paragraph.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  * List item 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  * List item 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  * List item 3",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse_file(temp_file)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Document title: #{doc.header.title}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Author: #{doc.header.author&.first&.name}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section = doc.sections.find { |s| s.is_a?(Ceradoc::Model::Section) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "if section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  paragraphs = section.contents.select { |c| c.is_a?(Ceradoc::Model::Paragraph) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  lists = section.contents.select { |c| c.is_a?(Ceradoc::Model::List::Core) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"Number of paragraphs: #{paragraphs.size}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"Number of lists: #{lists.size}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Cleanup",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "File.delete(temp_file) if File.exist?(temp_file)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates a temporary AsciiDoc file"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses the file with "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "parse_file"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Accesses header information (title, author)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Counts paragraphs and lists in the section"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Document title: Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Author: Author Name",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Number of paragraphs: 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Number of lists: 1",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 3: Parse with Inline Formatting",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "input = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Formatting Examples",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  This has *bold text* and _italic text_.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  This has `monospace text` and a https://example.com[link].",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find a paragraph (may be at document level)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph = doc.sections.find { |s| s.is_a?(Ceradoc::Model::Paragraph) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "if !paragraph",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Try nested in first section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  section = doc.sections.find { |s| s.is_a?(Ceradoc::Model::Section) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  paragraph = section&.paragraphs&.first",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "if paragraph",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"Paragraph has #{paragraph.content.size} content elements\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  paragraph.content.each do |element|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    puts \"  - #{element.class.name}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses text with bold, italic, monospace, and links"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Finds a paragraph in the document"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Inspects the content elements"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Shows the different element types"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Paragraph has 7 content elements",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::TextElement",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::Inline::Bold",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::TextElement",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::Inline::Italic",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::TextElement",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::Inline::Monospace",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::Inline::Link",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 4: Parse Lists",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "input = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Lists",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  * Unordered item 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ** Nested item",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  * Unordered item 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  . Ordered item 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  . Ordered item 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  . Ordered item 3",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  [horizontal]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Term 1:: Definition 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Term 2:: Definition 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find all list objects at document level",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "lists = doc.sections.select { |s| s.is_a?(Ceradoc::Model::List::Core) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Number of lists: #{lists.size}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "lists.each_with_index do |list, i|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"  List #{i + 1}: #{list.class.name} with #{list.items.size} items\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses unordered, ordered, and definition lists"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Finds all list objects in the document"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Prints the list type and item count"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Number of lists: 3",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  List 1: Ceradoc::Model::List::Unordered with 2 items",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  List 2: Ceradoc::Model::List::Ordered with 3 items",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  List 3: Ceradoc::Model::List::Definition with 2 items",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 5: Parse Blocks",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "input = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Blocks",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  [source,ruby]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ----",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def hello",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    puts \"Hello, World!\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ----",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ____",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Quoted text block.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ____",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  NOTE: This is a note admonition.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find section with blocks",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section = doc.sections.find { |s| s.is_a?(Ceradoc::Model::Section) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "if section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"Block types in document:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  section.contents.each do |block|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    puts \"  - #{block.class.name}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    if block.respond_to?(:lines)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      puts \"    Lines: #{block.lines.size}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    if block.respond_to?(:content)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      puts \"    Content: #{block.content}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses listing, quote, and admonition blocks"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Identifies block types by class name"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Shows block-specific attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Block types in document:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::Block::Listing",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Lines: 3",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::Block::Quote",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Lines: 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - Ceradoc::Model::Admonition",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Content: [[\"This\", \" \", \"is\", \" \", \"a\", \" \", \"note\", \" \", \"admonition.\"]]",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Summary",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "In this tutorial you learned:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to parse AsciiDoc strings with "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "Ceradoc.parse"
+                            }
+                          ]
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to parse files with "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "Ceradoc.parse_file"
+                            }
+                          ]
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to access document headers"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to navigate sections"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to work with paragraphs and content elements"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to parse lists, blocks, and inline formatting"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Exercises",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Practice your skills:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Parse a document with nested sections and print the section hierarchy"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Create a document with a table and access the table cells"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Parse a document with cross-references ("
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "<<id,text>>"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ") and access the link targets"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "4.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Write a script that counts all paragraphs in a document"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Next Steps",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "document-modeling",
+                            "text": "Document Modeling Tutorial"
+                          }
+                        },
+                        {
+                          "text": " - Learn to manipulate the model"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/pages/parsing",
+                            "text": "Parsing Layer"
+                          }
+                        },
+                        {
+                          "text": " - Deep dive into the parser"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/references/api-reference",
+                            "text": "API Reference"
+                          }
+                        },
+                        {
+                          "text": " - Complete parsing API"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Source Code",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The source code for these examples is available at:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://github.com/ceradoc/ceradoc/tree/main/examples/basic_parsing.rb",
+                            "text": "examples/basic_parsing.rb"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

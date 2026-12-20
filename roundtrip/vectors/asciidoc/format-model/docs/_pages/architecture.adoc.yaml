@@ -1,0 +1,1315 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Ceradoc Architecture
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Section
+  source_line: 3
+  title:
+    model: Title
+    source_line: 3
+    content: Purpose
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 5
+    content:
+    - model: TextElement
+      source_line: 5
+      content:
+      - This page explains Ceradoc's architecture, including the data flow pipeline
+        and layer structure. Understanding the architecture helps you use Ceradoc
+        effectively and extend it when needed.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 7
+  title:
+    model: Title
+    source_line: 7
+    content: Data Flow Pipeline
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 9
+    content:
+    - model: TextElement
+      source_line: 9
+      content:
+      - 'Ceradoc processes documents through a hub-and-spoke pipeline:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 11
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 11
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ascii
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 13
+      content:
+      - "                 ┌─────────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 14
+      content:
+      - "                 │   Input     │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 15
+      content:
+      - "                 │ (adoc/md/   │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 16
+      content:
+      - "                 │  html/docx) │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 17
+      content:
+      - "                 └─────┬───────┘"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 18
+      content:
+      - "                       │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 19
+      content:
+      - "                       ▼"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 20
+      content:
+      - "                 ┌─────────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 21
+      content:
+      - "                 │    Parser   │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 22
+      content:
+      - "                 │  (format-   │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 23
+      content:
+      - "                 │  specific)  │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 24
+      content:
+      - "                 └─────┬───────┘"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 25
+      content:
+      - "                       │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 26
+      content:
+      - "                       ▼"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 27
+      content:
+      - "                 ┌─────────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 28
+      content:
+      - "                 │ ToCoreModel │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 29
+      content:
+      - "                 │ Transformer │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 30
+      content:
+      - "                 └─────┬───────┘"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 31
+      content:
+      - "                       │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 32
+      content:
+      - "                       ▼"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 33
+      content:
+      - "                 ┌─────────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 34
+      content:
+      - "                 │  CoreModel  │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 35
+      content:
+      - "                 │    Hub      │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 36
+      content:
+      - "                 └─────┬───────┘"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 37
+      content:
+      - "                       │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 38
+      content:
+      - "           ┌───────────┴───────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 39
+      content:
+      - "           ▼                       ▼"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 40
+      content:
+      - "    ┌──────────┐            ┌──────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 41
+      content:
+      - "    │FromCore  │            │ Query /  │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 42
+      content:
+      - "    │ Model    │            │ Validate │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 43
+      content:
+      - "    │Transform │            │ / Edit   │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 44
+      content:
+      - "    └────┬─────┘            └──────────┘"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 45
+      content:
+      - "         │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 46
+      content:
+      - "         ▼"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 47
+      content:
+      - "    ┌──────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 48
+      content:
+      - "    │Serialize │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 49
+      content:
+      - "    │  Output  │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 50
+      content:
+      - "    │(adoc/md/ │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 51
+      content:
+      - "    │  html)   │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 52
+      content:
+      - "    └──────────┘"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections:
+  - model: Section
+    source_line: 55
+    title:
+      model: Title
+      source_line: 55
+      content: Pipeline Stages
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: List::Ordered
+      source_line: 57
+      prefix: "."
+      items:
+      - model: List::Item
+        source_line: 57
+        content:
+        - model: TextElement
+          source_line: 57
+          content:
+          - model: Inline::Bold
+            source_line: 57
+            content:
+            - model: TextElement
+              source_line: 57
+              content:
+              - Input
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 57
+            content:
+            - " - Text or file is received (AsciiDoc, Markdown, HTML, or DOCX)"
+            line_break: ''
+          line_break: "\n"
+        marker: '1.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 58
+        content:
+        - model: TextElement
+          source_line: 58
+          content:
+          - model: Inline::Bold
+            source_line: 58
+            content:
+            - model: TextElement
+              source_line: 58
+              content:
+              - Parser
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 58
+            content:
+            - " - Format-specific parser produces a format model tree"
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 59
+        content:
+        - model: TextElement
+          source_line: 59
+          content:
+          - model: Inline::Bold
+            source_line: 59
+            content:
+            - model: TextElement
+              source_line: 59
+              content:
+              - ToCoreModel
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 59
+            content:
+            - " - Transforms format model into canonical CoreModel"
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 60
+        content:
+        - model: TextElement
+          source_line: 60
+          content:
+          - model: Inline::Bold
+            source_line: 60
+            content:
+            - model: TextElement
+              source_line: 60
+              content:
+              - CoreModel
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 60
+            content:
+            - " - Hub representation; can be queried, validated, or edited"
+            line_break: ''
+          line_break: "\n"
+        marker: '4.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 61
+        content:
+        - model: TextElement
+          source_line: 61
+          content:
+          - model: Inline::Bold
+            source_line: 61
+            content:
+            - model: TextElement
+              source_line: 61
+              content:
+              - FromCoreModel
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 61
+            content:
+            - " - Transforms CoreModel to a target format model"
+            line_break: ''
+          line_break: "\n"
+        marker: '5.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 62
+        content:
+        - model: TextElement
+          source_line: 62
+          content:
+          - model: Inline::Bold
+            source_line: 62
+            content:
+            - model: TextElement
+              source_line: 62
+              content:
+              - Serialize
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 62
+            content:
+            - " - Produces output text"
+            line_break: ''
+          line_break: "\n"
+        marker: '6.'
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 63
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 64
+    title:
+      model: Title
+      source_line: 64
+      content: DOCX Pipeline
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 66
+      content:
+      - model: TextElement
+        source_line: 66
+        content:
+        - 'DOCX files follow a specialized path through Uniword:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::Literal
+      source_line: 68
+      title:
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 69
+        content:
+        - DOCX file
+        line_break: "\n"
+      - model: TextElement
+        source_line: 70
+        content:
+        - "  → Uniword::DocumentFactory.from_file"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 71
+        content:
+        - "  → OOXML model tree (Uniword::Wordprocessingml::*)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 72
+        content:
+        - "  → Ceradoc::Docx::Transform::ToCoreModel (rule-based dispatch)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 73
+        content:
+        - "  → CoreModel tree (canonical hub)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 74
+        content:
+        - "  → FromCoreModel (AsciiDoc or Markdown)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 75
+        content:
+        - "  → Format model tree → Serializer → .adoc or .md file"
+        line_break: "\n"
+      delimiter_char: "."
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 78
+      content:
+      - model: TextElement
+        source_line: 78
+        content:
+        - model: TextElement
+          source_line: 78
+          content:
+          - 'The DOCX transform uses a '
+          line_break: ''
+        - model: Inline::Bold
+          source_line: 78
+          content:
+          - model: TextElement
+            source_line: 78
+            content:
+            - rule registry
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 78
+          content:
+          - " with priority-based dispatch."
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 79
+        content:
+        - Each OOXML element type has a dedicated rule class that produces a typed
+        line_break: "\n"
+      - model: TextElement
+        source_line: 80
+        content:
+        - CoreModel node. Style-based semantic detection (headings, lists, quotes)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 81
+        content:
+        - model: TextElement
+          source_line: 81
+          content:
+          - 'is handled by '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 81
+          content:
+          - model: TextElement
+            source_line: 81
+            content:
+            - StyleResolver
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 81
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 81
+          content:
+          - model: TextElement
+            source_line: 81
+            content:
+            - NumberingResolver
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 81
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 83
+  title:
+    model: Title
+    source_line: 83
+    content: Layer Structure
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 85
+    content:
+    - model: TextElement
+      source_line: 85
+      content:
+      - 'Ceradoc is organized into logical layers:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections:
+  - model: Section
+    source_line: 87
+    title:
+      model: Title
+      source_line: 87
+      content: Parser Layer
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 89
+      content:
+      - model: TextElement
+        source_line: 89
+        content:
+        - model: Inline::Bold
+          source_line: 89
+          content:
+          - model: TextElement
+            source_line: 89
+            content:
+            - 'Location:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 89
+          content:
+          - " "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 89
+          content:
+          - model: TextElement
+            source_line: 89
+            content:
+            - lib/ceradoc/parser/
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 91
+      content:
+      - model: TextElement
+        source_line: 91
+        content:
+        - Parses AsciiDoc text using Parslet parsing expressions. This layer produces
+          an AST that represents the syntactic structure of the input.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 93
+    title:
+      model: Title
+      source_line: 93
+      content: Transformer Layer
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 95
+      content:
+      - model: TextElement
+        source_line: 95
+        content:
+        - model: Inline::Bold
+          source_line: 95
+          content:
+          - model: TextElement
+            source_line: 95
+            content:
+            - 'Location:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 95
+          content:
+          - " "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 95
+          content:
+          - model: TextElement
+            source_line: 95
+            content:
+            - lib/ceradoc/transformer.rb
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 97
+      content:
+      - model: TextElement
+        source_line: 97
+        content:
+        - Converts the AST into Model objects. This is where syntactic structures
+          become semantic document elements.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 99
+    title:
+      model: Title
+      source_line: 99
+      content: Model Layer
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 101
+      content:
+      - model: TextElement
+        source_line: 101
+        content:
+        - model: Inline::Bold
+          source_line: 101
+          content:
+          - model: TextElement
+            source_line: 101
+            content:
+            - 'Location:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 101
+          content:
+          - " "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 101
+          content:
+          - model: TextElement
+            source_line: 101
+            content:
+            - lib/ceradoc/model/
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 103
+      content:
+      - model: TextElement
+        source_line: 103
+        content:
+        - model: TextElement
+          source_line: 103
+          content:
+          - 'Defines the document structure as Ruby objects. All model elements inherit
+            from '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 103
+          content:
+          - model: TextElement
+            source_line: 103
+            content:
+            - Ceradoc::Model::Base
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 103
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 105
+    title:
+      model: Title
+      source_line: 105
+      content: Serialization Layer
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 107
+      content:
+      - model: TextElement
+        source_line: 107
+        content:
+        - model: Inline::Bold
+          source_line: 107
+          content:
+          - model: TextElement
+            source_line: 107
+            content:
+            - 'Location:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 107
+          content:
+          - " "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 107
+          content:
+          - model: TextElement
+            source_line: 107
+            content:
+            - lib/ceradoc/output/
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 109
+      content:
+      - model: TextElement
+        source_line: 109
+        content:
+        - Converts Model objects back to AsciiDoc text. Each model class has a corresponding
+          serializer.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 111
+    title:
+      model: Title
+      source_line: 111
+      content: Schema Layer
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 113
+      content:
+      - model: TextElement
+        source_line: 113
+        content:
+        - model: Inline::Bold
+          source_line: 113
+          content:
+          - model: TextElement
+            source_line: 113
+            content:
+            - 'Location:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 113
+          content:
+          - " "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 113
+          content:
+          - model: TextElement
+            source_line: 113
+            content:
+            - lib/ceradoc/schema/
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 115
+      content:
+      - model: TextElement
+        source_line: 115
+        content:
+        - Provides customizable schemas for different document types (e.g., ISO documents,
+          standards).
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 117
+  title:
+    model: Title
+    source_line: 117
+    content: Model Class Hierarchy
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Block::SourceCode
+    source_line: 119
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 119
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 121
+      content:
+      - "                    ┌─────────────────────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 122
+      content:
+      - "                    │     Ceradoc::Model::Base    │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 123
+      content:
+      - "                    │     (All Model classes     │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 124
+      content:
+      - "                    │      inherit from Base)      │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 125
+      content:
+      - "                    └───────────────┬─────────────┘"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 126
+      content:
+      - "                                    │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 127
+      content:
+      - "                ┌───────────────────┴───────────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 128
+      content:
+      - "                │                                       │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 129
+      content:
+      - "      ┌─────────┴────────┐      ┌──────────────┴─────────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 130
+      content:
+      - "      │                  │      │                            │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 131
+      content:
+      - "  ┌───┴──┐          ┌───┴──┐  │   ┌──────┴──────┐    ┌──────┴──────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 132
+      content:
+      - "  │Block│          │List  │  │   │   Section  │    │    Inline    │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 133
+      content:
+      - "  │     │          │      │  │   │           │    │             │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 134
+      content:
+      - "  └───┬──┘          └───┬──┘  │   └──────┬──────┘    └──────────────┘"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 135
+      content:
+      - "      │                │     │          │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 136
+      content:
+      - "      │      ┌─────────┴─────│──────────┘"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 137
+      content:
+      - "      │      │                   │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 138
+      content:
+      - "      │   ┌───┴────────┐   ┌──┴──────────┐"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 139
+      content:
+      - "      │   │            │   │             │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 140
+      content:
+      - "      └───┴──Paragraph│   │Ordered      │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 141
+      content:
+      - "         │Unordered   │   │Definition  │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 142
+      content:
+      - "         │            │   │             │"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 143
+      content:
+      - "         └────────────┘   └─────────────┘"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 146
+  title:
+    model: Title
+    source_line: 146
+    content: Key Design Principles
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 148
+    title:
+      model: Title
+      source_line: 148
+      content: Object-Oriented Model
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 150
+      content:
+      - model: TextElement
+        source_line: 150
+        content:
+        - Every document element is a Ruby object with methods for manipulation and
+          serialization.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 152
+    title:
+      model: Title
+      source_line: 152
+      content: Semantic Preservation
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 154
+      content:
+      - model: TextElement
+        source_line: 154
+        content:
+        - The model preserves semantic meaning, not just formatting. This enables
+          round-tripping.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 156
+    title:
+      model: Title
+      source_line: 156
+      content: Extensibility
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 158
+      content:
+      - model: TextElement
+        source_line: 158
+        content:
+        - New block types, inline elements, and serializers can be added through inheritance
+          and registration.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 160
+  title:
+    model: Title
+    source_line: 160
+    content: Related Documentation
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: List::Unordered
+    source_line: 162
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 162
+      content:
+      - model: TextElement
+        source_line: 162
+        content:
+        - model: Inline::Link
+          source_line: 162
+          path: parsing
+          name: Parsing Layer
+          right_constrain: false
+        - model: TextElement
+          source_line: 162
+          content:
+          - " - Detailed parser documentation"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 163
+      content:
+      - model: TextElement
+        source_line: 163
+        content:
+        - model: Inline::Link
+          source_line: 163
+          path: transformation
+          name: Transformation Layer
+          right_constrain: false
+        - model: TextElement
+          source_line: 163
+          content:
+          - " - Transformer explanation"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 164
+      content:
+      - model: TextElement
+        source_line: 164
+        content:
+        - model: Inline::Link
+          source_line: 164
+          path: model
+          name: Document Model
+          right_constrain: false
+        - model: TextElement
+          source_line: 164
+          content:
+          - " - Model class details"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 165
+      content:
+      - model: TextElement
+        source_line: 165
+        content:
+        - model: Inline::Link
+          source_line: 165
+          path: serialization
+          name: Serialization
+          right_constrain: false
+        - model: TextElement
+          source_line: 165
+          content:
+          - " - Serializer architecture"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 166
+    line_break: "\n"
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 167
+  title:
+    model: Title
+    source_line: 167
+    content: Bibliography
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: List::Unordered
+    source_line: 169
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 169
+      content:
+      - model: TextElement
+        source_line: 169
+        content:
+        - model: Inline::Link
+          source_line: 169
+          path: https://github.com/kschiess/parslet
+          name: Parslet
+          right_constrain: false
+        - model: TextElement
+          source_line: 169
+          content:
+          - " - Parsing expression grammar library"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 170
+      content:
+      - model: TextElement
+        source_line: 170
+        content:
+        - model: Inline::Link
+          source_line: 170
+          path: https://github.com/lutaml/lutaml-model
+          name: lutaml-model
+          right_constrain: false
+        - model: TextElement
+          source_line: 170
+          content:
+          - " - Model definition library"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  sections: []
+  attribute_list:
+frontmatter: |
+  title: Architecture
+  parent: Core Pages
+  nav_order: 2

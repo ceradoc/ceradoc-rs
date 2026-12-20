@@ -1,0 +1,413 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Heading
+  attributes: []
+  level: 1
+  text: '01: AsciiDoc delimiter mappings hardcoded in CoreModel'
+- model: Heading
+  attributes: []
+  level: 2
+  text: 'Status: FIXED'
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: "`DELIMITER_CHAR_TO_SEMANTIC` constant removed from `CoreModel::Block`"
+    children:
+    - model: Code
+      attributes: []
+      text: DELIMITER_CHAR_TO_SEMANTIC
+    - model: Text
+      attributes: []
+      content: " constant removed from "
+    - model: Code
+      attributes: []
+      text: CoreModel::Block
+  - model: ListItem
+    attributes: []
+    text: "`delimiter_to_semantic_type` method removed from `BlockBuilder`"
+    children:
+    - model: Code
+      attributes: []
+      text: delimiter_to_semantic_type
+    - model: Text
+      attributes: []
+      content: " method removed from "
+    - model: Code
+      attributes: []
+      text: BlockBuilder
+  - model: ListItem
+    attributes: []
+    text: "`delimiter_type` attribute retained on `Block` for format-specific round-trip
+      serialization (correct design)"
+    children:
+    - model: Code
+      attributes: []
+      text: delimiter_type
+    - model: Text
+      attributes: []
+      content: " attribute retained on "
+    - model: Code
+      attributes: []
+      text: Block
+    - model: Text
+      attributes: []
+      content: " for format-specific round-trip serialization (correct design)"
+  start_number: 1
+- model: Paragraph
+  attributes: []
+  text: "**Severity:** CRITICAL  \n**Location:** `lib/ceradoc/core_model/block.rb`,
+    `lib/ceradoc/core_model/builder/block_builder.rb`"
+  children:
+  - model: Strong
+    attributes: []
+    text: 'Severity:'
+  - model: Text
+    attributes: []
+    content: " CRITICAL  "
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Strong
+    attributes: []
+    text: 'Location:'
+  - model: Text
+    attributes: []
+    content: " "
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/block.rb
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/builder/block_builder.rb
+- model: Heading
+  attributes: []
+  level: 2
+  text: Problem
+- model: Paragraph
+  attributes: []
+  text: CoreModel is the format-neutral hub, yet it contains hardcoded AsciiDoc delimiter-to-semantics
+    mappings in TWO places. The characters `-`, `=`, `_`, `*`, `.`, `+` and the convention
+    of 4-character delimiters are AsciiDoc-specific. Markdown uses fences (```), HTML
+    uses tags (`<pre>`, `<blockquote>`). This knowledge has no place in the core.
+  children:
+  - model: Text
+    attributes: []
+    content: 'CoreModel is the format-neutral hub, yet it contains hardcoded AsciiDoc
+      delimiter-to-semantics mappings in TWO places. The characters '
+  - model: Code
+    attributes: []
+    text: "-"
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: "="
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: _
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: "*"
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: "."
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: "+"
+  - model: Text
+    attributes: []
+    content: " and the convention of 4-character delimiters are AsciiDoc-specific.
+      Markdown uses fences (```), HTML uses tags ("
+  - model: Code
+    attributes: []
+    text: "<pre>"
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Code
+    attributes: []
+    text: "<blockquote>"
+  - model: Text
+    attributes: []
+    content: "). This knowledge has no place in the core."
+- model: Heading
+  attributes: []
+  level: 2
+  text: Evidence
+- model: Heading
+  attributes: []
+  level: 3
+  text: 1A. `DELIMITER_CHAR_TO_SEMANTIC` constant
+- model: Paragraph
+  attributes: []
+  text: "`lib/ceradoc/core_model/block.rb:134-141`:"
+  children:
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/block.rb:134-141
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    DELIMITER_CHAR_TO_SEMANTIC = {
+      '-' => :source_code,
+      '=' => :example,
+      '_' => :quote,
+      '*' => :sidebar,
+      '.' => :literal,
+      '+' => :pass
+    }.freeze
+- model: Heading
+  attributes: []
+  level: 3
+  text: 1B. `resolve_semantic_from_delimiter` method
+- model: Paragraph
+  attributes: []
+  text: "`lib/ceradoc/core_model/block.rb:125-131`:"
+  children:
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/block.rb:125-131
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    def resolve_semantic_from_delimiter
+      delim = delimiter_type
+      return nil unless delim && delim.length >= 4
+      char = delim[0]
+      DELIMITER_CHAR_TO_SEMANTIC[char] || nil
+    end
+- model: Paragraph
+  attributes: []
+  text: The assumption that delimiters are ≥4 chars and the first char determines
+    the type is an AsciiDoc parsing rule.
+  children:
+  - model: Text
+    attributes: []
+    content: The assumption that delimiters are ≥4 chars and the first char determines
+      the type is an AsciiDoc parsing rule.
+- model: Heading
+  attributes: []
+  level: 3
+  text: 1C. `delimiter_to_semantic_type` in BlockBuilder — DUPLICATE of 1A
+- model: Paragraph
+  attributes: []
+  text: "`lib/ceradoc/core_model/builder/block_builder.rb:45-58`:"
+  children:
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/builder/block_builder.rb:45-58
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    def delimiter_to_semantic_type(delimiter)
+      return nil unless delimiter && !delimiter.empty?
+      char = delimiter[0]
+      case char
+      when '-' then :source_code
+      when '=' then :example
+      when '_' then :quote
+      when '*' then :sidebar
+      when '.' then :literal
+      when '+' then :pass
+      else nil
+      end
+    end
+- model: Paragraph
+  attributes: []
+  text: Same mapping, different implementation — duplicated within CoreModel itself.
+  children:
+  - model: Text
+    attributes: []
+    content: Same mapping, different implementation — duplicated within CoreModel
+      itself.
+- model: Heading
+  attributes: []
+  level: 3
+  text: 1D. `delimiter_type` attribute — DEPRECATED but still used
+- model: Paragraph
+  attributes: []
+  text: "`lib/ceradoc/core_model/block.rb:90-93`:"
+  children:
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/block.rb:90-93
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: |-
+    # DEPRECATED — use block_semantic_type. Retained for backward compatibility.
+    attribute :delimiter_type, :string
+- model: Paragraph
+  attributes: []
+  text: Still read by `resolve_semantic_from_delimiter` at line 126.
+  children:
+  - model: Text
+    attributes: []
+    content: 'Still read by '
+  - model: Code
+    attributes: []
+    text: resolve_semantic_from_delimiter
+  - model: Text
+    attributes: []
+    content: " at line 126."
+- model: Heading
+  attributes: []
+  level: 3
+  text: 1E. `delimiter_length` attribute — AsciiDoc convention
+- model: Paragraph
+  attributes: []
+  text: "`lib/ceradoc/core_model/block.rb:95-97`:"
+  children:
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/block.rb:95-97
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: 'attribute :delimiter_length, :integer, default: -> { 4 }'
+- model: Paragraph
+  attributes: []
+  text: '"Number of delimiter characters" defaulting to 4 is the AsciiDoc convention.'
+  children:
+  - model: Text
+    attributes: []
+    content: '"Number of delimiter characters" defaulting to 4 is the AsciiDoc convention.'
+- model: Heading
+  attributes: []
+  level: 3
+  text: 1F. BlockBuilder sets `delimiter_length`
+- model: Paragraph
+  attributes: []
+  text: "`lib/ceradoc/core_model/builder/block_builder.rb:20,35`:"
+  children:
+  - model: Code
+    attributes: []
+    text: lib/ceradoc/core_model/builder/block_builder.rb:20,35
+  - model: Text
+    attributes: []
+    content: ":"
+- model: CodeBlock
+  attributes: []
+  language: ruby
+  code: 'delimiter_length: ast[:delimiter]&.to_s&.length || 4,'
+- model: Heading
+  attributes: []
+  level: 2
+  text: Fix
+- model: List
+  attributes: []
+  ordered: true
+  items:
+  - model: ListItem
+    attributes: []
+    text: Remove `DELIMITER_CHAR_TO_SEMANTIC`, `resolve_semantic_from_delimiter`,
+      `delimiter_type`, `delimiter_length` from `CoreModel::Block`.
+    children:
+    - model: Text
+      attributes: []
+      content: 'Remove '
+    - model: Code
+      attributes: []
+      text: DELIMITER_CHAR_TO_SEMANTIC
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: resolve_semantic_from_delimiter
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: delimiter_type
+    - model: Text
+      attributes: []
+      content: ", "
+    - model: Code
+      attributes: []
+      text: delimiter_length
+    - model: Text
+      attributes: []
+      content: " from "
+    - model: Code
+      attributes: []
+      text: CoreModel::Block
+    - model: Text
+      attributes: []
+      content: "."
+  - model: ListItem
+    attributes: []
+    text: Remove `delimiter_to_semantic_type` from `BlockBuilder`.
+    children:
+    - model: Text
+      attributes: []
+      content: 'Remove '
+    - model: Code
+      attributes: []
+      text: delimiter_to_semantic_type
+    - model: Text
+      attributes: []
+      content: " from "
+    - model: Code
+      attributes: []
+      text: BlockBuilder
+    - model: Text
+      attributes: []
+      content: "."
+  - model: ListItem
+    attributes: []
+    text: Move all delimiter-to-semantics mapping to `ceradoc-adoc`'s ToCoreModel
+      transformer, which should resolve the semantic type before constructing CoreModel
+      objects.
+    children:
+    - model: Text
+      attributes: []
+      content: 'Move all delimiter-to-semantics mapping to '
+    - model: Code
+      attributes: []
+      text: ceradoc-adoc
+    - model: Text
+      attributes: []
+      content: "'s ToCoreModel transformer, which should resolve the semantic type
+        before constructing CoreModel objects."
+  start_number: 1

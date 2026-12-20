@@ -1,0 +1,148 @@
+---
+type: DocumentElement
+title: '08: Markdown FromCoreModel returns raw strings instead of model instances'
+children:
+- type: SectionElement
+  title: '08: Markdown FromCoreModel returns raw strings instead of model instances'
+  level: 1
+  children: []
+- type: SectionElement
+  title: 'Status: FIXED'
+  level: 2
+  children: []
+- type: ListBlock
+  marker_type: unordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'Markdown '
+    - type: MonospaceElement
+      children: []
+      content: FromCoreModel#transform_inline
+    - type: TextContent
+      text: " now returns model instances for all inline element types (subscript,
+        superscript, underline, xref)"
+    marker: "*"
+    content: Markdown `FromCoreModel#transform_inline` now returns model instances
+      for all inline element types (subscript, superscript, underline, xref)
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: Proper Markdown model classes handle string representation via the serializer
+        layer
+    marker: "*"
+    content: Proper Markdown model classes handle string representation via the serializer
+      layer
+- type: ParagraphBlock
+  children:
+  - type: BoldElement
+    children: []
+    content: 'Severity:'
+  - type: TextContent
+    text: " LOW  "
+  - type: TextContent
+    text: "\n"
+  - type: BoldElement
+    children: []
+    content: 'Location:'
+  - type: TextContent
+    text: " "
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-markdown/lib/ceradoc/markdown/transform/from_core_model.rb
+  content: "**Severity:** LOW  \n**Location:** `ceradoc-markdown/lib/ceradoc/markdown/transform/from_core_model.rb`"
+  callouts: []
+- type: SectionElement
+  title: Problem
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The Markdown '
+  - type: MonospaceElement
+    children: []
+    content: FromCoreModel#transform_inline
+  - type: TextContent
+    text: " method returns raw HTML/Markdown strings for four inline element types
+      instead of proper Markdown model instances. This bypasses the serializer layer
+      and breaks the model pipeline."
+  content: The Markdown `FromCoreModel#transform_inline` method returns raw HTML/Markdown
+    strings for four inline element types instead of proper Markdown model instances.
+    This bypasses the serializer layer and breaks the model pipeline.
+  callouts: []
+- type: SectionElement
+  title: Evidence
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: from_core_model.rb:258-264
+  - type: TextContent
+    text: ":"
+  content: "`from_core_model.rb:258-264`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    when 'subscript'
+      "<sub>#{element.content}</sub>"       # raw HTML string
+    when 'superscript'
+      "<sup>#{element.content}</sup>"       # raw HTML string
+    when 'underline'
+      "<u>#{element.content}</u>"           # raw HTML string
+    when 'xref'
+      "[#{element.content}](##{element.target})"  # raw Markdown string
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Other inline types in the same method correctly return '
+  - type: MonospaceElement
+    children: []
+    content: Ceradoc::Markdown::*
+  - type: TextContent
+    text: " model instances."
+  content: Other inline types in the same method correctly return `Ceradoc::Markdown::*`
+    model instances.
+  callouts: []
+- type: SectionElement
+  title: Fix
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Create proper Markdown model classes for '
+  - type: MonospaceElement
+    children: []
+    content: Subscript
+  - type: TextContent
+    text: ", "
+  - type: MonospaceElement
+    children: []
+    content: Superscript
+  - type: TextContent
+    text: ", "
+  - type: MonospaceElement
+    children: []
+    content: Underline
+  - type: TextContent
+    text: ", and "
+  - type: MonospaceElement
+    children: []
+    content: Xref
+  - type: TextContent
+    text: " (or add these types to existing inline model classes). Return model instances
+      from the FromCoreModel transformer and let the serializer handle the string
+      representation."
+  content: Create proper Markdown model classes for `Subscript`, `Superscript`, `Underline`,
+    and `Xref` (or add these types to existing inline model classes). Return model
+    instances from the FromCoreModel transformer and let the serializer handle the
+    string representation.
+  callouts: []

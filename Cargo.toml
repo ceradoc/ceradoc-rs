@@ -1,0 +1,22 @@
+[package]
+name = "ceradoc"
+version = "0.1.0"
+edition = "2021"
+authors = ["Ribose Inc. <open.source@ribose.com>"]
+license = "MIT"
+description = "Ceradoc Rust core: sealed-PARG engine, typed IR, CoreModel transforms and serializers"
+repository = "https://github.com/ceradoc/ceradoc-rs"
+
+[dependencies]
+parsanol = "1.8.17"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "=0.11.0"
+regex = "1"
+
+[lib]
+name = "ceradoc"
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+yeptris = { version = "0.6", default-features = false, features = ["serde", "vendored"] }
