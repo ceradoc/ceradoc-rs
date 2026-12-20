@@ -17,10 +17,26 @@ use crate::wire;
 // Public entry points
 // ---------------------------------------------------------------------------
 
-/// Transform a Markdown format-model `Document` JSON value into the
-/// CoreModel `DocumentElement` hub JSON value (Ruby `ToCoreModel`).
+/// Transform a Markdown format-model `Document` (or an individual node /
+/// array of nodes) JSON value into the CoreModel hub JSON value (Ruby
+/// `ToCoreModel`).
 pub fn md_to_core(format_model: &Value) -> Result<Value, String> {
-    ToCore.transform_document(format_model)
+    match format_model {
+        Value::Array(items) => {
+            let mut out = Vec::new();
+            for item in items {
+                out.push(md_to_core(item)?);
+            }
+            Ok(Value::Array(out))
+        }
+        Value::Object(map) if map.get("model").and_then(Value::as_str) == Some("Document") => {
+            ToCore.transform_document(format_model)
+        }
+        Value::Object(_) => ToCore
+            .transform_node(format_model)
+            .ok_or_else(|| "unsupported Markdown model node".to_string()),
+        other => Ok(other.clone()),
+    }
 }
 
 /// Transform a CoreModel hub JSON value into the Markdown format-model JSON
