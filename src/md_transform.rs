@@ -851,7 +851,15 @@ fn parse_yaml_timestamp(raw: &str) -> Option<String> {
     }
     let date = &s[..10];
     let time = &s[11..19];
-    let offset_raw = s[19..].trim();
+    let mut rest = &s[19..];
+    if let Some(after_dot) = rest.strip_prefix('.') {
+        let digits = after_dot.chars().take_while(|c| c.is_ascii_digit()).count();
+        if digits == 0 {
+            return None;
+        }
+        rest = &after_dot[digits..];
+    }
+    let offset_raw = rest.trim();
     let offset = if offset_raw.is_empty() {
         String::new()
     } else {
