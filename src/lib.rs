@@ -29,6 +29,12 @@ pub mod md_transform;
 pub mod models_gen;
 pub mod wire;
 
+/// The sealed AsciiDoc grammar artifact shipped with the crate.
+pub const ADOC_ARTIFACT: &str = include_str!("../grammar/ceradoc-adoc.artifact.json");
+
+/// The sealed Markdown grammar artifact shipped with the crate.
+pub const MARKDOWN_ARTIFACT: &str = include_str!("../grammar/ceradoc-markdown.artifact.json");
+
 pub use artifact::{load_artifact, ModelBindings};
 pub use bindings::{Binding, Inflater, Via};
 pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};

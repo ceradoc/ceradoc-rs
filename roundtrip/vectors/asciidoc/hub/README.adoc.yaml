@@ -28,14 +28,14 @@ children:
     text: " "
   - type: Image
     source_line: 4
-    src: https://img.shields.io/github/license/ceradoc/ceradoc.svg
+    src: https://img.shields.io/github/license/ceradoc/ceradoc-ruby.svg
     alt: License
     inline: true
     edges:
     - kind: image_ref
       address:
         scheme: url
-        target: https://img.shields.io/github/license/ceradoc/ceradoc.svg
+        target: https://img.shields.io/github/license/ceradoc/ceradoc-ruby.svg
       label: License
       options:
         type: ImageRefOptions
@@ -44,15 +44,15 @@ children:
     text: " "
   - type: Image
     source_line: 5
-    src: https://github.com/ceradoc/ceradoc/actions/workflows/rake.yml/badge.svg
+    src: https://github.com/ceradoc/ceradoc-ruby/actions/workflows/rake.yml/badge.svg
     alt: '"Build Status"'
-    link: '"https://github.com/ceradoc/ceradoc/actions/workflows/rake.yml"'
+    link: '"https://github.com/ceradoc/ceradoc-ruby/actions/workflows/rake.yml"'
     inline: true
     edges:
     - kind: image_ref
       address:
         scheme: url
-        target: https://github.com/ceradoc/ceradoc/actions/workflows/rake.yml/badge.svg
+        target: https://github.com/ceradoc/ceradoc-ruby/actions/workflows/rake.yml/badge.svg
       label: '"Build Status"'
       options:
         type: ImageRefOptions
@@ -156,14 +156,14 @@ children:
         options:
           type: LinkOptions
     - type: TextContent
-      text: ". Gems are published as ("
+      text: ". The Ruby package is published as the single "
     - type: MonospaceElement
       source_line: 19
       children: []
       content: ceradoc
       constraint: constrained
     - type: TextContent
-      text: ", "
+      text: " gem; the older "
     - type: MonospaceElement
       source_line: 19
       children: []
@@ -179,35 +179,42 @@ children:
     - type: TextContent
       text: ", "
     - type: MonospaceElement
-      source_line: 19
+      source_line: 20
       children: []
       content: ceradoc-html
       constraint: constrained
     - type: TextContent
       text: ", "
     - type: MonospaceElement
-      source_line: 19
+      source_line: 20
       children: []
       content: ceradoc-docx
       constraint: constrained
     - type: TextContent
-      text: ", "
+      text: ", and "
     - type: MonospaceElement
       source_line: 20
       children: []
       content: ceradoc-mirror
       constraint: constrained
     - type: TextContent
-      text: "); the legacy "
+      text: " names are deprecated shims that depend on "
     - type: MonospaceElement
-      source_line: 20
+      source_line: 21
+      children: []
+      content: ceradoc
+      constraint: constrained
+    - type: TextContent
+      text: ". The legacy "
+    - type: MonospaceElement
+      source_line: 21
       children: []
       content: coradoc*
       constraint: constrained
     - type: TextContent
       text: " and "
     - type: MonospaceElement
-      source_line: 20
+      source_line: 21
       children: []
       content: coridoc*
       constraint: constrained
@@ -215,29 +222,30 @@ children:
       text: " gems on RubyGems.org are frozen and will not receive further releases.
         Module namespace: "
     - type: MonospaceElement
-      source_line: 21
+      source_line: 23
       children: []
       content: Ceradoc
       constraint: constrained
     - type: TextContent
       text: "; CLI: "
     - type: MonospaceElement
-      source_line: 22
+      source_line: 23
       children: []
       content: ceradoc
       constraint: constrained
     - type: TextContent
       text: "; environment variables: "
     - type: MonospaceElement
-      source_line: 22
+      source_line: 23
       children: []
       content: CERADOC_*
       constraint: constrained
     - type: TextContent
       text: "."
     content: 'History: Coradoc -> Coridoc -> Ceradoc. The project lives at github.com/ceradoc
-      and www.ceradoc.org. Gems are published as (ceradoc, ceradoc-adoc, ceradoc-markdown,
-      ceradoc-html, ceradoc-docx, ceradoc-mirror); the legacy coradoc* and coridoc*
+      and www.ceradoc.org. The Ruby package is published as the single ceradoc gem;
+      the older ceradoc-adoc, ceradoc-markdown, ceradoc-html, ceradoc-docx, and ceradoc-mirror
+      names are deprecated shims that depend on ceradoc. The legacy coradoc* and coridoc*
       gems on RubyGems.org are frozen and will not receive further releases. Module
       namespace: Ceradoc; CLI: ceradoc; environment variables: CERADOC_*.'
     callouts: []
@@ -246,17 +254,17 @@ children:
 
     Cera (Latin: cera, wax — the sealing wax pressed into documents to mark them authentic) + Doc (document) — the seal of interoperable document information. Where the cor (heart) is the canonical model, the cera seal is what it presses into every format: faithful, verifiable, round-trip-intact.
 
-    History: Coradoc -> Coridoc -> Ceradoc. The project lives at github.com/ceradoc and www.ceradoc.org. Gems are published as (ceradoc, ceradoc-adoc, ceradoc-markdown, ceradoc-html, ceradoc-docx, ceradoc-mirror); the legacy coradoc* and coridoc* gems on RubyGems.org are frozen and will not receive further releases. Module namespace: Ceradoc; CLI: ceradoc; environment variables: CERADOC_*.
+    History: Coradoc -> Coridoc -> Ceradoc. The project lives at github.com/ceradoc and www.ceradoc.org. The Ruby package is published as the single ceradoc gem; the older ceradoc-adoc, ceradoc-markdown, ceradoc-html, ceradoc-docx, and ceradoc-mirror names are deprecated shims that depend on ceradoc. The legacy coradoc* and coridoc* gems on RubyGems.org are frozen and will not receive further releases. Module namespace: Ceradoc; CLI: ceradoc; environment variables: CERADOC_*.
   callouts: []
   annotation_type: IMPORTANT
 - type: SectionElement
   id: _purpose
   title: Purpose
-  source_line: 25
+  source_line: 26
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 27
+    source_line: 28
     children:
     - type: TextContent
       text: Ceradoc is a hub-and-spoke document transformation library for Ruby. It
@@ -270,22 +278,170 @@ children:
       a canonical CoreModel that serves as the transformation hub, enabling seamless
       conversions between AsciiDoc, HTML, Markdown, DOCX, and other formats.
     callouts: []
-- type: SectionElement
-  id: _features
-  title: Features
-  source_line: 31
-  level: 1
-  children:
+  - type: ParagraphBlock
+    source_line: 32
+    children:
+    - type: TextContent
+      text: The parsing, inflation, CoreModel transformation, and serialization engine
+        is implemented once in Rust (
+    - type: MonospaceElement
+      source_line: 33
+      children: []
+      content: ceradoc-rs
+      constraint: constrained
+    - type: TextContent
+      text: ") and bound from each runtime under the same contract and parity gates:"
+    content: 'The parsing, inflation, CoreModel transformation, and serialization
+      engine is implemented once in Rust (ceradoc-rs) and bound from each runtime
+      under the same contract and parity gates:'
+    lines:
+    - 'The parsing, inflation, CoreModel transformation, and serialization engine
+      is implemented once in Rust (ceradoc-rs) and bound from each runtime under the
+      same contract and parity gates:'
+    callouts: []
   - type: ListBlock
-    source_line: 33
+    source_line: 36
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 33
+      source_line: 36
+      children:
+      - type: TextContent
+        text: 'Ruby — '
+      - type: MonospaceElement
+        source_line: 36
+        children: []
+        content: ceradoc
+        constraint: constrained
+      - type: TextContent
+        text: " gem (this repository)"
+      marker: "*"
+      content: Ruby — ceradoc gem (this repository)
+    - type: ListItem
+      source_line: 37
+      children:
+      - type: TextContent
+        text: 'Rust — '
+      - type: LinkElement
+        source_line: 37
+        children: []
+        content: "`ceradoc-rs`"
+        target: https://github.com/ceradoc/ceradoc-rs
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: https://github.com/ceradoc/ceradoc-rs
+          label: "`ceradoc-rs`"
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " crate "
+      - type: MonospaceElement
+        source_line: 37
+        children: []
+        content: ceradoc
+        constraint: constrained
+      marker: "*"
+      content: Rust — `ceradoc-rs` crate ceradoc
+    - type: ListItem
+      source_line: 38
+      children:
+      - type: TextContent
+        text: 'Python — '
+      - type: LinkElement
+        source_line: 38
+        children: []
+        content: "`ceradoc-py`"
+        target: https://github.com/ceradoc/ceradoc-py
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: https://github.com/ceradoc/ceradoc-py
+          label: "`ceradoc-py`"
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " package "
+      - type: MonospaceElement
+        source_line: 38
+        children: []
+        content: ceradoc
+        constraint: constrained
+      marker: "*"
+      content: Python — `ceradoc-py` package ceradoc
+    - type: ListItem
+      source_line: 39
+      children:
+      - type: TextContent
+        text: 'TypeScript/WASM — '
+      - type: LinkElement
+        source_line: 39
+        children: []
+        content: "`ceradoc-ts`"
+        target: https://github.com/ceradoc/ceradoc-ts
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: https://github.com/ceradoc/ceradoc-ts
+          label: "`ceradoc-ts`"
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " package "
+      - type: MonospaceElement
+        source_line: 39
+        children: []
+        content: ceradoc
+        constraint: constrained
+      marker: "*"
+      content: TypeScript/WASM — `ceradoc-ts` package ceradoc
+  - type: ParagraphBlock
+    source_line: 41
+    children:
+    - type: TextContent
+      text: 'The Ruby gem loads the native Rust engine by default. Set '
+    - type: MonospaceElement
+      source_line: 41
+      children: []
+      content: CERADOC_NATIVE=0
+      constraint: constrained
+    - type: TextContent
+      text: " to force the pure-Ruby fallback lane; "
+    - type: MonospaceElement
+      source_line: 42
+      children: []
+      content: CERADOC_NATIVE_FFI_LIB
+      constraint: constrained
+    - type: TextContent
+      text: " selects an explicit C ABI library when no prebuilt extension matches."
+    content: The Ruby gem loads the native Rust engine by default. Set CERADOC_NATIVE=0
+      to force the pure-Ruby fallback lane; CERADOC_NATIVE_FFI_LIB selects an explicit
+      C ABI library when no prebuilt extension matches.
+    lines:
+    - The Ruby gem loads the native Rust engine by default. Set CERADOC_NATIVE=0 to
+      force the pure-Ruby fallback lane; CERADOC_NATIVE_FFI_LIB selects an explicit
+      C ABI library when no prebuilt extension matches.
+    callouts: []
+- type: SectionElement
+  id: _features
+  title: Features
+  source_line: 45
+  level: 1
+  children:
+  - type: ListBlock
+    source_line: 47
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 47
       children:
       - type: LinkElement
-        source_line: 33
+        source_line: 47
         children: []
         content: Hub-and-Spoke Architecture
         target: "#hub-and-spoke-architecture"
@@ -302,10 +458,10 @@ children:
       marker: "*"
       content: Hub-and-Spoke Architecture - CoreModel as canonical representation
     - type: ListItem
-      source_line: 34
+      source_line: 48
       children:
       - type: LinkElement
-        source_line: 34
+        source_line: 48
         children: []
         content: Format Conversion
         target: "#format-conversion"
@@ -322,10 +478,10 @@ children:
       marker: "*"
       content: Format Conversion - Convert between any supported formats
     - type: ListItem
-      source_line: 35
+      source_line: 49
       children:
       - type: LinkElement
-        source_line: 35
+        source_line: 49
         children: []
         content: Developer API
         target: "#developer-api"
@@ -342,10 +498,10 @@ children:
       marker: "*"
       content: Developer API - Simple, intuitive Ruby API
     - type: ListItem
-      source_line: 36
+      source_line: 50
       children:
       - type: LinkElement
-        source_line: 36
+        source_line: 50
         children: []
         content: Command-Line Interface
         target: "#cli"
@@ -362,10 +518,10 @@ children:
       marker: "*"
       content: Command-Line Interface - CLI for quick conversions
     - type: ListItem
-      source_line: 37
+      source_line: 51
       children:
       - type: LinkElement
-        source_line: 37
+        source_line: 51
         children: []
         content: Extensibility
         target: "#extensibility"
@@ -382,10 +538,10 @@ children:
       marker: "*"
       content: Extensibility - Add new formats with minimal code
     - type: ListItem
-      source_line: 38
+      source_line: 52
       children:
       - type: LinkElement
-        source_line: 38
+        source_line: 52
         children: []
         content: Query API
         target: "#query-api"
@@ -402,10 +558,10 @@ children:
       marker: "*"
       content: Query API - CSS-like selectors for document querying
     - type: ListItem
-      source_line: 39
+      source_line: 53
       children:
       - type: LinkElement
-        source_line: 39
+        source_line: 53
         children: []
         content: Validation Framework
         target: "#validation-framework"
@@ -422,10 +578,10 @@ children:
       marker: "*"
       content: Validation Framework - Schema-based document validation
     - type: ListItem
-      source_line: 40
+      source_line: 54
       children:
       - type: LinkElement
-        source_line: 40
+        source_line: 54
         children: []
         content: Streaming Processor
         target: "#streaming-processor"
@@ -442,10 +598,10 @@ children:
       marker: "*"
       content: Streaming Processor - Process large documents efficiently
     - type: ListItem
-      source_line: 41
+      source_line: 55
       children:
       - type: LinkElement
-        source_line: 41
+        source_line: 55
         children: []
         content: Lazy Evaluation
         target: "#lazy-evaluation"
@@ -464,17 +620,17 @@ children:
 - type: SectionElement
   id: _architecture
   title: Architecture
-  source_line: 43
+  source_line: 57
   level: 1
   children:
   - type: SectionElement
     id: _architecture_hubandspoke_model
     title: Hub-and-Spoke Model
-    source_line: 45
+    source_line: 59
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 47
+      source_line: 61
       children:
       - type: TextContent
         text: 'Ceradoc uses a hub-and-spoke architecture where all format transformations
@@ -486,7 +642,7 @@ children:
         go through a canonical CoreModel:'
       callouts: []
     - type: LiteralBlock
-      source_line: 49
+      source_line: 63
       children: []
       content: |2-
                             ┌─────────────────────────────────────┐
@@ -536,7 +692,7 @@ children:
       - "    └─────────┘"
       callouts: []
     - type: ParagraphBlock
-      source_line: 74
+      source_line: 88
       children:
       - type: TextContent
         text: 'This architecture means:'
@@ -545,12 +701,12 @@ children:
       - 'This architecture means:'
       callouts: []
     - type: ListBlock
-      source_line: 75
+      source_line: 89
       marker_type: unordered
       marker_level: 1
       items:
       - type: ListItem
-        source_line: 75
+        source_line: 89
         children:
         - type: TextContent
           text: Adding a new format only requires two transformers (ToCoreModel, FromCoreModel)
@@ -558,14 +714,14 @@ children:
         content: Adding a new format only requires two transformers (ToCoreModel,
           FromCoreModel)
       - type: ListItem
-        source_line: 76
+        source_line: 90
         children:
         - type: TextContent
           text: N formats can interoperate with just 2N transformers (not N*(N-1))
         marker: "-"
         content: N formats can interoperate with just 2N transformers (not N*(N-1))
       - type: ListItem
-        source_line: 77
+        source_line: 91
         children:
         - type: TextContent
           text: The CoreModel provides a canonical, well-defined structure
@@ -574,16 +730,16 @@ children:
   - type: SectionElement
     id: _architecture_coremodel
     title: CoreModel
-    source_line: 79
+    source_line: 93
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 81
+      source_line: 95
       children:
       - type: TextContent
         text: The CoreModel (
       - type: MonospaceElement
-        source_line: 81
+        source_line: 95
         children: []
         content: Ceradoc::CoreModel
         constraint: constrained
@@ -595,10 +751,10 @@ children:
       - 'The CoreModel (Ceradoc::CoreModel) is the canonical representation of documents:'
       callouts: []
     - type: DefinitionList
-      source_line: 83
+      source_line: 97
       items:
       - type: DefinitionItem
-        source_line: 84
+        source_line: 98
         term: StructuralElement
         terms:
         - StructuralElement
@@ -606,7 +762,7 @@ children:
         - Document structure (document, section)
         attached_children: []
       - type: DefinitionItem
-        source_line: 85
+        source_line: 99
         term: Block
         terms:
         - Block
@@ -614,7 +770,7 @@ children:
         - Content blocks (paragraph, code, quote)
         attached_children: []
       - type: DefinitionItem
-        source_line: 86
+        source_line: 100
         term: ListBlock
         terms:
         - ListBlock
@@ -622,7 +778,7 @@ children:
         - Lists (ordered, unordered, definition)
         attached_children: []
       - type: DefinitionItem
-        source_line: 87
+        source_line: 101
         term: InlineElement
         terms:
         - InlineElement
@@ -630,7 +786,7 @@ children:
         - Inline formatting (bold, italic, link)
         attached_children: []
       - type: DefinitionItem
-        source_line: 88
+        source_line: 102
         term: Table
         terms:
         - Table
@@ -638,7 +794,7 @@ children:
         - Tables with rows and cells
         attached_children: []
       - type: DefinitionItem
-        source_line: 89
+        source_line: 103
         term: Image
         terms:
         - Image
@@ -648,11 +804,11 @@ children:
 - type: SectionElement
   id: _installation
   title: Installation
-  source_line: 91
+  source_line: 105
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 93
+    source_line: 107
     children:
     - type: TextContent
       text: 'Add this line to your application''s Gemfile:'
@@ -661,22 +817,40 @@ children:
     - 'Add this line to your application''s Gemfile:'
     callouts: []
   - type: SourceBlock
-    source_line: 95
+    source_line: 109
     children: []
-    content: |-
-      gem 'ceradoc'
-      # For DOCX support, also add:
-      gem 'ceradoc-docx'
-      gem 'uniword'        # DOCX reader
+    content: gem 'ceradoc'
     lines:
     - gem 'ceradoc'
-    - "# For DOCX support, also add:"
-    - gem 'ceradoc-docx'
-    - 'gem ''uniword''        # DOCX reader'
     language: ruby
     callouts: []
   - type: ParagraphBlock
-    source_line: 104
+    source_line: 114
+    children:
+    - type: TextContent
+      text: 'Precompiled platform gems ship the native engine for macOS, Linux, and
+        Windows (x86_64 and arm64), so '
+    - type: MonospaceElement
+      source_line: 115
+      children: []
+      content: bundle install
+      constraint: constrained
+    - type: TextContent
+      text: " needs no Rust toolchain. The source gem compiles the extension on install
+        when cargo is available; otherwise the gem still loads the pure-Ruby fallback
+        lane."
+    content: Precompiled platform gems ship the native engine for macOS, Linux, and
+      Windows (x86_64 and arm64), so bundle install needs no Rust toolchain. The source
+      gem compiles the extension on install when cargo is available; otherwise the
+      gem still loads the pure-Ruby fallback lane.
+    lines:
+    - Precompiled platform gems ship the native engine for macOS, Linux, and Windows
+      (x86_64 and arm64), so bundle install needs no Rust toolchain. The source gem
+      compiles the extension on install when cargo is available; otherwise the gem
+      still loads the pure-Ruby fallback lane.
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 119
     children:
     - type: TextContent
       text: 'And then execute:'
@@ -685,7 +859,7 @@ children:
     - 'And then execute:'
     callouts: []
   - type: SourceBlock
-    source_line: 106
+    source_line: 121
     children: []
     content: bundle install
     lines:
@@ -693,7 +867,7 @@ children:
     language: bash
     callouts: []
   - type: ParagraphBlock
-    source_line: 111
+    source_line: 126
     children:
     - type: TextContent
       text: 'Or install it yourself as:'
@@ -702,7 +876,7 @@ children:
     - 'Or install it yourself as:'
     callouts: []
   - type: SourceBlock
-    source_line: 113
+    source_line: 128
     children: []
     content: gem install ceradoc
     lines:
@@ -712,17 +886,17 @@ children:
 - type: SectionElement
   id: _quick_start
   title: Quick Start
-  source_line: 118
+  source_line: 133
   level: 1
   children:
   - type: SectionElement
     id: _quick_start_using_the_developer_api
     title: Using the Developer API
-    source_line: 120
+    source_line: 135
     level: 2
     children:
     - type: SourceBlock
-      source_line: 122
+      source_line: 137
       children: []
       content: |-
         require 'ceradoc'
@@ -751,11 +925,11 @@ children:
   - type: SectionElement
     id: _quick_start_docx_conversion
     title: DOCX Conversion
-    source_line: 139
+    source_line: 154
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 141
+      source_line: 156
       children:
       - type: TextContent
         text: 'Convert Word documents to AsciiDoc or Markdown:'
@@ -764,7 +938,7 @@ children:
       - 'Convert Word documents to AsciiDoc or Markdown:'
       callouts: []
     - type: SourceBlock
-      source_line: 143
+      source_line: 158
       children: []
       content: |-
         require 'ceradoc'
@@ -799,11 +973,11 @@ children:
   - type: SectionElement
     id: _quick_start_using_the_cli
     title: Using the CLI
-    source_line: 164
+    source_line: 179
     level: 2
     children:
     - type: SourceBlock
-      source_line: 166
+      source_line: 181
       children: []
       content: |-
         # Convert Markdown to HTML
@@ -828,22 +1002,22 @@ children:
 - type: SectionElement
   id: _developer_api
   title: Developer API
-  source_line: 181
+  source_line: 196
   level: 1
   children:
   - type: SectionElement
     id: format-conversion
     title: Format Conversion
-    source_line: 183
+    source_line: 198
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 186
+      source_line: 201
       children:
       - type: TextContent
         text: 'The '
       - type: MonospaceElement
-        source_line: 186
+        source_line: 201
         children: []
         content: Ceradoc.convert
         constraint: constrained
@@ -854,7 +1028,7 @@ children:
       - 'The Ceradoc.convert method handles the complete transformation pipeline:'
       callouts: []
     - type: SourceBlock
-      source_line: 188
+      source_line: 203
       children: []
       content: |-
         # AsciiDoc to HTML
@@ -883,11 +1057,11 @@ children:
   - type: SectionElement
     id: parsing
     title: Parsing
-    source_line: 206
+    source_line: 221
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 209
+      source_line: 224
       children:
       - type: TextContent
         text: 'Parse documents to CoreModel for manipulation:'
@@ -896,7 +1070,7 @@ children:
       - 'Parse documents to CoreModel for manipulation:'
       callouts: []
     - type: SourceBlock
-      source_line: 211
+      source_line: 226
       children: []
       content: |-
         # Parse Markdown
@@ -917,11 +1091,11 @@ children:
   - type: SectionElement
     id: serialization
     title: Serialization
-    source_line: 222
+    source_line: 237
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 225
+      source_line: 240
       children:
       - type: TextContent
         text: 'Serialize CoreModel to any supported format:'
@@ -930,7 +1104,7 @@ children:
       - 'Serialize CoreModel to any supported format:'
       callouts: []
     - type: SourceBlock
-      source_line: 227
+      source_line: 242
       children: []
       content: |-
         # Create or modify CoreModel
@@ -959,11 +1133,11 @@ children:
   - type: SectionElement
     id: _developer_api_transform_models
     title: Transform Models
-    source_line: 243
+    source_line: 258
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 245
+      source_line: 260
       children:
       - type: TextContent
         text: 'Transform between format-specific models:'
@@ -972,7 +1146,7 @@ children:
       - 'Transform between format-specific models:'
       callouts: []
     - type: SourceBlock
-      source_line: 247
+      source_line: 262
       children: []
       content: |-
         # Parse Markdown to its native model
@@ -993,16 +1167,16 @@ children:
   - type: SectionElement
     id: _developer_api_metanorma_semantic_output_optional
     title: Metanorma semantic output (optional)
-    source_line: 259
+    source_line: 274
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 261
+      source_line: 276
       children:
       - type: TextContent
         text: 'The optional Metanorma integration builds a native '
       - type: MonospaceElement
-        source_line: 262
+        source_line: 277
         children: []
         content: Metanorma::Standoc::Document::Root
         constraint: constrained
@@ -1018,7 +1192,7 @@ children:
         their normal frontends:'
       callouts: []
     - type: SourceBlock
-      source_line: 265
+      source_line: 280
       children: []
       content: |-
         require 'ceradoc/metanorma'
@@ -1043,12 +1217,12 @@ children:
       language: ruby
       callouts: []
     - type: ParagraphBlock
-      source_line: 280
+      source_line: 295
       children:
       - type: TextContent
         text: 'ISO output classifies a top-level heading named '
       - type: MonospaceElement
-        source_line: 280
+        source_line: 295
         children: []
         content: Scope
         constraint: constrained
@@ -1062,27 +1236,27 @@ children:
         clause. A nested heading with that name remains an ordinary clause.
       callouts: []
     - type: ParagraphBlock
-      source_line: 283
+      source_line: 298
       children:
       - type: TextContent
         text: 'In Markdown, an authored block ID uses a following Kramdown IAL such
           as '
       - type: MonospaceElement
-        source_line: 284
+        source_line: 299
         children: []
         content: "{: #method}"
         constraint: constrained
       - type: TextContent
         text: ". Internal links such as "
       - type: MonospaceElement
-        source_line: 284
+        source_line: 299
         children: []
         content: "[label](#method)"
         constraint: constrained
       - type: TextContent
         text: " produce semantic cross references; "
       - type: MonospaceElement
-        source_line: 285
+        source_line: 300
         children: []
         content: "[](#method)"
         constraint: constrained
@@ -1101,12 +1275,12 @@ children:
         attributes fail explicitly when the native model cannot represent them.'
       callouts: []
     - type: ParagraphBlock
-      source_line: 288
+      source_line: 303
       children:
       - type: TextContent
         text: 'Install the optional SDK dependencies through '
       - type: MonospaceElement
-        source_line: 289
+        source_line: 304
         children: []
         content: gemfiles/metanorma.gemfile
         constraint: constrained
@@ -1122,7 +1296,7 @@ children:
         are released; generic Ceradoc users do not load or install the SDK.
       callouts: []
     - type: ParagraphBlock
-      source_line: 293
+      source_line: 308
       children:
       - type: TextContent
         text: 'The builder supports sections, mixed inline content, cross references,
@@ -1134,7 +1308,7 @@ children:
           nodes, raw passthrough, includes, custom attributes and unknown metadata
           raise '
       - type: MonospaceElement
-        source_line: 300
+        source_line: 315
         children: []
         content: Ceradoc::Metanorma::UnsupportedNode
         constraint: constrained
@@ -1159,7 +1333,7 @@ children:
         Schema validation and rendering remain separate steps.'
       callouts: []
     - type: ParagraphBlock
-      source_line: 303
+      source_line: 318
       children:
       - type: TextContent
         text: 'Run the explicit integration checks with:'
@@ -1168,7 +1342,7 @@ children:
       - 'Run the explicit integration checks with:'
       callouts: []
     - type: SourceBlock
-      source_line: 305
+      source_line: 320
       children: []
       content: |-
         BUNDLE_GEMFILE=gemfiles/metanorma.gemfile bundle install
@@ -1182,16 +1356,16 @@ children:
 - type: SectionElement
   id: _cli
   title: CLI
-  source_line: 311
+  source_line: 326
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 313
+    source_line: 328
     children:
     - type: TextContent
       text: 'The '
     - type: MonospaceElement
-      source_line: 313
+      source_line: 328
       children: []
       content: ceradoc
       constraint: constrained
@@ -1202,7 +1376,7 @@ children:
     - 'The ceradoc command-line tool provides quick conversions:'
     callouts: []
   - type: SourceBlock
-    source_line: 315
+    source_line: 330
     children: []
     content: |-
       # Basic conversion
@@ -1239,14 +1413,14 @@ children:
   - type: SectionElement
     id: _cli_cli_options
     title: CLI Options
-    source_line: 339
+    source_line: 354
     level: 2
     children:
     - type: DefinitionList
-      source_line: 341
+      source_line: 356
       items:
       - type: DefinitionItem
-        source_line: 342
+        source_line: 357
         term: "--to, -t FORMAT"
         terms:
         - "--to, -t FORMAT"
@@ -1254,7 +1428,7 @@ children:
         - Target format (html, md, adoc)
         attached_children: []
       - type: DefinitionItem
-        source_line: 343
+        source_line: 358
         term: "--from, -f FORMAT"
         terms:
         - "--from, -f FORMAT"
@@ -1262,7 +1436,7 @@ children:
         - Source format (auto-detected from extension)
         attached_children: []
       - type: DefinitionItem
-        source_line: 344
+        source_line: 359
         term: "--output, -o FILE"
         terms:
         - "--output, -o FILE"
@@ -1270,7 +1444,7 @@ children:
         - 'Output file (default: stdout)'
         attached_children: []
       - type: DefinitionItem
-        source_line: 345
+        source_line: 360
         term: "--theme THEME"
         terms:
         - "--theme THEME"
@@ -1278,7 +1452,7 @@ children:
         - HTML theme (classic, modern)
         attached_children: []
       - type: DefinitionItem
-        source_line: 346
+        source_line: 361
         term: "--verbose"
         terms:
         - "--verbose"
@@ -1288,17 +1462,17 @@ children:
 - type: SectionElement
   id: _extensibility
   title: Extensibility
-  source_line: 348
+  source_line: 363
   level: 1
   children:
   - type: SectionElement
     id: extensibility
     title: Adding a New Format
-    source_line: 350
+    source_line: 365
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 353
+      source_line: 368
       children:
       - type: TextContent
         text: 'To add a new format, create a gem with:'
@@ -1307,15 +1481,15 @@ children:
       - 'To add a new format, create a gem with:'
       callouts: []
     - type: ListBlock
-      source_line: 355
+      source_line: 370
       marker_type: ordered
       marker_level: 1
       items:
       - type: ListItem
-        source_line: 355
+        source_line: 370
         children:
         - type: BoldElement
-          source_line: 355
+          source_line: 370
           children: []
           content: Format module
           constraint: unconstrained
@@ -1324,10 +1498,10 @@ children:
         marker: '1.'
         content: Format module with parse/serialize methods
       - type: ListItem
-        source_line: 356
+        source_line: 371
         children:
         - type: BoldElement
-          source_line: 356
+          source_line: 371
           children: []
           content: ToCoreModel transformer
           constraint: unconstrained
@@ -1336,10 +1510,10 @@ children:
         marker: '2.'
         content: ToCoreModel transformer - converts native model to CoreModel
       - type: ListItem
-        source_line: 357
+        source_line: 372
         children:
         - type: BoldElement
-          source_line: 357
+          source_line: 372
           children: []
           content: FromCoreModel transformer
           constraint: unconstrained
@@ -1348,17 +1522,17 @@ children:
         marker: '3.'
         content: FromCoreModel transformer - converts CoreModel to native model
       - type: ListItem
-        source_line: 358
+        source_line: 373
         children:
         - type: BoldElement
-          source_line: 358
+          source_line: 373
           children: []
           content: Register with Ceradoc
           constraint: unconstrained
         marker: '4.'
         content: Register with Ceradoc
     - type: SourceBlock
-      source_line: 360
+      source_line: 375
       children: []
       content: |-
         # lib/ceradoc/my_format.rb
@@ -1425,11 +1599,11 @@ children:
   - type: SectionElement
     id: _extensibility_plugin_lifecycle_hooks
     title: Plugin Lifecycle Hooks
-    source_line: 398
+    source_line: 413
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 400
+      source_line: 415
       children:
       - type: TextContent
         text: 'Hook into the transformation pipeline:'
@@ -1438,7 +1612,7 @@ children:
       - 'Hook into the transformation pipeline:'
       callouts: []
     - type: SourceBlock
-      source_line: 402
+      source_line: 417
       children: []
       content: |-
         # Register hooks via options
@@ -1457,17 +1631,17 @@ children:
 - type: SectionElement
   id: _coremodel_reference
   title: CoreModel Reference
-  source_line: 411
+  source_line: 426
   level: 1
   children:
   - type: SectionElement
     id: _coremodel_reference_structural_elements
     title: Structural Elements
-    source_line: 413
+    source_line: 428
     level: 2
     children:
     - type: SourceBlock
-      source_line: 415
+      source_line: 430
       children: []
       content: |-
         # Document
@@ -1502,11 +1676,11 @@ children:
   - type: SectionElement
     id: _coremodel_reference_block_elements
     title: Block Elements
-    source_line: 433
+    source_line: 448
     level: 2
     children:
     - type: SourceBlock
-      source_line: 435
+      source_line: 450
       children: []
       content: |-
         # Paragraph
@@ -1539,11 +1713,11 @@ children:
   - type: SectionElement
     id: _coremodel_reference_lists
     title: Lists
-    source_line: 452
+    source_line: 467
     level: 2
     children:
     - type: SourceBlock
-      source_line: 454
+      source_line: 469
       children: []
       content: |-
         # Unordered list
@@ -1586,11 +1760,11 @@ children:
   - type: SectionElement
     id: _coremodel_reference_inline_elements
     title: Inline Elements
-    source_line: 476
+    source_line: 491
     level: 2
     children:
     - type: SourceBlock
-      source_line: 478
+      source_line: 493
       children: []
       content: |-
         # Bold
@@ -1631,7 +1805,7 @@ children:
       language: ruby
       callouts: []
     - type: ParagraphBlock
-      source_line: 501
+      source_line: 516
       children:
       - type: TextContent
         text: 'Supported inline format types:'
@@ -1640,10 +1814,10 @@ children:
       - 'Supported inline format types:'
       callouts: []
     - type: DefinitionList
-      source_line: 503
+      source_line: 518
       items:
       - type: DefinitionItem
-        source_line: 504
+        source_line: 519
         term: bold
         terms:
         - bold
@@ -1651,7 +1825,7 @@ children:
         - Bold text
         attached_children: []
       - type: DefinitionItem
-        source_line: 505
+        source_line: 520
         term: italic
         terms:
         - italic
@@ -1659,7 +1833,7 @@ children:
         - Italic/emphasized text
         attached_children: []
       - type: DefinitionItem
-        source_line: 506
+        source_line: 521
         term: monospace
         terms:
         - monospace
@@ -1667,7 +1841,7 @@ children:
         - Code/monospace text
         attached_children: []
       - type: DefinitionItem
-        source_line: 507
+        source_line: 522
         term: link
         terms:
         - link
@@ -1675,7 +1849,7 @@ children:
         - Hyperlinks
         attached_children: []
       - type: DefinitionItem
-        source_line: 508
+        source_line: 523
         term: xref
         terms:
         - xref
@@ -1683,7 +1857,7 @@ children:
         - Cross-references
         attached_children: []
       - type: DefinitionItem
-        source_line: 509
+        source_line: 524
         term: stem
         terms:
         - stem
@@ -1691,7 +1865,7 @@ children:
         - STEM formulas (mathematical notation)
         attached_children: []
       - type: DefinitionItem
-        source_line: 510
+        source_line: 525
         term: footnote
         terms:
         - footnote
@@ -1699,7 +1873,7 @@ children:
         - Footnotes
         attached_children: []
       - type: DefinitionItem
-        source_line: 511
+        source_line: 526
         term: term
         terms:
         - term
@@ -1707,7 +1881,7 @@ children:
         - Term references (glossary terms)
         attached_children: []
       - type: DefinitionItem
-        source_line: 512
+        source_line: 527
         term: superscript
         terms:
         - superscript
@@ -1715,7 +1889,7 @@ children:
         - Superscript text
         attached_children: []
       - type: DefinitionItem
-        source_line: 513
+        source_line: 528
         term: subscript
         terms:
         - subscript
@@ -1725,11 +1899,11 @@ children:
   - type: SectionElement
     id: _coremodel_reference_query_api
     title: Query API
-    source_line: 515
+    source_line: 530
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 517
+      source_line: 532
       children:
       - type: TextContent
         text: 'Query documents using CSS-like selectors:'
@@ -1738,7 +1912,7 @@ children:
       - 'Query documents using CSS-like selectors:'
       callouts: []
     - type: SourceBlock
-      source_line: 519
+      source_line: 534
       children: []
       content: |-
         # Parse document
@@ -1779,14 +1953,14 @@ children:
     - type: SectionElement
       id: _coremodel_reference_query_api_selector_syntax
       title: Selector Syntax
-      source_line: 545
+      source_line: 560
       level: 3
       children:
       - type: DefinitionList
-        source_line: 547
+        source_line: 562
         items:
         - type: DefinitionItem
-          source_line: 548
+          source_line: 563
           term: element
           terms:
           - element
@@ -1794,7 +1968,7 @@ children:
           - Element type (section, paragraph, table)
           attached_children: []
         - type: DefinitionItem
-          source_line: 549
+          source_line: 564
           term: "#id"
           terms:
           - "#id"
@@ -1802,7 +1976,7 @@ children:
           - ID selector
           attached_children: []
         - type: DefinitionItem
-          source_line: 550
+          source_line: 565
           term: ".class"
           terms:
           - ".class"
@@ -1810,7 +1984,7 @@ children:
           - Class/role selector
           attached_children: []
         - type: DefinitionItem
-          source_line: 551
+          source_line: 566
           term: "[attr=value]"
           terms:
           - "[attr=value]"
@@ -1818,7 +1992,7 @@ children:
           - Attribute selector
           attached_children: []
         - type: DefinitionItem
-          source_line: 552
+          source_line: 567
           term: ":first-child"
           terms:
           - ":first-child"
@@ -1826,7 +2000,7 @@ children:
           - Pseudo-class selectors
           attached_children: []
         - type: DefinitionItem
-          source_line: 553
+          source_line: 568
           term: ">"
           terms:
           - ">"
@@ -1834,7 +2008,7 @@ children:
           - Child combinator
           attached_children: []
         - type: DefinitionItem
-          source_line: 554
+          source_line: 569
           term: "(space)"
           terms:
           - "(space)"
@@ -1844,11 +2018,11 @@ children:
   - type: SectionElement
     id: _coremodel_reference_validation_framework
     title: Validation Framework
-    source_line: 556
+    source_line: 571
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 558
+      source_line: 573
       children:
       - type: TextContent
         text: 'Validate documents against schemas:'
@@ -1857,7 +2031,7 @@ children:
       - 'Validate documents against schemas:'
       callouts: []
     - type: SourceBlock
-      source_line: 560
+      source_line: 575
       children: []
       content: |-
         # Define a validation schema
@@ -1902,14 +2076,14 @@ children:
     - type: SectionElement
       id: _coremodel_reference_validation_framework_builtin_validation_rules
       title: Built-in Validation Rules
-      source_line: 585
+      source_line: 600
       level: 3
       children:
       - type: DefinitionList
-        source_line: 587
+        source_line: 602
         items:
         - type: DefinitionItem
-          source_line: 588
+          source_line: 603
           term: required
           terms:
           - required
@@ -1917,7 +2091,7 @@ children:
           - Field must be present
           attached_children: []
         - type: DefinitionItem
-          source_line: 589
+          source_line: 604
           term: type
           terms:
           - type
@@ -1925,7 +2099,7 @@ children:
           - Field must be specific type
           attached_children: []
         - type: DefinitionItem
-          source_line: 590
+          source_line: 605
           term: min_length/max_length
           terms:
           - min_length/max_length
@@ -1933,7 +2107,7 @@ children:
           - String/collection length bounds
           attached_children: []
         - type: DefinitionItem
-          source_line: 591
+          source_line: 606
           term: min_count/max_count
           terms:
           - min_count/max_count
@@ -1941,7 +2115,7 @@ children:
           - Collection count bounds
           attached_children: []
         - type: DefinitionItem
-          source_line: 592
+          source_line: 607
           term: format
           terms:
           - format
@@ -1949,7 +2123,7 @@ children:
           - Match against regex pattern
           attached_children: []
         - type: DefinitionItem
-          source_line: 593
+          source_line: 608
           term: rule
           terms:
           - rule
@@ -1959,11 +2133,11 @@ children:
   - type: SectionElement
     id: _coremodel_reference_streaming_processor
     title: Streaming Processor
-    source_line: 595
+    source_line: 610
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 597
+      source_line: 612
       children:
       - type: TextContent
         text: 'Process large documents without loading everything into memory:'
@@ -1972,7 +2146,7 @@ children:
       - 'Process large documents without loading everything into memory:'
       callouts: []
     - type: SourceBlock
-      source_line: 599
+      source_line: 614
       children: []
       content: |-
         # Stream parse large file
@@ -2026,14 +2200,14 @@ children:
     - type: SectionElement
       id: _coremodel_reference_streaming_processor_streaming_features
       title: Streaming Features
-      source_line: 628
+      source_line: 643
       level: 3
       children:
       - type: DefinitionList
-        source_line: 630
+        source_line: 645
         items:
         - type: DefinitionItem
-          source_line: 631
+          source_line: 646
           term: ChunkProcessor
           terms:
           - ChunkProcessor
@@ -2041,7 +2215,7 @@ children:
           - Batch operations with configurable chunk size
           attached_children: []
         - type: DefinitionItem
-          source_line: 632
+          source_line: 647
           term: Progress
           terms:
           - Progress
@@ -2049,7 +2223,7 @@ children:
           - Track progress, rate, estimated time remaining
           attached_children: []
         - type: DefinitionItem
-          source_line: 633
+          source_line: 648
           term: MemoryMonitor
           terms:
           - MemoryMonitor
@@ -2057,7 +2231,7 @@ children:
           - Monitor memory usage during processing
           attached_children: []
         - type: DefinitionItem
-          source_line: 634
+          source_line: 649
           term: StreamReader/StreamWriter
           terms:
           - StreamReader/StreamWriter
@@ -2067,11 +2241,11 @@ children:
   - type: SectionElement
     id: _coremodel_reference_lazy_evaluation
     title: Lazy Evaluation
-    source_line: 636
+    source_line: 651
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 638
+      source_line: 653
       children:
       - type: TextContent
         text: 'Memory-efficient processing using lazy enumerators and on-demand evaluation:'
@@ -2080,7 +2254,7 @@ children:
       - 'Memory-efficient processing using lazy enumerators and on-demand evaluation:'
       callouts: []
     - type: SourceBlock
-      source_line: 640
+      source_line: 655
       children: []
       content: |-
         # Wrap document for lazy iteration
@@ -2129,14 +2303,14 @@ children:
     - type: SectionElement
       id: _coremodel_reference_lazy_evaluation_lazy_evaluation_features
       title: Lazy Evaluation Features
-      source_line: 667
+      source_line: 682
       level: 3
       children:
       - type: DefinitionList
-        source_line: 669
+        source_line: 684
         items:
         - type: DefinitionItem
-          source_line: 670
+          source_line: 685
           term: DocumentWrapper
           terms:
           - DocumentWrapper
@@ -2144,7 +2318,7 @@ children:
           - Lazy iteration over document sections
           attached_children: []
         - type: DefinitionItem
-          source_line: 671
+          source_line: 686
           term: TransformationPipeline
           terms:
           - TransformationPipeline
@@ -2152,7 +2326,7 @@ children:
           - Chain lazy transformations without evaluation
           attached_children: []
         - type: DefinitionItem
-          source_line: 672
+          source_line: 687
           term: ReferenceResolver
           terms:
           - ReferenceResolver
@@ -2160,7 +2334,7 @@ children:
           - On-demand loading of includes/references
           attached_children: []
         - type: DefinitionItem
-          source_line: 673
+          source_line: 688
           term: ChunkProcessor
           terms:
           - ChunkProcessor
@@ -2170,17 +2344,17 @@ children:
 - type: SectionElement
   id: _development
   title: Development
-  source_line: 675
+  source_line: 690
   level: 1
   children:
   - type: SectionElement
     id: _development_running_tests
     title: Running Tests
-    source_line: 677
+    source_line: 692
     level: 2
     children:
     - type: SourceBlock
-      source_line: 679
+      source_line: 694
       children: []
       content: |-
         # Run all tests
@@ -2201,11 +2375,11 @@ children:
   - type: SectionElement
     id: _development_running_linting
     title: Running Linting
-    source_line: 691
+    source_line: 706
     level: 2
     children:
     - type: SourceBlock
-      source_line: 693
+      source_line: 708
       children: []
       content: bundle exec rubocop
       lines:
@@ -2215,11 +2389,11 @@ children:
   - type: SectionElement
     id: _development_project_structure
     title: Project Structure
-    source_line: 698
+    source_line: 713
     level: 2
     children:
     - type: LiteralBlock
-      source_line: 700
+      source_line: 715
       children: []
       content: |-
         ceradoc/
@@ -2267,28 +2441,28 @@ children:
 - type: SectionElement
   id: _contributing
   title: Contributing
-  source_line: 723
+  source_line: 738
   level: 1
   children:
   - type: ListBlock
-    source_line: 725
+    source_line: 740
     marker_type: ordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 725
+      source_line: 740
       children:
       - type: TextContent
         text: Fork the repository
       marker: "."
       content: Fork the repository
     - type: ListItem
-      source_line: 726
+      source_line: 741
       children:
       - type: TextContent
         text: Create your feature branch (
       - type: MonospaceElement
-        source_line: 726
+        source_line: 741
         children: []
         content: git checkout -b feature/amazing-feature
         constraint: constrained
@@ -2297,12 +2471,12 @@ children:
       marker: "."
       content: Create your feature branch (git checkout -b feature/amazing-feature)
     - type: ListItem
-      source_line: 727
+      source_line: 742
       children:
       - type: TextContent
         text: Commit your changes (
       - type: MonospaceElement
-        source_line: 727
+        source_line: 742
         children: []
         content: git commit -am 'Add amazing feature'
         constraint: constrained
@@ -2311,12 +2485,12 @@ children:
       marker: "."
       content: Commit your changes (git commit -am 'Add amazing feature')
     - type: ListItem
-      source_line: 728
+      source_line: 743
       children:
       - type: TextContent
         text: Push to the branch (
       - type: MonospaceElement
-        source_line: 728
+        source_line: 743
         children: []
         content: git push origin feature/amazing-feature
         constraint: constrained
@@ -2325,7 +2499,7 @@ children:
       marker: "."
       content: Push to the branch (git push origin feature/amazing-feature)
     - type: ListItem
-      source_line: 729
+      source_line: 744
       children:
       - type: TextContent
         text: Open a Pull Request
@@ -2334,14 +2508,14 @@ children:
 - type: SectionElement
   id: _license
   title: License
-  source_line: 731
+  source_line: 746
   level: 1
   children:
   - type: DefinitionList
-    source_line: 733
+    source_line: 748
     items:
     - type: DefinitionItem
-      source_line: 733
+      source_line: 748
       term: Copyright
       terms:
       - Copyright
@@ -2349,12 +2523,12 @@ children:
       - 2024-2026 Ribose Inc.
       attached_children: []
   - type: ParagraphBlock
-    source_line: 735
+    source_line: 750
     children:
     - type: TextContent
       text: 'Licensed under the '
     - type: LinkElement
-      source_line: 735
+      source_line: 750
       children: []
       content: Apache License, Version 2.0
       target: https://www.apache.org/licenses/LICENSE-2.0.html
