@@ -1663,6 +1663,7 @@ impl FromCore {
             "TocEntry" => Ok(Res::Model(self.transform_toc_entry(core))),
             "Include" => Ok(Res::Model(self.transform_include(core))),
             "TextContent" => Ok(Res::Text(str_or_empty(get(core, "text")))),
+            "RawInlineElement" => Ok(Res::Text(cgi_escape_html(&str_or_empty(get(core, "content"))))),
             t if is_block_like_type(t) => self.transform_block(core),
             t if is_inline_core_type(t) => self.transform_inline(core),
             _ => Ok(Res::Model(core.clone())),

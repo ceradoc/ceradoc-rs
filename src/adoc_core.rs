@@ -57,7 +57,7 @@ pub fn adoc_element_to_core(format_model: &Value) -> Result<Value, String> {
 /// `term_children`/`definition_children` collections on DefinitionItem
 /// nodes (the fields Ruby's DefinitionItem keeps outside the wire
 /// serialization), used by the Rust cross-format conversion fast path.
-pub(crate) fn transform_with_engine_rich(
+pub fn transform_with_engine_rich(
     engine: &Engine,
     format_model: &Value,
 ) -> Result<Value, String> {

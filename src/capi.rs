@@ -184,6 +184,23 @@ pub extern "C" fn ceradoc_engine_parse_to_core(
     })
 }
 
+/// Parse `input` and transform the format model into CoreModel hub JSON,
+/// including in-memory definition-list inline children fields.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_to_core_rich(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        let value = engine.parse_to_core_rich(&input)?;
+        json_text(&value)
+    })
+}
+
 /// The raw capture tree of `input` at `entry`.
 #[no_mangle]
 pub extern "C" fn ceradoc_engine_parse_shape(
