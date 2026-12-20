@@ -1,0 +1,1895 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Round-tripping",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Tutorials",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 4",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Round-tripping Tutorial",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "This tutorial teaches you about round-trip processing with Ceradoc - parsing a document, serializing it, and parsing again while preserving semantic meaning.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Prerequisites",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Completed "
+                        },
+                        {
+                          "link": {
+                            "path": "basic-parsing",
+                            "text": "Basic Parsing Tutorial"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Completed "
+                        },
+                        {
+                          "link": {
+                            "path": "serialization",
+                            "text": "Serialization Tutorial"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Understanding of semantic vs. syntactic preservation"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Tutorial Overview",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "You'll learn to:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Understand what round-tripping means"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Preserve semantic meaning through parse/serialize cycles"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Handle common round-trip challenges"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Verify semantic equivalence"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "What is Round-tripping?",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Round-tripping is the process of:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Parse"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Convert AsciiDoc text to a Document Model"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Serialize"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Convert the Document Model back to AsciiDoc text"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Re-parse"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Parse the serialized output again"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The goal is that the semantic meaning remains the same, even if the exact formatting differs.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Semantic vs. Syntactic Preservation",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Original (syntactic variation)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "==  My  Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# After round-trip (normalized)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "== My Title",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The "
+                          },
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "syntax"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " differs (spacing), but the "
+                          },
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "semantics"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " are identical (level-2 heading \"My Title\")."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 1: Basic Round-trip",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "original = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  == Section One",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  This is a paragraph with *bold* and _italic_ text.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  * List item 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  * List item 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Parse",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc1 = Ceradoc.parse(original)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Serialize",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "serialized = doc1.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Parse again",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc2 = Ceradoc.parse(serialized)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Compare",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Original title: #{doc1.header.title}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Re-parsed title: #{doc2.header.title}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"\\nOriginal sections: #{doc1.sections.size}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Re-parsed sections: #{doc2.sections.size}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"\\nSerialized output:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts serialized",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses the original document"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes it back to AsciiDoc"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses the serialized output"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Compares key properties"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Original title: Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Re-parsed title: Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Original sections: 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Re-parsed sections: 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Serialized output:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "= Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "== Section One",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "This is a paragraph with *bold* and _italic_ text.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "* List item 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "* List item 2",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 2: Preserving Document Attributes",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "original = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  :author: John Doe",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  :version: 1.0",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Content here.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc1 = Ceradoc.parse(original)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "serialized = doc1.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc2 = Ceradoc.parse(serialized)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Original attributes:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc1.document_attributes.data.each { |k, v| puts \"  #{k}: #{v}\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"\\nRe-parsed attributes:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc2.document_attributes.data.each { |k, v| puts \"  #{k}: #{v}\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"\\nAttributes match: #{doc1.document_attributes.data == doc2.document_attributes.data}\"",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses a document with attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes and re-parses"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Compares attribute preservation"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Original attributes:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  author: John Doe",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  version: 1.0",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Re-parsed attributes:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  author: John Doe",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  version: 1.0",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Attributes match: true",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 3: Preserving Nested Structure",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "original = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Main",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  == Section 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  === Subsection 1.1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Content in 1.1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  === Subsection 1.2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Content in 1.2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  == Section 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Content in section 2.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc1 = Ceradoc.parse(original)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "serialized = doc1.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc2 = Ceradoc.parse(serialized)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "def count_sections(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  count = 0",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  doc.sections.each do |s|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    next unless s.is_a?(Ceradoc::Model::Section)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    count += 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    count += count_sections(s)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  count",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Original section count: #{count_sections(doc1)}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Re-parsed section count: #{count_sections(doc2)}\"",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses a document with nested sections"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes and re-parses"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Recursively counts sections in both versions"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Original section count: 4",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Re-parsed section count: 4",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 4: Preserving Block Types",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "original = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Blocks",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  [source,ruby]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ----",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def hello",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    puts \"world\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ----",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ____",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Quote block.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ____",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  NOTE: Admonition block.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc1 = Ceradoc.parse(original)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "serialized = doc1.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc2 = Ceradoc.parse(serialized)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "def block_types(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  section = doc.sections.find { |s| s.is_a?(Ceradoc::Model::Section) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  return [] unless section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  section.contents.map { |b| b.class.name }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Original block types: #{block_types(doc1).join(', ')}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Re-parsed block types: #{block_types(doc2).join(', ')}\"",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses a document with different block types"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes and re-parses"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Compares block type preservation"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Original block types: Ceradoc::Model::Block::Listing, Ceradoc::Model::Block::Quote, Ceradoc::Model::Admonition",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Re-parsed block types: Ceradoc::Model::Block::Listing, Ceradoc::Model::Block::Quote, Ceradoc::Model::Admonition",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Round-trip Considerations",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " What Gets Preserved\n\n* Semantic structure (sections, blocks, lists)\n* Text content\n* Inline formatting (bold, italic, links)\n* Document attributes\n* Block attributes\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# What May Change"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Whitespace normalization"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Attribute order"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Delimiter length (for equivalent delimiters)"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Quote style (when equivalent)"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " What May Not Round-trip\n\n* Unrecognized features\n* Complex macro expansions\n* Conditional processing directives\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Verifying Semantic Equivalence"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "To verify round-trip success:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "def equivalent_models?(doc1, doc2)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  # Compare structure",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  return false if doc1.header.title != doc2.header.title",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  return false if doc1.sections.size != doc2.sections.size",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  # Compare attributes",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  return false if doc1.document_attributes.data != doc2.document_attributes.data",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  true",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "rescue",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  false",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "end",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "original = \"= Title\\n\\nContent\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc1 = Ceradoc.parse(original)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "serialized = doc1.to_adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc2 = Ceradoc.parse(serialized)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "puts \"Equivalent: #{equivalent_models?(doc1, doc2)}\"",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Summary\n\nIn this tutorial you learned:\n\n* What round-tripping means\n* How semantic meaning is preserved\n* What may change during round-trip\n* How to verify semantic equivalence\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Exercises"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Practice your skills:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Round-trip a complex document and inspect the differences"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Write a function that compares two document models for equivalence"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Test round-tripping with tables and nested lists"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "4.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Identify features that don't round-trip successfully"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Next Steps\n\n* link:html-conversion[HTML Conversion Tutorial] - Converting other formats\n* link:/ceradoc/pages/architecture[Architecture] - Understanding the transformation layer\n* link:/ceradoc/guides/troubleshooting[Troubleshooting] - Common issues\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Bibliography"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://en.wikipedia.org/wiki/Routing_Information_Protocol",
+                            "text": "Round-trip protocols"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/",
+                            "text": "AsciiDoc Syntax Reference"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

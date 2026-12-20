@@ -1,0 +1,1431 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Ceradoc Documentation",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 1",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Ceradoc Documentation",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": [
+              {
+                "inline_image": {
+                  "path": "https://img.shields.io/gem/v/ceradoc.svg",
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "Gem Version"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "inline_image": {
+                  "path": "https://img.shields.io/github/license/ceradoc/ceradoc",
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "License"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "inline_image": {
+                  "path": "https://github.com/ceradoc/ceradoc/actions/workflows/rake.yml/badge.svg",
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "\"Build Status\""
+                      },
+                      {
+                        "named": {
+                          "named_key": "link",
+                          "named_value": "\"https://github.com/ceradoc/ceradoc/actions/workflows/rake.yml\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Ceradoc is a parser, model, and serializer for AsciiDoc documents.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "It provides a complete toolchain for working with AsciiDoc:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_constrained": [
+                            {
+                              "text": "Parsing"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Convert AsciiDoc text into a structured document model"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_constrained": [
+                            {
+                              "text": "Manipulation"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Modify document content through Ruby objects"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_constrained": [
+                            {
+                              "text": "Serialization"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Generate AsciiDoc output from document models"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_constrained": [
+                            {
+                              "text": "Round-tripping"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Parse and serialize while preserving semantic meaning"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Ceradoc uses "
+                    },
+                    {
+                      "link": {
+                        "path": "https://rubygems.org/gems/parsanol",
+                        "text": "Parsanol"
+                      }
+                    },
+                    {
+                      "text": " for parsing and "
+                    },
+                    {
+                      "link": {
+                        "path": "https://rubygems.org/gems/lutaml-model",
+                        "text": "lutaml-model"
+                      }
+                    },
+                    {
+                      "text": " for model definition, providing a robust foundation for AsciiDoc document processing."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Quick Start",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Parse AsciiDoc input",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(\"== Hello World\\n\\nThis is a paragraph.\")",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Access document structure",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc.header.title                    # => \"Hello World\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc.sections.first.title.level_int  # => 2",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Serialize back to AsciiDoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "output = doc.to_adoc",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Documentation Collections",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "This documentation is organized into four collections to help you find what you need:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Core Pages (link:pages/[Conceptual Documentation])",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Foundational documentation about Ceradoc's architecture and features:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "pages/getting-started",
+                                  "text": "Getting Started"
+                                }
+                              },
+                              {
+                                "text": " - Installation and quick start guide"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "pages/architecture",
+                                  "text": "Architecture"
+                                }
+                              },
+                              {
+                                "text": " - Data flow and layer structure"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "pages/parsing",
+                                  "text": "Parsing"
+                                }
+                              },
+                              {
+                                "text": " - AsciiDoc parsing layer"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "pages/transformation",
+                                  "text": "Transformation"
+                                }
+                              },
+                              {
+                                "text": " - AST to Model transformation"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "pages/model",
+                                  "text": "Document Model"
+                                }
+                              },
+                              {
+                                "text": " - Document structure and elements"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "pages/serialization",
+                                  "text": "Serialization"
+                                }
+                              },
+                              {
+                                "text": " - Generating AsciiDoc output"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Tutorials (link:tutorials/[Step-by-Step Learning])",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Learn Ceradoc through hands-on tutorials:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "tutorials/basic-parsing",
+                                  "text": "Basic Parsing"
+                                }
+                              },
+                              {
+                                "text": " - Parse your first document"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "tutorials/document-modeling",
+                                  "text": "Document Modeling"
+                                }
+                              },
+                              {
+                                "text": " - Work with the document model"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "tutorials/serialization",
+                                  "text": "Serialization"
+                                }
+                              },
+                              {
+                                "text": " - Serialize to AsciiDoc"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "tutorials/round-tripping",
+                                  "text": "Round-tripping"
+                                }
+                              },
+                              {
+                                "text": " - Preserve semantics through parse cycles"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "tutorials/html-conversion",
+                                  "text": "HTML Conversion"
+                                }
+                              },
+                              {
+                                "text": " - Convert HTML to AsciiDoc"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Guides (link:guides/[Task-Oriented Guides])",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Solve specific problems with focused guides:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "guides/ruby-api",
+                                  "text": "Ruby API Guide"
+                                }
+                              },
+                              {
+                                "text": " - Complete Ruby API usage guide"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "guides/custom-blocks",
+                                  "text": "Custom Blocks"
+                                }
+                              },
+                              {
+                                "text": " - Create custom block types"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "guides/custom-inline",
+                                  "text": "Custom Inline Elements"
+                                }
+                              },
+                              {
+                                "text": " - Create custom inline elements"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "guides/schema-system",
+                                  "text": "Schema System"
+                                }
+                              },
+                              {
+                                "text": " - Use schemas for document types"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "guides/configuration",
+                                  "text": "Configuration"
+                                }
+                              },
+                              {
+                                "text": " - Configuration options reference"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "guides/troubleshooting",
+                                  "text": "Troubleshooting"
+                                }
+                              },
+                              {
+                                "text": " - Common issues and solutions"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "References (link:references/[Technical Specifications])",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Detailed technical specifications:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/api-reference",
+                                  "text": "API Reference"
+                                }
+                              },
+                              {
+                                "text": " - Complete API documentation"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/ruby-methods",
+                                  "text": "Ruby Methods Reference"
+                                }
+                              },
+                              {
+                                "text": " - Ruby API methods reference"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/coremodel-types",
+                                  "text": "CoreModel Types"
+                                }
+                              },
+                              {
+                                "text": " - CoreModel type definitions"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/asciidoc-syntax",
+                                  "text": "AsciiDoc Syntax"
+                                }
+                              },
+                              {
+                                "text": " - AsciiDoc authoring guide"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/markdown-syntax",
+                                  "text": "Markdown Syntax"
+                                }
+                              },
+                              {
+                                "text": " - Markdown authoring guide"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/cli-commands",
+                                  "text": "CLI Commands"
+                                }
+                              },
+                              {
+                                "text": " - Command-line interface reference"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/error-codes",
+                                  "text": "Error Codes"
+                                }
+                              },
+                              {
+                                "text": " - Error codes and recovery strategies"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/feature-matrix",
+                                  "text": "Feature Matrix"
+                                }
+                              },
+                              {
+                                "text": " - Feature support across formats"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/model-classes",
+                                  "text": "Model Classes"
+                                }
+                              },
+                              {
+                                "text": " - All model classes catalog"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/output-formats",
+                                  "text": "Output Formats"
+                                }
+                              },
+                              {
+                                "text": " - Format options and converters"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "references/extension-points",
+                                  "text": "Extension Points"
+                                }
+                              },
+                              {
+                                "text": " - Extension API specification"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Key Features",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "pages/parsing",
+                            "text": "Parsing"
+                          }
+                        },
+                        {
+                          "text": " - Parse AsciiDoc into document models"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "pages/model",
+                            "text": "Document Modeling"
+                          }
+                        },
+                        {
+                          "text": " - Rich object model for document structure"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "pages/serialization",
+                            "text": "Serialization"
+                          }
+                        },
+                        {
+                          "text": " - Generate AsciiDoc from models"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "tutorials/round-tripping",
+                            "text": "Round-tripping"
+                          }
+                        },
+                        {
+                          "text": " - Preserve semantics through parse/serialize cycles"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "guides/schema-system",
+                            "text": "Schema Support"
+                          }
+                        },
+                        {
+                          "text": " - Customizable schemas for different document types"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "guides/custom-blocks",
+                            "text": "Extending"
+                          }
+                        },
+                        {
+                          "text": " - Add custom blocks, inline elements, and serializers"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Installation",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Add this line to your application's Gemfile:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "gem 'ceradoc'",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "And then execute:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "bash"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "bundle install",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Or install it yourself as:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "bash"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "gem install ceradoc",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Resources",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "pages/getting-started",
+                            "text": "Getting Started Guide"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "tutorials/",
+                            "text": "All Tutorials"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "references/api-reference",
+                            "text": "API Reference"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://github.com/ceradoc/ceradoc",
+                            "text": "GitHub Repository"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://rubygems.org/gems/ceradoc",
+                            "text": "RubyGems Page"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

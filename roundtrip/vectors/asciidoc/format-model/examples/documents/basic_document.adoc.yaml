@@ -1,0 +1,199 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Basic Document Example
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Paragraph
+  source_line: 3
+  content:
+  - model: TextElement
+    source_line: 3
+    content:
+    - This is a simple AsciiDoc document to demonstrate basic Ceradoc parsing.
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Section
+  source_line: 5
+  title:
+    model: Title
+    source_line: 5
+    content: Introduction
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 7
+    content:
+    - model: TextElement
+      source_line: 7
+      content:
+      - Ceradoc is a parser, model, and serializer for AsciiDoc documents. It provides
+        a complete toolchain for working with AsciiDoc content.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 9
+  title:
+    model: Title
+    source_line: 9
+    content: Features
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: List::Unordered
+    source_line: 11
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 11
+      content:
+      - model: TextElement
+        source_line: 11
+        content:
+        - model: TextElement
+          source_line: 11
+          content:
+          - Parsing - Convert AsciiDoc text into a structured document model
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 12
+      content:
+      - model: TextElement
+        source_line: 12
+        content:
+        - model: TextElement
+          source_line: 12
+          content:
+          - Manipulation - Modify document content through Ruby objects
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 13
+      content:
+      - model: TextElement
+        source_line: 13
+        content:
+        - model: TextElement
+          source_line: 13
+          content:
+          - Serialization - Generate AsciiDoc output from document models
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 14
+    line_break: "\n"
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 15
+  title:
+    model: Title
+    source_line: 15
+    content: Getting Started
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 17
+    content:
+    - model: TextElement
+      source_line: 17
+      content:
+      - 'To parse an AsciiDoc document:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 19
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 19
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 21
+      content:
+      - doc = Ceradoc.parse("= Title\n\nContent")
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 24
+    content:
+    - model: TextElement
+      source_line: 24
+      content:
+      - 'To serialize back to AsciiDoc:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 26
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 26
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 28
+      content:
+      - output = doc.to_adoc
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:

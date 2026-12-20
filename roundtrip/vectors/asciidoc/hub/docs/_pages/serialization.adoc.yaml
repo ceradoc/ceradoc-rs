@@ -1,0 +1,952 @@
+---
+type: DocumentElement
+title: Serialization
+children:
+- type: FrontmatterBlock
+  children: []
+  callouts: []
+  entries:
+  - type: FrontmatterEntry
+    key: title
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Serialization
+  - type: FrontmatterEntry
+    key: parent
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Core Pages
+  - type: FrontmatterEntry
+    key: nav_order
+    value:
+      type: FrontmatterValue
+      value_type: integer
+      integer_value: 6
+- type: HeaderElement
+  id: _serialization
+  title: Serialization
+  level: 0
+  content: Serialization
+- type: SectionElement
+  id: _purpose
+  title: Purpose
+  source_line: 3
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 5
+    children:
+    - type: TextContent
+      text: This page explains how Ceradoc serializes Document Models back to AsciiDoc
+        text. You'll learn about the serialization layer, how it works, and how to
+        customize it for your needs.
+    content: This page explains how Ceradoc serializes Document Models back to AsciiDoc
+      text. You'll learn about the serialization layer, how it works, and how to customize
+      it for your needs.
+    lines:
+    - This page explains how Ceradoc serializes Document Models back to AsciiDoc text.
+      You'll learn about the serialization layer, how it works, and how to customize
+      it for your needs.
+    callouts: []
+- type: SectionElement
+  id: _overview
+  title: Overview
+  source_line: 7
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 9
+    children:
+    - type: TextContent
+      text: 'All Model objects in Ceradoc can be serialized to AsciiDoc through the '
+    - type: MonospaceElement
+      source_line: 9
+      children: []
+      content: to_adoc
+      constraint: constrained
+    - type: TextContent
+      text: " method. The serialization layer converts the rich object model back
+        into AsciiDoc text, enabling round-trip document processing."
+    content: All Model objects in Ceradoc can be serialized to AsciiDoc through the
+      to_adoc method. The serialization layer converts the rich object model back
+      into AsciiDoc text, enabling round-trip document processing.
+    lines:
+    - All Model objects in Ceradoc can be serialized to AsciiDoc through the to_adoc
+      method. The serialization layer converts the rich object model back into AsciiDoc
+      text, enabling round-trip document processing.
+    callouts: []
+- type: SectionElement
+  id: _basic_serialization
+  title: Basic Serialization
+  source_line: 11
+  level: 1
+  children:
+  - type: SectionElement
+    id: _basic_serialization_serializing_individual_elements
+    title: Serializing Individual Elements
+    source_line: 13
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 15
+      children:
+      - type: TextContent
+        text: 'Any Model object can be serialized to AsciiDoc:'
+      content: 'Any Model object can be serialized to AsciiDoc:'
+      lines:
+      - 'Any Model object can be serialized to AsciiDoc:'
+      callouts: []
+    - type: SourceBlock
+      source_line: 17
+      children: []
+      content: |-
+        # Serialize a paragraph
+        paragraph.to_adoc
+        # Serialize a section
+        section.to_adoc
+        # Serialize a complete document
+        document.to_adoc
+      lines:
+      - "# Serialize a paragraph"
+      - paragraph.to_adoc
+      - "# Serialize a section"
+      - section.to_adoc
+      - "# Serialize a complete document"
+      - document.to_adoc
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _basic_serialization_example_paragraph_serialization
+    title: 'Example: Paragraph Serialization'
+    source_line: 29
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 31
+      children: []
+      content: |-
+        paragraph = Ceradoc::Model::Paragraph.new
+        paragraph.content = [Ceradoc::Model::TextElement.new("Hello")]
+        paragraph.to_adoc  # => "Hello\n"
+      lines:
+      - paragraph = Ceradoc::Model::Paragraph.new
+      - paragraph.content = [Ceradoc::Model::TextElement.new("Hello")]
+      - 'paragraph.to_adoc  # => "Hello\n"'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _basic_serialization_example_section_serialization
+    title: 'Example: Section Serialization'
+    source_line: 38
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 40
+      children: []
+      content: |-
+        section = Ceradoc::Model::Section.new
+        section.title = Ceradoc::Model::Title.new
+        section.title.level_int = 2
+        section.title.content = ["Chapter 1"]
+        para = Ceradoc::Model::Paragraph.new
+        para.content = [Ceradoc::Model::TextElement.new("Section content")]
+        section.blocks = [para]
+        section.to_adoc
+        # => "== Chapter 1\n\nSection content\n"
+      lines:
+      - section = Ceradoc::Model::Section.new
+      - section.title = Ceradoc::Model::Title.new
+      - section.title.level_int = 2
+      - section.title.content = ["Chapter 1"]
+      - para = Ceradoc::Model::Paragraph.new
+      - para.content = [Ceradoc::Model::TextElement.new("Section content")]
+      - section.blocks = [para]
+      - section.to_adoc
+      - '# => "== Chapter 1\n\nSection content\n"'
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _serialization_methods
+  title: Serialization Methods
+  source_line: 54
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 56
+    children:
+    - type: TextContent
+      text: "### Model#to_adoc"
+    content: "### Model#to_adoc"
+    lines:
+    - "### Model#to_adoc"
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 58
+    children:
+    - type: TextContent
+      text: Serialize any Model object to AsciiDoc.
+    content: Serialize any Model object to AsciiDoc.
+    lines:
+    - Serialize any Model object to AsciiDoc.
+    callouts: []
+  - type: SourceBlock
+    source_line: 60
+    children: []
+    content: |-
+      paragraph.to_adoc
+      section.to_adoc
+      table.to_adoc
+      document.to_adoc
+    lines:
+    - paragraph.to_adoc
+    - section.to_adoc
+    - table.to_adoc
+    - document.to_adoc
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 68
+    children:
+    - type: BoldElement
+      source_line: 68
+      children: []
+      content: 'Returns:'
+      constraint: constrained
+    - type: TextContent
+      text: " (String) AsciiDoc representation"
+    content: 'Returns: (String) AsciiDoc representation'
+    lines:
+    - 'Returns: (String) AsciiDoc representation'
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 70
+    children:
+    - type: TextContent
+      text: "#"
+    - type: HighlightElement
+      source_line: 70
+      children: []
+      content: |2+
+         Ceradoc::Output::Adoc.serialize
+
+        Explicit serialization through the Output module.
+
+        [source,ruby]
+        ----
+        Ceradoc::Output::Adoc.serialize(paragraph)
+        Ceradoc::Output::Adoc.serialize(section)
+        ----
+
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Ceradoc.convert"
+    content: |-
+      # Ceradoc::Output::Adoc.serialize
+
+      Explicit serialization through the Output module.
+
+      [source,ruby]
+      ----
+      Ceradoc::Output::Adoc.serialize(paragraph)
+      Ceradoc::Output::Adoc.serialize(section)
+      ----
+
+      # Ceradoc.convert
+    lines:
+    - |-
+      # Ceradoc::Output::Adoc.serialize
+
+      Explicit serialization through the Output module.
+
+      [source,ruby]
+      ----
+      Ceradoc::Output::Adoc.serialize(paragraph)
+      Ceradoc::Output::Adoc.serialize(section)
+      ----
+
+      # Ceradoc.convert
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 82
+    children:
+    - type: TextContent
+      text: Convert with explicit format specification.
+    content: Convert with explicit format specification.
+    lines:
+    - Convert with explicit format specification.
+    callouts: []
+  - type: SourceBlock
+    source_line: 84
+    children: []
+    content: |-
+      doc = Ceradoc.parse_file("input.adoc")
+      # Convert to AsciiDoc (same as to_adoc)
+      output = Ceradoc.convert(doc, to: :adoc)
+    lines:
+    - doc = Ceradoc.parse_file("input.adoc")
+    - "# Convert to AsciiDoc (same as to_adoc)"
+    - 'output = Ceradoc.convert(doc, to: :adoc)'
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 92
+    children:
+    - type: BoldElement
+      source_line: 92
+      children: []
+      content: 'Parameters:'
+      constraint: constrained
+    content: 'Parameters:'
+    lines:
+    - 'Parameters:'
+    callouts: []
+  - type: ListBlock
+    source_line: 94
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 94
+      children:
+      - type: MonospaceElement
+        source_line: 94
+        children: []
+        content: document
+        constraint: constrained
+      - type: TextContent
+        text: " (Ceradoc::Model::Base) - Document model to convert"
+      marker: "*"
+      content: document (Ceradoc::Model::Base) - Document model to convert
+    - type: ListItem
+      source_line: 95
+      children:
+      - type: MonospaceElement
+        source_line: 95
+        children: []
+        content: to
+        constraint: constrained
+      - type: TextContent
+        text: " (Symbol) - Target format ("
+      - type: MonospaceElement
+        source_line: 95
+        children: []
+        content: ":adoc"
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 95
+        children: []
+        content: ":html"
+        constraint: constrained
+      - type: TextContent
+        text: ")"
+      marker: "*"
+      content: to (Symbol) - Target format (:adoc, :html)
+    - type: ListItem
+      source_line: 96
+      children:
+      - type: MonospaceElement
+        source_line: 96
+        children: []
+        content: "**options"
+        constraint: constrained
+      - type: TextContent
+        text: " (Hash) - Conversion options"
+      marker: "*"
+      content: "**options (Hash) - Conversion options"
+  - type: ParagraphBlock
+    source_line: 98
+    children:
+    - type: BoldElement
+      source_line: 98
+      children: []
+      content: 'Returns:'
+      constraint: constrained
+    - type: TextContent
+      text: " String output in specified format"
+    content: 'Returns: String output in specified format'
+    lines:
+    - 'Returns: String output in specified format'
+    callouts: []
+- type: SectionElement
+  id: _serialization_architecture
+  title: Serialization Architecture
+  source_line: 100
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 102
+    children:
+    - type: TextContent
+      text: "#"
+    - type: HighlightElement
+      source_line: 102
+      children: []
+      content: |2+
+         Element Registry
+
+        The ElementRegistry maps Model classes to their serializers:
+
+        [source,ruby]
+        ----
+        Ceradoc::Output::Adoc::ElementRegistry.register(
+          Ceradoc::Model::Block::Custom,
+          Ceradoc::Output::Adoc::Serializers::Block::CustomSerializer
+        )
+        ----
+
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Serializer Classes"
+    content: |-
+      # Element Registry
+
+      The ElementRegistry maps Model classes to their serializers:
+
+      [source,ruby]
+      ----
+      Ceradoc::Output::Adoc::ElementRegistry.register(
+        Ceradoc::Model::Block::Custom,
+        Ceradoc::Output::Adoc::Serializers::Block::CustomSerializer
+      )
+      ----
+
+      # Serializer Classes
+    lines:
+    - |-
+      # Element Registry
+
+      The ElementRegistry maps Model classes to their serializers:
+
+      [source,ruby]
+      ----
+      Ceradoc::Output::Adoc::ElementRegistry.register(
+        Ceradoc::Model::Block::Custom,
+        Ceradoc::Output::Adoc::Serializers::Block::CustomSerializer
+      )
+      ----
+
+      # Serializer Classes
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 116
+    children:
+    - type: TextContent
+      text: 'Each Model type has a corresponding serializer:'
+    content: 'Each Model type has a corresponding serializer:'
+    lines:
+    - 'Each Model type has a corresponding serializer:'
+    callouts: []
+  - type: ListBlock
+    source_line: 118
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 118
+      children:
+      - type: MonospaceElement
+        source_line: 118
+        children: []
+        content: DocumentSerializer
+        constraint: constrained
+      - type: TextContent
+        text: " - Serializes documents"
+      marker: "*"
+      content: DocumentSerializer - Serializes documents
+    - type: ListItem
+      source_line: 119
+      children:
+      - type: MonospaceElement
+        source_line: 119
+        children: []
+        content: SectionSerializer
+        constraint: constrained
+      - type: TextContent
+        text: " - Serializes sections"
+      marker: "*"
+      content: SectionSerializer - Serializes sections
+    - type: ListItem
+      source_line: 120
+      children:
+      - type: MonospaceElement
+        source_line: 120
+        children: []
+        content: ParagraphSerializer
+        constraint: constrained
+      - type: TextContent
+        text: " - Serializes paragraphs"
+      marker: "*"
+      content: ParagraphSerializer - Serializes paragraphs
+    - type: ListItem
+      source_line: 121
+      children:
+      - type: MonospaceElement
+        source_line: 121
+        children: []
+        content: ListSerializer
+        constraint: constrained
+      - type: TextContent
+        text: " - Serializes lists"
+      marker: "*"
+      content: ListSerializer - Serializes lists
+    - type: ListItem
+      source_line: 122
+      children:
+      - type: MonospaceElement
+        source_line: 122
+        children: []
+        content: TableSerializer
+        constraint: constrained
+      - type: TextContent
+        text: " - Serializes tables"
+      marker: "*"
+      content: TableSerializer - Serializes tables
+    - type: ListItem
+      source_line: 123
+      children:
+      - type: MonospaceElement
+        source_line: 123
+        children: []
+        content: InlineSerializer
+        constraint: constrained
+      - type: TextContent
+        text: " - Serializes inline elements"
+      marker: "*"
+      content: InlineSerializer - Serializes inline elements
+  - type: ParagraphBlock
+    source_line: 125
+    children:
+    - type: HighlightElement
+      source_line: 125
+      children: []
+      content: " Serialization Examples\n\n"
+      constraint: unconstrained
+    - type: TextContent
+      text: "# Serializing Lists"
+    content: |2-
+       Serialization Examples
+
+      # Serializing Lists
+    lines:
+    - |2-
+       Serialization Examples
+
+      # Serializing Lists
+    callouts: []
+  - type: SourceBlock
+    source_line: 129
+    children: []
+    content: |-
+      # Unordered list
+      list = Ceradoc::Model::List::Unordered.new
+      item1 = Ceradoc::Model::ListItem.new
+      item1.content = [Ceradoc::Model::TextElement.new("First item")]
+      list.items << item1
+      item2 = Ceradoc::Model::ListItem.new
+      item2.content = [Ceradoc::Model::TextElement.new("Second item")]
+      list.items << item2
+      puts list.to_adoc
+      # => * First item\n* Second item\n
+    lines:
+    - "# Unordered list"
+    - list = Ceradoc::Model::List::Unordered.new
+    - item1 = Ceradoc::Model::ListItem.new
+    - item1.content = [Ceradoc::Model::TextElement.new("First item")]
+    - list.items << item1
+    - item2 = Ceradoc::Model::ListItem.new
+    - item2.content = [Ceradoc::Model::TextElement.new("Second item")]
+    - list.items << item2
+    - puts list.to_adoc
+    - "# => * First item\\n* Second item\\n"
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 145
+    children:
+    - type: TextContent
+      text: "### Serializing Tables"
+    content: "### Serializing Tables"
+    lines:
+    - "### Serializing Tables"
+    callouts: []
+  - type: SourceBlock
+    source_line: 147
+    children: []
+    content: |-
+      table = Ceradoc::Model::Table.new
+      # Add header row
+      header_row = Ceradoc::Model::TableRow.new
+      %w[Name Age City].each do |header_text|
+        cell = Ceradoc::Model::TableCell.new
+        cell.content = [Ceradoc::Model::TextElement.new(header_text)]
+        header_row.columns << cell
+      end
+      table.rows << header_row
+      # Add data row
+      data_row = Ceradoc::Model::TableRow.new
+      %w[Alice 25 NYC].each do |cell_text|
+        cell = Ceradoc::Model::TableCell.new
+        cell.content = [Ceradoc::Model::TextElement.new(cell_text)]
+        data_row.columns << cell
+      end
+      table.rows << data_row
+      puts table.to_adoc
+      # => |===\n|Name |Age |City\n\n|Alice |25 |NYC\n|===\n"
+    lines:
+    - table = Ceradoc::Model::Table.new
+    - "# Add header row"
+    - header_row = Ceradoc::Model::TableRow.new
+    - "%w[Name Age City].each do |header_text|"
+    - "  cell = Ceradoc::Model::TableCell.new"
+    - "  cell.content = [Ceradoc::Model::TextElement.new(header_text)]"
+    - "  header_row.columns << cell"
+    - end
+    - table.rows << header_row
+    - "# Add data row"
+    - data_row = Ceradoc::Model::TableRow.new
+    - "%w[Alice 25 NYC].each do |cell_text|"
+    - "  cell = Ceradoc::Model::TableCell.new"
+    - "  cell.content = [Ceradoc::Model::TextElement.new(cell_text)]"
+    - "  data_row.columns << cell"
+    - end
+    - table.rows << data_row
+    - puts table.to_adoc
+    - '# => |===\n|Name |Age |City\n\n|Alice |25 |NYC\n|===\n"'
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 173
+    children:
+    - type: TextContent
+      text: "### Serializing Blocks"
+    content: "### Serializing Blocks"
+    lines:
+    - "### Serializing Blocks"
+    callouts: []
+  - type: SourceBlock
+    source_line: 175
+    children: []
+    content: |-
+      # Listing block
+      listing = Ceradoc::Model::Block::Listing.new
+      listing.lines = ["def hello", "  puts 'Hello, World!'", "end"]
+      listing.attributes = Ceradoc::Model::AttributeList.new
+      listing.attributes.add_positional("ruby")
+      puts listing.to_adoc
+      # => [source,ruby]\n----\ndef hello\n  puts 'Hello, World!'\nend\n----\n
+      # Quote block
+      quote = Ceradoc::Model::Block::Quote.new
+      quote.lines = ["This is a quote.", "It spans multiple lines."]
+      puts quote.to_adoc
+      # => ____\nThis is a quote.\nIt spans multiple lines.\n____\n
+    lines:
+    - "# Listing block"
+    - listing = Ceradoc::Model::Block::Listing.new
+    - listing.lines = ["def hello", "  puts 'Hello, World!'", "end"]
+    - listing.attributes = Ceradoc::Model::AttributeList.new
+    - listing.attributes.add_positional("ruby")
+    - puts listing.to_adoc
+    - "# => [source,ruby]\\n----\\ndef hello\\n  puts 'Hello, World!'\\nend\\n----\\n"
+    - "# Quote block"
+    - quote = Ceradoc::Model::Block::Quote.new
+    - quote.lines = ["This is a quote.", "It spans multiple lines."]
+    - puts quote.to_adoc
+    - "# => ____\\nThis is a quote.\\nIt spans multiple lines.\\n____\\n"
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 192
+    children:
+    - type: TextContent
+      text: "### Serializing Inline Elements"
+    content: "### Serializing Inline Elements"
+    lines:
+    - "### Serializing Inline Elements"
+    callouts: []
+  - type: SourceBlock
+    source_line: 194
+    children: []
+    content: |-
+      # Create paragraph with various inline elements
+      paragraph = Ceradoc::Model::Paragraph.new
+      paragraph.content = [
+        Ceradoc::Model::TextElement.new("Text with "),
+        Ceradoc::Model::Inline::Bold.new(content: "bold"),
+        Ceradoc::Model::TextElement.new(", "),
+        Ceradoc::Model::Inline::Italic.new(content: "italic"),
+        Ceradoc::Model::TextElement.new(", and "),
+        Ceradoc::Model::Inline::Monospace.new(content: "monospace"),
+        Ceradoc::Model::TextElement.new(" text."),
+      ]
+      puts paragraph.to_adoc
+      # => Text with *bold*, _italic_, and `monospace` text.\n
+      # Link
+      link = Ceradoc::Model::Inline::Link.new
+      link.path = "https://example.com"
+      link.name = "Example Site"
+      puts link.to_adoc
+      # => https://example.com[Example Site]
+      # Anchor
+      anchor = Ceradoc::Model::Inline::Anchor.new
+      anchor.id = "section1"
+      puts anchor.to_adoc
+      # => [[section1]]
+    lines:
+    - "# Create paragraph with various inline elements"
+    - paragraph = Ceradoc::Model::Paragraph.new
+    - paragraph.content = [
+    - '  Ceradoc::Model::TextElement.new("Text with "),'
+    - '  Ceradoc::Model::Inline::Bold.new(content: "bold"),'
+    - '  Ceradoc::Model::TextElement.new(", "),'
+    - '  Ceradoc::Model::Inline::Italic.new(content: "italic"),'
+    - '  Ceradoc::Model::TextElement.new(", and "),'
+    - '  Ceradoc::Model::Inline::Monospace.new(content: "monospace"),'
+    - '  Ceradoc::Model::TextElement.new(" text."),'
+    - "]"
+    - puts paragraph.to_adoc
+    - "# => Text with *bold*, _italic_, and `monospace` text.\\n"
+    - "# Link"
+    - link = Ceradoc::Model::Inline::Link.new
+    - link.path = "https://example.com"
+    - link.name = "Example Site"
+    - puts link.to_adoc
+    - "# => https://example.com[Example Site]"
+    - "# Anchor"
+    - anchor = Ceradoc::Model::Inline::Anchor.new
+    - anchor.id = "section1"
+    - puts anchor.to_adoc
+    - "# => [[section1]]"
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 225
+    children:
+    - type: TextContent
+      text: "## Round-Trip Serialization"
+    content: "## Round-Trip Serialization"
+    lines:
+    - "## Round-Trip Serialization"
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 227
+    children:
+    - type: TextContent
+      text: 'Serialization is designed for round-trip processing:'
+    content: 'Serialization is designed for round-trip processing:'
+    lines:
+    - 'Serialization is designed for round-trip processing:'
+    callouts: []
+  - type: SourceBlock
+    source_line: 229
+    children: []
+    content: |-
+      original = "== My Document\n\nThis is content."
+      # Parse to model
+      doc = Ceradoc.parse(original)
+      # Serialize back to AsciiDoc
+      regenerated = doc.to_adoc
+      # Parse again to verify semantic equivalence
+      doc2 = Ceradoc.parse(regenerated)
+      # The models should be semantically equivalent
+      # (formatting may differ, but meaning is preserved)
+    lines:
+    - original = "== My Document\n\nThis is content."
+    - "# Parse to model"
+    - doc = Ceradoc.parse(original)
+    - "# Serialize back to AsciiDoc"
+    - regenerated = doc.to_adoc
+    - "# Parse again to verify semantic equivalence"
+    - doc2 = Ceradoc.parse(regenerated)
+    - "# The models should be semantically equivalent"
+    - "# (formatting may differ, but meaning is preserved)"
+    language: ruby
+    callouts: []
+- type: SectionElement
+  id: _custom_serializers
+  title: Custom Serializers
+  source_line: 246
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 248
+    children:
+    - type: TextContent
+      text: 'To add a serializer for a custom element:'
+    content: 'To add a serializer for a custom element:'
+    lines:
+    - 'To add a serializer for a custom element:'
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 250
+    children:
+    - type: TextContent
+      text: "#"
+    - type: HighlightElement
+      source_line: 250
+      children: []
+      content: |2+
+         1. Create the Serializer Class
+
+        [source,ruby]
+        ----
+        module Ceradoc
+          module Output
+            module Adoc
+              module Serializers
+                class CustomSerializer < Core
+                  def serialize_to_adoc
+                    parts = []
+                    parts << @model.gen_delimiter << "\n"
+                    parts << @model.gen_title
+                    parts << @model.gen_attributes
+                    parts << @model.gen_lines
+                    parts << @model.gen_delimiter << "\n"
+                    parts.join
+                  end
+                end
+              end
+            end
+          end
+        end
+        ----
+
+      constraint: unconstrained
+    - type: TextContent
+      text: "# 2. Register the Serializer"
+    content: |-
+      # 1. Create the Serializer Class
+
+      [source,ruby]
+      ----
+      module Ceradoc
+        module Output
+          module Adoc
+            module Serializers
+              class CustomSerializer < Core
+                def serialize_to_adoc
+                  parts = []
+                  parts << @model.gen_delimiter << "\n"
+                  parts << @model.gen_title
+                  parts << @model.gen_attributes
+                  parts << @model.gen_lines
+                  parts << @model.gen_delimiter << "\n"
+                  parts.join
+                end
+              end
+            end
+          end
+        end
+      end
+      ----
+
+      # 2. Register the Serializer
+    lines:
+    - |-
+      # 1. Create the Serializer Class
+
+      [source,ruby]
+      ----
+      module Ceradoc
+        module Output
+          module Adoc
+            module Serializers
+              class CustomSerializer < Core
+                def serialize_to_adoc
+                  parts = []
+                  parts << @model.gen_delimiter << "\n"
+                  parts << @model.gen_title
+                  parts << @model.gen_attributes
+                  parts << @model.gen_lines
+                  parts << @model.gen_delimiter << "\n"
+                  parts.join
+                end
+              end
+            end
+          end
+        end
+      end
+      ----
+
+      # 2. Register the Serializer
+    callouts: []
+  - type: SourceBlock
+    source_line: 277
+    children: []
+    content: |-
+      Ceradoc::Output::Adoc::ElementRegistry.register(
+        Ceradoc::Model::Block::Custom,
+        Ceradoc::Output::Adoc::Serializers::Block::CustomSerializer
+      )
+    lines:
+    - Ceradoc::Output::Adoc::ElementRegistry.register(
+    - "  Ceradoc::Model::Block::Custom,"
+    - "  Ceradoc::Output::Adoc::Serializers::Block::CustomSerializer"
+    - ")"
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 285
+    children:
+    - type: HighlightElement
+      source_line: 285
+      children: []
+      content: |2+
+         Related Documentation
+
+        * link:architecture[Architecture] - Serialization layer overview
+        * link:model[Document Model] - Model class details
+        * link:/ceradoc/tutorials/serialization[Serialization Tutorial] - Hands-on examples
+        * link:/ceradoc/references/output-formats[Output Formats] - Format options
+
+      constraint: unconstrained
+    - type: TextContent
+      text: " Bibliography"
+    content: |2-
+       Related Documentation
+
+      * link:architecture[Architecture] - Serialization layer overview
+      * link:model[Document Model] - Model class details
+      * link:/ceradoc/tutorials/serialization[Serialization Tutorial] - Hands-on examples
+      * link:/ceradoc/references/output-formats[Output Formats] - Format options
+
+       Bibliography
+    lines:
+    - |2-
+       Related Documentation
+
+      * link:architecture[Architecture] - Serialization layer overview
+      * link:model[Document Model] - Model class details
+      * link:/ceradoc/tutorials/serialization[Serialization Tutorial] - Hands-on examples
+      * link:/ceradoc/references/output-formats[Output Formats] - Format options
+
+       Bibliography
+    callouts: []
+  - type: ListBlock
+    source_line: 294
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 294
+      children:
+      - type: LinkElement
+        source_line: 294
+        children: []
+        content: AsciiDoc Syntax Reference
+        target: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
+          label: AsciiDoc Syntax Reference
+          options:
+            type: LinkOptions
+      marker: "*"
+      content: AsciiDoc Syntax Reference
+attributes:
+  type: Metadata

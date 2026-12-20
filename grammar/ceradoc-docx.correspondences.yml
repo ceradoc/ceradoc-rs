@@ -1,0 +1,46 @@
+# Correspondence tables (SSOT stage 3, ceradoc#387): the docx forward
+# (CoreModel -> OOXML) dispatch skeleton. Keys are class short names
+# under Ceradoc::CoreModel; `hook` names the FromCoreModel method that
+# owns the semantics for the pair. Lookup walks the class ancestors, so
+# a subclass entry wins over its parent's — the same precedence the
+# hand-coded case/when encoded with its arm order (StructuralElement
+# before Block, AnnotationBlock before Block).
+#
+# This is the skeleton slice: the deeper semantic-type and format-type
+# arms (page_break/comment blocks, run formatting) stay inside their
+# hooks; the full per-element migration trails.
+version: '1.0'
+
+from_core_model:
+  StructuralElement:
+    hook: transform_structural_element
+  AnnotationBlock:
+    hook: transform_annotation_block
+  Block:
+    hook: transform_block
+  ListBlock:
+    hook: transform_list
+  Table:
+    hook: transform_table
+  Image:
+    hook: transform_image
+  InlineElement:
+    hook: transform_inline
+  FootnoteReference:
+    hook: build_ooxml_footnote_reference
+  Footnote:
+    hook: build_ooxml_footnote
+  DefinitionList:
+    hook: build_ooxml_definition_list
+  Toc:
+    hook: build_ooxml_toc
+  Term:
+    hook: build_ooxml_term
+  Abbreviation:
+    hook: build_ooxml_abbreviation
+  Bibliography:
+    hook: build_ooxml_bibliography
+  BibliographyEntry:
+    hook: build_ooxml_bibliography_entry
+  TocEntry:
+    hook: build_ooxml_toc_entry

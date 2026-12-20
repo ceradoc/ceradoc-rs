@@ -1,0 +1,1319 @@
+---
+type: DocumentElement
+title: Serialization Tutorial
+children:
+- type: FrontmatterBlock
+  children: []
+  callouts: []
+  entries:
+  - type: FrontmatterEntry
+    key: title
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Serialization
+  - type: FrontmatterEntry
+    key: parent
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Tutorials
+  - type: FrontmatterEntry
+    key: nav_order
+    value:
+      type: FrontmatterValue
+      value_type: integer
+      integer_value: 3
+- type: HeaderElement
+  id: _serialization_tutorial
+  title: Serialization Tutorial
+  level: 0
+  content: Serialization Tutorial
+- type: SectionElement
+  id: _purpose
+  title: Purpose
+  source_line: 3
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 5
+    children:
+    - type: TextContent
+      text: This tutorial teaches you how to serialize Ceradoc Document Models to
+        AsciiDoc output. You'll learn to convert model objects back to AsciiDoc text.
+    content: This tutorial teaches you how to serialize Ceradoc Document Models to
+      AsciiDoc output. You'll learn to convert model objects back to AsciiDoc text.
+    lines:
+    - This tutorial teaches you how to serialize Ceradoc Document Models to AsciiDoc
+      output. You'll learn to convert model objects back to AsciiDoc text.
+    callouts: []
+- type: SectionElement
+  id: _prerequisites
+  title: Prerequisites
+  source_line: 7
+  level: 1
+  children:
+  - type: ListBlock
+    source_line: 9
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 9
+      children:
+      - type: TextContent
+        text: 'Completed '
+      - type: LinkElement
+        source_line: 9
+        children: []
+        content: Document Modeling Tutorial
+        target: document-modeling
+        edges:
+        - kind: link
+          address:
+            scheme: anchor
+            target: document-modeling
+          label: Document Modeling Tutorial
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " or equivalent"
+      marker: "*"
+      content: Completed Document Modeling Tutorial or equivalent
+    - type: ListItem
+      source_line: 10
+      children:
+      - type: TextContent
+        text: Understanding of the Document Model
+      marker: "*"
+      content: Understanding of the Document Model
+    - type: ListItem
+      source_line: 11
+      children:
+      - type: TextContent
+        text: Familiarity with AsciiDoc syntax
+      marker: "*"
+      content: Familiarity with AsciiDoc syntax
+- type: SectionElement
+  id: _tutorial_overview
+  title: Tutorial Overview
+  source_line: 13
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 15
+    children:
+    - type: TextContent
+      text: 'You''ll learn to:'
+    content: 'You''ll learn to:'
+    lines:
+    - 'You''ll learn to:'
+    callouts: []
+  - type: ListBlock
+    source_line: 17
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 17
+      children:
+      - type: TextContent
+        text: Serialize basic documents
+      marker: "*"
+      content: Serialize basic documents
+    - type: ListItem
+      source_line: 18
+      children:
+      - type: TextContent
+        text: Serialize individual elements
+      marker: "*"
+      content: Serialize individual elements
+    - type: ListItem
+      source_line: 19
+      children:
+      - type: TextContent
+        text: Serialize lists, tables, and blocks
+      marker: "*"
+      content: Serialize lists, tables, and blocks
+    - type: ListItem
+      source_line: 20
+      children:
+      - type: TextContent
+        text: Serialize inline elements
+      marker: "*"
+      content: Serialize inline elements
+    - type: ListItem
+      source_line: 21
+      children:
+      - type: TextContent
+        text: Perform round-trip serialization
+      marker: "*"
+      content: Perform round-trip serialization
+- type: SectionElement
+  id: _example_1_basic_serialization
+  title: 'Example 1: Basic Serialization'
+  source_line: 23
+  level: 1
+  children:
+  - type: SectionElement
+    id: _example_1_basic_serialization_the_code
+    title: The Code
+    source_line: 25
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 27
+      children: []
+      content: |-
+        require 'ceradoc'
+        input = <<~ASCIIDOC
+          = Document Title
+          == Section 1
+          This is a paragraph.
+        ASCIIDOC
+        doc = Ceradoc.parse(input)
+        output = doc.to_adoc
+        puts "Serialized output:"
+        puts output
+      lines:
+      - require 'ceradoc'
+      - input = <<~ASCIIDOC
+      - "  = Document Title"
+      - "  == Section 1"
+      - "  This is a paragraph."
+      - ASCIIDOC
+      - doc = Ceradoc.parse(input)
+      - output = doc.to_adoc
+      - puts "Serialized output:"
+      - puts output
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _example_1_basic_serialization_what_it_does
+    title: What It Does
+    source_line: 46
+    level: 2
+    children:
+    - type: ListBlock
+      source_line: 48
+      marker_type: ordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 48
+        children:
+        - type: TextContent
+          text: Parses an AsciiDoc document
+        marker: '1.'
+        content: Parses an AsciiDoc document
+      - type: ListItem
+        source_line: 49
+        children:
+        - type: TextContent
+          text: Serializes it back to AsciiDoc
+        marker: '2.'
+        content: Serializes it back to AsciiDoc
+      - type: ListItem
+        source_line: 50
+        children:
+        - type: TextContent
+          text: Prints the result
+        marker: '3.'
+        content: Prints the result
+  - type: SectionElement
+    id: _example_1_basic_serialization_expected_output
+    title: Expected Output
+    source_line: 52
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 54
+      children: []
+      content: |-
+        Serialized output:
+        = Document Title
+        == Section 1
+        This is a paragraph
+      lines:
+      - 'Serialized output:'
+      - "= Document Title"
+      - "== Section 1"
+      - This is a paragraph
+      callouts: []
+- type: SectionElement
+  id: _example_2_serialize_individual_elements
+  title: 'Example 2: Serialize Individual Elements'
+  source_line: 63
+  level: 1
+  children:
+  - type: SectionElement
+    id: _example_2_serialize_individual_elements_the_code
+    title: The Code
+    source_line: 65
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 67
+      children: []
+      content: |-
+        require 'ceradoc'
+        # Serialize a paragraph
+        paragraph = Ceradoc::Model::Paragraph.new
+        paragraph.content = [
+          Ceradoc::Model::TextElement.new("This is a paragraph with "),
+          Ceradoc::Model::Inline::Bold.new(content: "bold text"),
+        ]
+        puts "Paragraph:"
+        puts paragraph.to_adoc
+        puts
+        # Serialize a section
+        section = Ceradoc::Model::Section.new
+        section.title = Ceradoc::Model::Title.new
+        section.title.level_int = 2
+        section.title.content = ["Custom Section"]
+        para = Ceradoc::Model::Paragraph.new
+        para.content = [Ceradoc::Model::TextElement.new("Section content")]
+        section.blocks = [para]
+        puts "Section:"
+        puts section.to_adoc
+      lines:
+      - require 'ceradoc'
+      - "# Serialize a paragraph"
+      - paragraph = Ceradoc::Model::Paragraph.new
+      - paragraph.content = [
+      - '  Ceradoc::Model::TextElement.new("This is a paragraph with "),'
+      - '  Ceradoc::Model::Inline::Bold.new(content: "bold text"),'
+      - "]"
+      - puts "Paragraph:"
+      - puts paragraph.to_adoc
+      - puts
+      - "# Serialize a section"
+      - section = Ceradoc::Model::Section.new
+      - section.title = Ceradoc::Model::Title.new
+      - section.title.level_int = 2
+      - section.title.content = ["Custom Section"]
+      - para = Ceradoc::Model::Paragraph.new
+      - para.content = [Ceradoc::Model::TextElement.new("Section content")]
+      - section.blocks = [para]
+      - puts "Section:"
+      - puts section.to_adoc
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _example_2_serialize_individual_elements_what_it_does
+    title: What It Does
+    source_line: 93
+    level: 2
+    children:
+    - type: ListBlock
+      source_line: 95
+      marker_type: ordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 95
+        children:
+        - type: TextContent
+          text: Creates a paragraph model with inline elements
+        marker: '1.'
+        content: Creates a paragraph model with inline elements
+      - type: ListItem
+        source_line: 96
+        children:
+        - type: TextContent
+          text: Serializes the paragraph
+        marker: '2.'
+        content: Serializes the paragraph
+      - type: ListItem
+        source_line: 97
+        children:
+        - type: TextContent
+          text: Creates a section model with content
+        marker: '3.'
+        content: Creates a section model with content
+      - type: ListItem
+        source_line: 98
+        children:
+        - type: TextContent
+          text: Serializes the section
+        marker: '4.'
+        content: Serializes the section
+  - type: SectionElement
+    id: _example_2_serialize_individual_elements_expected_output
+    title: Expected Output
+    source_line: 100
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 102
+      children: []
+      content: |-
+        Paragraph:
+        This is a paragraph with *bold text*
+        Section:
+        == Custom Section
+        Section content
+      lines:
+      - 'Paragraph:'
+      - This is a paragraph with *bold text*
+      - 'Section:'
+      - "== Custom Section"
+      - Section content
+      callouts: []
+- type: SectionElement
+  id: _example_3_serialize_lists
+  title: 'Example 3: Serialize Lists'
+  source_line: 112
+  level: 1
+  children:
+  - type: SectionElement
+    id: _example_3_serialize_lists_the_code
+    title: The Code
+    source_line: 114
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 116
+      children: []
+      content: |-
+        require 'ceradoc'
+        # Unordered list
+        list = Ceradoc::Model::List::Unordered.new
+        item1 = Ceradoc::Model::ListItem.new
+        item1.content = [Ceradoc::Model::TextElement.new("First item")]
+        list.items << item1
+        item2 = Ceradoc::Model::ListItem.new
+        item2.content = [Ceradoc::Model::TextElement.new("Second item")]
+        list.items << item2
+        puts "Unordered list:"
+        puts list.to_adoc
+        puts
+        # Ordered list
+        ordered = Ceradoc::Model::List::Ordered.new
+        item = Ceradoc::Model::ListItem.new
+        item.content = [Ceradoc::Model::TextElement.new("Step one")]
+        ordered.items << item
+        item = Ceradoc::Model::ListItem.new
+        item.content = [Ceradoc::Model::TextElement.new("Step two")]
+        ordered.items << item
+        puts "Ordered list:"
+        puts ordered.to_adoc
+      lines:
+      - require 'ceradoc'
+      - "# Unordered list"
+      - list = Ceradoc::Model::List::Unordered.new
+      - item1 = Ceradoc::Model::ListItem.new
+      - item1.content = [Ceradoc::Model::TextElement.new("First item")]
+      - list.items << item1
+      - item2 = Ceradoc::Model::ListItem.new
+      - item2.content = [Ceradoc::Model::TextElement.new("Second item")]
+      - list.items << item2
+      - puts "Unordered list:"
+      - puts list.to_adoc
+      - puts
+      - "# Ordered list"
+      - ordered = Ceradoc::Model::List::Ordered.new
+      - item = Ceradoc::Model::ListItem.new
+      - item.content = [Ceradoc::Model::TextElement.new("Step one")]
+      - ordered.items << item
+      - item = Ceradoc::Model::ListItem.new
+      - item.content = [Ceradoc::Model::TextElement.new("Step two")]
+      - ordered.items << item
+      - puts "Ordered list:"
+      - puts ordered.to_adoc
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _example_3_serialize_lists_what_it_does
+    title: What It Does
+    source_line: 148
+    level: 2
+    children:
+    - type: ListBlock
+      source_line: 150
+      marker_type: ordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 150
+        children:
+        - type: TextContent
+          text: Creates an unordered list model
+        marker: '1.'
+        content: Creates an unordered list model
+      - type: ListItem
+        source_line: 151
+        children:
+        - type: TextContent
+          text: Serializes the unordered list
+        marker: '2.'
+        content: Serializes the unordered list
+      - type: ListItem
+        source_line: 152
+        children:
+        - type: TextContent
+          text: Creates an ordered list model
+        marker: '3.'
+        content: Creates an ordered list model
+      - type: ListItem
+        source_line: 153
+        children:
+        - type: TextContent
+          text: Serializes the ordered list
+        marker: '4.'
+        content: Serializes the ordered list
+  - type: SectionElement
+    id: _example_3_serialize_lists_expected_output
+    title: Expected Output
+    source_line: 155
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 157
+      children: []
+      content: |-
+        Unordered list:
+        * First item
+        * Second item
+        Ordered list:
+        . Step one
+        . Step two
+      lines:
+      - 'Unordered list:'
+      - "* First item"
+      - "* Second item"
+      - 'Ordered list:'
+      - ". Step one"
+      - ". Step two"
+      callouts: []
+- type: SectionElement
+  id: _example_4_serialize_tables
+  title: 'Example 4: Serialize Tables'
+  source_line: 167
+  level: 1
+  children:
+  - type: SectionElement
+    id: _example_4_serialize_tables_the_code
+    title: The Code
+    source_line: 169
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 171
+      children: []
+      content: |-
+        require 'ceradoc'
+        table = Ceradoc::Model::Table.new
+        # Add header row
+        header_row = Ceradoc::Model::TableRow.new
+        %w[Name Age City].each do |header_text|
+          cell = Ceradoc::Model::TableCell.new
+          cell.content = [Ceradoc::Model::TextElement.new(header_text)]
+          header_row.columns << cell
+        end
+        table.rows << header_row
+        # Add data row
+        data_row = Ceradoc::Model::TableRow.new
+        %w[Alice 25 NYC].each do |cell_text|
+          cell = Ceradoc::Model::TableCell.new
+          cell.content = [Ceradoc::Model::TextElement.new(cell_text)]
+          data_row.columns << cell
+        end
+        table.rows << data_row
+        puts "Table:"
+        puts table.to_adoc
+      lines:
+      - require 'ceradoc'
+      - table = Ceradoc::Model::Table.new
+      - "# Add header row"
+      - header_row = Ceradoc::Model::TableRow.new
+      - "%w[Name Age City].each do |header_text|"
+      - "  cell = Ceradoc::Model::TableCell.new"
+      - "  cell.content = [Ceradoc::Model::TextElement.new(header_text)]"
+      - "  header_row.columns << cell"
+      - end
+      - table.rows << header_row
+      - "# Add data row"
+      - data_row = Ceradoc::Model::TableRow.new
+      - "%w[Alice 25 NYC].each do |cell_text|"
+      - "  cell = Ceradoc::Model::TableCell.new"
+      - "  cell.content = [Ceradoc::Model::TextElement.new(cell_text)]"
+      - "  data_row.columns << cell"
+      - end
+      - table.rows << data_row
+      - puts "Table:"
+      - puts table.to_adoc
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _example_4_serialize_tables_what_it_does
+    title: What It Does
+    source_line: 199
+    level: 2
+    children:
+    - type: ListBlock
+      source_line: 201
+      marker_type: ordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 201
+        children:
+        - type: TextContent
+          text: Creates a table model
+        marker: '1.'
+        content: Creates a table model
+      - type: ListItem
+        source_line: 202
+        children:
+        - type: TextContent
+          text: Adds a header row with cells
+        marker: '2.'
+        content: Adds a header row with cells
+      - type: ListItem
+        source_line: 203
+        children:
+        - type: TextContent
+          text: Adds a data row with cells
+        marker: '3.'
+        content: Adds a data row with cells
+      - type: ListItem
+        source_line: 204
+        children:
+        - type: TextContent
+          text: Serializes the table
+        marker: '4.'
+        content: Serializes the table
+  - type: SectionElement
+    id: _example_4_serialize_tables_expected_output
+    title: Expected Output
+    source_line: 206
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 208
+      children: []
+      content: |-
+        Table:
+        |===
+        |Name |Age |City
+        |Alice |25 |NYC
+        |===
+      lines:
+      - 'Table:'
+      - "|==="
+      - "|Name |Age |City"
+      - "|Alice |25 |NYC"
+      - "|==="
+      callouts: []
+- type: SectionElement
+  id: _example_5_serialize_blocks
+  title: 'Example 5: Serialize Blocks'
+  source_line: 217
+  level: 1
+  children:
+  - type: SectionElement
+    id: _example_5_serialize_blocks_the_code
+    title: The Code
+    source_line: 219
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 221
+      children: []
+      content: |-
+        require 'ceradoc'
+        # Listing block
+        listing = Ceradoc::Model::Block::Listing.new
+        listing.lines = ["def hello", "  puts 'Hello, World!'", "end"]
+        listing.attributes = Ceradoc::Model::AttributeList.new
+        listing.attributes.add_positional("ruby")
+        puts "Listing block:"
+        puts listing.to_adoc
+        puts
+        # Quote block
+        quote = Ceradoc::Model::Block::Quote.new
+        quote.lines = ["This is a quote.", "It spans multiple lines."]
+        puts "Quote block:"
+        puts quote.to_adoc
+      lines:
+      - require 'ceradoc'
+      - "# Listing block"
+      - listing = Ceradoc::Model::Block::Listing.new
+      - listing.lines = ["def hello", "  puts 'Hello, World!'", "end"]
+      - listing.attributes = Ceradoc::Model::AttributeList.new
+      - listing.attributes.add_positional("ruby")
+      - puts "Listing block:"
+      - puts listing.to_adoc
+      - puts
+      - "# Quote block"
+      - quote = Ceradoc::Model::Block::Quote.new
+      - quote.lines = ["This is a quote.", "It spans multiple lines."]
+      - puts "Quote block:"
+      - puts quote.to_adoc
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _example_5_serialize_blocks_what_it_does
+    title: What It Does
+    source_line: 241
+    level: 2
+    children:
+    - type: ListBlock
+      source_line: 243
+      marker_type: ordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 243
+        children:
+        - type: TextContent
+          text: Creates a listing block with attributes
+        marker: '1.'
+        content: Creates a listing block with attributes
+      - type: ListItem
+        source_line: 244
+        children:
+        - type: TextContent
+          text: Serializes the listing block
+        marker: '2.'
+        content: Serializes the listing block
+      - type: ListItem
+        source_line: 245
+        children:
+        - type: TextContent
+          text: Creates a quote block
+        marker: '3.'
+        content: Creates a quote block
+      - type: ListItem
+        source_line: 246
+        children:
+        - type: TextContent
+          text: Serializes the quote block
+        marker: '4.'
+        content: Serializes the quote block
+  - type: SectionElement
+    id: _example_5_serialize_blocks_expected_output
+    title: Expected Output
+    source_line: 248
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 250
+      children: []
+      content: |-
+        Listing block:
+        [source,ruby]
+      lines:
+      - 'Listing block:'
+      - "[source,ruby]"
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 254
+      children:
+      - type: TextContent
+        text: def hello   puts 'Hello, World!' end
+      content: def hello   puts 'Hello, World!' end
+      lines:
+      - def hello   puts 'Hello, World!' end
+      callouts: []
+    - type: SourceBlock
+      source_line: 257
+      children: []
+      content: |-
+        Quote block:
+        ____
+        This is a quote.
+        It spans multiple lines.
+        ____
+      lines:
+      - 'Quote block:'
+      - ____
+      - This is a quote.
+      - It spans multiple lines.
+      - ____
+      callouts: []
+- type: SectionElement
+  id: _example_6_serialize_inline_elements
+  title: 'Example 6: Serialize Inline Elements'
+  source_line: 266
+  level: 1
+  children:
+  - type: SectionElement
+    id: _example_6_serialize_inline_elements_the_code
+    title: The Code
+    source_line: 268
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 270
+      children: []
+      content: |-
+        require 'ceradoc'
+        # Create paragraph with various inline elements
+        paragraph = Ceradoc::Model::Paragraph.new
+        paragraph.content = [
+          Ceradoc::Model::TextElement.new("Text with "),
+          Ceradoc::Model::Inline::Bold.new(content: "bold"),
+          Ceradoc::Model::TextElement.new(", "),
+          Ceradoc::Model::Inline::Italic.new(content: "italic"),
+          Ceradoc::Model::TextElement.new(", and "),
+          Ceradoc::Model::Inline::Monospace.new(content: "monospace"),
+          Ceradoc::Model::TextElement.new(" text."),
+        ]
+        puts "Paragraph with inline elements:"
+        puts paragraph.to_adoc
+        puts
+        # Link
+        link = Ceradoc::Model::Inline::Link.new
+        link.path = "https://example.com"
+        link.name = "Example Site"
+        puts "Link:"
+        puts "#{link.to_adoc}\n"
+        puts
+        # Anchor
+        anchor = Ceradoc::Model::Inline::Anchor.new
+        anchor.id = "section1"
+        puts "Anchor:"
+        puts "#{anchor.to_adoc}\n"
+      lines:
+      - require 'ceradoc'
+      - "# Create paragraph with various inline elements"
+      - paragraph = Ceradoc::Model::Paragraph.new
+      - paragraph.content = [
+      - '  Ceradoc::Model::TextElement.new("Text with "),'
+      - '  Ceradoc::Model::Inline::Bold.new(content: "bold"),'
+      - '  Ceradoc::Model::TextElement.new(", "),'
+      - '  Ceradoc::Model::Inline::Italic.new(content: "italic"),'
+      - '  Ceradoc::Model::TextElement.new(", and "),'
+      - '  Ceradoc::Model::Inline::Monospace.new(content: "monospace"),'
+      - '  Ceradoc::Model::TextElement.new(" text."),'
+      - "]"
+      - puts "Paragraph with inline elements:"
+      - puts paragraph.to_adoc
+      - puts
+      - "# Link"
+      - link = Ceradoc::Model::Inline::Link.new
+      - link.path = "https://example.com"
+      - link.name = "Example Site"
+      - puts "Link:"
+      - puts "#{link.to_adoc}\n"
+      - puts
+      - "# Anchor"
+      - anchor = Ceradoc::Model::Inline::Anchor.new
+      - anchor.id = "section1"
+      - puts "Anchor:"
+      - puts "#{anchor.to_adoc}\n"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _example_6_serialize_inline_elements_what_it_does
+    title: What It Does
+    source_line: 305
+    level: 2
+    children:
+    - type: ListBlock
+      source_line: 307
+      marker_type: ordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 307
+        children:
+        - type: TextContent
+          text: Creates a paragraph with multiple inline element types
+        marker: '1.'
+        content: Creates a paragraph with multiple inline element types
+      - type: ListItem
+        source_line: 308
+        children:
+        - type: TextContent
+          text: Serializes each inline element type
+        marker: '2.'
+        content: Serializes each inline element type
+      - type: ListItem
+        source_line: 309
+        children:
+        - type: TextContent
+          text: Creates and serializes a link
+        marker: '3.'
+        content: Creates and serializes a link
+      - type: ListItem
+        source_line: 310
+        children:
+        - type: TextContent
+          text: Creates and serializes an anchor
+        marker: '4.'
+        content: Creates and serializes an anchor
+  - type: SectionElement
+    id: _example_6_serialize_inline_elements_expected_output
+    title: Expected Output
+    source_line: 312
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 314
+      children: []
+      content: |-
+        Paragraph with inline elements:
+        Text with *bold*, _italic_, and `monospace` text.
+        Link:
+        https://example.com[Example Site]
+        Anchor:
+        [[section1]]
+      lines:
+      - 'Paragraph with inline elements:'
+      - Text with *bold*, _italic_, and `monospace` text.
+      - 'Link:'
+      - https://example.com[Example Site]
+      - 'Anchor:'
+      - "[[section1]]"
+      callouts: []
+- type: SectionElement
+  id: _example_7_roundtrip_preservation
+  title: 'Example 7: Round-Trip Preservation'
+  source_line: 325
+  level: 1
+  children:
+  - type: SectionElement
+    id: _example_7_roundtrip_preservation_the_code
+    title: The Code
+    source_line: 327
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 329
+      children: []
+      content: |-
+        require 'ceradoc'
+        original = <<~ASCIIDOC
+          = Document Title
+          == Section One
+          This is a paragraph with *bold* and _italic_ text.
+          * List item 1
+          * List item 2
+        ASCIIDOC
+        # Parse
+        doc1 = Ceradoc.parse(original)
+        # Serialize
+        serialized = doc1.to_adoc
+        # Parse again
+        doc2 = Ceradoc.parse(serialized)
+        puts "Original document title: #{doc1.header.title}"
+        puts "Re-parsed document title: #{doc2.header.title}"
+        # Both should have the same structure
+        puts "Original sections: #{doc1.sections.size}"
+        puts "Re-parsed sections: #{doc2.sections.size}"
+        puts "\nSerialized output:"
+        puts serialized
+      lines:
+      - require 'ceradoc'
+      - original = <<~ASCIIDOC
+      - "  = Document Title"
+      - "  == Section One"
+      - "  This is a paragraph with *bold* and _italic_ text."
+      - "  * List item 1"
+      - "  * List item 2"
+      - ASCIIDOC
+      - "# Parse"
+      - doc1 = Ceradoc.parse(original)
+      - "# Serialize"
+      - serialized = doc1.to_adoc
+      - "# Parse again"
+      - doc2 = Ceradoc.parse(serialized)
+      - 'puts "Original document title: #{doc1.header.title}"'
+      - 'puts "Re-parsed document title: #{doc2.header.title}"'
+      - "# Both should have the same structure"
+      - 'puts "Original sections: #{doc1.sections.size}"'
+      - 'puts "Re-parsed sections: #{doc2.sections.size}"'
+      - puts "\nSerialized output:"
+      - puts serialized
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _example_7_roundtrip_preservation_what_it_does
+    title: What It Does
+    source_line: 364
+    level: 2
+    children:
+    - type: ListBlock
+      source_line: 366
+      marker_type: ordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 366
+        children:
+        - type: TextContent
+          text: Parses an original document
+        marker: '1.'
+        content: Parses an original document
+      - type: ListItem
+        source_line: 367
+        children:
+        - type: TextContent
+          text: Serializes it to AsciiDoc
+        marker: '2.'
+        content: Serializes it to AsciiDoc
+      - type: ListItem
+        source_line: 368
+        children:
+        - type: TextContent
+          text: Parses the serialized output again
+        marker: '3.'
+        content: Parses the serialized output again
+      - type: ListItem
+        source_line: 369
+        children:
+        - type: TextContent
+          text: Compares the two models for semantic equivalence
+        marker: '4.'
+        content: Compares the two models for semantic equivalence
+  - type: SectionElement
+    id: _example_7_roundtrip_preservation_expected_output
+    title: Expected Output
+    source_line: 371
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 373
+      children: []
+      content: |-
+        Original document title: Document Title
+        Re-parsed document title: Document Title
+        Original sections: 1
+        Re-parsed sections: 1
+        Serialized output:
+        = Document Title
+        == Section One
+        This is a paragraph with *bold* and _italic_ text.
+        * List item 1
+        * List item 2
+      lines:
+      - 'Original document title: Document Title'
+      - 'Re-parsed document title: Document Title'
+      - 'Original sections: 1'
+      - 'Re-parsed sections: 1'
+      - 'Serialized output:'
+      - "= Document Title"
+      - "== Section One"
+      - This is a paragraph with *bold* and _italic_ text.
+      - "* List item 1"
+      - "* List item 2"
+      callouts: []
+- type: SectionElement
+  id: _example_8_using_ceradocconvert
+  title: 'Example 8: Using Ceradoc.convert'
+  source_line: 390
+  level: 1
+  children:
+  - type: SectionElement
+    id: _example_8_using_ceradocconvert_the_code
+    title: The Code
+    source_line: 392
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 394
+      children: []
+      content: |-
+        require 'ceradoc'
+        doc = Ceradoc.parse("= Test\n\nContent")
+        # Convert to AsciiDoc (same as to_adoc)
+        output = Ceradoc.convert(doc, to: :adoc)
+        puts "Converted output:"
+        puts output
+      lines:
+      - require 'ceradoc'
+      - doc = Ceradoc.parse("= Test\n\nContent")
+      - "# Convert to AsciiDoc (same as to_adoc)"
+      - 'output = Ceradoc.convert(doc, to: :adoc)'
+      - puts "Converted output:"
+      - puts output
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _example_8_using_ceradocconvert_what_it_does
+    title: What It Does
+    source_line: 406
+    level: 2
+    children:
+    - type: ListBlock
+      source_line: 408
+      marker_type: ordered
+      marker_level: 1
+      items:
+      - type: ListItem
+        source_line: 408
+        children:
+        - type: TextContent
+          text: Parses a document
+        marker: '1.'
+        content: Parses a document
+      - type: ListItem
+        source_line: 409
+        children:
+        - type: TextContent
+          text: 'Uses the '
+        - type: MonospaceElement
+          source_line: 409
+          children: []
+          content: convert
+          constraint: constrained
+        - type: TextContent
+          text: " method with explicit format"
+        marker: '2.'
+        content: Uses the convert method with explicit format
+      - type: ListItem
+        source_line: 410
+        children:
+        - type: TextContent
+          text: Prints the result
+        marker: '3.'
+        content: Prints the result
+  - type: SectionElement
+    id: _example_8_using_ceradocconvert_expected_output
+    title: Expected Output
+    source_line: 412
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 414
+      children: []
+      content: |-
+        Converted output:
+        = Test
+        Content
+      lines:
+      - 'Converted output:'
+      - "= Test"
+      - Content
+      callouts: []
+- type: SectionElement
+  id: _summary
+  title: Summary
+  source_line: 421
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 423
+    children:
+    - type: TextContent
+      text: 'In this tutorial you learned:'
+    content: 'In this tutorial you learned:'
+    lines:
+    - 'In this tutorial you learned:'
+    callouts: []
+  - type: ListBlock
+    source_line: 425
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 425
+      children:
+      - type: TextContent
+        text: How to serialize complete documents
+      marker: "*"
+      content: How to serialize complete documents
+    - type: ListItem
+      source_line: 426
+      children:
+      - type: TextContent
+        text: How to serialize individual elements
+      marker: "*"
+      content: How to serialize individual elements
+    - type: ListItem
+      source_line: 427
+      children:
+      - type: TextContent
+        text: How to serialize lists, tables, and blocks
+      marker: "*"
+      content: How to serialize lists, tables, and blocks
+    - type: ListItem
+      source_line: 428
+      children:
+      - type: TextContent
+        text: How to serialize inline elements
+      marker: "*"
+      content: How to serialize inline elements
+    - type: ListItem
+      source_line: 429
+      children:
+      - type: TextContent
+        text: How round-trip serialization preserves semantics
+      marker: "*"
+      content: How round-trip serialization preserves semantics
+    - type: ListItem
+      source_line: 430
+      children:
+      - type: TextContent
+        text: 'How to use the '
+      - type: MonospaceElement
+        source_line: 430
+        children: []
+        content: convert
+        constraint: constrained
+      - type: TextContent
+        text: " method"
+      marker: "*"
+      content: How to use the convert method
+- type: SectionElement
+  id: _exercises
+  title: Exercises
+  source_line: 432
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 434
+    children:
+    - type: TextContent
+      text: 'Practice your skills:'
+    content: 'Practice your skills:'
+    lines:
+    - 'Practice your skills:'
+    callouts: []
+  - type: ListBlock
+    source_line: 436
+    marker_type: ordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 436
+      children:
+      - type: TextContent
+        text: Create a document model programmatically and serialize it
+      marker: '1.'
+      content: Create a document model programmatically and serialize it
+    - type: ListItem
+      source_line: 437
+      children:
+      - type: TextContent
+        text: Write a function that adds a section to an existing document
+      marker: '2.'
+      content: Write a function that adds a section to an existing document
+    - type: ListItem
+      source_line: 438
+      children:
+      - type: TextContent
+        text: Create a custom block type and serialize it
+      marker: '3.'
+      content: Create a custom block type and serialize it
+    - type: ListItem
+      source_line: 439
+      children:
+      - type: TextContent
+        text: Parse a complex document, modify it, and serialize the changes
+      marker: '4.'
+      content: Parse a complex document, modify it, and serialize the changes
+- type: SectionElement
+  id: _next_steps
+  title: Next Steps
+  source_line: 441
+  level: 1
+  children:
+  - type: ListBlock
+    source_line: 443
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 443
+      children:
+      - type: LinkElement
+        source_line: 443
+        children: []
+        content: Round-tripping Tutorial
+        target: round-tripping
+        edges:
+        - kind: link
+          address:
+            scheme: anchor
+            target: round-tripping
+          label: Round-tripping Tutorial
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " - Learn about preservation"
+      marker: "*"
+      content: Round-tripping Tutorial - Learn about preservation
+    - type: ListItem
+      source_line: 444
+      children:
+      - type: LinkElement
+        source_line: 444
+        children: []
+        content: Serialization Layer
+        target: "/ceradoc/pages/serialization"
+        edges:
+        - kind: link
+          address:
+            scheme: path
+            target: "/ceradoc/pages/serialization"
+          label: Serialization Layer
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " - Deep dive into serializers"
+      marker: "*"
+      content: Serialization Layer - Deep dive into serializers
+    - type: ListItem
+      source_line: 445
+      children:
+      - type: LinkElement
+        source_line: 445
+        children: []
+        content: Custom Blocks Guide
+        target: "/ceradoc/guides/custom-blocks"
+        edges:
+        - kind: link
+          address:
+            scheme: path
+            target: "/ceradoc/guides/custom-blocks"
+          label: Custom Blocks Guide
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " - Create custom serializers"
+      marker: "*"
+      content: Custom Blocks Guide - Create custom serializers
+- type: SectionElement
+  id: _source_code
+  title: Source Code
+  source_line: 447
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 449
+    children:
+    - type: TextContent
+      text: 'The source code for these examples is available at:'
+    content: 'The source code for these examples is available at:'
+    lines:
+    - 'The source code for these examples is available at:'
+    callouts: []
+  - type: ListBlock
+    source_line: 451
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 451
+      children:
+      - type: LinkElement
+        source_line: 451
+        children: []
+        content: examples/serialization.rb
+        target: https://github.com/ceradoc/ceradoc/tree/main/examples/serialization.rb
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: https://github.com/ceradoc/ceradoc/tree/main/examples/serialization.rb
+          label: examples/serialization.rb
+          options:
+            type: LinkOptions
+      marker: "*"
+      content: examples/serialization.rb
+attributes:
+  type: Metadata

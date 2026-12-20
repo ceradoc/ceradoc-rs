@@ -1,0 +1,2491 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Error Codes Reference
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Paragraph
+  source_line: 3
+  content:
+  - model: TextElement
+    source_line: 3
+    content:
+    - This document describes error classes, codes, and recovery strategies for Ceradoc.
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Section
+  source_line: 5
+  title:
+    model: Title
+    source_line: 5
+    content: Error Class Hierarchy
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Block::SourceCode
+    source_line: 7
+    title: Ceradoc Error Hierarchy
+    attributes:
+      model: AttributeList
+      source_line: 8
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 10
+      content:
+      - Ceradoc::Error < StandardError (root base class)
+      line_break: "\n"
+    - model: TextElement
+      source_line: 11
+      content:
+      - "│"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 12
+      content:
+      - "├── Ceradoc::ParseError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 13
+      content:
+      - "│   └── Raised when document parsing fails"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 14
+      content:
+      - "│"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 15
+      content:
+      - "├── Ceradoc::ValidationError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 16
+      content:
+      - "│   └── Raised when document validation fails"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 17
+      content:
+      - "│"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 18
+      content:
+      - "├── Ceradoc::TransformationError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 19
+      content:
+      - "│   └── Raised when model transformation fails"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 20
+      content:
+      - "│"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 21
+      content:
+      - "├── Ceradoc::UnsupportedFormatError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 22
+      content:
+      - "│   └── Raised for unknown format requests"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 23
+      content:
+      - "│"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 24
+      content:
+      - "├── Ceradoc::ConfigurationError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 25
+      content:
+      - "│   └── Raised for configuration issues"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 26
+      content:
+      - "│"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 27
+      content:
+      - "├── Ceradoc::AsciiDoc::Error"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 28
+      content:
+      - "│   ├── Ceradoc::AsciiDoc::ParseError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 29
+      content:
+      - "│   └── Ceradoc::AsciiDoc::Model::Serialization::Errors::AsciidocError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 30
+      content:
+      - "│       ├── ParseError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 31
+      content:
+      - "│       ├── MappingError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 32
+      content:
+      - "│       ├── ValidationError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 33
+      content:
+      - "│       └── SerializationError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 34
+      content:
+      - "│"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 35
+      content:
+      - "├── Ceradoc::Html::Error"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 36
+      content:
+      - "│   ├── UnknownTagError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 37
+      content:
+      - "│   └── InvalidConfigurationError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 38
+      content:
+      - "│"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 39
+      content:
+      - "├── Ceradoc::Html::ConverterBase::ValidationError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 40
+      content:
+      - "├── Ceradoc::Html::ConverterBase::UnsupportedDocumentError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 41
+      content:
+      - "│"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 42
+      content:
+      - "└── Ceradoc::Markdown::Error"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 43
+      content:
+      - "    ├── ParseError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 44
+      content:
+      - "    ├── SerializationError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 45
+      content:
+      - "    ├── UnsupportedFeatureError"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 46
+      content:
+      - "    └── TransformationError"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 49
+  title:
+    model: Title
+    source_line: 49
+    content: Base Error Classes
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 51
+    title:
+      model: Title
+      source_line: 51
+      content: Ceradoc::Error
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 53
+      content:
+      - model: TextElement
+        source_line: 53
+        content:
+        - The root error class for all Ceradoc errors.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 55
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 55
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 57
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 58
+        content:
+        - "  # Ceradoc operations"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 59
+        content:
+        - rescue Ceradoc::Error => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 60
+        content:
+        - '  puts "Ceradoc error: #{e.message}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 61
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 64
+      title: Attributes
+      attrs:
+        model: AttributeList
+        source_line: 65
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 66
+        terms:
+        - "`message`"
+        contents:
+        - model: TextElement
+          source_line: 66
+          content:
+          - model: Inline::Monospace
+            source_line: 66
+            content:
+            - model: TextElement
+              source_line: 66
+              content:
+              - String
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 66
+            content:
+            - " - Error message"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 68
+    title:
+      model: Title
+      source_line: 68
+      content: Ceradoc::ParseError
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 70
+      content:
+      - model: TextElement
+        source_line: 70
+        content:
+        - Raised when document parsing fails.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 72
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 72
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 74
+        content:
+        - class Ceradoc::ParseError < Ceradoc::Error
+        line_break: "\n"
+      - model: TextElement
+        source_line: 75
+        content:
+        - "  attr_reader :line      # Integer - Line number where error occurred"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 76
+        content:
+        - "  attr_reader :column     # Integer - Column number where error occurred"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 77
+        content:
+        - "  attr_reader :source     # String - Source text snippet"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 78
+        content:
+        - "  attr_reader :suggestion # String - Suggested fix (optional)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 79
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 82
+      title: Example
+      attributes:
+        model: AttributeList
+        source_line: 83
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 85
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 86
+        content:
+        - "  doc = Ceradoc.parse(invalid_input, format: :asciidoc, strict: true)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 87
+        content:
+        - rescue Ceradoc::ParseError => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 88
+        content:
+        - '  puts "Parse error at line #{e.line}, column #{e.column}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 89
+        content:
+        - '  puts "Source: #{e.source}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 90
+        content:
+        - '  puts "Suggestion: #{e.suggestion}" if e.suggestion'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 91
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 94
+    title:
+      model: Title
+      source_line: 94
+      content: Ceradoc::ValidationError
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 96
+      content:
+      - model: TextElement
+        source_line: 96
+        content:
+        - Raised when document validation fails against a schema.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 98
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 98
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 100
+        content:
+        - class Ceradoc::ValidationError < Ceradoc::Error
+        line_break: "\n"
+      - model: TextElement
+        source_line: 101
+        content:
+        - "  attr_reader :errors    # Array<ValidationError> - List of errors"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 102
+        content:
+        - "  attr_reader :path      # String - Path to invalid element"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 103
+        content:
+        - "  attr_reader :expected   # String - Expected value/type"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 104
+        content:
+        - "  attr_reader :actual     # Object - Actual value found"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 105
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 108
+      title: Example
+      attributes:
+        model: AttributeList
+        source_line: 109
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 111
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 112
+        content:
+        - "  result = schema.validate(document)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 113
+        content:
+        - "  raise result.to_error unless result.valid?"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 114
+        content:
+        - rescue Ceradoc::ValidationError => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 115
+        content:
+        - "  e.errors.each do |err|"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 116
+        content:
+        - '    puts "#{err.path}: #{err.message}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 117
+        content:
+        - '    puts "  Expected: #{err.expected}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 118
+        content:
+        - '    puts "  Actual: #{err.actual}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 119
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 120
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 123
+    title:
+      model: Title
+      source_line: 123
+      content: Ceradoc::UnsupportedFormatError
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 125
+      content:
+      - model: TextElement
+        source_line: 125
+        content:
+        - Raised when requesting an unsupported format.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 127
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 127
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 129
+        content:
+        - class Ceradoc::UnsupportedFormatError < Ceradoc::Error
+        line_break: "\n"
+      - model: TextElement
+        source_line: 130
+        content:
+        - "  attr_reader :format    # Symbol - The requested format"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 131
+        content:
+        - "  attr_reader :supported # Array<Symbol> - List of supported formats"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 132
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 135
+      title: Example
+      attributes:
+        model: AttributeList
+        source_line: 136
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 138
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 139
+        content:
+        - "  Ceradoc.convert(input, from: :asciidoc, to: :pdf)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 140
+        content:
+        - rescue Ceradoc::UnsupportedFormatError => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 141
+        content:
+        - '  puts "Format ''#{e.format}'' is not supported"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 142
+        content:
+        - '  puts "Supported formats: #{e.supported.join('', '')}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 143
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 146
+  title:
+    model: Title
+    source_line: 146
+    content: AsciiDoc Errors
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 148
+    title:
+      model: Title
+      source_line: 148
+      content: Ceradoc::AsciiDoc::Error
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 150
+      content:
+      - model: TextElement
+        source_line: 150
+        content:
+        - Base error for AsciiDoc-specific errors.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 152
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 152
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 154
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 155
+        content:
+        - "  doc = Ceradoc::AsciiDoc.parse(input)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 156
+        content:
+        - rescue Ceradoc::AsciiDoc::Error => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 157
+        content:
+        - '  puts "AsciiDoc error: #{e.message}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 158
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 161
+    title:
+      model: Title
+      source_line: 161
+      content: Ceradoc::AsciiDoc::ParseError
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 163
+      content:
+      - model: TextElement
+        source_line: 163
+        content:
+        - Raised during AsciiDoc parsing.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 165
+      title: Common Causes
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 166
+        content:
+        - model: TextElement
+          source_line: 166
+          content:
+          - model: TextElement
+            source_line: 166
+            content:
+            - Invalid block delimiters
+            line_break: ''
+          line_break: "\n"
+        marker: "-"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 167
+        content:
+        - model: TextElement
+          source_line: 167
+          content:
+          - model: TextElement
+            source_line: 167
+            content:
+            - Malformed tables
+            line_break: ''
+          line_break: "\n"
+        marker: "-"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 168
+        content:
+        - model: TextElement
+          source_line: 168
+          content:
+          - model: TextElement
+            source_line: 168
+            content:
+            - Unclosed inline formatting
+            line_break: ''
+          line_break: "\n"
+        marker: "-"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 169
+        content:
+        - model: TextElement
+          source_line: 169
+          content:
+          - model: TextElement
+            source_line: 169
+            content:
+            - Invalid attribute syntax
+            line_break: ''
+          line_break: "\n"
+        marker: "-"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 170
+      line_break: "\n"
+    - model: Block::SourceCode
+      source_line: 171
+      title: Example Error Message
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 173
+        content:
+        - 'Parse error at line 42, column 15:'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 174
+        content:
+        - "  |=== invalid table"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 175
+        content:
+        - "              ^"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 176
+        content:
+        - 'Expected: cell delimiter after format specification'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 177
+        content:
+        - 'Suggestion: Check table cell formatting'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 180
+  title:
+    model: Title
+    source_line: 180
+    content: HTML Errors
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 182
+    title:
+      model: Title
+      source_line: 182
+      content: Ceradoc::Html::Error
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 184
+      content:
+      - model: TextElement
+        source_line: 184
+        content:
+        - Base error for HTML-related errors.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 186
+    title:
+      model: Title
+      source_line: 186
+      content: Ceradoc::Html::UnknownTagError
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 188
+      content:
+      - model: TextElement
+        source_line: 188
+        content:
+        - Raised when encountering unsupported HTML tags.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 190
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 190
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 192
+        content:
+        - class Ceradoc::Html::UnknownTagError < Ceradoc::Html::Error
+        line_break: "\n"
+      - model: TextElement
+        source_line: 193
+        content:
+        - "  attr_reader :tag_name # String - The unknown tag"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 194
+        content:
+        - "  attr_reader :position  # Integer - Position in document"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 195
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 198
+      title: Example
+      attributes:
+        model: AttributeList
+        source_line: 199
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 201
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 202
+        content:
+        - "  doc = Ceradoc.parse(html_input, format: :html)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 203
+        content:
+        - rescue Ceradoc::Html::UnknownTagError => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 204
+        content:
+        - '  puts "Unknown tag: <#{e.tag_name}> at position #{e.position}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 205
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 208
+    title:
+      model: Title
+      source_line: 208
+      content: Ceradoc::Html::InvalidConfigurationError
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 210
+      content:
+      - model: TextElement
+        source_line: 210
+        content:
+        - Raised for invalid HTML converter configuration.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 212
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 212
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 214
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 215
+        content:
+        - "  Ceradoc::Html.serialize(doc, theme: :nonexistent)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 216
+        content:
+        - rescue Ceradoc::Html::InvalidConfigurationError => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 217
+        content:
+        - '  puts "Invalid configuration: #{e.message}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 218
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 221
+  title:
+    model: Title
+    source_line: 221
+    content: Markdown Errors
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 223
+    title:
+      model: Title
+      source_line: 223
+      content: Ceradoc::Markdown::Error
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 225
+      content:
+      - model: TextElement
+        source_line: 225
+        content:
+        - Base error for Markdown-specific errors.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 227
+    title:
+      model: Title
+      source_line: 227
+      content: Ceradoc::Markdown::ParseError
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 229
+      content:
+      - model: TextElement
+        source_line: 229
+        content:
+        - Raised during Markdown parsing.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 231
+      title: Common Causes
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 232
+        content:
+        - model: TextElement
+          source_line: 232
+          content:
+          - model: TextElement
+            source_line: 232
+            content:
+            - Invalid link syntax
+            line_break: ''
+          line_break: "\n"
+        marker: "-"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 233
+        content:
+        - model: TextElement
+          source_line: 233
+          content:
+          - model: TextElement
+            source_line: 233
+            content:
+            - Unclosed code fences
+            line_break: ''
+          line_break: "\n"
+        marker: "-"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 234
+        content:
+        - model: TextElement
+          source_line: 234
+          content:
+          - model: TextElement
+            source_line: 234
+            content:
+            - Malformed tables
+            line_break: ''
+          line_break: "\n"
+        marker: "-"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 235
+        content:
+        - model: TextElement
+          source_line: 235
+          content:
+          - model: TextElement
+            source_line: 235
+            content:
+            - Invalid emphasis markers
+            line_break: ''
+          line_break: "\n"
+        marker: "-"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 236
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 237
+    title:
+      model: Title
+      source_line: 237
+      content: Ceradoc::Markdown::UnsupportedFeatureError
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 239
+      content:
+      - model: TextElement
+        source_line: 239
+        content:
+        - Raised when using unsupported Markdown features.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 241
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 241
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 243
+        content:
+        - class Ceradoc::Markdown::UnsupportedFeatureError < Ceradoc::Markdown::Error
+        line_break: "\n"
+      - model: TextElement
+        source_line: 244
+        content:
+        - "  attr_reader :feature # String - The unsupported feature"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 245
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 248
+      title: Example
+      attributes:
+        model: AttributeList
+        source_line: 249
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 251
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 252
+        content:
+        - "  doc = Ceradoc.parse(markdown_with_math, format: :markdown)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 253
+        content:
+        - rescue Ceradoc::Markdown::UnsupportedFeatureError => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 254
+        content:
+        - '  puts "Feature ''#{e.feature}'' is not supported in Markdown"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 255
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 258
+  title:
+    model: Title
+    source_line: 258
+    content: Error Message Format
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 260
+    title:
+      model: Title
+      source_line: 260
+      content: Standard Format
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 262
+      content:
+      - model: TextElement
+        source_line: 262
+        content:
+        - 'All error messages follow this format:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 264
+      title:
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 265
+        content:
+        - "[ERROR_TYPE] Error at line X, column Y:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 266
+        content:
+        - "  Source line content here"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 267
+        content:
+        - "       ^-- Indicator"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 268
+        content:
+        - 'Message: Description of the error'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 269
+        content:
+        - 'Suggestion: How to fix it (if available)'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 272
+    title:
+      model: Title
+      source_line: 272
+      content: Example Parse Error
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 274
+      title:
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 275
+        content:
+        - "[PARSE_ERROR] Error at line 15, column 8:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 276
+        content:
+        - "  | Cell 1 | Cell 2 | Cell 3"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 277
+        content:
+        - "          ^"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 278
+        content:
+        - 'Expected: cell delimiter ''|'''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 279
+        content:
+        - 'Message: Unexpected content in table cell'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 280
+        content:
+        - 'Suggestion: Ensure cells are separated by ''|'''
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 283
+  title:
+    model: Title
+    source_line: 283
+    content: Error Recovery Strategies
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 285
+    title:
+      model: Title
+      source_line: 285
+      content: Graceful Degradation
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 287
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 287
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 289
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 290
+        content:
+        - "  doc = Ceradoc.parse(input, format: :asciidoc, strict: true)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 291
+        content:
+        - rescue Ceradoc::ParseError => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 292
+        content:
+        - "  # Try parsing in non-strict mode"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 293
+        content:
+        - "  doc = Ceradoc.parse(input, format: :asciidoc, strict: false)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 294
+        content:
+        - '  warn "Parsed with errors: #{e.message}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 295
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 298
+    title:
+      model: Title
+      source_line: 298
+      content: Validation with Fallback
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 300
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 300
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 302
+        content:
+        - result = schema.validate(document)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 303
+        content:
+        - unless result.valid?
+        line_break: "\n"
+      - model: TextElement
+        source_line: 304
+        content:
+        - "  # Log errors but continue"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 305
+        content:
+        - '  result.errors.each { |e| logger.warn("Validation: #{e.message}") }'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 306
+        line_break: "\n"
+      - model: TextElement
+        source_line: 307
+        content:
+        - "  # Use document anyway if errors are not critical"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 308
+        content:
+        - "  document = result.document if result.errors.none?(&:critical?)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 309
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 312
+    title:
+      model: Title
+      source_line: 312
+      content: Format Detection
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 314
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 314
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 316
+        content:
+        - def safe_convert(input, to:)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 317
+        content:
+        - "  # Try to detect format"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 318
+        content:
+        - "  format = detect_format(input)"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 319
+        line_break: "\n"
+      - model: TextElement
+        source_line: 320
+        content:
+        - "  begin"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 321
+        content:
+        - "    Ceradoc.convert(input, from: format, to: to)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 322
+        content:
+        - "  rescue Ceradoc::UnsupportedFormatError => e"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 323
+        content:
+        - "    # Fall back to AsciiDoc"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 324
+        content:
+        - "    Ceradoc.convert(input, from: :asciidoc, to: to)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 325
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 326
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 329
+  title:
+    model: Title
+    source_line: 329
+    content: Debugging Tips
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 331
+    title:
+      model: Title
+      source_line: 331
+      content: Enable Debug Mode
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 333
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 333
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 335
+        content:
+        - "# Enable verbose error output"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 336
+        content:
+        - Ceradoc.debug = true
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 337
+        line_break: "\n"
+      - model: TextElement
+        source_line: 338
+        content:
+        - "# Or via environment variable"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 339
+        content:
+        - ENV['CERADOC_DEBUG'] = 'true'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 342
+    title:
+      model: Title
+      source_line: 342
+      content: Capture Full Error Context
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 344
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 344
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 346
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 347
+        content:
+        - "  doc = Ceradoc.parse(input, format: :asciidoc)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 348
+        content:
+        - rescue Ceradoc::ParseError => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 349
+        content:
+        - '  puts "Error: #{e.class}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 350
+        content:
+        - '  puts "Message: #{e.message}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 351
+        content:
+        - '  puts "Location: line #{e.line}, column #{e.column}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 352
+        content:
+        - '  puts "Source: #{e.source}" if e.respond_to?(:source)'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 353
+        content:
+        - '  puts "Backtrace:"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 354
+        content:
+        - '  puts e.backtrace.first(5).join("\n")'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 355
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 358
+    title:
+      model: Title
+      source_line: 358
+      content: Log Errors for Analysis
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 360
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 360
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 362
+        content:
+        - require 'logger'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 363
+        line_break: "\n"
+      - model: TextElement
+        source_line: 364
+        content:
+        - logger = Logger.new('ceradoc_errors.log')
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 365
+        line_break: "\n"
+      - model: TextElement
+        source_line: 366
+        content:
+        - begin
+        line_break: "\n"
+      - model: TextElement
+        source_line: 367
+        content:
+        - "  result = Ceradoc.parse(input, format: format)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 368
+        content:
+        - rescue Ceradoc::Error => e
+        line_break: "\n"
+      - model: TextElement
+        source_line: 369
+        content:
+        - "  logger.error({"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 370
+        content:
+        - "    error_class: e.class.name,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 371
+        content:
+        - "    message: e.message,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 372
+        content:
+        - "    input_length: input.length,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 373
+        content:
+        - "    format: format,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 374
+        content:
+        - "    backtrace: e.backtrace"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 375
+        content:
+        - "  }.to_json)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 376
+        content:
+        - "  raise"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 377
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 380
+  title:
+    model: Title
+    source_line: 380
+    content: Common Error Scenarios
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 382
+    title:
+      model: Title
+      source_line: 382
+      content: Table Parsing Errors
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 384
+      content:
+      - model: TextElement
+        source_line: 384
+        content:
+        - "| Error | Cause | Solution |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 385
+        content:
+        - "|-------|-------|----------|"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 386
+        content:
+        - model: TextElement
+          source_line: 386
+          content:
+          - "| Unclosed table | Missing "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 386
+          content:
+          - model: TextElement
+            source_line: 386
+            content:
+            - "\\|==="
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 386
+          content:
+          - " | Add closing delimiter |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 387
+        content:
+        - "| Invalid cell format | Wrong format spec | Check colspan/rowspan syntax
+          |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 388
+        content:
+        - model: TextElement
+          source_line: 388
+          content:
+          - "| Missing delimiter | No cell separator | Add "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 388
+          content:
+          - model: TextElement
+            source_line: 388
+            content:
+            - "\\|"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 388
+          content:
+          - " between cells |"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 390
+    title:
+      model: Title
+      source_line: 390
+      content: List Parsing Errors
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 392
+      content:
+      - model: TextElement
+        source_line: 392
+        content:
+        - "| Error | Cause | Solution |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 393
+        content:
+        - "|-------|-------|----------|"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 394
+        content:
+        - "| Invalid nesting | Wrong indentation | Check list level markers |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 395
+        content:
+        - model: TextElement
+          source_line: 395
+          content:
+          - "| Unclosed continuation | Missing content | Add content after "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 395
+          content:
+          - model: TextElement
+            source_line: 395
+            content:
+            - "+"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 395
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 396
+        content:
+        - "| Mixed markers | Inconsistent markers | Use consistent list markers |"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 398
+    title:
+      model: Title
+      source_line: 398
+      content: Inline Formatting Errors
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 400
+      content:
+      - model: TextElement
+        source_line: 400
+        content:
+        - "| Error | Cause | Solution |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 401
+        content:
+        - "|-------|-------|----------|"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 402
+        content:
+        - model: TextElement
+          source_line: 402
+          content:
+          - "| Unclosed emphasis | Missing closing marker | Add closing "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 402
+          content:
+          - model: TextElement
+            source_line: 402
+            content:
+            - _
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 402
+          content:
+          - " or "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 402
+          content:
+          - model: TextElement
+            source_line: 402
+            content:
+            - "*"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 402
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 403
+        content:
+        - model: TextElement
+          source_line: 403
+          content:
+          - "| Invalid link | Missing URL | Add URL in "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 403
+          content:
+          - model: TextElement
+            source_line: 403
+            content:
+            - "[]"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 403
+          content:
+          - " or "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 403
+          content:
+          - model: TextElement
+            source_line: 403
+            content:
+            - "()"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 403
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 404
+        content:
+        - "| Nested formatting | Conflicting markers | Check nesting rules |"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 406
+  title:
+    model: Title
+    source_line: 406
+    content: Exit Codes (CLI)
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 408
+    content:
+    - model: TextElement
+      source_line: 408
+      content:
+      - "| Code | Meaning | Recovery |"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 409
+      content:
+      - "|------|---------|----------|"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 410
+      content:
+      - "| 0 | Success | - |"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 411
+      content:
+      - "| 1 | General error | Check error message |"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 412
+      content:
+      - "| 2 | Parse error | Fix input syntax |"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 413
+      content:
+      - "| 3 | Validation error | Fix validation issues |"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 414
+      content:
+      - "| 4 | Unsupported format | Use supported format |"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 415
+      content:
+      - "| 5 | File not found | Check file path |"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 416
+      content:
+      - "| 6 | Configuration error | Check config file |"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 417
+      content:
+      - "| 7 | Permission denied | Check file permissions |"
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 419
+  title:
+    model: Title
+    source_line: 419
+    content: Reporting Errors
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 421
+    content:
+    - model: TextElement
+      source_line: 421
+      content:
+      - 'When reporting errors, include:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Ordered
+    source_line: 423
+    prefix: "."
+    items:
+    - model: List::Item
+      source_line: 423
+      content:
+      - model: TextElement
+        source_line: 423
+        content:
+        - model: Inline::Bold
+          source_line: 423
+          content:
+          - model: TextElement
+            source_line: 423
+            content:
+            - Error class and message
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 423
+          content:
+          - " - From the exception"
+          line_break: ''
+        line_break: "\n"
+      marker: '1.'
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 424
+      content:
+      - model: TextElement
+        source_line: 424
+        content:
+        - model: Inline::Bold
+          source_line: 424
+          content:
+          - model: TextElement
+            source_line: 424
+            content:
+            - Input that caused the error
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 424
+          content:
+          - " - Minimal reproducible example"
+          line_break: ''
+        line_break: "\n"
+      marker: '2.'
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 425
+      content:
+      - model: TextElement
+        source_line: 425
+        content:
+        - model: Inline::Bold
+          source_line: 425
+          content:
+          - model: TextElement
+            source_line: 425
+            content:
+            - Expected behavior
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 425
+          content:
+          - " - What should have happened"
+          line_break: ''
+        line_break: "\n"
+      marker: '3.'
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 426
+      content:
+      - model: TextElement
+        source_line: 426
+        content:
+        - model: Inline::Bold
+          source_line: 426
+          content:
+          - model: TextElement
+            source_line: 426
+            content:
+            - Environment
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 426
+          content:
+          - " - Ruby version, Ceradoc version"
+          line_break: ''
+        line_break: "\n"
+      marker: '4.'
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 427
+    line_break: "\n"
+  - model: Block::SourceCode
+    source_line: 428
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 428
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 430
+      content:
+      - "# Generate error report"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 431
+      content:
+      - def error_report(error, input)
+      line_break: "\n"
+    - model: TextElement
+      source_line: 432
+      content:
+      - "  <<~REPORT"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 433
+      content:
+      - "    Error Class: #{error.class}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 434
+      content:
+      - "    Message: #{error.message}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 435
+      content:
+      - "    Location: line #{error.line}, column #{error.column}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 436
+      content:
+      - "    Ruby: #{RUBY_VERSION}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 437
+      content:
+      - "    Ceradoc: #{Ceradoc::VERSION}"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 438
+      line_break: "\n"
+    - model: TextElement
+      source_line: 439
+      content:
+      - "    Input (first 500 chars):"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 440
+      content:
+      - "    #{input[0, 500]}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 441
+      content:
+      - "  REPORT"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 442
+      content:
+      - end
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+frontmatter: |
+  title: Error Codes Reference
+  parent: References
+  nav_order: 41

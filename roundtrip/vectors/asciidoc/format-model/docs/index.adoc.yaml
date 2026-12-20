@@ -1,0 +1,1414 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Ceradoc Documentation
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Paragraph
+  source_line: 3
+  content:
+  - model: TextElement
+    source_line: 3
+    content:
+    - model: Image::InlineImage
+      source_line: 3
+      src: https://img.shields.io/gem/v/ceradoc.svg
+      alt: Gem Version
+      attributes:
+        model: AttributeList
+        positional: []
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      line_break: ''
+      colons: ":"
+    line_break: "\n"
+  - model: TextElement
+    source_line: 4
+    content:
+    - model: Image::InlineImage
+      source_line: 4
+      src: https://img.shields.io/github/license/ceradoc/ceradoc
+      alt: License
+      attributes:
+        model: AttributeList
+        positional: []
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      line_break: ''
+      colons: ":"
+    line_break: "\n"
+  - model: TextElement
+    source_line: 5
+    content:
+    - model: Image::InlineImage
+      source_line: 5
+      src: https://github.com/ceradoc/ceradoc/actions/workflows/rake.yml/badge.svg
+      alt: '"Build Status"'
+      link: '"https://github.com/ceradoc/ceradoc/actions/workflows/rake.yml"'
+      attributes:
+        model: AttributeList
+        positional: []
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      line_break: ''
+      colons: ":"
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Section
+  source_line: 7
+  title:
+    model: Title
+    source_line: 7
+    content: Purpose
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 9
+    content:
+    - model: TextElement
+      source_line: 9
+      content:
+      - Ceradoc is a parser, model, and serializer for AsciiDoc documents.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 11
+    content:
+    - model: TextElement
+      source_line: 11
+      content:
+      - 'It provides a complete toolchain for working with AsciiDoc:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 13
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 13
+      content:
+      - model: TextElement
+        source_line: 13
+        content:
+        - model: Inline::Bold
+          source_line: 13
+          content:
+          - model: TextElement
+            source_line: 13
+            content:
+            - Parsing
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 13
+          content:
+          - " - Convert AsciiDoc text into a structured document model"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 14
+      content:
+      - model: TextElement
+        source_line: 14
+        content:
+        - model: Inline::Bold
+          source_line: 14
+          content:
+          - model: TextElement
+            source_line: 14
+            content:
+            - Manipulation
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 14
+          content:
+          - " - Modify document content through Ruby objects"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 15
+      content:
+      - model: TextElement
+        source_line: 15
+        content:
+        - model: Inline::Bold
+          source_line: 15
+          content:
+          - model: TextElement
+            source_line: 15
+            content:
+            - Serialization
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 15
+          content:
+          - " - Generate AsciiDoc output from document models"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 16
+      content:
+      - model: TextElement
+        source_line: 16
+        content:
+        - model: Inline::Bold
+          source_line: 16
+          content:
+          - model: TextElement
+            source_line: 16
+            content:
+            - Round-tripping
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 16
+          content:
+          - " - Parse and serialize while preserving semantic meaning"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 17
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 18
+    content:
+    - model: TextElement
+      source_line: 18
+      content:
+      - model: TextElement
+        source_line: 18
+        content:
+        - 'Ceradoc uses '
+        line_break: ''
+      - model: Inline::Link
+        source_line: 18
+        path: https://rubygems.org/gems/parsanol
+        name: Parsanol
+        right_constrain: false
+      - model: TextElement
+        source_line: 18
+        content:
+        - " for parsing and "
+        line_break: ''
+      - model: Inline::Link
+        source_line: 18
+        path: https://rubygems.org/gems/lutaml-model
+        name: lutaml-model
+        right_constrain: false
+      - model: TextElement
+        source_line: 18
+        content:
+        - " for model definition, providing a robust foundation for AsciiDoc document
+          processing."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 20
+  title:
+    model: Title
+    source_line: 20
+    content: Quick Start
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Block::SourceCode
+    source_line: 22
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 22
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 24
+      content:
+      - "# Parse AsciiDoc input"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 25
+      content:
+      - doc = Ceradoc.parse("== Hello World\n\nThis is a paragraph.")
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 26
+      line_break: "\n"
+    - model: TextElement
+      source_line: 27
+      content:
+      - "# Access document structure"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 28
+      content:
+      - 'doc.header.title                    # => "Hello World"'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 29
+      content:
+      - 'doc.sections.first.title.level_int  # => 2'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 30
+      line_break: "\n"
+    - model: TextElement
+      source_line: 31
+      content:
+      - "# Serialize back to AsciiDoc"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 32
+      content:
+      - output = doc.to_adoc
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 35
+  title:
+    model: Title
+    source_line: 35
+    content: Documentation Collections
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 37
+    content:
+    - model: TextElement
+      source_line: 37
+      content:
+      - 'This documentation is organized into four collections to help you find what
+        you need:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections:
+  - model: Section
+    source_line: 39
+    title:
+      model: Title
+      source_line: 39
+      content: Core Pages (link:pages/[Conceptual Documentation])
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 41
+      content:
+      - model: TextElement
+        source_line: 41
+        content:
+        - 'Foundational documentation about Ceradoc''s architecture and features:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 43
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 43
+        content:
+        - model: TextElement
+          source_line: 43
+          content:
+          - model: Inline::Link
+            source_line: 43
+            path: pages/getting-started
+            name: Getting Started
+            right_constrain: false
+          - model: TextElement
+            source_line: 43
+            content:
+            - " - Installation and quick start guide"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - model: Inline::Link
+            source_line: 44
+            path: pages/architecture
+            name: Architecture
+            right_constrain: false
+          - model: TextElement
+            source_line: 44
+            content:
+            - " - Data flow and layer structure"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 45
+        content:
+        - model: TextElement
+          source_line: 45
+          content:
+          - model: Inline::Link
+            source_line: 45
+            path: pages/parsing
+            name: Parsing
+            right_constrain: false
+          - model: TextElement
+            source_line: 45
+            content:
+            - " - AsciiDoc parsing layer"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 46
+        content:
+        - model: TextElement
+          source_line: 46
+          content:
+          - model: Inline::Link
+            source_line: 46
+            path: pages/transformation
+            name: Transformation
+            right_constrain: false
+          - model: TextElement
+            source_line: 46
+            content:
+            - " - AST to Model transformation"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 47
+        content:
+        - model: TextElement
+          source_line: 47
+          content:
+          - model: Inline::Link
+            source_line: 47
+            path: pages/model
+            name: Document Model
+            right_constrain: false
+          - model: TextElement
+            source_line: 47
+            content:
+            - " - Document structure and elements"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 48
+        content:
+        - model: TextElement
+          source_line: 48
+          content:
+          - model: Inline::Link
+            source_line: 48
+            path: pages/serialization
+            name: Serialization
+            right_constrain: false
+          - model: TextElement
+            source_line: 48
+            content:
+            - " - Generating AsciiDoc output"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 49
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 50
+    title:
+      model: Title
+      source_line: 50
+      content: Tutorials (link:tutorials/[Step-by-Step Learning])
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 52
+      content:
+      - model: TextElement
+        source_line: 52
+        content:
+        - 'Learn Ceradoc through hands-on tutorials:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 54
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 54
+        content:
+        - model: TextElement
+          source_line: 54
+          content:
+          - model: Inline::Link
+            source_line: 54
+            path: tutorials/basic-parsing
+            name: Basic Parsing
+            right_constrain: false
+          - model: TextElement
+            source_line: 54
+            content:
+            - " - Parse your first document"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 55
+        content:
+        - model: TextElement
+          source_line: 55
+          content:
+          - model: Inline::Link
+            source_line: 55
+            path: tutorials/document-modeling
+            name: Document Modeling
+            right_constrain: false
+          - model: TextElement
+            source_line: 55
+            content:
+            - " - Work with the document model"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 56
+        content:
+        - model: TextElement
+          source_line: 56
+          content:
+          - model: Inline::Link
+            source_line: 56
+            path: tutorials/serialization
+            name: Serialization
+            right_constrain: false
+          - model: TextElement
+            source_line: 56
+            content:
+            - " - Serialize to AsciiDoc"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 57
+        content:
+        - model: TextElement
+          source_line: 57
+          content:
+          - model: Inline::Link
+            source_line: 57
+            path: tutorials/round-tripping
+            name: Round-tripping
+            right_constrain: false
+          - model: TextElement
+            source_line: 57
+            content:
+            - " - Preserve semantics through parse cycles"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 58
+        content:
+        - model: TextElement
+          source_line: 58
+          content:
+          - model: Inline::Link
+            source_line: 58
+            path: tutorials/html-conversion
+            name: HTML Conversion
+            right_constrain: false
+          - model: TextElement
+            source_line: 58
+            content:
+            - " - Convert HTML to AsciiDoc"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 59
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 60
+    title:
+      model: Title
+      source_line: 60
+      content: Guides (link:guides/[Task-Oriented Guides])
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 62
+      content:
+      - model: TextElement
+        source_line: 62
+        content:
+        - 'Solve specific problems with focused guides:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 64
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 64
+        content:
+        - model: TextElement
+          source_line: 64
+          content:
+          - model: Inline::Link
+            source_line: 64
+            path: guides/ruby-api
+            name: Ruby API Guide
+            right_constrain: false
+          - model: TextElement
+            source_line: 64
+            content:
+            - " - Complete Ruby API usage guide"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 65
+        content:
+        - model: TextElement
+          source_line: 65
+          content:
+          - model: Inline::Link
+            source_line: 65
+            path: guides/custom-blocks
+            name: Custom Blocks
+            right_constrain: false
+          - model: TextElement
+            source_line: 65
+            content:
+            - " - Create custom block types"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 66
+        content:
+        - model: TextElement
+          source_line: 66
+          content:
+          - model: Inline::Link
+            source_line: 66
+            path: guides/custom-inline
+            name: Custom Inline Elements
+            right_constrain: false
+          - model: TextElement
+            source_line: 66
+            content:
+            - " - Create custom inline elements"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 67
+        content:
+        - model: TextElement
+          source_line: 67
+          content:
+          - model: Inline::Link
+            source_line: 67
+            path: guides/schema-system
+            name: Schema System
+            right_constrain: false
+          - model: TextElement
+            source_line: 67
+            content:
+            - " - Use schemas for document types"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 68
+        content:
+        - model: TextElement
+          source_line: 68
+          content:
+          - model: Inline::Link
+            source_line: 68
+            path: guides/configuration
+            name: Configuration
+            right_constrain: false
+          - model: TextElement
+            source_line: 68
+            content:
+            - " - Configuration options reference"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 69
+        content:
+        - model: TextElement
+          source_line: 69
+          content:
+          - model: Inline::Link
+            source_line: 69
+            path: guides/troubleshooting
+            name: Troubleshooting
+            right_constrain: false
+          - model: TextElement
+            source_line: 69
+            content:
+            - " - Common issues and solutions"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 70
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 71
+    title:
+      model: Title
+      source_line: 71
+      content: References (link:references/[Technical Specifications])
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 73
+      content:
+      - model: TextElement
+        source_line: 73
+        content:
+        - 'Detailed technical specifications:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 75
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 75
+        content:
+        - model: TextElement
+          source_line: 75
+          content:
+          - model: Inline::Link
+            source_line: 75
+            path: references/api-reference
+            name: API Reference
+            right_constrain: false
+          - model: TextElement
+            source_line: 75
+            content:
+            - " - Complete API documentation"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 76
+        content:
+        - model: TextElement
+          source_line: 76
+          content:
+          - model: Inline::Link
+            source_line: 76
+            path: references/ruby-methods
+            name: Ruby Methods Reference
+            right_constrain: false
+          - model: TextElement
+            source_line: 76
+            content:
+            - " - Ruby API methods reference"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 77
+        content:
+        - model: TextElement
+          source_line: 77
+          content:
+          - model: Inline::Link
+            source_line: 77
+            path: references/coremodel-types
+            name: CoreModel Types
+            right_constrain: false
+          - model: TextElement
+            source_line: 77
+            content:
+            - " - CoreModel type definitions"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 78
+        content:
+        - model: TextElement
+          source_line: 78
+          content:
+          - model: Inline::Link
+            source_line: 78
+            path: references/asciidoc-syntax
+            name: AsciiDoc Syntax
+            right_constrain: false
+          - model: TextElement
+            source_line: 78
+            content:
+            - " - AsciiDoc authoring guide"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 79
+        content:
+        - model: TextElement
+          source_line: 79
+          content:
+          - model: Inline::Link
+            source_line: 79
+            path: references/markdown-syntax
+            name: Markdown Syntax
+            right_constrain: false
+          - model: TextElement
+            source_line: 79
+            content:
+            - " - Markdown authoring guide"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 80
+        content:
+        - model: TextElement
+          source_line: 80
+          content:
+          - model: Inline::Link
+            source_line: 80
+            path: references/cli-commands
+            name: CLI Commands
+            right_constrain: false
+          - model: TextElement
+            source_line: 80
+            content:
+            - " - Command-line interface reference"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 81
+        content:
+        - model: TextElement
+          source_line: 81
+          content:
+          - model: Inline::Link
+            source_line: 81
+            path: references/error-codes
+            name: Error Codes
+            right_constrain: false
+          - model: TextElement
+            source_line: 81
+            content:
+            - " - Error codes and recovery strategies"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 82
+        content:
+        - model: TextElement
+          source_line: 82
+          content:
+          - model: Inline::Link
+            source_line: 82
+            path: references/feature-matrix
+            name: Feature Matrix
+            right_constrain: false
+          - model: TextElement
+            source_line: 82
+            content:
+            - " - Feature support across formats"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 83
+        content:
+        - model: TextElement
+          source_line: 83
+          content:
+          - model: Inline::Link
+            source_line: 83
+            path: references/model-classes
+            name: Model Classes
+            right_constrain: false
+          - model: TextElement
+            source_line: 83
+            content:
+            - " - All model classes catalog"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 84
+        content:
+        - model: TextElement
+          source_line: 84
+          content:
+          - model: Inline::Link
+            source_line: 84
+            path: references/output-formats
+            name: Output Formats
+            right_constrain: false
+          - model: TextElement
+            source_line: 84
+            content:
+            - " - Format options and converters"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 85
+        content:
+        - model: TextElement
+          source_line: 85
+          content:
+          - model: Inline::Link
+            source_line: 85
+            path: references/extension-points
+            name: Extension Points
+            right_constrain: false
+          - model: TextElement
+            source_line: 85
+            content:
+            - " - Extension API specification"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 86
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 87
+  title:
+    model: Title
+    source_line: 87
+    content: Key Features
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: List::Unordered
+    source_line: 89
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 89
+      content:
+      - model: TextElement
+        source_line: 89
+        content:
+        - model: Inline::Link
+          source_line: 89
+          path: pages/parsing
+          name: Parsing
+          right_constrain: false
+        - model: TextElement
+          source_line: 89
+          content:
+          - " - Parse AsciiDoc into document models"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 90
+      content:
+      - model: TextElement
+        source_line: 90
+        content:
+        - model: Inline::Link
+          source_line: 90
+          path: pages/model
+          name: Document Modeling
+          right_constrain: false
+        - model: TextElement
+          source_line: 90
+          content:
+          - " - Rich object model for document structure"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 91
+      content:
+      - model: TextElement
+        source_line: 91
+        content:
+        - model: Inline::Link
+          source_line: 91
+          path: pages/serialization
+          name: Serialization
+          right_constrain: false
+        - model: TextElement
+          source_line: 91
+          content:
+          - " - Generate AsciiDoc from models"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 92
+      content:
+      - model: TextElement
+        source_line: 92
+        content:
+        - model: Inline::Link
+          source_line: 92
+          path: tutorials/round-tripping
+          name: Round-tripping
+          right_constrain: false
+        - model: TextElement
+          source_line: 92
+          content:
+          - " - Preserve semantics through parse/serialize cycles"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 93
+      content:
+      - model: TextElement
+        source_line: 93
+        content:
+        - model: Inline::Link
+          source_line: 93
+          path: guides/schema-system
+          name: Schema Support
+          right_constrain: false
+        - model: TextElement
+          source_line: 93
+          content:
+          - " - Customizable schemas for different document types"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 94
+      content:
+      - model: TextElement
+        source_line: 94
+        content:
+        - model: Inline::Link
+          source_line: 94
+          path: guides/custom-blocks
+          name: Extending
+          right_constrain: false
+        - model: TextElement
+          source_line: 94
+          content:
+          - " - Add custom blocks, inline elements, and serializers"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 95
+    line_break: "\n"
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 96
+  title:
+    model: Title
+    source_line: 96
+    content: Installation
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 98
+    content:
+    - model: TextElement
+      source_line: 98
+      content:
+      - 'Add this line to your application''s Gemfile:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 100
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 100
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 102
+      content:
+      - gem 'ceradoc'
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 105
+    content:
+    - model: TextElement
+      source_line: 105
+      content:
+      - 'And then execute:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 107
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 107
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: bash
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 109
+      content:
+      - bundle install
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 112
+    content:
+    - model: TextElement
+      source_line: 112
+      content:
+      - 'Or install it yourself as:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 114
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 114
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: bash
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 116
+      content:
+      - gem install ceradoc
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 119
+  title:
+    model: Title
+    source_line: 119
+    content: Resources
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: List::Unordered
+    source_line: 121
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 121
+      content:
+      - model: TextElement
+        source_line: 121
+        content:
+        - model: Inline::Link
+          source_line: 121
+          path: pages/getting-started
+          name: Getting Started Guide
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 122
+      content:
+      - model: TextElement
+        source_line: 122
+        content:
+        - model: Inline::Link
+          source_line: 122
+          path: tutorials/
+          name: All Tutorials
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 123
+      content:
+      - model: TextElement
+        source_line: 123
+        content:
+        - model: Inline::Link
+          source_line: 123
+          path: references/api-reference
+          name: API Reference
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 124
+      content:
+      - model: TextElement
+        source_line: 124
+        content:
+        - model: Inline::Link
+          source_line: 124
+          path: https://github.com/ceradoc/ceradoc
+          name: GitHub Repository
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 125
+      content:
+      - model: TextElement
+        source_line: 125
+        content:
+        - model: Inline::Link
+          source_line: 125
+          path: https://rubygems.org/gems/ceradoc
+          name: RubyGems Page
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  sections: []
+  attribute_list:
+frontmatter: |
+  title: Ceradoc Documentation
+  nav_order: 1

@@ -1,0 +1,2905 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Output Formats Reference
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Section
+  source_line: 3
+  title:
+    model: Title
+    source_line: 3
+    content: Purpose
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 5
+    content:
+    - model: TextElement
+      source_line: 5
+      content:
+      - Complete reference for output format options and converters in Ceradoc.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 7
+  title:
+    model: Title
+    source_line: 7
+    content: Supported Formats
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 9
+    title:
+      model: Title
+      source_line: 9
+      content: AsciiDOC (:adoc)
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 11
+      content:
+      - model: TextElement
+        source_line: 11
+        content:
+        - Default output format. Serializes Document Model to AsciiDoc text.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 13
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 13
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 15
+        content:
+        - 'output = Ceradoc.convert(doc, to: :adoc)'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 16
+        content:
+        - "# or"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 17
+        content:
+        - output = doc.to_adoc
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 20
+      content:
+      - model: TextElement
+        source_line: 20
+        content:
+        - model: Inline::Bold
+          source_line: 20
+          content:
+          - model: TextElement
+            source_line: 20
+            content:
+            - 'Format Options:'
+            line_break: ''
+          unconstrained: true
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 22
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 22
+        content:
+        - model: TextElement
+          source_line: 22
+          content:
+          - model: Inline::Monospace
+            source_line: 22
+            content:
+            - model: TextElement
+              source_line: 22
+              content:
+              - indent
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 22
+            content:
+            - " (Integer) - Output indentation level (default: "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 22
+            content:
+            - model: TextElement
+              source_line: 22
+              content:
+              - '0'
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 22
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 23
+        content:
+        - model: TextElement
+          source_line: 23
+          content:
+          - model: Inline::Monospace
+            source_line: 23
+            content:
+            - model: TextElement
+              source_line: 23
+              content:
+              - line_width
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 23
+            content:
+            - " (Integer, nil) - Maximum line width, "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 23
+            content:
+            - model: TextElement
+              source_line: 23
+              content:
+              - nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 23
+            content:
+            - " for no limit"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 24
+        content:
+        - model: TextElement
+          source_line: 24
+          content:
+          - model: Inline::Monospace
+            source_line: 24
+            content:
+            - model: TextElement
+              source_line: 24
+              content:
+              - sort_attributes
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 24
+            content:
+            - " (Boolean) - Sort attributes alphabetically"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 25
+        content:
+        - model: TextElement
+          source_line: 25
+          content:
+          - model: Inline::Monospace
+            source_line: 25
+            content:
+            - model: TextElement
+              source_line: 25
+              content:
+              - preserve
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 25
+            content:
+            - " (Boolean) - Preserve original formatting when possible"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 26
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 27
+      content:
+      - model: TextElement
+        source_line: 27
+        content:
+        - model: Inline::Bold
+          source_line: 27
+          content:
+          - model: TextElement
+            source_line: 27
+            content:
+            - 'Examples:'
+            line_break: ''
+          unconstrained: true
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 29
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 29
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 31
+        content:
+        - "# Basic output"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 32
+        content:
+        - output = doc.to_adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 33
+        line_break: "\n"
+      - model: TextElement
+        source_line: 34
+        content:
+        - "# With formatting"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 35
+        content:
+        - 'output = doc.to_adoc(indent: 2, line_width: 80)'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 36
+        line_break: "\n"
+      - model: TextElement
+        source_line: 37
+        content:
+        - "# With sorted attributes"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 38
+        content:
+        - 'output = doc.to_adoc(sort_attributes: true)'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 41
+      content:
+      - model: TextElement
+        source_line: 41
+        content:
+        - model: Inline::Bold
+          source_line: 41
+          content:
+          - model: TextElement
+            source_line: 41
+            content:
+            - 'Output Characteristics:'
+            line_break: ''
+          unconstrained: true
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 43
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 43
+        content:
+        - model: TextElement
+          source_line: 43
+          content:
+          - model: TextElement
+            source_line: 43
+            content:
+            - Preserves semantic meaning
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - model: TextElement
+            source_line: 44
+            content:
+            - Normalizes whitespace
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 45
+        content:
+        - model: TextElement
+          source_line: 45
+          content:
+          - model: TextElement
+            source_line: 45
+            content:
+            - 'Reorders attributes alphabetically (if '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 45
+            content:
+            - model: TextElement
+              source_line: 45
+              content:
+              - 'sort_attributes: true'
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 45
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 46
+        content:
+        - model: TextElement
+          source_line: 46
+          content:
+          - model: TextElement
+            source_line: 46
+            content:
+            - Uses standard AsciiDoc syntax
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 47
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 48
+    title:
+      model: Title
+      source_line: 48
+      content: HTML (:html)
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 50
+      content:
+      - model: TextElement
+        source_line: 50
+        content:
+        - Convert Document Model to HTML (experimental).
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 52
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 52
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 54
+        content:
+        - 'output = Ceradoc.convert(doc, to: :html)'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 57
+      content:
+      - model: TextElement
+        source_line: 57
+        content:
+        - model: Inline::Bold
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - 'Format Options:'
+            line_break: ''
+          unconstrained: true
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 59
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 59
+        content:
+        - model: TextElement
+          source_line: 59
+          content:
+          - model: Inline::Monospace
+            source_line: 59
+            content:
+            - model: TextElement
+              source_line: 59
+              content:
+              - pretty
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 59
+            content:
+            - " (Boolean) - Pretty-print HTML with indentation"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 60
+        content:
+        - model: TextElement
+          source_line: 60
+          content:
+          - model: Inline::Monospace
+            source_line: 60
+            content:
+            - model: TextElement
+              source_line: 60
+              content:
+              - include_styles
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 60
+            content:
+            - " (Boolean) - Include default CSS styles"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 61
+        content:
+        - model: TextElement
+          source_line: 61
+          content:
+          - model: Inline::Monospace
+            source_line: 61
+            content:
+            - model: TextElement
+              source_line: 61
+              content:
+              - header_footer
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 61
+            content:
+            - " (Boolean) - Include HTML header and footer"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 62
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 63
+      content:
+      - model: TextElement
+        source_line: 63
+        content:
+        - model: Inline::Bold
+          source_line: 63
+          content:
+          - model: TextElement
+            source_line: 63
+            content:
+            - 'Examples:'
+            line_break: ''
+          unconstrained: true
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 65
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 65
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 67
+        content:
+        - "# Basic HTML"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 68
+        content:
+        - 'html = Ceradoc.convert(doc, to: :html)'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 69
+        line_break: "\n"
+      - model: TextElement
+        source_line: 70
+        content:
+        - "# Pretty-printed HTML"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 71
+        content:
+        - 'html = Ceradoc.convert(doc, to: :html, pretty: true)'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 72
+        line_break: "\n"
+      - model: TextElement
+        source_line: 73
+        content:
+        - "# With styles and structure"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 74
+        content:
+        - 'html = Ceradoc.convert(doc, to: :html,'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 75
+        content:
+        - "           include_styles: true,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 76
+        content:
+        - "           header_footer: true)"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 79
+      content:
+      - model: TextElement
+        source_line: 79
+        content:
+        - model: Inline::Bold
+          source_line: 79
+          content:
+          - model: TextElement
+            source_line: 79
+            content:
+            - 'HTML Mapping:'
+            line_break: ''
+          unconstrained: true
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 81
+      content:
+      - model: TextElement
+        source_line: 81
+        content:
+        - "| AsciiDoc Element | HTML Element |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 82
+        content:
+        - "|-----------------|--------------|"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 83
+        content:
+        - model: TextElement
+          source_line: 83
+          content:
+          - "| Document | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 83
+          content:
+          - model: TextElement
+            source_line: 83
+            content:
+            - "<html><body>...</body></html>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 83
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 84
+        content:
+        - model: TextElement
+          source_line: 84
+          content:
+          - "| Section (level 1) | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 84
+          content:
+          - model: TextElement
+            source_line: 84
+            content:
+            - "<h1>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 84
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 85
+        content:
+        - model: TextElement
+          source_line: 85
+          content:
+          - "| Section (level 2) | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 85
+          content:
+          - model: TextElement
+            source_line: 85
+            content:
+            - "<h2>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 85
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 86
+        content:
+        - model: TextElement
+          source_line: 86
+          content:
+          - "| Paragraph | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 86
+          content:
+          - model: TextElement
+            source_line: 86
+            content:
+            - "<p>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 86
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 87
+        content:
+        - model: TextElement
+          source_line: 87
+          content:
+          - "| Bold | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 87
+          content:
+          - model: TextElement
+            source_line: 87
+            content:
+            - "<strong>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 87
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 88
+        content:
+        - model: TextElement
+          source_line: 88
+          content:
+          - "| Italic | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 88
+          content:
+          - model: TextElement
+            source_line: 88
+            content:
+            - "<em>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 88
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 89
+        content:
+        - model: TextElement
+          source_line: 89
+          content:
+          - "| Monospace | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 89
+          content:
+          - model: TextElement
+            source_line: 89
+            content:
+            - "<code>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 89
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 90
+        content:
+        - model: TextElement
+          source_line: 90
+          content:
+          - "| Link | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 90
+          content:
+          - model: TextElement
+            source_line: 90
+            content:
+            - "<a>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 90
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 91
+        content:
+        - model: TextElement
+          source_line: 91
+          content:
+          - "| Unordered List | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 91
+          content:
+          - model: TextElement
+            source_line: 91
+            content:
+            - "<ul><li>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 91
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 92
+        content:
+        - model: TextElement
+          source_line: 92
+          content:
+          - "| Ordered List | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 92
+          content:
+          - model: TextElement
+            source_line: 92
+            content:
+            - "<ol><li>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 92
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 93
+        content:
+        - model: TextElement
+          source_line: 93
+          content:
+          - "| Table | "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 93
+          content:
+          - model: TextElement
+            source_line: 93
+            content:
+            - "<table>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 93
+          content:
+          - " |"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 95
+    title:
+      model: Title
+      source_line: 95
+      content: DOCX (:docx)
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 97
+      content:
+      - model: TextElement
+        source_line: 97
+        content:
+        - Parse Microsoft Word DOCX files to CoreModel (parse only, no serialization).
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 99
+      content:
+      - model: TextElement
+        source_line: 99
+        content:
+        - model: TextElement
+          source_line: 99
+          content:
+          - 'Requires the '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 99
+          content:
+          - model: TextElement
+            source_line: 99
+            content:
+            - ceradoc-docx
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 99
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 99
+          content:
+          - model: TextElement
+            source_line: 99
+            content:
+            - uniword
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 99
+          content:
+          - " gems."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 101
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 101
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 103
+        content:
+        - require 'ceradoc/docx'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 104
+        line_break: "\n"
+      - model: TextElement
+        source_line: 105
+        content:
+        - "# Parse DOCX to CoreModel"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 106
+        content:
+        - 'core = Ceradoc.parse("input.docx", format: :docx)'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 107
+        line_break: "\n"
+      - model: TextElement
+        source_line: 108
+        content:
+        - "# Convert DOCX to AsciiDoc"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 109
+        content:
+        - 'adoc = Ceradoc.convert("input.docx", from: :docx, to: :asciidoc)'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 110
+        line_break: "\n"
+      - model: TextElement
+        source_line: 111
+        content:
+        - "# Convert DOCX to Markdown"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 112
+        content:
+        - 'md = Ceradoc.convert("input.docx", from: :docx, to: :markdown)'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 115
+      content:
+      - model: TextElement
+        source_line: 115
+        content:
+        - model: Inline::Bold
+          source_line: 115
+          content:
+          - model: TextElement
+            source_line: 115
+            content:
+            - 'Supported input types:'
+            line_break: ''
+          unconstrained: true
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 117
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 117
+        content:
+        - model: TextElement
+          source_line: 117
+          content:
+          - model: TextElement
+            source_line: 117
+            content:
+            - File path (String)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 118
+        content:
+        - model: TextElement
+          source_line: 118
+          content:
+          - model: TextElement
+            source_line: 118
+            content:
+            - IO / StringIO
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 119
+        content:
+        - model: TextElement
+          source_line: 119
+          content:
+          - model: Inline::Monospace
+            source_line: 119
+            content:
+            - model: TextElement
+              source_line: 119
+              content:
+              - Uniword::Wordprocessingml::DocumentRoot
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 119
+            content:
+            - " (pre-parsed OOXML)"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 120
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 121
+      content:
+      - model: TextElement
+        source_line: 121
+        content:
+        - model: Inline::Bold
+          source_line: 121
+          content:
+          - model: TextElement
+            source_line: 121
+            content:
+            - 'DOCX Element Mapping:'
+            line_break: ''
+          unconstrained: true
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 123
+      content:
+      - model: TextElement
+        source_line: 123
+        content:
+        - "| OOXML Element | CoreModel Target |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 124
+        content:
+        - "|---------------|------------------|"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 125
+        content:
+        - "| Heading styles | StructuralElement (section) |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 126
+        content:
+        - "| Numbered paragraphs | ListBlock + ListItem |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 127
+        content:
+        - "| Quote style | Block (quote) |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 128
+        content:
+        - "| Code style | Block (source/listing) |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 129
+        content:
+        - "| Plain paragraphs | Block (paragraph) |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 130
+        content:
+        - "| Bold runs | InlineElement (bold) |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 131
+        content:
+        - "| Italic runs | InlineElement (italic) |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 132
+        content:
+        - "| Hyperlinks | InlineElement (link) |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 133
+        content:
+        - "| Tables | Table |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 134
+        content:
+        - "| Drawings | Image |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 135
+        content:
+        - "| Math (OMML) | Block/InlineElement (stem) |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 136
+        content:
+        - "| Footnotes | FootnoteReference |"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 138
+      content:
+      - model: TextElement
+        source_line: 138
+        content:
+        - model: Inline::Bold
+          source_line: 138
+          content:
+          - model: TextElement
+            source_line: 138
+            content:
+            - 'Limitations:'
+            line_break: ''
+          unconstrained: true
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 140
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 140
+        content:
+        - model: TextElement
+          source_line: 140
+          content:
+          - model: TextElement
+            source_line: 140
+            content:
+            - Parse only — DOCX serialization is not yet implemented
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 141
+        content:
+        - model: TextElement
+          source_line: 141
+          content:
+          - model: TextElement
+            source_line: 141
+            content:
+            - Print-layout properties (page size, margins, frame styles) are discarded
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 142
+        content:
+        - model: TextElement
+          source_line: 142
+          content:
+          - model: TextElement
+            source_line: 142
+            content:
+            - Headers/footers text content is not yet extracted
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 143
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 144
+  title:
+    model: Title
+    source_line: 144
+    content: Conversion API
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 146
+    title:
+      model: Title
+      source_line: 146
+      content: Ceradoc.convert
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 148
+      content:
+      - model: TextElement
+        source_line: 148
+        content:
+        - Primary conversion method.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 150
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 150
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 152
+        content:
+        - 'signature: convert(document, to:, **options) -> String'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 155
+      content:
+      - model: TextElement
+        source_line: 155
+        content:
+        - model: Inline::Bold
+          source_line: 155
+          content:
+          - model: TextElement
+            source_line: 155
+            content:
+            - 'Parameters:'
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 157
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 157
+        content:
+        - model: TextElement
+          source_line: 157
+          content:
+          - model: Inline::Monospace
+            source_line: 157
+            content:
+            - model: TextElement
+              source_line: 157
+              content:
+              - document
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 157
+            content:
+            - " (Model::Base, String) - Document or file path to convert"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 158
+        content:
+        - model: TextElement
+          source_line: 158
+          content:
+          - model: Inline::Monospace
+            source_line: 158
+            content:
+            - model: TextElement
+              source_line: 158
+              content:
+              - to
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 158
+            content:
+            - " (Symbol) - Target format ("
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 158
+            content:
+            - model: TextElement
+              source_line: 158
+              content:
+              - ":adoc"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 158
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 158
+            content:
+            - model: TextElement
+              source_line: 158
+              content:
+              - ":html"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 158
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 158
+            content:
+            - model: TextElement
+              source_line: 158
+              content:
+              - ":markdown"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 158
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 158
+            content:
+            - model: TextElement
+              source_line: 158
+              content:
+              - ":asciidoc"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 158
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 159
+        content:
+        - model: TextElement
+          source_line: 159
+          content:
+          - model: Inline::Monospace
+            source_line: 159
+            content:
+            - model: TextElement
+              source_line: 159
+              content:
+              - format_options
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 159
+            content:
+            - " (Hash) - Format-specific options"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 160
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 161
+      content:
+      - model: TextElement
+        source_line: 161
+        content:
+        - model: Inline::Bold
+          source_line: 161
+          content:
+          - model: TextElement
+            source_line: 161
+            content:
+            - 'Returns:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 161
+          content:
+          - " String in target format"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 163
+      content:
+      - model: TextElement
+        source_line: 163
+        content:
+        - model: Inline::Bold
+          source_line: 163
+          content:
+          - model: TextElement
+            source_line: 163
+            content:
+            - 'Raises:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 163
+          content:
+          - " "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 163
+          content:
+          - model: TextElement
+            source_line: 163
+            content:
+            - Ceradoc::SerializationError
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 163
+          content:
+          - " if conversion fails"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 165
+    title:
+      model: Title
+      source_line: 165
+      content: Model#to_adoc
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 167
+      content:
+      - model: TextElement
+        source_line: 167
+        content:
+        - Convenience method for AsciiDoc output.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 169
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 169
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 171
+        content:
+        - 'signature: to_adoc(**options) -> String'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 174
+      content:
+      - model: TextElement
+        source_line: 174
+        content:
+        - model: Inline::Bold
+          source_line: 174
+          content:
+          - model: TextElement
+            source_line: 174
+            content:
+            - 'Parameters:'
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 176
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 176
+        content:
+        - model: TextElement
+          source_line: 176
+          content:
+          - model: Inline::Monospace
+            source_line: 176
+            content:
+            - model: TextElement
+              source_line: 176
+              content:
+              - indent
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 176
+            content:
+            - " (Integer) - Indentation level"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 177
+        content:
+        - model: TextElement
+          source_line: 177
+          content:
+          - model: Inline::Monospace
+            source_line: 177
+            content:
+            - model: TextElement
+              source_line: 177
+              content:
+              - line_width
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 177
+            content:
+            - " (Integer) - Line width limit"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 178
+        content:
+        - model: TextElement
+          source_line: 178
+          content:
+          - model: Inline::Monospace
+            source_line: 178
+            content:
+            - model: TextElement
+              source_line: 178
+              content:
+              - sort_attributes
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 178
+            content:
+            - " (Boolean) - Sort attributes"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 179
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 180
+      content:
+      - model: TextElement
+        source_line: 180
+        content:
+        - model: Inline::Bold
+          source_line: 180
+          content:
+          - model: TextElement
+            source_line: 180
+            content:
+            - 'Returns:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 180
+          content:
+          - " AsciiDoc string"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 182
+    title:
+      model: Title
+      source_line: 182
+      content: Model#convert
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 184
+      content:
+      - model: TextElement
+        source_line: 184
+        content:
+        - Generic conversion method.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 186
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 186
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 188
+        content:
+        - 'signature: convert(to:, **options) -> String'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 191
+      content:
+      - model: TextElement
+        source_line: 191
+        content:
+        - model: Inline::Bold
+          source_line: 191
+          content:
+          - model: TextElement
+            source_line: 191
+            content:
+            - 'Parameters:'
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 193
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 193
+        content:
+        - model: TextElement
+          source_line: 193
+          content:
+          - model: Inline::Monospace
+            source_line: 193
+            content:
+            - model: TextElement
+              source_line: 193
+              content:
+              - to
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 193
+            content:
+            - " (Symbol) - Target format"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 194
+        content:
+        - model: TextElement
+          source_line: 194
+          content:
+          - model: Inline::Monospace
+            source_line: 194
+            content:
+            - model: TextElement
+              source_line: 194
+              content:
+              - "**options"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 194
+            content:
+            - " - Format options"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 195
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 196
+      content:
+      - model: TextElement
+        source_line: 196
+        content:
+        - model: Inline::Bold
+          source_line: 196
+          content:
+          - model: TextElement
+            source_line: 196
+            content:
+            - 'Returns:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 196
+          content:
+          - " String in target format"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 198
+      content:
+      - model: TextElement
+        source_line: 198
+        content:
+        - "## Format-Specific Options"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 200
+    title:
+      model: Title
+      source_line: 200
+      content: AsciiDoc Options
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 202
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 202
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 204
+        content:
+        - "# Indentation"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 205
+        content:
+        - 'output = doc.to_adoc(indent: 2)'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 206
+        content:
+        - "# Result: Lines are indented by 2 spaces per level"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 207
+        line_break: "\n"
+      - model: TextElement
+        source_line: 208
+        content:
+        - "# Line width"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 209
+        content:
+        - 'output = doc.to_adoc(line_width: 80)'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 210
+        content:
+        - "# Result: Lines are wrapped to 80 characters where possible"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 211
+        line_break: "\n"
+      - model: TextElement
+        source_line: 212
+        content:
+        - "# Attribute sorting"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 213
+        content:
+        - 'output = doc.to_adoc(sort_attributes: true)'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 214
+        content:
+        - "# Result: [a=1 b=2] instead of [b=2 a=1]"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 215
+        line_break: "\n"
+      - model: TextElement
+        source_line: 216
+        content:
+        - "# Preserve formatting"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 217
+        content:
+        - 'output = doc.to_adoc(preserve: true)'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 218
+        content:
+        - "# Result: Attempts to preserve original formatting"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 221
+    title:
+      model: Title
+      source_line: 221
+      content: HTML Options
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 223
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 223
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 225
+        content:
+        - "# Pretty printing"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 226
+        content:
+        - 'html = Ceradoc.convert(doc, to: :html, pretty: true)'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 227
+        content:
+        - "# Result: Indented HTML with newlines"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 228
+        line_break: "\n"
+      - model: TextElement
+        source_line: 229
+        content:
+        - "# Include styles"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 230
+        content:
+        - 'html = Ceradoc.convert(doc, to: :html, include_styles: true)'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 231
+        content:
+        - "# Result: HTML includes embedded CSS"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 232
+        line_break: "\n"
+      - model: TextElement
+        source_line: 233
+        content:
+        - "# Header and footer"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 234
+        content:
+        - 'html = Ceradoc.convert(doc, to: :html, header_footer: true)'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 235
+        content:
+        - "# Result: Complete HTML document structure"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 236
+        line_break: "\n"
+      - model: TextElement
+        source_line: 237
+        content:
+        - "# Custom CSS"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 238
+        content:
+        - 'html = Ceradoc.convert(doc, to: :html, custom_css: "body { font: sans-serif;
+          }")'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 239
+        content:
+        - "# Result: HTML with custom styles"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 242
+      content:
+      - model: TextElement
+        source_line: 242
+        content:
+        - "## Output Streaming"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 244
+      content:
+      - model: TextElement
+        source_line: 244
+        content:
+        - 'For large documents, stream output to avoid memory issues:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 246
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 246
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 248
+        content:
+        - "# Stream to file"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 249
+        content:
+        - File.open("output.adoc", "w") do |file|
+        line_break: "\n"
+      - model: TextElement
+        source_line: 250
+        content:
+        - "  file.write(doc.to_adoc)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 251
+        content:
+        - end
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 252
+        line_break: "\n"
+      - model: TextElement
+        source_line: 253
+        content:
+        - "# Stream line by line (if supported)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 254
+        content:
+        - doc.to_adoc.each_line do |line|
+        line_break: "\n"
+      - model: TextElement
+        source_line: 255
+        content:
+        - "  puts line"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 256
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 259
+      content:
+      - model: TextElement
+        source_line: 259
+        content:
+        - "## Custom Output Formats"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 261
+      content:
+      - model: TextElement
+        source_line: 261
+        content:
+        - 'Create custom output formats by implementing a converter:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 263
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 263
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 265
+        content:
+        - module Ceradoc
+        line_break: "\n"
+      - model: TextElement
+        source_line: 266
+        content:
+        - "  module Output"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 267
+        content:
+        - "    class Markdown"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 268
+        content:
+        - "      def self.convert(document)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 269
+        content:
+        - "        # Custom conversion logic"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 270
+        content:
+        - '        "# #{document.header.title}\n\n"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 271
+        content:
+        - "      end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 272
+        content:
+        - "    end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 273
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 274
+        content:
+        - end
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 275
+        line_break: "\n"
+      - model: TextElement
+        source_line: 276
+        content:
+        - "# Register the converter"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 277
+        content:
+        - Ceradoc::Output.register(:markdown, Ceradoc::Output::Markdown)
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 278
+        line_break: "\n"
+      - model: TextElement
+        source_line: 279
+        content:
+        - "# Use it"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 280
+        content:
+        - 'output = Ceradoc.convert(doc, to: :markdown)'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 283
+      content:
+      - model: TextElement
+        source_line: 283
+        content:
+        - model: Inline::Highlight
+          source_line: 283
+          content:
+          - model: TextElement
+            source_line: 283
+            content:
+            - " Output Quality\n\n"
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 285
+          content:
+          - "# AsciiDoc Output"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 287
+      content:
+      - model: TextElement
+        source_line: 287
+        content:
+        - 'The AsciiDoc output is:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 289
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 289
+        content:
+        - model: TextElement
+          source_line: 289
+          content:
+          - model: Inline::Bold
+            source_line: 289
+            content:
+            - model: TextElement
+              source_line: 289
+              content:
+              - Semantically equivalent
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 289
+            content:
+            - " to input meaning"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 290
+        content:
+        - model: TextElement
+          source_line: 290
+          content:
+          - model: Inline::Bold
+            source_line: 290
+            content:
+            - model: TextElement
+              source_line: 290
+              content:
+              - Syntactically normalized
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 290
+            content:
+            - " (whitespace, attribute order)"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 291
+        content:
+        - model: TextElement
+          source_line: 291
+          content:
+          - model: Inline::Bold
+            source_line: 291
+            content:
+            - model: TextElement
+              source_line: 291
+              content:
+              - Valid AsciiDoc
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 291
+            content:
+            - " that can be re-parsed"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 292
+        content:
+        - model: TextElement
+          source_line: 292
+          content:
+          - model: Inline::Bold
+            source_line: 292
+            content:
+            - model: TextElement
+              source_line: 292
+              content:
+              - Round-trippable
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 292
+            content:
+            - " for most documents"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 293
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 294
+      content:
+      - model: TextElement
+        source_line: 294
+        content:
+        - model: TextElement
+          source_line: 294
+          content:
+          - "#"
+          line_break: ''
+        - model: Inline::Highlight
+          source_line: 294
+          content:
+          - model: TextElement
+            source_line: 294
+            content:
+            - |2+
+               HTML Output
+
+              The HTML output is:
+
+              * **Semantic HTML5**
+              * **Structured** with proper heading hierarchy
+              * **Accessible** with appropriate tags
+              * **Stylable** with CSS classes
+
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 303
+          content:
+          - " Output Comparison"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 305
+      content:
+      - model: TextElement
+        source_line: 305
+        content:
+        - 'Given this input:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 307
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 307
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: asciidoc
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 309
+        content:
+        - "= Document Title"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 310
+        line_break: "\n"
+      - model: TextElement
+        source_line: 311
+        content:
+        - "== Section One"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 312
+        line_break: "\n"
+      - model: TextElement
+        source_line: 313
+        content:
+        - Paragraph with *bold* text.
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 314
+        line_break: "\n"
+      - model: TextElement
+        source_line: 315
+        content:
+        - "* Item 1"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 316
+        content:
+        - "* Item 2"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 319
+    title:
+      model: Title
+      source_line: 319
+      content: AsciiDoc Output
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 321
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 321
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: asciidoc
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 323
+        content:
+        - "= Document Title"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 324
+        line_break: "\n"
+      - model: TextElement
+        source_line: 325
+        content:
+        - "== Section One"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 326
+        line_break: "\n"
+      - model: TextElement
+        source_line: 327
+        content:
+        - Paragraph with *bold* text.
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 328
+        line_break: "\n"
+      - model: TextElement
+        source_line: 329
+        content:
+        - "* Item 1"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 330
+        content:
+        - "* Item 2"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 333
+    title:
+      model: Title
+      source_line: 333
+      content: HTML Output
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 335
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 335
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: html
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 337
+        content:
+        - "<!DOCTYPE html>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 338
+        content:
+        - "<html>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 339
+        content:
+        - "<head>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 340
+        content:
+        - "  <title>Document Title</title>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 341
+        content:
+        - "</head>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 342
+        content:
+        - "<body>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 343
+        content:
+        - "  <h1>Document Title</h1>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 344
+        content:
+        - "  <h2>Section One</h2>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 345
+        content:
+        - "  <p>Paragraph with <strong>bold</strong> text.</p>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 346
+        content:
+        - "  <ul>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 347
+        content:
+        - "    <li>Item 1</li>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 348
+        content:
+        - "    <li>Item 2</li>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 349
+        content:
+        - "  </ul>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 350
+        content:
+        - "</body>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 351
+        content:
+        - "</html>"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 354
+      content:
+      - model: TextElement
+        source_line: 354
+        content:
+        - model: Inline::Highlight
+          source_line: 354
+          content:
+          - model: TextElement
+            source_line: 354
+            content:
+            - |2+
+               Format Selection Guide
+
+              | Use Case | Recommended Format |
+              |----------|-------------------|
+              | Store for later editing | AsciiDoc (:adoc) |
+              | Display in web browser | HTML (:html) |
+              | Version control | AsciiDoc (:adoc) |
+              | Email/Markdown systems | AsciiDoc (:adoc) + external converter |
+              | Print/PDF | AsciiDoc (:adoc) + AsciiDoctor PDF |
+              | Convert Word documents | DOCX (:docx) → AsciiDoc or Markdown |
+
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 365
+          content:
+          - " Related Documentation"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 367
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 367
+        content:
+        - model: TextElement
+          source_line: 367
+          content:
+          - model: Inline::Link
+            source_line: 367
+            path: "/ceradoc/pages/serialization"
+            name: Serialization Layer
+            right_constrain: false
+          - model: TextElement
+            source_line: 367
+            content:
+            - " - Serialization architecture"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 368
+        content:
+        - model: TextElement
+          source_line: 368
+          content:
+          - model: Inline::Link
+            source_line: 368
+            path: "/ceradoc/guides/custom-blocks"
+            name: Custom Blocks Guide
+            right_constrain: false
+          - model: TextElement
+            source_line: 368
+            content:
+            - " - Custom serialization"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 369
+        content:
+        - model: TextElement
+          source_line: 369
+          content:
+          - model: Inline::Link
+            source_line: 369
+            path: "/ceradoc/tutorials/serialization"
+            name: Serialization Tutorial
+            right_constrain: false
+          - model: TextElement
+            source_line: 369
+            content:
+            - " - Serialization examples"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 370
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 371
+      content:
+      - model: TextElement
+        source_line: 371
+        content:
+        - "## Bibliography"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 373
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 373
+        content:
+        - model: TextElement
+          source_line: 373
+          content:
+          - model: Inline::Link
+            source_line: 373
+            path: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
+            name: AsciiDoc Syntax Reference
+            right_constrain: false
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 374
+        content:
+        - model: TextElement
+          source_line: 374
+          content:
+          - model: Inline::Link
+            source_line: 374
+            path: https://developer.mozilla.org/en-US/docs/Web/HTML
+            name: MDN HTML Documentation
+            right_constrain: false
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    sections: []
+    attribute_list:
+  attribute_list:
+frontmatter: |
+  title: Output Formats
+  parent: References
+  nav_order: 3

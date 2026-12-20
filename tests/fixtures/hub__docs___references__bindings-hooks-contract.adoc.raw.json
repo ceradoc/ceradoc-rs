@@ -1,0 +1,719 @@
+{
+  "document": [
+    {
+      "header": {
+        "title": "The named-hooks contract (bindings schema 1.2)",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "Part of SSOT stage 2 (ceradoc#386): the binding tables carry the",
+            "line_break": "\n"
+          },
+          {
+            "text": "rule→model maps; the shapes the inflater runs for every format are the",
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "text": "declarative verbs ("
+              },
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "via: {verb: ...}"
+                  }
+                ]
+              },
+              {
+                "text": " — see Ceradoc::BindingVerbs);"
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "text": "everything left is a "
+              },
+              {
+                "bold_constrained": [
+                  {
+                    "text": "named hook"
+                  }
+                ]
+              },
+              {
+                "text": ". This page is the contract for what"
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": "a hook is allowed to be.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "The verb/hook line",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A "
+                    },
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "verb"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is a pure data operation: it builds no models, parses no"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "syntax, and holds no format vocabulary. "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "unwrap"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "flatten"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ","
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "promote"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " (plus composition through "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "then:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ") cover the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "recurring shapes — a wrapper capture, fields promoted out of a child,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "a stringified capture. If a step could run unchanged for a second",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "format's raw tree, it is a verb.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A "
+                    },
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "hook"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is a step the format owns. It may:"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Build models"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " — construct the format's model classes from captures"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "section"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "title"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "document"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ")."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Apply format semantics"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " — decisions only that format's grammar"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "implies: the admonition-label check, delimiter→semantic-type"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "mapping, quote collapsing."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Interpret format nodes"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " — walks over the format's own node classes"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "(LineBreak markers, term models, attribute lists) whose meaning only"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "that format defines: inline extraction ("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "formatting"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "script"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "),"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "list nesting ("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "nest_list_items"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "), dlist tree assembly, image"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "attribute extraction."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "If a hook body would be identical for two formats "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "and"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " touches only"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "hashes and scalars, it is a verb waiting to happen — migrate it.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "The contract",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "A hook is "
+                          },
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "named"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " in the table's "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "hooks"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " map and resolved through the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "format's registry ("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Hooks#name"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "). No anonymous callables in tables."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "A hook receives the rule's assigned attributes (raw captures on"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "raw:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " keys, inflated values otherwise) and returns the attribute"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "hash the model is built from — or, with "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "model: null"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", the inflation"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "result itself."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "A hook adds "
+                          },
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "at most one"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " semantic step beyond what its rule's verbs"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "express; if you need two, split the rule or the hook."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Hooks are pure with respect to their arguments: no mutation of the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "capture tree, no process-global state."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Hooks carry their invariants in their own specs; the frozen-legacy"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "differential (M3) must stay byte-identical across any hook change."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Current residue (both formats)",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "adoc — document, section, title (coerce), header_id (then),",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "paragraph, list_item, dlist_term, definition_list_item,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "definition_list, formatting, script, inline_image, typographic_quote,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "table, table_cell.",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "markdown — heading, code_block, block_quote, paragraph, list,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "definition_list, table, footnote, extension, math, ald_definition,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ial_reference, strong, emphasis, link, image.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Each of these passes the three-clause test above; the verb-expressible",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "surface is already on verbs (19 adoc rules and the markdown "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "promote"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "family).",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

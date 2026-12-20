@@ -1,0 +1,1952 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Document Model
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Section
+  source_line: 3
+  title:
+    model: Title
+    source_line: 3
+    content: Purpose
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 5
+    content:
+    - model: TextElement
+      source_line: 5
+      content:
+      - This page explains the Ceradoc Document Model - the Ruby object representation
+        of AsciiDoc documents. You'll learn about the model classes, their relationships,
+        and how to work with them programmatically.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 7
+  title:
+    model: Title
+    source_line: 7
+    content: Overview
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 9
+    content:
+    - model: TextElement
+      source_line: 9
+      content:
+      - model: TextElement
+        source_line: 9
+        content:
+        - 'The Document Model represents AsciiDoc structure as Ruby objects. Every
+          element in an AsciiDoc document has a corresponding model class. All model
+          classes inherit from '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 9
+        content:
+        - model: TextElement
+          source_line: 9
+          content:
+          - Ceradoc::Model::Base
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 9
+        content:
+        - "."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 11
+  title:
+    model: Title
+    source_line: 11
+    content: Core Model Classes
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 13
+    title:
+      model: Title
+      source_line: 13
+      content: Document
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 15
+      content:
+      - model: TextElement
+        source_line: 15
+        content:
+        - The root container for all document content.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 17
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 17
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 19
+        content:
+        - Ceradoc::Model::Document
+        line_break: "\n"
+      - model: TextElement
+        source_line: 20
+        content:
+        - "  ├── header: Header"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 21
+        content:
+        - "  ├── document_attributes: DocumentAttributes"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 22
+        content:
+        - "  └── sections: Array<Section>"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 25
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 25
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 27
+        content:
+        - doc = Ceradoc.parse("= Title\n\nContent")
+        line_break: "\n"
+      - model: TextElement
+        source_line: 28
+        content:
+        - 'doc.class  # => Ceradoc::Model::Document'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 31
+    title:
+      model: Title
+      source_line: 31
+      content: Header
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 33
+      content:
+      - model: TextElement
+        source_line: 33
+        content:
+        - Document metadata including title, author, and revision information.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 35
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 35
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 37
+        content:
+        - Ceradoc::Model::Header
+        line_break: "\n"
+      - model: TextElement
+        source_line: 38
+        content:
+        - "  ├── title: String"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 39
+        content:
+        - "  ├── author: Array<Author>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 40
+        content:
+        - "  └── revision: Revision"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 43
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 43
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 45
+        content:
+        - 'doc.header.title          # Document title'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 46
+        content:
+        - 'doc.header.author&.first  # First author, if present'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 47
+        content:
+        - 'doc.header.revision       # Revision information'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 50
+    title:
+      model: Title
+      source_line: 50
+      content: Section
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 52
+      content:
+      - model: TextElement
+        source_line: 52
+        content:
+        - Hierarchical sections organizing document content.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 54
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 54
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 56
+        content:
+        - Ceradoc::Model::Section
+        line_break: "\n"
+      - model: TextElement
+        source_line: 57
+        content:
+        - "  ├── title: Title"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 58
+        content:
+        - "  ├── sections: Array<Section>  # Nested sections"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 59
+        content:
+        - "  ├── paragraphs: Array<Paragraph>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 60
+        content:
+        - "  └── blocks: Array<Block>"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 63
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 63
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 65
+        content:
+        - section = Ceradoc::Model::Section.new
+        line_break: "\n"
+      - model: TextElement
+        source_line: 66
+        content:
+        - section.title = Ceradoc::Model::Title.new
+        line_break: "\n"
+      - model: TextElement
+        source_line: 67
+        content:
+        - section.title.level_int = 2
+        line_break: "\n"
+      - model: TextElement
+        source_line: 68
+        content:
+        - section.title.content = ["Chapter 1"]
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 69
+        line_break: "\n"
+      - model: TextElement
+        source_line: 70
+        content:
+        - "# Add paragraphs"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 71
+        content:
+        - para = Ceradoc::Model::Paragraph.new
+        line_break: "\n"
+      - model: TextElement
+        source_line: 72
+        content:
+        - para.content = [Ceradoc::Model::TextElement.new("Content here")]
+        line_break: "\n"
+      - model: TextElement
+        source_line: 73
+        content:
+        - section.blocks = [para]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 76
+    title:
+      model: Title
+      source_line: 76
+      content: Title
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 78
+      content:
+      - model: TextElement
+        source_line: 78
+        content:
+        - Section or block title with level information.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 80
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 80
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 82
+        content:
+        - Ceradoc::Model::Title
+        line_break: "\n"
+      - model: TextElement
+        source_line: 83
+        content:
+        - "  ├── level_int: Integer"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 84
+        content:
+        - "  └── content: Array<String>"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 87
+    title:
+      model: Title
+      source_line: 87
+      content: Paragraph
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 89
+      content:
+      - model: TextElement
+        source_line: 89
+        content:
+        - Text paragraph containing inline elements.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 91
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 91
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 93
+        content:
+        - Ceradoc::Model::Paragraph
+        line_break: "\n"
+      - model: TextElement
+        source_line: 94
+        content:
+        - "  ├── content: Array<TextElement | Inline>"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 95
+        content:
+        - "  └── attributes: AttributeList"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 98
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 98
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 100
+        content:
+        - para = Ceradoc::Model::Paragraph.new
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 101
+        line_break: "\n"
+      - model: TextElement
+        source_line: 102
+        content:
+        - "# Add mixed content"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 103
+        content:
+        - para.content = [
+        line_break: "\n"
+      - model: TextElement
+        source_line: 104
+        content:
+        - '  Ceradoc::Model::TextElement.new("Regular text"),'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 105
+        content:
+        - "  Ceradoc::Model::Inline::Bold.new,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 106
+        content:
+        - '  Ceradoc::Model::Inline::Link.new(path: "https://example.com"),'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 107
+        content:
+        - "]"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 108
+        line_break: "\n"
+      - model: TextElement
+        source_line: 109
+        content:
+        - "# Add attributes"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 110
+        content:
+        - para.attributes = Ceradoc::Model::AttributeList.new
+        line_break: "\n"
+      - model: TextElement
+        source_line: 111
+        content:
+        - para.attributes.add_named("id", "para1")
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 114
+  title:
+    model: Title
+    source_line: 114
+    content: Block Classes
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 116
+    content:
+    - model: TextElement
+      source_line: 116
+      content:
+      - Blocks are delimited content sections like code listings and quotes.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 118
+    content:
+    - model: TextElement
+      source_line: 118
+      content:
+      - model: TextElement
+        source_line: 118
+        content:
+        - "#"
+        line_break: ''
+      - model: Inline::Highlight
+        source_line: 118
+        content:
+        - model: TextElement
+          source_line: 118
+          content:
+          - |2+
+             Block::Core
+
+            Base class for all delimited blocks.
+
+            [source,ruby]
+            ----
+            Ceradoc::Model::Block::Core
+              ├── delimiter_char: String
+              ├── delimiter_len: Integer
+              ├── lines: Array<String>
+              └── attributes: AttributeList
+            ----
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 131
+        content:
+        - "# Block Types"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 133
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 133
+      content:
+      - model: TextElement
+        source_line: 133
+        content:
+        - model: Inline::Monospace
+          source_line: 133
+          content:
+          - model: TextElement
+            source_line: 133
+            content:
+            - Block::Listing
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 133
+          content:
+          - " - Code listing block"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 134
+      content:
+      - model: TextElement
+        source_line: 134
+        content:
+        - model: Inline::Monospace
+          source_line: 134
+          content:
+          - model: TextElement
+            source_line: 134
+            content:
+            - Block::Literal
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 134
+          content:
+          - " - Literal text block"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 135
+      content:
+      - model: TextElement
+        source_line: 135
+        content:
+        - model: Inline::Monospace
+          source_line: 135
+          content:
+          - model: TextElement
+            source_line: 135
+            content:
+            - Block::Example
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 135
+          content:
+          - " - Example block"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 136
+      content:
+      - model: TextElement
+        source_line: 136
+        content:
+        - model: Inline::Monospace
+          source_line: 136
+          content:
+          - model: TextElement
+            source_line: 136
+            content:
+            - Block::Quote
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 136
+          content:
+          - " - Quoted text block"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 137
+      content:
+      - model: TextElement
+        source_line: 137
+        content:
+        - model: Inline::Monospace
+          source_line: 137
+          content:
+          - model: TextElement
+            source_line: 137
+            content:
+            - Block::Pass
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 137
+          content:
+          - " - Pass-through content"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 138
+    line_break: "\n"
+  - model: Block::SourceCode
+    source_line: 139
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 139
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 141
+      content:
+      - "# Create a listing block"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 142
+      content:
+      - listing = Ceradoc::Model::Block::Listing.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 143
+      content:
+      - listing.lines = ["def hello", "  puts 'world'", "end"]
+      line_break: "\n"
+    - model: TextElement
+      source_line: 144
+      content:
+      - listing.attributes = Ceradoc::Model::AttributeList.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 145
+      content:
+      - listing.attributes.add_positional("ruby")
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 148
+  title:
+    model: Title
+    source_line: 148
+    content: List Classes
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 150
+    content:
+    - model: TextElement
+      source_line: 150
+      content:
+      - Lists organize items hierarchically.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 152
+    content:
+    - model: TextElement
+      source_line: 152
+      content:
+      - model: TextElement
+        source_line: 152
+        content:
+        - "#"
+        line_break: ''
+      - model: Inline::Highlight
+        source_line: 152
+        content:
+        - model: TextElement
+          source_line: 152
+          content:
+          - |2+
+             List::Core
+
+            Base class for all list types.
+
+            [source,ruby]
+            ----
+            Ceradoc::Model::List::Core
+              └── items: Array<ListItem>
+            ----
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 162
+        content:
+        - "# List Types"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 164
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 164
+      content:
+      - model: TextElement
+        source_line: 164
+        content:
+        - model: Inline::Monospace
+          source_line: 164
+          content:
+          - model: TextElement
+            source_line: 164
+            content:
+            - List::Unordered
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 164
+          content:
+          - " - Bulleted list ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 164
+          content:
+          - model: TextElement
+            source_line: 164
+            content:
+            - "*"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 164
+          content:
+          - ")"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 165
+      content:
+      - model: TextElement
+        source_line: 165
+        content:
+        - model: Inline::Monospace
+          source_line: 165
+          content:
+          - model: TextElement
+            source_line: 165
+            content:
+            - List::Ordered
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 165
+          content:
+          - " - Numbered list ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 165
+          content:
+          - model: TextElement
+            source_line: 165
+            content:
+            - "."
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 165
+          content:
+          - ")"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 166
+      content:
+      - model: TextElement
+        source_line: 166
+        content:
+        - model: Inline::Monospace
+          source_line: 166
+          content:
+          - model: TextElement
+            source_line: 166
+            content:
+            - List::Definition
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 166
+          content:
+          - " - Definition list ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 166
+          content:
+          - model: TextElement
+            source_line: 166
+            content:
+            - "::"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 166
+          content:
+          - ")"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 167
+    line_break: "\n"
+  - model: Block::SourceCode
+    source_line: 168
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 168
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 170
+      content:
+      - "# Unordered list"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 171
+      content:
+      - list = Ceradoc::Model::List::Unordered.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 172
+      content:
+      - item = Ceradoc::Model::ListItem.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 173
+      content:
+      - item.content = [Ceradoc::Model::TextElement.new("First item")]
+      line_break: "\n"
+    - model: TextElement
+      source_line: 174
+      content:
+      - list.items << item
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 175
+      line_break: "\n"
+    - model: TextElement
+      source_line: 176
+      content:
+      - "# Ordered list"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 177
+      content:
+      - ordered = Ceradoc::Model::List::Ordered.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 178
+      content:
+      - item = Ceradoc::Model::ListItem.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 179
+      content:
+      - item.content = [Ceradoc::Model::TextElement.new("Step one")]
+      line_break: "\n"
+    - model: TextElement
+      source_line: 180
+      content:
+      - ordered.items << item
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 181
+      line_break: "\n"
+    - model: TextElement
+      source_line: 182
+      content:
+      - "# Definition list"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 183
+      content:
+      - definition = Ceradoc::Model::List::Definition.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 184
+      content:
+      - def_item = Ceradoc::Model::List::DefinitionItem.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 185
+      content:
+      - 'def_item.terms = [Ceradoc::Model::Term.new(term: "Ruby", type: "language")]'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 186
+      content:
+      - def_item.contents = [Ceradoc::Model::TextElement.new("A programming language")]
+      line_break: "\n"
+    - model: TextElement
+      source_line: 187
+      content:
+      - definition.items << def_item
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 190
+  title:
+    model: Title
+    source_line: 190
+    content: Table Classes
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 192
+    content:
+    - model: TextElement
+      source_line: 192
+      content:
+      - Tables represent tabular data.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 194
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 194
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 196
+      content:
+      - Ceradoc::Model::Table
+      line_break: "\n"
+    - model: TextElement
+      source_line: 197
+      content:
+      - "  ├── rows: Array<TableRow>"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 198
+      content:
+      - "  └── attributes: AttributeList"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 199
+      line_break: "\n"
+    - model: TextElement
+      source_line: 200
+      content:
+      - Ceradoc::Model::TableRow
+      line_break: "\n"
+    - model: TextElement
+      source_line: 201
+      content:
+      - "  └── columns: Array<TableCell>"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 202
+      line_break: "\n"
+    - model: TextElement
+      source_line: 203
+      content:
+      - Ceradoc::Model::TableCell
+      line_break: "\n"
+    - model: TextElement
+      source_line: 204
+      content:
+      - "  └── content: Array<TextElement | Inline>"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Block::SourceCode
+    source_line: 207
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 207
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 209
+      content:
+      - table = Ceradoc::Model::Table.new
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 210
+      line_break: "\n"
+    - model: TextElement
+      source_line: 211
+      content:
+      - row = Ceradoc::Model::TableRow.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 212
+      content:
+      - cell = Ceradoc::Model::TableCell.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 213
+      content:
+      - cell.content = [Ceradoc::Model::TextElement.new("Cell content")]
+      line_break: "\n"
+    - model: TextElement
+      source_line: 214
+      content:
+      - row.columns << cell
+      line_break: "\n"
+    - model: TextElement
+      source_line: 215
+      content:
+      - table.rows << row
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 218
+  title:
+    model: Title
+    source_line: 218
+    content: Inline Classes
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 220
+    content:
+    - model: TextElement
+      source_line: 220
+      content:
+      - Inline elements represent text formatting within blocks.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 222
+    content:
+    - model: TextElement
+      source_line: 222
+      content:
+      - model: TextElement
+        source_line: 222
+        content:
+        - "#"
+        line_break: ''
+      - model: Inline::Highlight
+        source_line: 222
+        content:
+        - model: TextElement
+          source_line: 222
+          content:
+          - |2+
+             Inline::Base
+
+            Base class for all inline elements.
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 226
+        content:
+        - "# Inline Types"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 228
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 228
+      content:
+      - model: TextElement
+        source_line: 228
+        content:
+        - model: Inline::Monospace
+          source_line: 228
+          content:
+          - model: TextElement
+            source_line: 228
+            content:
+            - Inline::Bold
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 228
+          content:
+          - " - Bold text ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 228
+          content:
+          - model: TextElement
+            source_line: 228
+            content:
+            - "*text*"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 228
+          content:
+          - ")"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 229
+      content:
+      - model: TextElement
+        source_line: 229
+        content:
+        - model: Inline::Monospace
+          source_line: 229
+          content:
+          - model: TextElement
+            source_line: 229
+            content:
+            - Inline::Italic
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 229
+          content:
+          - " - Italic text ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 229
+          content:
+          - model: TextElement
+            source_line: 229
+            content:
+            - _text_
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 229
+          content:
+          - ")"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 230
+      content:
+      - model: TextElement
+        source_line: 230
+        content:
+        - model: Inline::Monospace
+          source_line: 230
+          content:
+          - model: TextElement
+            source_line: 230
+            content:
+            - Inline::Monospace
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 230
+          content:
+          - " - Monospace text (`` "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 230
+          content:
+          - model: TextElement
+            source_line: 230
+            content:
+            - text
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 230
+          content:
+          - " ``)"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 231
+      content:
+      - model: TextElement
+        source_line: 231
+        content:
+        - model: Inline::Monospace
+          source_line: 231
+          content:
+          - model: TextElement
+            source_line: 231
+            content:
+            - Inline::Link
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 231
+          content:
+          - " - Hyperlink ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 231
+          content:
+          - model: TextElement
+            source_line: 231
+            content:
+            - https://example.com[label]
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 231
+          content:
+          - ")"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 232
+      content:
+      - model: TextElement
+        source_line: 232
+        content:
+        - model: Inline::Monospace
+          source_line: 232
+          content:
+          - model: TextElement
+            source_line: 232
+            content:
+            - Inline::Anchor
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 232
+          content:
+          - " - Cross-reference target ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 232
+          content:
+          - model: TextElement
+            source_line: 232
+            content:
+            - "[[id]]"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 232
+          content:
+          - ")"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 233
+    line_break: "\n"
+  - model: Block::SourceCode
+    source_line: 234
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 234
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 236
+      content:
+      - "# Bold text"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 237
+      content:
+      - bold = Ceradoc::Model::Inline::Bold.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 238
+      content:
+      - bold.content = "Important text"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 239
+      line_break: "\n"
+    - model: TextElement
+      source_line: 240
+      content:
+      - "# Links"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 241
+      content:
+      - link = Ceradoc::Model::Inline::Link.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 242
+      content:
+      - link.path = "https://example.com"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 243
+      content:
+      - link.name = "Example"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 244
+      line_break: "\n"
+    - model: TextElement
+      source_line: 245
+      content:
+      - "# Anchors (cross-reference targets)"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 246
+      content:
+      - anchor = Ceradoc::Model::Inline::Anchor.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 247
+      content:
+      - anchor.id = "section1"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 250
+  title:
+    model: Title
+    source_line: 250
+    content: Helper Classes
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 252
+    content:
+    - model: TextElement
+      source_line: 252
+      content:
+      - model: TextElement
+        source_line: 252
+        content:
+        - "#"
+        line_break: ''
+      - model: Inline::Highlight
+        source_line: 252
+        content:
+        - model: TextElement
+          source_line: 252
+          content:
+          - |2+
+             TextElement
+
+            Plain text content.
+
+            [source,ruby]
+            ----
+            Ceradoc::Model::TextElement.new("Hello, world!")
+            ----
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 261
+        content:
+        - "# AttributeList"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 263
+    content:
+    - model: TextElement
+      source_line: 263
+      content:
+      - Block or inline attributes.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 265
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 265
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 267
+      content:
+      - attrs = Ceradoc::Model::AttributeList.new
+      line_break: "\n"
+    - model: TextElement
+      source_line: 268
+      content:
+      - attrs.add_named("id", "my-id")
+      line_break: "\n"
+    - model: TextElement
+      source_line: 269
+      content:
+      - attrs.add_positional("ruby")
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 272
+    content:
+    - model: TextElement
+      source_line: 272
+      content:
+      - "### DocumentAttributes"
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 274
+    content:
+    - model: TextElement
+      source_line: 274
+      content:
+      - Document-level metadata attributes.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 276
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 276
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 278
+      content:
+      - doc.document_attributes.data.each do |key, value|
+      line_break: "\n"
+    - model: TextElement
+      source_line: 279
+      content:
+      - '  puts "#{key}: #{value}"'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 280
+      content:
+      - end
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 283
+    content:
+    - model: TextElement
+      source_line: 283
+      content:
+      - model: Inline::Highlight
+        source_line: 283
+        content:
+        - model: TextElement
+          source_line: 283
+          content:
+          - " Working with the Model\n\n"
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 285
+        content:
+        - "# Navigation"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 287
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 287
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 289
+      content:
+      - doc = Ceradoc.parse("= Main\n\n== Section 1\n\nContent.\n\n=== Subsection\n\nMore.")
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 290
+      line_break: "\n"
+    - model: TextElement
+      source_line: 291
+      content:
+      - "# Navigate to sections"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 292
+      content:
+      - doc.sections.each do |section|
+      line_break: "\n"
+    - model: TextElement
+      source_line: 293
+      content:
+      - "  puts section.title.content"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 294
+      content:
+      - "  section.sections.each do |subsection|"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 295
+      content:
+      - '    puts "  #{subsection.title.content}"'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 296
+      content:
+      - "  end"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 297
+      content:
+      - end
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 300
+    content:
+    - model: TextElement
+      source_line: 300
+      content:
+      - "### Manipulation"
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 302
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 302
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 304
+      content:
+      - doc = Ceradoc.parse("= Title\n\n== Section\n\nOld content.")
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 305
+      line_break: "\n"
+    - model: TextElement
+      source_line: 306
+      content:
+      - "# Find section"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 307
+      content:
+      - section = doc.sections.first
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 308
+      line_break: "\n"
+    - model: TextElement
+      source_line: 309
+      content:
+      - "# Modify paragraph"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 310
+      content:
+      - section.paragraphs.first.content = [
+      line_break: "\n"
+    - model: TextElement
+      source_line: 311
+      content:
+      - '  Ceradoc::Model::TextElement.new("New content.")'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 312
+      content:
+      - "]"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 313
+      line_break: "\n"
+    - model: TextElement
+      source_line: 314
+      content:
+      - "# Serialize changes"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 315
+      content:
+      - output = doc.to_adoc
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 318
+    content:
+    - model: TextElement
+      source_line: 318
+      content:
+      - model: Inline::Highlight
+        source_line: 318
+        content:
+        - model: TextElement
+          source_line: 318
+          content:
+          - |2+
+             Related Documentation
+
+            * link:architecture[Architecture] - Model hierarchy diagrams
+            * link:/ceradoc/references/model-classes[Model Classes Reference] - Complete catalog
+            * link:/ceradoc/tutorials/document-modeling[Document Modeling Tutorial] - Hands-on examples
+            * link:/ceradoc/references/api-reference[API Reference] - Model class API
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 325
+        content:
+        - " Bibliography"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 327
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 327
+      content:
+      - model: TextElement
+        source_line: 327
+        content:
+        - model: Inline::Link
+          source_line: 327
+          path: https://github.com/lutaml/lutaml-model
+          name: lutaml-model
+          right_constrain: false
+        - model: TextElement
+          source_line: 327
+          content:
+          - " - Model definition framework"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  sections: []
+  attribute_list:
+frontmatter: |
+  title: Document Model
+  parent: Core Pages
+  nav_order: 5

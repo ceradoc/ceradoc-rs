@@ -1,0 +1,59 @@
+//! Bytes-in → bytes-out parity for the AsciiDoc → Markdown conversion
+//! fast path (#542): `Engine::convert_asciidoc_to_markdown` must equal
+//! Ruby `Ceradoc.convert(input, from: :asciidoc, to: :markdown)` for
+//! every sealed AsciiDoc hub vector.
+
+use serde_json::Value;
+use std::fs;
+use std::path::PathBuf;
+
+fn repo_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+#[test]
+fn asciidoc_to_markdown_matches_ruby_for_every_hub_vector() {
+    let artifact =
+        fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.artifact.json"))
+            .expect("adoc artifact");
+    let engine = ceradoc::Engine::new(&artifact).expect("engine loads");
+    let fixture_text = fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/adoc_to_markdown_expected.json"),
+    )
+    .expect("conversion fixture");
+    let expected: Value = serde_json::from_str(&fixture_text).expect("fixture json");
+    let expected = expected.as_object().expect("fixture mapping");
+    assert_eq!(expected.len(), 109, "expected 109 conversion vectors");
+
+    let root = repo_root().join("roundtrip/vectors/asciidoc/hub");
+    let mut failures = Vec::new();
+    let mut checked = 0usize;
+    for (rel, want) in expected {
+        let input_path = root.join(format!("{rel}.input"));
+        let input = fs::read_to_string(&input_path)
+            .unwrap_or_else(|e| panic!("{}: {e}", input_path.display()));
+        match engine.convert_asciidoc_to_markdown(&input) {
+            Ok(actual) => {
+                checked += 1;
+                let want = want.as_str().unwrap_or_default();
+                if actual != want {
+                    failures.push(format!(
+                        "{rel}: rust={:?} expected={:?}",
+                        actual.chars().take(120).collect::<String>(),
+                        want.chars().take(120).collect::<String>()
+                    ));
+                }
+            }
+            Err(error) => failures.push(format!("{rel}: transform failed: {error}")),
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} of {} vectors diverge:\n{}",
+        failures.len(),
+        expected.len(),
+        failures.iter().take(10).cloned().collect::<Vec<_>>().join("\n")
+    );
+    assert_eq!(checked, 109);
+}

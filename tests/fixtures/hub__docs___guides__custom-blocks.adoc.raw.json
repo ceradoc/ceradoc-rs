@@ -1,0 +1,1745 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Custom Blocks",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Guides",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 1",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Custom Blocks Guide",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Task",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Create a custom block type in Ceradoc to handle specialized AsciiDoc content.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Approach",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "To add a custom block type:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Create a block class inheriting from "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "Ceradoc::Model::Block::Core"
+                            }
+                          ]
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Define delimiter characters and length"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Create a serializer class"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "4.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Register the serializer in the ElementRegistry"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Step-by-Step",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 1: Create the Block Class",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Define your custom block by inheriting from "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Block::Core"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ":"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      class Callout < Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :delimiter_char, :string, default: -> { \"!\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :delimiter_len, :integer, default: -> { 4 }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :callout_id, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :title, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Key attributes:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "delimiter_char"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - The character used for block delimiters"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "delimiter_len"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Length of the delimiter line"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Custom attributes for your block's specific data"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 2: Create the Serializer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Implement the serializer for your custom block:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Output",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      module Serializers",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        module Block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          class CalloutSerializer < Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts = []",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Generate delimiter line",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts << @model.gen_delimiter << \"\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Generate title if present",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts << \".#{@model.title}\\n\" if @model.title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Generate attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts << @model.gen_attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Generate content",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts << @model.gen_lines",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Generate closing delimiter",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts << @model.gen_delimiter << \"\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts.join",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Key methods:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "gen_delimiter"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Generates delimiter line from "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "delimiter_char"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " and "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "delimiter_len"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "gen_title"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Generates title line (e.g., "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".Title"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "gen_attributes"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Generates attribute lines"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "gen_lines"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Generates block content lines"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 3: Register the Serializer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Register your serializer in the ElementRegistry:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc::Output::Adoc::ElementRegistry.register(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Block::Callout,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Output::Adoc::Serializers::Block::CalloutSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Complete Example",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Creating a Note Block",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Here's a complete example of a custom note block:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# 1. Define the block class",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      class NoteBlock < Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :delimiter_char, :string, default: -> { \"!\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :delimiter_len, :integer, default: -> { 4 }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :note_type, :string, default: -> { \"note\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :title, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# 2. Define the serializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Output",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      module Serializers",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        module Block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          class NoteBlockSerializer < Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            def serialize_to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts = []",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Opening delimiter",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts << @model.gen_delimiter << \"\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Title if present",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              if @model.title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "                parts << \".#{@model.title}\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Note type as attribute",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts << \"[#{@model.note_type}]\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Content",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts << @model.lines.join(\"\\n\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              # Closing delimiter",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts << \"\\n\" << @model.gen_delimiter << \"\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              parts.join",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "            end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# 3. Register the serializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Output::Adoc::ElementRegistry.register(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Block::NoteBlock,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Output::Adoc::Serializers::Block::NoteBlockSerializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# 4. Use the custom block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "note = Ceradoc::Model::Block::NoteBlock.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "note.lines = [\"This is an important note.\", \"Pay attention to it.\"]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "note.title = \"Important\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "note.note_type = \"warning\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts note.to_adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": ".Important",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "[warning]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "This is an important note.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Pay attention to it.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "!!!!",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Creating Different Block Types",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Single-Line Delimiter Block",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "For blocks with single-character delimiters (like quotes):",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class SimpleBlock < Ceradoc::Model::Block::Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :delimiter_char, :string, default: -> { '\"' }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :delimiter_len, :integer, default: -> { 1 }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Multi-Line Delimiter Block",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "For blocks with multi-character delimiters (like code blocks):",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class CodeBlock < Ceradoc::Model::Block::Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :delimiter_char, :string, default: -> { \"-\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :delimiter_len, :integer, default: -> { 4 }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Custom Attribute Block",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "For blocks with specific attributes:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class AttributedBlock < Ceradoc::Model::Block::Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :delimiter_char, :string, default: -> { \"|\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :delimiter_len, :integer, default: -> { 4 }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :custom_attr, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def gen_attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    return \"\\n\" unless custom_attr",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"[custom=#{custom_attr}]\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Common Patterns",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Block with Nested Content",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "For blocks that can contain other blocks:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class ContainerBlock < Ceradoc::Model::Block::Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :nested_blocks, :array, default: -> { [] }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def gen_lines",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    nested_blocks.map(&:to_adoc).join(\"\\n\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Block with Source Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "For code blocks with language specification:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class SourceBlock < Ceradoc::Model::Block::Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :language, :string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attribute :lines, :array, default: -> { [] }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def gen_attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    return \"\\n\" unless language",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"[source,#{language}]\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Caveats\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "# Parser Integration"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Creating a custom block class doesn't automatically make it parseable. To enable parsing:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Extend the parser to recognize your delimiter pattern"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Add transformer rules to create your block from the AST"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Register the transformer"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "#"
+                          },
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Serialization Order\n\nThe ElementRegistry processes serializers in LIFO order. If your custom block isn't being serialized:\n\n1. Ensure registration happens after loading all standard serializers\n2. Check for conflicts with existing block types\n3. Verify your serializer's `serialize_to_adoc` method returns a string\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "# Attribute Handling"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Block attributes must be an "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "AttributeList"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " object:"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "block.attributes = Ceradoc::Model::AttributeList.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "block.attributes.add_named(\"id\", \"my-block\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "block.attributes.add_positional(\"ruby\")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Troubleshooting\n\n**Problem:** My block isn't being recognized during parsing.\n\n**Solution:** Custom blocks require parser extensions. The block class alone only handles serialization.\n\n**Problem:** Serialization produces empty output.\n\n**Solution:** Verify your serializer's `serialize_to_adoc` method returns a string. Check that all parts are being joined.\n\n**Problem:** Attributes aren't being serialized.\n\n**Solution:** Ensure `gen_attributes` is called in your serializer and returns the correct format.\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Summary"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "In this guide you learned:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "How to create a custom block class"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "How to implement a serializer"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "How to register the serializer"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Common block type patterns"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Caveats and troubleshooting"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Related Documentation\n\n* link:custom-inline[Custom Inline Guide] - Create inline elements\n* link:/ceradoc/pages/serialization[Serialization Layer] - Serializer architecture\n* link:/ceradoc/references/extension-points[Extension Points] - Extension API\n* link:https://github.com/ceradoc/ceradoc/tree/main/examples/custom_blocks.rb[examples/custom_blocks.rb] - Example code\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Bibliography"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/#delimited-blocks",
+                                  "text": "AsciiDoc Delimited Blocks"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://github.com/lutaml/lutaml-model",
+                                  "text": "lutaml-model documentation"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

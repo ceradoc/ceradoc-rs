@@ -1,0 +1,1307 @@
+---
+type: DocumentElement
+title: Ruby Methods Reference
+children:
+- type: FrontmatterBlock
+  children: []
+  callouts: []
+  entries:
+  - type: FrontmatterEntry
+    key: title
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Ruby Methods Reference
+  - type: FrontmatterEntry
+    key: parent
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: References
+  - type: FrontmatterEntry
+    key: nav_order
+    value:
+      type: FrontmatterValue
+      value_type: integer
+      integer_value: 31
+- type: HeaderElement
+  id: _ruby_methods_reference
+  title: Ruby Methods Reference
+  level: 0
+  content: Ruby Methods Reference
+- type: ParagraphBlock
+  source_line: 3
+  children:
+  - type: TextContent
+    text: This reference documents all Ruby methods available in Ceradoc's public
+      API.
+  content: This reference documents all Ruby methods available in Ceradoc's public
+    API.
+  lines:
+  - This reference documents all Ruby methods available in Ceradoc's public API.
+  callouts: []
+- type: SectionElement
+  id: _main_module_methods
+  title: Main Module Methods
+  source_line: 5
+  level: 1
+  children:
+  - type: SectionElement
+    id: _main_module_methods_ceradocparse
+    title: Ceradoc.parse
+    source_line: 7
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 9
+      children:
+      - type: TextContent
+        text: Parse a document string into a model.
+      content: Parse a document string into a model.
+      lines:
+      - Parse a document string into a model.
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 11
+      children: []
+      content: 'Ceradoc.parse(input, format: :asciidoc, **options) -> CoreModel::Base'
+      lines:
+      - 'Ceradoc.parse(input, format: :asciidoc, **options) -> CoreModel::Base'
+      language: ruby
+      callouts: []
+    - type: DefinitionList
+      title: Parameters
+      source_line: 17
+      items:
+      - type: DefinitionItem
+        source_line: 19
+        term: input
+        terms:
+        - input
+        definitions:
+        - String - Document content
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 20
+        term: format
+        terms:
+        - format
+        definitions:
+        - Symbol - Input format (:asciidoc, :markdown, :html)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 21
+        term: schema
+        terms:
+        - schema
+        definitions:
+        - Symbol - Validation schema (:default, :iso)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 22
+        term: strict
+        terms:
+        - strict
+        definitions:
+        - 'Boolean - Raise on parse errors (default: false)'
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 23
+        term: attributes
+        terms:
+        - attributes
+        definitions:
+        - Hash - Document attributes
+        attached_children: []
+    - type: ParagraphBlock
+      source_line: 25
+      children:
+      - type: MonospaceElement
+        source_line: 26
+        children: []
+        content: Ceradoc::CoreModel::StructuralElement
+        constraint: constrained
+      - type: TextContent
+        text: " (document)"
+      content: Ceradoc::CoreModel::StructuralElement (document)
+      lines:
+      - Ceradoc::CoreModel::StructuralElement (document)
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 28
+      children: []
+      content: |-
+        # Parse AsciiDoc
+        doc = Ceradoc.parse("= Title\n\nContent", format: :asciidoc)
+        # Parse Markdown
+        doc = Ceradoc.parse("# Title\n\nContent", format: :markdown)
+        # Parse HTML
+        doc = Ceradoc.parse("<h1>Title</h1><p>Content</p>", format: :html)
+        # With strict mode
+        begin
+          doc = Ceradoc.parse(input, format: :asciidoc, strict: true)
+        rescue Ceradoc::ParseError => e
+          puts "Error at line #{e.line}: #{e.message}"
+        end
+      lines:
+      - "# Parse AsciiDoc"
+      - 'doc = Ceradoc.parse("= Title\n\nContent", format: :asciidoc)'
+      - "# Parse Markdown"
+      - 'doc = Ceradoc.parse("# Title\n\nContent", format: :markdown)'
+      - "# Parse HTML"
+      - 'doc = Ceradoc.parse("<h1>Title</h1><p>Content</p>", format: :html)'
+      - "# With strict mode"
+      - begin
+      - "  doc = Ceradoc.parse(input, format: :asciidoc, strict: true)"
+      - rescue Ceradoc::ParseError => e
+      - '  puts "Error at line #{e.line}: #{e.message}"'
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _main_module_methods_ceradocconvert
+    title: Ceradoc.convert
+    source_line: 48
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 50
+      children:
+      - type: TextContent
+        text: Convert a document between formats.
+      content: Convert a document between formats.
+      lines:
+      - Convert a document between formats.
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 52
+      children: []
+      content: Ceradoc.convert(input, from:, to:, **options) -> String
+      lines:
+      - Ceradoc.convert(input, from:, to:, **options) -> String
+      language: ruby
+      callouts: []
+    - type: DefinitionList
+      title: Parameters
+      source_line: 58
+      items:
+      - type: DefinitionItem
+        source_line: 60
+        term: input
+        terms:
+        - input
+        definitions:
+        - String - Document content
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 61
+        term: from
+        terms:
+        - from
+        definitions:
+        - Symbol - Source format (:asciidoc, :markdown, :html)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 62
+        term: to
+        terms:
+        - to
+        definitions:
+        - Symbol - Target format (:asciidoc, :markdown, :html)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 63
+        term: theme
+        terms:
+        - theme
+        definitions:
+        - Symbol - HTML theme (:classic, :modern, :minimal)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 64
+        term: validate
+        terms:
+        - validate
+        definitions:
+        - Boolean - Validate before conversion
+        attached_children: []
+    - type: ParagraphBlock
+      source_line: 66
+      children:
+      - type: MonospaceElement
+        source_line: 67
+        children: []
+        content: String
+        constraint: constrained
+      - type: TextContent
+        text: " - Converted document"
+      content: String - Converted document
+      lines:
+      - String - Converted document
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 69
+      children: []
+      content: |-
+        # Markdown to HTML
+        html = Ceradoc.convert("# Title", from: :markdown, to: :html)
+        # AsciiDoc to Markdown
+        md = Ceradoc.convert("= Title\n\nContent", from: :asciidoc, to: :markdown)
+        # HTML to AsciiDoc
+        adoc = Ceradoc.convert("<h1>Title</h1>", from: :html, to: :asciidoc)
+        # With theme
+        html = Ceradoc.convert(adoc, from: :asciidoc, to: :html, theme: :modern)
+      lines:
+      - "# Markdown to HTML"
+      - 'html = Ceradoc.convert("# Title", from: :markdown, to: :html)'
+      - "# AsciiDoc to Markdown"
+      - 'md = Ceradoc.convert("= Title\n\nContent", from: :asciidoc, to: :markdown)'
+      - "# HTML to AsciiDoc"
+      - 'adoc = Ceradoc.convert("<h1>Title</h1>", from: :html, to: :asciidoc)'
+      - "# With theme"
+      - 'html = Ceradoc.convert(adoc, from: :asciidoc, to: :html, theme: :modern)'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _main_module_methods_ceradocserialize
+    title: Ceradoc.serialize
+    source_line: 85
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 87
+      children:
+      - type: TextContent
+        text: Serialize a CoreModel to a format string.
+      content: Serialize a CoreModel to a format string.
+      lines:
+      - Serialize a CoreModel to a format string.
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 89
+      children: []
+      content: Ceradoc.serialize(model, to:, **options) -> String
+      lines:
+      - Ceradoc.serialize(model, to:, **options) -> String
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 95
+      children:
+      - type: MonospaceElement
+        source_line: 97
+        children: []
+        content: model
+        constraint: constrained
+      - type: TextContent
+        text: ":: "
+      - type: MonospaceElement
+        source_line: 97
+        children: []
+        content: CoreModel::Base
+        constraint: constrained
+      - type: TextContent
+        text: " - Document model"
+      content: 'model:: CoreModel::Base - Document model'
+      lines:
+      - 'model:: CoreModel::Base - Document model'
+      callouts: []
+    - type: DefinitionList
+      source_line: 98
+      items:
+      - type: DefinitionItem
+        source_line: 98
+        term: to
+        terms:
+        - to
+        definitions:
+        - Symbol - Target format
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 99
+        term: indent
+        terms:
+        - indent
+        definitions:
+        - Integer - Output indentation
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 100
+        term: line_width
+        terms:
+        - line_width
+        definitions:
+        - Integer - Maximum line width
+        attached_children: []
+    - type: ParagraphBlock
+      source_line: 102
+      children:
+      - type: MonospaceElement
+        source_line: 103
+        children: []
+        content: String
+        constraint: constrained
+      - type: TextContent
+        text: " - Serialized document"
+      content: String - Serialized document
+      lines:
+      - String - Serialized document
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 105
+      children: []
+      content: |-
+        # Parse then serialize
+        doc = Ceradoc.parse(input, format: :asciidoc)
+        html = Ceradoc.serialize(doc, to: :html)
+        # With formatting options
+        adoc = Ceradoc.serialize(doc, to: :asciidoc, indent: 2, line_width: 80)
+      lines:
+      - "# Parse then serialize"
+      - 'doc = Ceradoc.parse(input, format: :asciidoc)'
+      - 'html = Ceradoc.serialize(doc, to: :html)'
+      - "# With formatting options"
+      - 'adoc = Ceradoc.serialize(doc, to: :asciidoc, indent: 2, line_width: 80)'
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _format_module_methods
+  title: Format Module Methods
+  source_line: 116
+  level: 1
+  children:
+  - type: SectionElement
+    id: _format_module_methods_ceradocasciidocparse
+    title: Ceradoc::AsciiDoc.parse
+    source_line: 118
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 120
+      children:
+      - type: TextContent
+        text: Parse AsciiDoc to AsciiDoc model.
+      content: Parse AsciiDoc to AsciiDoc model.
+      lines:
+      - Parse AsciiDoc to AsciiDoc model.
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 122
+      children: []
+      content: Ceradoc::AsciiDoc.parse(input, **options) -> AsciiDoc::Model::Document
+      lines:
+      - Ceradoc::AsciiDoc.parse(input, **options) -> AsciiDoc::Model::Document
+      language: ruby
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 128
+      children: []
+      content: |-
+        require 'ceradoc/asciidoc'
+        doc = Ceradoc::AsciiDoc.parse("= Title\n\nParagraph")
+        doc.header.title  # => "Title"
+      lines:
+      - require 'ceradoc/asciidoc'
+      - doc = Ceradoc::AsciiDoc.parse("= Title\n\nParagraph")
+      - 'doc.header.title  # => "Title"'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _format_module_methods_ceradocmarkdownparse
+    title: Ceradoc::Markdown.parse
+    source_line: 137
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 139
+      children:
+      - type: TextContent
+        text: Parse Markdown to Markdown model.
+      content: Parse Markdown to Markdown model.
+      lines:
+      - Parse Markdown to Markdown model.
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 141
+      children: []
+      content: Ceradoc::Markdown.parse(input, **options) -> Markdown::Model::Document
+      lines:
+      - Ceradoc::Markdown.parse(input, **options) -> Markdown::Model::Document
+      language: ruby
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 147
+      children: []
+      content: |-
+        require 'ceradoc/markdown'
+        doc = Ceradoc::Markdown.parse("# Title\n\nParagraph")
+        doc.headings.first.content  # => "Title"
+      lines:
+      - require 'ceradoc/markdown'
+      - doc = Ceradoc::Markdown.parse("# Title\n\nParagraph")
+      - 'doc.headings.first.content  # => "Title"'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _format_module_methods_ceradochtmlserializestatic
+    title: Ceradoc::Html.serialize_static
+    source_line: 156
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 158
+      children:
+      - type: TextContent
+        text: Serialize CoreModel to static HTML.
+      content: Serialize CoreModel to static HTML.
+      lines:
+      - Serialize CoreModel to static HTML.
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 160
+      children: []
+      content: Ceradoc::Html.serialize_static(model, **options) -> String
+      lines:
+      - Ceradoc::Html.serialize_static(model, **options) -> String
+      language: ruby
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 166
+      children: []
+      content: |-
+        require 'ceradoc/html'
+        html = Ceradoc::Html.serialize_static(core_model, theme: :modern)
+      lines:
+      - require 'ceradoc/html'
+      - 'html = Ceradoc::Html.serialize_static(core_model, theme: :modern)'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _format_module_methods_ceradochtmlserializespa
+    title: Ceradoc::Html.serialize_spa
+    source_line: 174
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 176
+      children:
+      - type: TextContent
+        text: Serialize CoreModel to SPA-style HTML.
+      content: Serialize CoreModel to SPA-style HTML.
+      lines:
+      - Serialize CoreModel to SPA-style HTML.
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 178
+      children: []
+      content: Ceradoc::Html.serialize_spa(model, **options) -> String
+      lines:
+      - Ceradoc::Html.serialize_spa(model, **options) -> String
+      language: ruby
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 184
+      children: []
+      content: |-
+        require 'ceradoc/html'
+        html = Ceradoc::Html.serialize_spa(core_model, theme: :modern)
+      lines:
+      - require 'ceradoc/html'
+      - 'html = Ceradoc::Html.serialize_spa(core_model, theme: :modern)'
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _coremodel_methods
+  title: CoreModel Methods
+  source_line: 192
+  level: 1
+  children:
+  - type: SectionElement
+    id: _coremodel_methods_structuralelement
+    title: StructuralElement
+    source_line: 194
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 196
+      children: []
+      content: |-
+        # Create a document
+        doc = Ceradoc::CoreModel::StructuralElement.new(
+          element_type: "document",
+          title: "My Document",
+          id: "my-doc",
+          children: []
+        )
+        # Create a section
+        section = Ceradoc::CoreModel::StructuralElement.new(
+          element_type: "section",
+          level: 1,
+          title: "Introduction",
+          children: []
+        )
+        # Access methods
+        doc.element_type  # => "document"
+        doc.title         # => "My Document"
+        doc.id            # => "my-doc"
+        doc.children      # => []
+      lines:
+      - "# Create a document"
+      - doc = Ceradoc::CoreModel::StructuralElement.new(
+      - '  element_type: "document",'
+      - '  title: "My Document",'
+      - '  id: "my-doc",'
+      - "  children: []"
+      - ")"
+      - "# Create a section"
+      - section = Ceradoc::CoreModel::StructuralElement.new(
+      - '  element_type: "section",'
+      - "  level: 1,"
+      - '  title: "Introduction",'
+      - "  children: []"
+      - ")"
+      - "# Access methods"
+      - 'doc.element_type  # => "document"'
+      - 'doc.title         # => "My Document"'
+      - 'doc.id            # => "my-doc"'
+      - 'doc.children      # => []'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _coremodel_methods_block
+    title: Block
+    source_line: 221
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 223
+      children: []
+      content: |-
+        # Paragraph
+        para = Ceradoc::CoreModel::Block.new(
+          element_type: "paragraph",
+          content: "Text content"
+        )
+        # Code block
+        code = Ceradoc::CoreModel::Block.new(
+          element_type: "block",
+          delimiter_type: "----",
+          content: "def hello; end",
+          language: "ruby"
+        )
+        # Quote block
+        quote = Ceradoc::CoreModel::Block.new(
+          element_type: "block",
+          delimiter_type: "____",
+          content: "Quote text"
+        )
+      lines:
+      - "# Paragraph"
+      - para = Ceradoc::CoreModel::Block.new(
+      - '  element_type: "paragraph",'
+      - '  content: "Text content"'
+      - ")"
+      - "# Code block"
+      - code = Ceradoc::CoreModel::Block.new(
+      - '  element_type: "block",'
+      - '  delimiter_type: "----",'
+      - '  content: "def hello; end",'
+      - '  language: "ruby"'
+      - ")"
+      - "# Quote block"
+      - quote = Ceradoc::CoreModel::Block.new(
+      - '  element_type: "block",'
+      - '  delimiter_type: "____",'
+      - '  content: "Quote text"'
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _coremodel_methods_listblock_and_listitem
+    title: ListBlock and ListItem
+    source_line: 247
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 249
+      children: []
+      content: |-
+        # Unordered list
+        list = Ceradoc::CoreModel::ListBlock.new(
+          marker_type: "unordered",
+          items: [
+            Ceradoc::CoreModel::ListItem.new(content: "Item 1", marker: "*"),
+            Ceradoc::CoreModel::ListItem.new(content: "Item 2", marker: "*")
+          ]
+        )
+        # Ordered list
+        olist = Ceradoc::CoreModel::ListBlock.new(
+          marker_type: "ordered",
+          items: [
+            Ceradoc::CoreModel::ListItem.new(content: "First", marker: "."),
+            Ceradoc::CoreModel::ListItem.new(content: "Second", marker: ".")
+          ]
+        )
+      lines:
+      - "# Unordered list"
+      - list = Ceradoc::CoreModel::ListBlock.new(
+      - '  marker_type: "unordered",'
+      - "  items: ["
+      - '    Ceradoc::CoreModel::ListItem.new(content: "Item 1", marker: "*"),'
+      - '    Ceradoc::CoreModel::ListItem.new(content: "Item 2", marker: "*")'
+      - "  ]"
+      - ")"
+      - "# Ordered list"
+      - olist = Ceradoc::CoreModel::ListBlock.new(
+      - '  marker_type: "ordered",'
+      - "  items: ["
+      - '    Ceradoc::CoreModel::ListItem.new(content: "First", marker: "."),'
+      - '    Ceradoc::CoreModel::ListItem.new(content: "Second", marker: ".")'
+      - "  ]"
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _coremodel_methods_table_tablerow_tablecell
+    title: Table, TableRow, TableCell
+    source_line: 270
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 272
+      children: []
+      content: |-
+        # Create a table
+        table = Ceradoc::CoreModel::Table.new(
+          frame: "all",
+          grid: "all",
+          rows: [
+            Ceradoc::CoreModel::TableRow.new(
+              header: true,
+              cells: [
+                Ceradoc::CoreModel::TableCell.new(content: "Name", header: true),
+                Ceradoc::CoreModel::TableCell.new(content: "Value", header: true)
+              ]
+            ),
+            Ceradoc::CoreModel::TableRow.new(
+              cells: [
+                Ceradoc::CoreModel::TableCell.new(content: "Item"),
+                Ceradoc::CoreModel::TableCell.new(content: "100")
+              ]
+            )
+          ]
+        )
+        # Cell with formatting
+        cell = Ceradoc::CoreModel::TableCell.new(
+          content: "Centered",
+          alignment: "center",
+          colspan: 2
+        )
+      lines:
+      - "# Create a table"
+      - table = Ceradoc::CoreModel::Table.new(
+      - '  frame: "all",'
+      - '  grid: "all",'
+      - "  rows: ["
+      - "    Ceradoc::CoreModel::TableRow.new("
+      - "      header: true,"
+      - "      cells: ["
+      - '        Ceradoc::CoreModel::TableCell.new(content: "Name", header: true),'
+      - '        Ceradoc::CoreModel::TableCell.new(content: "Value", header: true)'
+      - "      ]"
+      - "    ),"
+      - "    Ceradoc::CoreModel::TableRow.new("
+      - "      cells: ["
+      - '        Ceradoc::CoreModel::TableCell.new(content: "Item"),'
+      - '        Ceradoc::CoreModel::TableCell.new(content: "100")'
+      - "      ]"
+      - "    )"
+      - "  ]"
+      - ")"
+      - "# Cell with formatting"
+      - cell = Ceradoc::CoreModel::TableCell.new(
+      - '  content: "Centered",'
+      - '  alignment: "center",'
+      - "  colspan: 2"
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _coremodel_methods_inlineelement
+    title: InlineElement
+    source_line: 303
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 305
+      children: []
+      content: |-
+        # Bold
+        bold = Ceradoc::CoreModel::InlineElement.new(
+          format_type: "bold",
+          content: "Important text"
+        )
+        # Link
+        link = Ceradoc::CoreModel::InlineElement.new(
+          format_type: "link",
+          content: "Click here",
+          target: "https://example.com"
+        )
+        # Italic
+        italic = Ceradoc::CoreModel::InlineElement.new(
+          format_type: "italic",
+          content: "Emphasized text"
+        )
+      lines:
+      - "# Bold"
+      - bold = Ceradoc::CoreModel::InlineElement.new(
+      - '  format_type: "bold",'
+      - '  content: "Important text"'
+      - ")"
+      - "# Link"
+      - link = Ceradoc::CoreModel::InlineElement.new(
+      - '  format_type: "link",'
+      - '  content: "Click here",'
+      - '  target: "https://example.com"'
+      - ")"
+      - "# Italic"
+      - italic = Ceradoc::CoreModel::InlineElement.new(
+      - '  format_type: "italic",'
+      - '  content: "Emphasized text"'
+      - ")"
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _document_manipulator
+  title: Document Manipulator
+  source_line: 327
+  level: 1
+  children:
+  - type: SectionElement
+    id: _document_manipulator_documentmanipulator
+    title: DocumentManipulator
+    source_line: 329
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 331
+      children: []
+      content: |-
+        require 'ceradoc/document_manipulator'
+        # Create manipulator
+        manipulator = Ceradoc::DocumentManipulator.new(doc)
+        # Chain operations
+        result = manipulator
+          .transform_text(&:upcase)
+          .transform_headings(&:upcase)
+          .add_toc(levels: 3, position: :top)
+          .add_metadata("processed_at" => Time.now.iso8601)
+          .remove_elements(:comment_line)
+          .to_html
+        # Available methods
+        manipulator.transform_text(&:method)     # Transform all text
+        manipulator.transform_headings(&:method) # Transform headings
+        manipulator.add_toc(options)             # Add table of contents
+        manipulator.add_metadata(hash)           # Add metadata
+        manipulator.remove_elements(type)        # Remove element types
+        manipulator.to_html                      # Output as HTML
+        manipulator.to_markdown                  # Output as Markdown
+        manipulator.to_asciidoc                  # Output as AsciiDoc
+      lines:
+      - require 'ceradoc/document_manipulator'
+      - "# Create manipulator"
+      - manipulator = Ceradoc::DocumentManipulator.new(doc)
+      - "# Chain operations"
+      - result = manipulator
+      - "  .transform_text(&:upcase)"
+      - "  .transform_headings(&:upcase)"
+      - "  .add_toc(levels: 3, position: :top)"
+      - '  .add_metadata("processed_at" => Time.now.iso8601)'
+      - "  .remove_elements(:comment_line)"
+      - "  .to_html"
+      - "# Available methods"
+      - 'manipulator.transform_text(&:method)     # Transform all text'
+      - 'manipulator.transform_headings(&:method) # Transform headings'
+      - 'manipulator.add_toc(options)             # Add table of contents'
+      - 'manipulator.add_metadata(hash)           # Add metadata'
+      - 'manipulator.remove_elements(type)        # Remove element types'
+      - 'manipulator.to_html                      # Output as HTML'
+      - 'manipulator.to_markdown                  # Output as Markdown'
+      - 'manipulator.to_asciidoc                  # Output as AsciiDoc'
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _query_api
+  title: Query API
+  source_line: 358
+  level: 1
+  children:
+  - type: SectionElement
+    id: _query_api_query_methods
+    title: Query Methods
+    source_line: 360
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 362
+      children: []
+      content: |-
+        # Parse document
+        doc = Ceradoc.parse(input, format: :asciidoc)
+        # Find by element type
+        sections = doc.query('section')
+        paragraphs = doc.query('paragraph')
+        tables = doc.query('table')
+        # Find by ID
+        intro = doc.query('#intro').first
+        # Find by class/role
+        examples = doc.query('.example')
+        # Complex selectors
+        results = doc.query('section > paragraph:first-child')
+        # Query within element
+        section = sections.first
+        paras = doc.query_within(section, 'paragraph')
+        # Chain queries
+        doc.query('section')
+           .filter { |s| s.level == 1 }
+           .map { |s| s.title }
+      lines:
+      - "# Parse document"
+      - 'doc = Ceradoc.parse(input, format: :asciidoc)'
+      - "# Find by element type"
+      - sections = doc.query('section')
+      - paragraphs = doc.query('paragraph')
+      - tables = doc.query('table')
+      - "# Find by ID"
+      - intro = doc.query('#intro').first
+      - "# Find by class/role"
+      - examples = doc.query('.example')
+      - "# Complex selectors"
+      - results = doc.query('section > paragraph:first-child')
+      - "# Query within element"
+      - section = sections.first
+      - paras = doc.query_within(section, 'paragraph')
+      - "# Chain queries"
+      - doc.query('section')
+      - "   .filter { |s| s.level == 1 }"
+      - "   .map { |s| s.title }"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _query_api_selector_syntax
+    title: Selector Syntax
+    source_line: 391
+    level: 2
+    children:
+    - type: DefinitionList
+      source_line: 393
+      items:
+      - type: DefinitionItem
+        source_line: 394
+        term: element
+        terms:
+        - element
+        definitions:
+        - Element type (section, paragraph, table)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 395
+        term: "#id"
+        terms:
+        - "#id"
+        definitions:
+        - ID selector
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 396
+        term: ".class"
+        terms:
+        - ".class"
+        definitions:
+        - Class/role selector
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 397
+        term: "[attr=value]"
+        terms:
+        - "[attr=value]"
+        definitions:
+        - Attribute selector
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 398
+        term: ":first-child"
+        terms:
+        - ":first-child"
+        definitions:
+        - Pseudo-class selectors
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 399
+        term: ">"
+        terms:
+        - ">"
+        definitions:
+        - Child combinator
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 400
+        term: "(space)"
+        terms:
+        - "(space)"
+        definitions:
+        - Descendant combinator
+        attached_children: []
+- type: SectionElement
+  id: _streaming_api
+  title: Streaming API
+  source_line: 402
+  level: 1
+  children:
+  - type: SectionElement
+    id: _streaming_api_streaming_methods
+    title: Streaming Methods
+    source_line: 404
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 406
+      children: []
+      content: |-
+        require 'ceradoc/streaming'
+        # Stream parse large file
+        Ceradoc::Streaming.parse_large_file("large.adoc", format: :asciidoc,
+                                            chunk_size: 100) do |chunk|
+          chunk.each { |element| process_element(element) }
+        end
+        # Transform in chunks
+        results = Ceradoc::Streaming.transform_in_chunks(elements, chunk_size: 50) do |chunk|
+          chunk.map { |el| transform_element(el) }
+        end
+        # Incremental serialization
+        File.open("output.html", "w") do |file|
+          Ceradoc::Streaming.serialize_incremental(document, format: :html) do |chunk|
+            file.write(chunk)
+          end
+        end
+        # Memory-limited processing
+        progress = Ceradoc::Streaming.process_with_memory_limit(
+          "input.adoc", "output.html",
+          format: :asciidoc, output_format: :html,
+          max_memory: 50 * 1024 * 1024  # 50MB
+        )
+        puts progress.to_s  # "100 processed (100.0%) at 10.0/sec"
+      lines:
+      - require 'ceradoc/streaming'
+      - "# Stream parse large file"
+      - 'Ceradoc::Streaming.parse_large_file("large.adoc", format: :asciidoc,'
+      - "                                    chunk_size: 100) do |chunk|"
+      - "  chunk.each { |element| process_element(element) }"
+      - end
+      - "# Transform in chunks"
+      - 'results = Ceradoc::Streaming.transform_in_chunks(elements, chunk_size: 50)
+        do |chunk|'
+      - "  chunk.map { |el| transform_element(el) }"
+      - end
+      - "# Incremental serialization"
+      - File.open("output.html", "w") do |file|
+      - "  Ceradoc::Streaming.serialize_incremental(document, format: :html) do |chunk|"
+      - "    file.write(chunk)"
+      - "  end"
+      - end
+      - "# Memory-limited processing"
+      - progress = Ceradoc::Streaming.process_with_memory_limit(
+      - '  "input.adoc", "output.html",'
+      - "  format: :asciidoc, output_format: :html,"
+      - "  max_memory: 50 * 1024 * 1024  # 50MB"
+      - ")"
+      - 'puts progress.to_s  # "100 processed (100.0%) at 10.0/sec"'
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _validation_api
+  title: Validation API
+  source_line: 437
+  level: 1
+  children:
+  - type: SectionElement
+    id: _validation_api_validation_methods
+    title: Validation Methods
+    source_line: 439
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 441
+      children: []
+      content: |-
+        require 'ceradoc/validation'
+        # Define a schema
+        schema = Ceradoc::Validation::Schema.define do
+          required :title, type: String, min_length: 1
+          required :sections, type: Array, min_count: 1
+          optional :author, type: String
+          rule :check_references do |doc|
+            refs = doc.query('xref')
+            missing = refs.reject { |r| doc.resolve_reference(r) }
+            missing.map { |r| "Unresolved reference: #{r.target}" }
+          end
+        end
+        # Validate document
+        result = schema.validate(document)
+        if result.valid?
+          puts "Document is valid"
+        else
+          result.errors.each { |e| puts "#{e.path}: #{e.message}" }
+        end
+      lines:
+      - require 'ceradoc/validation'
+      - "# Define a schema"
+      - schema = Ceradoc::Validation::Schema.define do
+      - "  required :title, type: String, min_length: 1"
+      - "  required :sections, type: Array, min_count: 1"
+      - "  optional :author, type: String"
+      - "  rule :check_references do |doc|"
+      - "    refs = doc.query('xref')"
+      - "    missing = refs.reject { |r| doc.resolve_reference(r) }"
+      - '    missing.map { |r| "Unresolved reference: #{r.target}" }'
+      - "  end"
+      - end
+      - "# Validate document"
+      - result = schema.validate(document)
+      - if result.valid?
+      - '  puts "Document is valid"'
+      - else
+      - '  result.errors.each { |e| puts "#{e.path}: #{e.message}" }'
+      - end
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _validation_api_builtin_validation_rules
+    title: Built-in Validation Rules
+    source_line: 468
+    level: 2
+    children:
+    - type: DefinitionList
+      source_line: 470
+      items:
+      - type: DefinitionItem
+        source_line: 471
+        term: required
+        terms:
+        - required
+        definitions:
+        - Field must be present
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 472
+        term: type
+        terms:
+        - type
+        definitions:
+        - Field must be specific type
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 473
+        term: min_length/max_length
+        terms:
+        - min_length/max_length
+        definitions:
+        - String/collection length bounds
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 474
+        term: min_count/max_count
+        terms:
+        - min_count/max_count
+        definitions:
+        - Collection count bounds
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 475
+        term: format
+        terms:
+        - format
+        definitions:
+        - Match against regex pattern
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 476
+        term: rule
+        terms:
+        - rule
+        definitions:
+        - Custom validation block
+        attached_children: []
+- type: SectionElement
+  id: _lazy_evaluation_api
+  title: Lazy Evaluation API
+  source_line: 478
+  level: 1
+  children:
+  - type: SectionElement
+    id: _lazy_evaluation_api_lazy_methods
+    title: Lazy Methods
+    source_line: 480
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 482
+      children: []
+      content: |-
+        require 'ceradoc/lazy'
+        # Wrap document for lazy iteration
+        wrapper = Ceradoc::Lazy.wrap(document)
+        wrapper.each_section do |section|
+          process_section(section)  # Processed on-demand
+        end
+        # Lazy transformation pipeline
+        result = Ceradoc::Lazy.transform(sections) do |p|
+          p.map { |s| transform_section(s) }
+           .select { |s| s.visible? }
+           .take(10)
+        end.to_a  # Only evaluates when to_a is called
+        # Process in batches
+        wrapper.each_batch(10) do |batch|
+          batch.each { |section| process(section) }
+        end
+        # Lazy reference resolution
+        resolver = Ceradoc::Lazy.resolver(document, loader: ->(ref, _) {
+          load_include_file(ref)
+        })
+        content = resolver.resolve("include::chapter1.adoc[]")
+      lines:
+      - require 'ceradoc/lazy'
+      - "# Wrap document for lazy iteration"
+      - wrapper = Ceradoc::Lazy.wrap(document)
+      - wrapper.each_section do |section|
+      - "  process_section(section)  # Processed on-demand"
+      - end
+      - "# Lazy transformation pipeline"
+      - result = Ceradoc::Lazy.transform(sections) do |p|
+      - "  p.map { |s| transform_section(s) }"
+      - "   .select { |s| s.visible? }"
+      - "   .take(10)"
+      - 'end.to_a  # Only evaluates when to_a is called'
+      - "# Process in batches"
+      - wrapper.each_batch(10) do |batch|
+      - "  batch.each { |section| process(section) }"
+      - end
+      - "# Lazy reference resolution"
+      - 'resolver = Ceradoc::Lazy.resolver(document, loader: ->(ref, _) {'
+      - "  load_include_file(ref)"
+      - "})"
+      - content = resolver.resolve("include::chapter1.adoc[]")
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _error_handling
+  title: Error Handling
+  source_line: 511
+  level: 1
+  children:
+  - type: SectionElement
+    id: _error_handling_error_classes
+    title: Error Classes
+    source_line: 513
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 515
+      children: []
+      content: |-
+        # Error hierarchy
+        Ceradoc::Error                          # Base error class
+        ├── Ceradoc::ParseError                 # Parsing errors
+        ├── Ceradoc::ValidationError            # Validation errors
+        ├── Ceradoc::TransformationError        # Transform errors
+        ├── Ceradoc::UnsupportedFormatError     # Unknown format
+        └── Ceradoc::ConfigurationError         # Config errors
+        # Handling errors
+        begin
+          doc = Ceradoc.parse(input, format: :asciidoc, strict: true)
+        rescue Ceradoc::ParseError => e
+          puts "Parse error at line #{e.line}, column #{e.column}"
+          puts e.message
+        rescue Ceradoc::ValidationError => e
+          puts "Validation failed: #{e.message}"
+        rescue Ceradoc::UnsupportedFormatError => e
+          puts "Unknown format: #{e.format}"
+        end
+      lines:
+      - "# Error hierarchy"
+      - 'Ceradoc::Error                          # Base error class'
+      - "├── Ceradoc::ParseError                 # Parsing errors"
+      - "├── Ceradoc::ValidationError            # Validation errors"
+      - "├── Ceradoc::TransformationError        # Transform errors"
+      - "├── Ceradoc::UnsupportedFormatError     # Unknown format"
+      - "└── Ceradoc::ConfigurationError         # Config errors"
+      - "# Handling errors"
+      - begin
+      - "  doc = Ceradoc.parse(input, format: :asciidoc, strict: true)"
+      - rescue Ceradoc::ParseError => e
+      - '  puts "Parse error at line #{e.line}, column #{e.column}"'
+      - "  puts e.message"
+      - rescue Ceradoc::ValidationError => e
+      - '  puts "Validation failed: #{e.message}"'
+      - rescue Ceradoc::UnsupportedFormatError => e
+      - '  puts "Unknown format: #{e.format}"'
+      - end
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _configuration
+  title: Configuration
+  source_line: 538
+  level: 1
+  children:
+  - type: SectionElement
+    id: _configuration_global_configuration
+    title: Global Configuration
+    source_line: 540
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 542
+      children: []
+      content: |-
+        # Configure globally
+        Ceradoc.configure do |config|
+          config.default_format = :asciidoc
+          config.strict = false
+          config.warn_on_undefined = true
+          config.parser_options = { preserve_whitespace: true }
+        end
+        # Access configuration
+        Ceradoc.config.default_format  # => :asciidoc
+        # Debug mode
+        Ceradoc.debug = true
+      lines:
+      - "# Configure globally"
+      - Ceradoc.configure do |config|
+      - "  config.default_format = :asciidoc"
+      - "  config.strict = false"
+      - "  config.warn_on_undefined = true"
+      - "  config.parser_options = { preserve_whitespace: true }"
+      - end
+      - "# Access configuration"
+      - 'Ceradoc.config.default_format  # => :asciidoc'
+      - "# Debug mode"
+      - Ceradoc.debug = true
+      language: ruby
+      callouts: []
+attributes:
+  type: Metadata

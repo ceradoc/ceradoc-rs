@@ -1,0 +1,223 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Paragraph
+  attributes: []
+  text: "| cell1 | cell2 |\n|cell3 | cell4|\n|cell5|cell6 \\|\t\n| cell7|cell8   "
+  children:
+  - model: Text
+    attributes: []
+    content: "| cell1 | cell2 |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "|cell3 | cell4|"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "|cell5|cell6 |\t"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| cell7|cell8   "
+- model: Paragraph
+  attributes: []
+  text: Missing cells at end
+  children:
+  - model: Text
+    attributes: []
+    content: Missing cells at end
+- model: Paragraph
+  attributes: []
+  text: |-
+    | cell1 | cell2 | cell3 |
+    | cell1 ||
+    || cell2 | cell3
+  children:
+  - model: Text
+    attributes: []
+    content: "| cell1 | cell2 | cell3 |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| cell1 ||"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "|| cell2 | cell3"
+- model: Paragraph
+  attributes: []
+  text: Escaped pipe characters
+  children:
+  - model: Text
+    attributes: []
+    content: Escaped pipe characters
+- model: Paragraph
+  attributes: []
+  text: |-
+    | cell1 \| cell1 | cell2 |
+    | cell1          | cell2 \|
+    | cell1 `|` con | cell2
+  children:
+  - model: Text
+    attributes: []
+    content: "| cell1 | cell1 | cell2 |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| cell1          | cell2 |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| cell1 "
+  - model: Code
+    attributes: []
+    text: "|"
+  - model: Text
+    attributes: []
+    content: " con | cell2"
+- model: Paragraph
+  attributes: []
+  text: Table with code elements
+  children:
+  - model: Text
+    attributes: []
+    content: Table with code elements
+- model: Paragraph
+  attributes: []
+  text: |-
+    | This is a <code>span | with</code> a pipe.
+    | Some <em>span | </em> here | a <code>span | with</code> a | pipe.
+  children:
+  - model: Text
+    attributes: []
+    content: "| This is a <code>span | with</code> a pipe."
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| Some <em>span | </em> here | a <code>span | with</code> a | pipe."
+- model: Paragraph
+  attributes: []
+  text: Special cases regarding codespan syntax
+  children:
+  - model: Text
+    attributes: []
+    content: Special cases regarding codespan syntax
+- model: Paragraph
+  attributes: []
+  text: "|a|`b`"
+  children:
+  - model: Text
+    attributes: []
+    content: "|a|"
+  - model: Code
+    attributes: []
+    text: b
+- model: Paragraph
+  attributes: []
+  text: "|`a`"
+  children:
+  - model: Text
+    attributes: []
+    content: "|"
+  - model: Code
+    attributes: []
+    text: a
+- model: AttributeList
+  classes:
+  - cls
+  attributes: []
+- model: Paragraph
+  attributes: []
+  text: "| table | with | ial"
+  children:
+  - model: Text
+    attributes: []
+    content: "| table | with | ial"
+- model: Paragraph
+  attributes: []
+  text: "| table | with | ial"
+  children:
+  - model: Text
+    attributes: []
+    content: "| table | with | ial"
+- model: AttributeList
+  classes:
+  - cls
+  attributes: []
+- model: Paragraph
+  attributes: []
+  text: not starting with a bar
+  children:
+  - model: Text
+    attributes: []
+    content: not starting with a bar
+- model: Paragraph
+  attributes: []
+  text: simple | table
+  children:
+  - model: Text
+    attributes: []
+    content: simple | table
+- model: Table
+  attributes: []
+  headers:
+  - '[:cell, "head1 "@547]'
+  - "[:row_rest, []]"
+  - '[:last_cell, {cell: "head2"@555}]'
+  rows:
+  - '[:cell, "cell1 "@575] | [:row_rest, []] | [:last_cell, {cell: "cell2"@583}]'
+- model: Table
+  attributes: []
+  headers:
+  - '[:cell, " head1 "@590]'
+  - "[:row_rest, []]"
+  - '[:last_cell, {cell: "head2"@599}]'
+  rows:
+  - '[:cell, "       "@620] | [:row_rest, []] | [:last_cell, {cell: "cell2"@629}]'
+- model: Paragraph
+  attributes: []
+  text: |-
+    | a | b |
+    c | d
+    | e | f |
+  children:
+  - model: Text
+    attributes: []
+    content: "| a | b |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: c | d
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| e | f |"
+- model: Table
+  attributes: []
+  headers:
+  - Key
+  - Value type
+  rows:
+  - '`Type` | `"GROUP"`\ | `"UNKNOWN"`'

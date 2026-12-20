@@ -1,0 +1,380 @@
+---
+type: DocumentElement
+title: The named-hooks contract (bindings schema 1.2)
+children:
+- type: HeaderElement
+  id: _the_namedhooks_contract_bindings_schema_12
+  title: The named-hooks contract (bindings schema 1.2)
+  level: 0
+  content: The named-hooks contract (bindings schema 1.2)
+- type: ParagraphBlock
+  source_line: 3
+  children:
+  - type: TextContent
+    text: 'Part of SSOT stage 2 (ceradoc#386): the binding tables carry the rule→model
+      maps; the shapes the inflater runs for every format are the declarative verbs
+      ('
+  - type: MonospaceElement
+    source_line: 5
+    children: []
+    content: 'via: {verb: ...}'
+    constraint: constrained
+  - type: TextContent
+    text: " — see Ceradoc::BindingVerbs); everything left is a "
+  - type: BoldElement
+    source_line: 6
+    children: []
+    content: named hook
+    constraint: constrained
+  - type: TextContent
+    text: ". This page is the contract for what a hook is allowed to be."
+  content: 'Part of SSOT stage 2 (ceradoc#386): the binding tables carry the rule→model
+    maps; the shapes the inflater runs for every format are the declarative verbs
+    (via: {verb: ...} — see Ceradoc::BindingVerbs); everything left is a named hook.
+    This page is the contract for what a hook is allowed to be.'
+  lines:
+  - 'Part of SSOT stage 2 (ceradoc#386): the binding tables carry the rule→model maps;
+    the shapes the inflater runs for every format are the declarative verbs (via:
+    {verb: ...} — see Ceradoc::BindingVerbs); everything left is a named hook. This
+    page is the contract for what a hook is allowed to be.'
+  callouts: []
+- type: SectionElement
+  id: _the_verbhook_line
+  title: The verb/hook line
+  source_line: 9
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 11
+    children:
+    - type: TextContent
+      text: 'A '
+    - type: BoldElement
+      source_line: 11
+      children: []
+      content: verb
+      constraint: unconstrained
+    - type: TextContent
+      text: " is a pure data operation: it builds no models, parses no syntax, and
+        holds no format vocabulary. "
+    - type: MonospaceElement
+      source_line: 12
+      children: []
+      content: unwrap
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 12
+      children: []
+      content: flatten
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 13
+      children: []
+      content: promote
+      constraint: constrained
+    - type: TextContent
+      text: ", and "
+    - type: MonospaceElement
+      source_line: 13
+      children: []
+      content: string
+      constraint: constrained
+    - type: TextContent
+      text: " (plus composition through "
+    - type: MonospaceElement
+      source_line: 13
+      children: []
+      content: 'then:'
+      constraint: constrained
+    - type: TextContent
+      text: ") cover the recurring shapes — a wrapper capture, fields promoted out
+        of a child, a stringified capture. If a step could run unchanged for a second
+        format's raw tree, it is a verb."
+    content: 'A verb is a pure data operation: it builds no models, parses no syntax,
+      and holds no format vocabulary. unwrap, flatten, promote, and string (plus composition
+      through then:) cover the recurring shapes — a wrapper capture, fields promoted
+      out of a child, a stringified capture. If a step could run unchanged for a second
+      format''s raw tree, it is a verb.'
+    lines:
+    - 'A verb is a pure data operation: it builds no models, parses no syntax, and
+      holds no format vocabulary. unwrap, flatten, promote, and string (plus composition
+      through then:) cover the recurring shapes — a wrapper capture, fields promoted
+      out of a child, a stringified capture. If a step could run unchanged for a second
+      format''s raw tree, it is a verb.'
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 18
+    children:
+    - type: TextContent
+      text: 'A '
+    - type: BoldElement
+      source_line: 18
+      children: []
+      content: hook
+      constraint: unconstrained
+    - type: TextContent
+      text: " is a step the format owns. It may:"
+    content: 'A hook is a step the format owns. It may:'
+    lines:
+    - 'A hook is a step the format owns. It may:'
+    callouts: []
+  - type: ListBlock
+    source_line: 20
+    marker_type: ordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 20
+      children:
+      - type: BoldElement
+        source_line: 20
+        children: []
+        content: Build models
+        constraint: constrained
+      - type: TextContent
+        text: " — construct the format's model classes from captures ("
+      - type: MonospaceElement
+        source_line: 21
+        children: []
+        content: section
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 21
+        children: []
+        content: title
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 21
+        children: []
+        content: document
+        constraint: constrained
+      - type: TextContent
+        text: ")."
+      marker: '1.'
+      content: Build models — construct the format's model classes from captures (section,
+        title, document).
+    - type: ListItem
+      source_line: 22
+      children:
+      - type: BoldElement
+        source_line: 22
+        children: []
+        content: Apply format semantics
+        constraint: constrained
+      - type: TextContent
+        text: " — decisions only that format's grammar implies: the admonition-label
+          check, delimiter→semantic-type mapping, quote collapsing."
+      marker: '2.'
+      content: 'Apply format semantics — decisions only that format''s grammar implies:
+        the admonition-label check, delimiter→semantic-type mapping, quote collapsing.'
+    - type: ListItem
+      source_line: 25
+      children:
+      - type: BoldElement
+        source_line: 25
+        children: []
+        content: Interpret format nodes
+        constraint: constrained
+      - type: TextContent
+        text: " — walks over the format's own node classes (LineBreak markers, term
+          models, attribute lists) whose meaning only that format defines: inline
+          extraction ("
+      - type: MonospaceElement
+        source_line: 27
+        children: []
+        content: formatting
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 27
+        children: []
+        content: script
+        constraint: constrained
+      - type: TextContent
+        text: "), list nesting ("
+      - type: MonospaceElement
+        source_line: 28
+        children: []
+        content: nest_list_items
+        constraint: constrained
+      - type: TextContent
+        text: "), dlist tree assembly, image attribute extraction."
+      marker: '3.'
+      content: 'Interpret format nodes — walks over the format''s own node classes
+        (LineBreak markers, term models, attribute lists) whose meaning only that
+        format defines: inline extraction (formatting, script), list nesting (nest_list_items),
+        dlist tree assembly, image attribute extraction.'
+  - type: ParagraphBlock
+    source_line: 31
+    children:
+    - type: TextContent
+      text: 'If a hook body would be identical for two formats '
+    - type: BoldElement
+      source_line: 31
+      children: []
+      content: and
+      constraint: constrained
+    - type: TextContent
+      text: " touches only hashes and scalars, it is a verb waiting to happen — migrate
+        it."
+    content: If a hook body would be identical for two formats and touches only hashes
+      and scalars, it is a verb waiting to happen — migrate it.
+    lines:
+    - If a hook body would be identical for two formats and touches only hashes and
+      scalars, it is a verb waiting to happen — migrate it.
+    callouts: []
+- type: SectionElement
+  id: _the_contract
+  title: The contract
+  source_line: 34
+  level: 1
+  children:
+  - type: ListBlock
+    source_line: 36
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 36
+      children:
+      - type: TextContent
+        text: 'A hook is '
+      - type: BoldElement
+        source_line: 36
+        children: []
+        content: named
+        constraint: constrained
+      - type: TextContent
+        text: " in the table's "
+      - type: MonospaceElement
+        source_line: 36
+        children: []
+        content: hooks
+        constraint: constrained
+      - type: TextContent
+        text: " map and resolved through the format's registry ("
+      - type: MonospaceElement
+        source_line: 37
+        children: []
+        content: Hooks#name
+        constraint: constrained
+      - type: TextContent
+        text: "). No anonymous callables in tables."
+      marker: "*"
+      content: A hook is named in the table's hooks map and resolved through the format's
+        registry (Hooks#name). No anonymous callables in tables.
+    - type: ListItem
+      source_line: 38
+      children:
+      - type: TextContent
+        text: 'A hook receives the rule''s assigned attributes (raw captures on '
+      - type: MonospaceElement
+        source_line: 39
+        children: []
+        content: 'raw:'
+        constraint: constrained
+      - type: TextContent
+        text: " keys, inflated values otherwise) and returns the attribute hash the
+          model is built from — or, with "
+      - type: MonospaceElement
+        source_line: 40
+        children: []
+        content: 'model: null'
+        constraint: constrained
+      - type: TextContent
+        text: ", the inflation result itself."
+      marker: "*"
+      content: 'A hook receives the rule''s assigned attributes (raw captures on raw:
+        keys, inflated values otherwise) and returns the attribute hash the model
+        is built from — or, with model: null, the inflation result itself.'
+    - type: ListItem
+      source_line: 42
+      children:
+      - type: TextContent
+        text: 'A hook adds '
+      - type: BoldElement
+        source_line: 42
+        children: []
+        content: at most one
+        constraint: constrained
+      - type: TextContent
+        text: " semantic step beyond what its rule's verbs express; if you need two,
+          split the rule or the hook."
+      marker: "*"
+      content: A hook adds at most one semantic step beyond what its rule's verbs
+        express; if you need two, split the rule or the hook.
+    - type: ListItem
+      source_line: 44
+      children:
+      - type: TextContent
+        text: 'Hooks are pure with respect to their arguments: no mutation of the
+          capture tree, no process-global state.'
+      marker: "*"
+      content: 'Hooks are pure with respect to their arguments: no mutation of the
+        capture tree, no process-global state.'
+    - type: ListItem
+      source_line: 46
+      children:
+      - type: TextContent
+        text: Hooks carry their invariants in their own specs; the frozen-legacy differential
+          (M3) must stay byte-identical across any hook change.
+      marker: "*"
+      content: Hooks carry their invariants in their own specs; the frozen-legacy
+        differential (M3) must stay byte-identical across any hook change.
+- type: SectionElement
+  id: _current_residue_both_formats
+  title: Current residue (both formats)
+  source_line: 49
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 51
+    children:
+    - type: TextContent
+      text: adoc — document, section, title (coerce), header_id (then), paragraph,
+        list_item, dlist_term, definition_list_item, definition_list, formatting,
+        script, inline_image, typographic_quote, table, table_cell. markdown — heading,
+        code_block, block_quote, paragraph, list, definition_list, table, footnote,
+        extension, math, ald_definition, ial_reference, strong, emphasis, link, image.
+    content: adoc — document, section, title (coerce), header_id (then), paragraph,
+      list_item, dlist_term, definition_list_item, definition_list, formatting, script,
+      inline_image, typographic_quote, table, table_cell. markdown — heading, code_block,
+      block_quote, paragraph, list, definition_list, table, footnote, extension, math,
+      ald_definition, ial_reference, strong, emphasis, link, image.
+    lines:
+    - adoc — document, section, title (coerce), header_id (then), paragraph, list_item,
+      dlist_term, definition_list_item, definition_list, formatting, script, inline_image,
+      typographic_quote, table, table_cell. markdown — heading, code_block, block_quote,
+      paragraph, list, definition_list, table, footnote, extension, math, ald_definition,
+      ial_reference, strong, emphasis, link, image.
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 59
+    children:
+    - type: TextContent
+      text: 'Each of these passes the three-clause test above; the verb-expressible
+        surface is already on verbs (19 adoc rules and the markdown '
+    - type: MonospaceElement
+      source_line: 60
+      children: []
+      content: promote
+      constraint: constrained
+    - type: TextContent
+      text: " family)."
+    content: Each of these passes the three-clause test above; the verb-expressible
+      surface is already on verbs (19 adoc rules and the markdown promote family).
+    lines:
+    - Each of these passes the three-clause test above; the verb-expressible surface
+      is already on verbs (19 adoc rules and the markdown promote family).
+    callouts: []
+attributes:
+  type: Metadata

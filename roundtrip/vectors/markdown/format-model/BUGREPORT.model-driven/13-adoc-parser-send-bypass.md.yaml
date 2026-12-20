@@ -1,0 +1,138 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Heading
+  attributes: []
+  level: 1
+  text: '13: AsciiDoc parser uses `send` instead of `public_send`'
+- model: Heading
+  attributes: []
+  level: 2
+  text: 'Status: FIXED'
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: 3 `send` calls in `parser/base.rb` bypass access control
+    children:
+    - model: Text
+      attributes: []
+      content: '3 '
+    - model: Code
+      attributes: []
+      text: send
+    - model: Text
+      attributes: []
+      content: " calls in "
+    - model: Code
+      attributes: []
+      text: parser/base.rb
+    - model: Text
+      attributes: []
+      content: " bypass access control"
+  - model: ListItem
+    attributes: []
+    text: All target methods are public, so `public_send` is safe
+    children:
+    - model: Text
+      attributes: []
+      content: 'All target methods are public, so '
+    - model: Code
+      attributes: []
+      text: public_send
+    - model: Text
+      attributes: []
+      content: " is safe"
+  start_number: 1
+- model: Paragraph
+  attributes: []
+  text: |-
+    **Severity:** MEDIUM
+    **Location:** `ceradoc-adoc/lib/ceradoc/asciidoc/parser/base.rb`
+  children:
+  - model: Strong
+    attributes: []
+    text: 'Severity:'
+  - model: Text
+    attributes: []
+    content: " MEDIUM"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Strong
+    attributes: []
+    text: 'Location:'
+  - model: Text
+    attributes: []
+    content: " "
+  - model: Code
+    attributes: []
+    text: ceradoc-adoc/lib/ceradoc/asciidoc/parser/base.rb
+- model: Heading
+  attributes: []
+  level: 2
+  text: Evidence
+- model: Paragraph
+  attributes: []
+  text: |-
+    Line 93: `send(rule_name, *args, **kwargs)`
+    Line 99: `send(dispatch_method)`
+    Line 143: `send(alias_name)`
+  children:
+  - model: Text
+    attributes: []
+    content: 'Line 93: '
+  - model: Code
+    attributes: []
+    text: send(rule_name, *args, **kwargs)
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: 'Line 99: '
+  - model: Code
+    attributes: []
+    text: send(dispatch_method)
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: 'Line 143: '
+  - model: Code
+    attributes: []
+    text: send(alias_name)
+- model: Paragraph
+  attributes: []
+  text: All three call dynamically computed method names for Parslet rule dispatch.
+  children:
+  - model: Text
+    attributes: []
+    content: All three call dynamically computed method names for Parslet rule dispatch.
+- model: Heading
+  attributes: []
+  level: 2
+  text: Fix
+- model: Paragraph
+  attributes: []
+  text: Replace all 3 `send` calls with `public_send`.
+  children:
+  - model: Text
+    attributes: []
+    content: 'Replace all 3 '
+  - model: Code
+    attributes: []
+    text: send
+  - model: Text
+    attributes: []
+    content: " calls with "
+  - model: Code
+    attributes: []
+    text: public_send
+  - model: Text
+    attributes: []
+    content: "."

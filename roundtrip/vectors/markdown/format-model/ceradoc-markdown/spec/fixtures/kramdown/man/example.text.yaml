@@ -1,0 +1,399 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Heading
+  attributes: []
+  level: 1
+  text: name(1) - description
+- model: AttributeList
+  classes: []
+  attributes:
+  - model: NamedValue
+    name: data-date
+    value: November 2016
+  - model: NamedValue
+    name: data-extra
+    value: Some extra data
+- model: Heading
+  attributes: []
+  level: 2
+  text: SYNOPSIS
+- model: Paragraph
+  attributes: []
+  text: "`name` \\[`OPTIONS`\\] *arguments*..."
+  children:
+  - model: Code
+    attributes: []
+    text: name
+  - model: Text
+    attributes: []
+    content: " ["
+  - model: Code
+    attributes: []
+    text: OPTIONS
+  - model: Text
+    attributes: []
+    content: "] "
+  - model: Emphasis
+    attributes: []
+    text: arguments
+  - model: Text
+    attributes: []
+    content: "..."
+- model: Heading
+  attributes: []
+  level: 2
+  text: DESCRIPTION
+- model: Paragraph
+  attributes: []
+  text: This is a normal paragraph.
+  children:
+  - model: Text
+    attributes: []
+    content: This is a normal paragraph.
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: A
+    children:
+    - model: Text
+      attributes: []
+      content: A
+  - model: ListItem
+    attributes: []
+    text: compact
+    children:
+    - model: Text
+      attributes: []
+      content: compact
+  - model: ListItem
+    attributes: []
+    text: list
+    children:
+    - model: Text
+      attributes: []
+      content: list
+  - model: ListItem
+    attributes: []
+    text: with multiple
+    children:
+    - model: Text
+      attributes: []
+      content: with multiple
+  - model: ListItem
+    attributes: []
+    text: items and
+    sublist:
+      model: List
+      attributes: []
+      ordered: false
+      items:
+      - model: ListItem
+        attributes: []
+        text: nested
+        children: []
+      start_number: 1
+    children:
+    - model: Text
+      attributes: []
+      content: items and
+  - model: ListItem
+    attributes: []
+    text: |-
+      as well
+      {:.compact}
+    children:
+    - model: Text
+      attributes: []
+      content: as well
+    - model: Text
+      attributes: []
+      content: "\n"
+    - model: Text
+      attributes: []
+      content: "{:.compact}"
+  start_number: 1
+- model: Blockquote
+  attributes: []
+  content: |-
+    blockquotes are fine
+
+    1. numbered lists
+
+    1. work too
+    1. and they
+    1. can be
+          1. nested
+
+    1. again
+- model: CodeBlock
+  attributes: []
+  code: |-
+    Some fancy code
+       going
+         on
+           here
+- model: DefinitionList
+  attributes: []
+  items:
+  - model: DefinitionTerm
+    attributes: []
+    text: "`-o``--option`"
+    definitions:
+    - model: DefinitionItem
+      attributes: []
+      content: Description lists
+      inline_content: []
+    - model: DefinitionItem
+      attributes: []
+      content: are useful as well
+      inline_content: []
+    text_children: []
+- model: Paragraph
+  attributes: []
+  text: 'And compact definition lists:'
+  children:
+  - model: Text
+    attributes: []
+    content: 'And compact definition lists:'
+- model: DefinitionList
+  attributes: []
+  items:
+  - model: DefinitionTerm
+    attributes: []
+    text: "`o`"
+    definitions:
+    - model: DefinitionItem
+      attributes: []
+      content: Option
+      inline_content: []
+    text_children: []
+  - model: DefinitionTerm
+    attributes: []
+    text: "`k`"
+    definitions:
+    - model: DefinitionItem
+      attributes: []
+      content: Key
+      inline_content: []
+    text_children: []
+  - model: DefinitionTerm
+    attributes: []
+    text: "`v`"
+    definitions:
+    - model: DefinitionItem
+      attributes: []
+      content: Value{:.compact}
+      inline_content: []
+    text_children: []
+- model: Paragraph
+  attributes: []
+  text: "| tables | can | be | centered |"
+  children:
+  - model: Text
+    attributes: []
+    content: "| tables | can | be | centered |"
+- model: AttributeList
+  classes:
+  - center
+  attributes: []
+- model: Paragraph
+  attributes: []
+  text: |-
+    |-----------------+------------+-----------------+----------------|
+    | Default aligned |Left aligned| Center aligned  | Right aligned  |
+    |-----------------|:-----------|:---------------:|---------------:|
+    | First body part |Second cell | Third cell      | fourth cell    |
+    | Second *line*   |foo         | **strong**      | baz            |
+    | Third line      |`quux`      | baz             | bar            |
+    |-----------------+------------+-----------------+----------------|
+    | Second body     |            |                 |                |
+    | 2nd line        |            |                 |                |
+    |=================+============+=================+================|
+    | Footer row one  |            |                 |                |
+    | Footer row two  |            |                 |                |
+    |-----------------+------------+-----------------+----------------|
+  children:
+  - model: Text
+    attributes: []
+    content: "|-----------------+------------+-----------------+----------------|"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| Default aligned |Left aligned| Center aligned  | Right aligned  |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "|-----------------|:-----------|:---------------:|---------------:|"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| First body part |Second cell | Third cell      | fourth cell    |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| Second "
+  - model: Emphasis
+    attributes: []
+    text: line
+  - model: Text
+    attributes: []
+    content: "   |foo         | "
+  - model: Strong
+    attributes: []
+    text: strong
+  - model: Text
+    attributes: []
+    content: "      | baz            |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| Third line      |"
+  - model: Code
+    attributes: []
+    text: quux
+  - model: Text
+    attributes: []
+    content: "      | baz             | bar            |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "|-----------------+------------+-----------------+----------------|"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| Second body     |            |                 |                |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| 2nd line        |            |                 |                |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "|=================+============+=================+================|"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| Footer row one  |            |                 |                |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| Footer row two  |            |                 |                |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "|-----------------+------------+-----------------+----------------|"
+- model: Paragraph
+  attributes: []
+  text: |-
+    Inline formatting like *emphasis*, **strong** and `code span` work
+    as ususal. [Links](are_well.html) work, too! As do\\
+    line breaks.
+  children:
+  - model: Text
+    attributes: []
+    content: 'Inline formatting like '
+  - model: Emphasis
+    attributes: []
+    text: emphasis
+  - model: Text
+    attributes: []
+    content: ", "
+  - model: Strong
+    attributes: []
+    text: strong
+  - model: Text
+    attributes: []
+    content: " and "
+  - model: Code
+    attributes: []
+    text: code span
+  - model: Text
+    attributes: []
+    content: " work"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: 'as ususal. '
+  - model: Link
+    attributes: []
+    text: Links
+    url: are_well.html
+  - model: Text
+    attributes: []
+    content: " work, too! As do\\"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: line breaks.
+- model: Paragraph
+  attributes: []
+  text: |-
+    Abbreviations like MD can be used but the abbreviation title is
+    ignored.
+  children:
+  - model: Text
+    attributes: []
+    content: Abbreviations like MD can be used but the abbreviation title is
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: ignored.
+- model: Abbreviation
+  attributes: []
+  term: MD
+  definition: Markdown
+- model: Paragraph
+  attributes: []
+  text: 'Math elements work $$\lambda = 5$$ inline and in block form:'
+  children:
+  - model: Text
+    attributes: []
+    content: 'Math elements work $$\lambda = 5$$ inline and in block form:'
+- model: Paragraph
+  attributes: []
+  text: "$$\\lambda_5 = \\alpha + 4$$"
+  children:
+  - model: Text
+    attributes: []
+    content: "$$\\lambda"
+  - model: Text
+    attributes: []
+    content: _
+  - model: Text
+    attributes: []
+    content: 5 = \alpha + 4$$

@@ -1,0 +1,3322 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Ruby API Guide",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Guides",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 50",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Ruby API Guide",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "This guide provides practical examples and patterns for using Ceradoc's Ruby API.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Getting Started",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Installation",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Add to your Gemfile:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "gem 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "gem 'ceradoc-html'      # For HTML support",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "gem 'ceradoc-markdown'   # For Markdown support",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Or install directly:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "bash"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "gem install ceradoc ceradoc-html ceradoc-markdown",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Quick Start",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "require 'ceradoc/html'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "require 'ceradoc/markdown'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Simple conversion",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "html = Ceradoc.convert(\"# Title\\n\\nParagraph\", from: :markdown, to: :html)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Parse to model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(\"# Title\\n\\nParagraph\", format: :markdown)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Access content",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts doc.title           # => \"Title\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts doc.children.first  # => Paragraph element",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Basic Operations",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Parsing Documents",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Parse a document to work with its structure:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Parse from string",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(asciidoc_content, format: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Parse from file",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"document.adoc\", format: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Parse with options",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(content,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  format: :asciidoc,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  strict: true,           # Raise on errors",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attributes: {           # Document attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"author\" => \"John Doe\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"version\" => \"1.0\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Access parsed content",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc.element_type  # => \"document\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc.title         # => \"Document Title\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc.id            # => \"doc-id\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc.children      # => Array of child elements",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Serializing Documents",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Convert a model to string output:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Serialize to different formats",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "html = Ceradoc.serialize(doc, to: :html)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "markdown = Ceradoc.serialize(doc, to: :markdown)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "asciidoc = Ceradoc.serialize(doc, to: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# With formatting options",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = Ceradoc.serialize(doc,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  to: :html,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  theme: :modern,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  indent: 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "One-Step Conversion",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Convert directly between formats:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Direct conversion",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "html = Ceradoc.convert(markdown_content, from: :markdown, to: :html)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# With options",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "html = Ceradoc.convert(content,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  from: :asciidoc,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  to: :html,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  theme: :modern,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  validate: true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Auto-detect source format (by extension)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "html = Ceradoc.convert(File.read(\"input.adoc\"), to: :html)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Working with CoreModel",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Creating Documents",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Build documents programmatically:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Create a document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc::CoreModel::StructuralElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"document\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"My Document\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  id: \"my-doc\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  children: []",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Add a section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section = Ceradoc::CoreModel::StructuralElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"section\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  level: 1,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"Introduction\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  id: \"intro\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  children: []",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Add a paragraph",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "para = Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"paragraph\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"This is the introduction.\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.children << para",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc.children << section",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Building Lists",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Create different list types:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Unordered list",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ulist = Ceradoc::CoreModel::ListBlock.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  marker_type: \"unordered\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  items: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListItem.new(content: \"First item\", marker: \"*\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListItem.new(content: \"Second item\", marker: \"*\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Ordered list",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "olist = Ceradoc::CoreModel::ListBlock.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  marker_type: \"ordered\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  items: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListItem.new(content: \"Step 1\", marker: \".\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListItem.new(content: \"Step 2\", marker: \".\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Definition list",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "def_list = Ceradoc::CoreModel::DefinitionList.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  items: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::DefinitionItem.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      term: \"API\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      definitions: [\"Application Programming Interface\"]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Nested list",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "parent_item = Ceradoc::CoreModel::ListItem.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Parent item\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  marker: \"*\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  nested: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::ListBlock.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      marker_type: \"unordered\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      items: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::ListItem.new(content: \"Child item\", marker: \"**\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Building Tables",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Create tables with full formatting:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Simple table",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "table = Ceradoc::CoreModel::Table.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  frame: \"all\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  grid: \"all\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  rows: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    # Header row",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::TableRow.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      header: true,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      cells: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::TableCell.new(content: \"Name\", header: true),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::TableCell.new(content: \"Value\", header: true)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    ),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    # Data row",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc::CoreModel::TableRow.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      cells: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::TableCell.new(content: \"Item 1\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::CoreModel::TableCell.new(content: \"100\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Table with cell formatting",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "formatted_cell = Ceradoc::CoreModel::TableCell.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Centered and bold\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  alignment: \"center\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  style: \"strong\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  colspan: 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "spanning_cell = Ceradoc::CoreModel::TableCell.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Spans 2 rows\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  rowspan: 2,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  alignment: \"center\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Building Blocks",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Create different block types:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Paragraph",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "para = Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"paragraph\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Simple paragraph text.\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Code block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "code = Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"block\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  delimiter_type: \"----\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"def hello\\n  puts 'world'\\nend\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  language: \"ruby\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"Example Code\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Quote block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "quote = Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"block\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  delimiter_type: \"____\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Quote text here.\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  attributes: { \"attribution\" => \"Author Name\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Example block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "example = Ceradoc::CoreModel::Block.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  element_type: \"block\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  delimiter_type: \"====\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Example content.\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"Example\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Admonition",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "note = Ceradoc::CoreModel::AnnotationBlock.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  annotation_type: \"NOTE\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"This is an important note.\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Building Inline Elements",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Create inline formatting:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Bold text",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "bold = Ceradoc::CoreModel::InlineElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  format_type: \"bold\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Important text\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Italic text",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "italic = Ceradoc::CoreModel::InlineElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  format_type: \"italic\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Emphasized text\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Link",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "link = Ceradoc::CoreModel::InlineElement.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  format_type: \"link\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  content: \"Click here\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  target: \"https://example.com\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Image",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "image = Ceradoc::CoreModel::Image.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  src: \"images/diagram.png\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  alt: \"System Diagram\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: \"Figure 1: Architecture\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  width: \"800\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Document Manipulation",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Using DocumentManipulator",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Chain operations on documents:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc/document_manipulator'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "manipulator = Ceradoc::DocumentManipulator.new(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Chain multiple operations",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result = manipulator",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  .transform_text(&:upcase)                    # Uppercase all text",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  .transform_headings(&:capitalize)             # Capitalize headings",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  .add_toc(levels: 3, position: :top)           # Add TOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  .add_metadata(\"processed_at\" => Time.now.iso8601)  # Add metadata",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  .remove_elements(:comment_line)               # Remove comments",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  .to_html                                      # Output as HTML",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Querying Documents",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Find elements using CSS-like selectors:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Parse document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, format: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find all sections",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "sections = doc.query('section')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find level-2 sections",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "level_2_sections = doc.query('section.level-2')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find by ID",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "intro = doc.query('#intro').first",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find by class/role",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "examples = doc.query('.example')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Find paragraphs in sections",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraphs = doc.query('section > paragraph')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Complex queries",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "results = doc.query('section > paragraph:first-child')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Query within element",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section = sections.first",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraphs = doc.query_within(section, 'paragraph')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Chain queries",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "important = doc.query('section')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              .select { |s| s.has_role?('important') }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "              .first",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Advanced Patterns",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Custom Processing Pipeline",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Build a reusable document processor:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class DocumentProcessor",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def initialize(input, format: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @doc = Ceradoc.parse(input, format: format)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @manipulator = Ceradoc::DocumentManipulator.new(@doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def process(steps)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    steps.each do |step, args|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      case step",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      when :upcase",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        @manipulator.transform_text(&:upcase)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      when :add_toc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        @manipulator.add_toc(**args)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      when :add_metadata",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        @manipulator.add_metadata(args)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      when :remove_comments",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        @manipulator.remove_elements(:comment_line)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    self",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def to_html(theme: :modern)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @manipulator.to_html(theme: theme)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def to_markdown",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @manipulator.to_markdown",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Usage",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "processor = DocumentProcessor.new(input, format: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "html = processor.process(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  upcase: true,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  add_toc: { levels: 3, position: :top },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  add_metadata: { \"version\" => \"1.0\" },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  remove_comments: true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ").to_html",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Batch Conversion",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Convert multiple files:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class BatchConverter",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def initialize(input_dir, output_dir, from:, to:)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @input_dir = input_dir",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @output_dir = output_dir",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @from = from",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @to = to",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def convert_all",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Dir.glob(\"#{@input_dir}/*.#{@from}\").each do |input_file|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      convert_file(input_file)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def convert_file(input_file)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    output_file = output_path(input_file)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    content = File.read(input_file)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    result = Ceradoc.convert(content, from: @from, to: @to)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    File.write(output_file, result)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    puts \"Converted: #{input_file} -> #{output_file}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  rescue Ceradoc::Error => e",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    puts \"Error converting #{input_file}: #{e.message}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  private",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def output_path(input_file)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    basename = File.basename(input_file, \".*\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    File.join(@output_dir, \"#{basename}.#{@to}\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Usage",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "converter = BatchConverter.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"docs/src\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"docs/build\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  from: :asciidoc,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  to: :html",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "converter.convert_all",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Streaming Large Documents",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Process large files without loading everything into memory:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Stream parse large file",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Streaming.parse_large_file(\"large.adoc\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "                                    format: :asciidoc,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "                                    chunk_size: 100) do |chunk|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  chunk.each do |element|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    process_element(element)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Transform in chunks",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "results = Ceradoc::Streaming.transform_in_chunks(elements, chunk_size: 50) do |chunk|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  chunk.map { |el| transform_element(el) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Incremental serialization",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "File.open(\"output.html\", \"w\") do |file|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Streaming.serialize_incremental(document, format: :html) do |chunk|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    file.write(chunk)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Lazy Evaluation",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Process documents efficiently:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Wrap for lazy iteration",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "wrapper = Ceradoc::Lazy.wrap(document)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Process sections on-demand",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "wrapper.each_section do |section|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  process_section(section)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Lazy transformation pipeline",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result = Ceradoc::Lazy.transform(sections) do |p|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  p.map { |s| transform_section(s) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "   .select { |s| s.visible? }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "   .take(10)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end.to_a  # Only evaluates here",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Process in batches",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "wrapper.each_batch(10) do |batch|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  batch.each { |section| process(section) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Validation",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Schema Validation",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Validate documents against schemas:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Define a validation schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "schema = Ceradoc::Validation::Schema.define do",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  required :title, type: String, min_length: 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  required :sections, type: Array, min_count: 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  optional :author, type: String",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  rule :check_references do |doc|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    refs = doc.query('xref')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    missing = refs.reject { |r| doc.resolve_reference(r) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    missing.map { |r| \"Unresolved reference: #{r.target}\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Validate document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result = schema.validate(document)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "if result.valid?",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"Document is valid\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "else",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  result.errors.each { |e| puts \"#{e.path}: #{e.message}\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Custom Validation Rules",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Add custom validation logic:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "class DocumentValidator",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def initialize(schema)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @schema = schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def validate(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    errors = []",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    # Check required sections",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    required_sections = %w[introduction conclusion]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    required_sections.each do |section_id|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      unless doc.query(\"##{section_id}\").any?",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        errors << \"Missing required section: #{section_id}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    # Check image references",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    doc.query('image').each do |img|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      unless File.exist?(img.src)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        errors << \"Missing image: #{img.src}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    # Check cross-references",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    doc.query('xref').each do |xref|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      unless doc.resolve_reference(xref)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        errors << \"Unresolved reference: #{xref.target}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    errors",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Error Handling",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Comprehensive Error Handling",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "def safe_convert(input, from:, to:)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  doc = Ceradoc.parse(input, format: from, strict: true)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc.serialize(doc, to: to)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "rescue Ceradoc::ParseError => e",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    success: false,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    error: :parse_error,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    message: e.message,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    line: e.line,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    column: e.column",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "rescue Ceradoc::ValidationError => e",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    success: false,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    error: :validation_error,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    message: e.message,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    errors: e.errors",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "rescue Ceradoc::UnsupportedFormatError => e",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    success: false,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    error: :unsupported_format,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    message: \"Format '#{e.format}' not supported\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    supported: e.supported",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "rescue Ceradoc::Error => e",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    success: false,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    error: :unknown,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    message: e.message",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Integration Patterns",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Rails Integration",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Use Ceradoc in a Rails application:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# app/services/document_service.rb",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "class DocumentService",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def initialize(document)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @document = document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def to_html",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @html ||= Ceradoc.convert(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      @document.content,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      from: @document.format.to_sym,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      to: :html,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      theme: :modern",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def to_pdf",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    # Convert to HTML first, then use a PDF generator",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    html = to_html",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    # PDF generation logic here",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# app/controllers/documents_controller.rb",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "class DocumentsController < ApplicationController",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def show",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @document = Document.find(params[:id])",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    @html = DocumentService.new(@document).to_html",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Background Job Processing",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Process documents asynchronously:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# app/jobs/document_conversion_job.rb",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "class DocumentConversionJob < ApplicationJob",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  queue_as :default",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def perform(document_id)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    document = Document.find(document_id)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    html = Ceradoc.convert(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      document.content,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      from: document.format.to_sym,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      to: :html",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    document.update!(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      html_content: html,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      converted_at: Time.current",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  rescue Ceradoc::Error => e",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    document.update!(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      conversion_error: e.message,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      converted_at: nil",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Testing",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Test Helpers",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Create helpers for testing:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# spec/support/ceradoc_helpers.rb",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module CeradocHelpers",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def parse_adoc(content)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc.parse(content, format: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def parse_markdown(content)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc.parse(content, format: :markdown)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def convert_to_html(content, from: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Ceradoc.convert(content, from: from, to: :html)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  def assert_roundtrip(content, format: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    doc = Ceradoc.parse(content, format: format)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    output = Ceradoc.serialize(doc, to: format)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    expect(output.strip).to eq(content.strip)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "RSpec.configure do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.include CeradocHelpers",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Example Specs",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "RSpec.describe \"Document Conversion\" do",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  it \"converts markdown to HTML\" do",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    md = \"# Title\\n\\nParagraph\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    html = convert_to_html(md, from: :markdown)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    expect(html).to include(\"<h1>Title</h1>\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    expect(html).to include(\"<p>Paragraph</p>\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  it \"preserves document structure in round-trip\" do",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    adoc = \"= Title\\n\\n== Section\\n\\nContent\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    assert_roundtrip(adoc, format: :asciidoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

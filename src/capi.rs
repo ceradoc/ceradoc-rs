@@ -1,0 +1,363 @@
+//! C ABI for the ceradoc-rs engine (#543): the FFI fallback tier used
+//! by hosts that cannot load the magnus Ruby extension (Ruby Fiddle,
+//! other language bindings). All functions are panic-safe at the
+//! boundary: a panic becomes a `null` result plus a thread-local error
+//! string.
+//!
+//! Calling convention:
+//! - strings are UTF-8 byte pointers + lengths;
+//! - every result buffer is owned by Rust and released with
+//!   [`ceradoc_string_free`];
+//! - an engine handle is an integer returned by
+//!   [`ceradoc_engine_new`] and released by [`ceradoc_engine_free`];
+//! - failures return a null pointer and store the message readable via
+//!   [`ceradoc_last_error`].
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::ffi::CString;
+use std::os::raw::c_char;
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::ptr;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use serde_json::Value;
+
+use crate::Engine;
+
+thread_local! {
+    static LAST_ERROR: RefCell<CString> =
+        RefCell::new(CString::new("").expect("empty cstring"));
+}
+
+fn set_error(message: &str) {
+    let clean: String = message.chars().filter(|c| *c != '\0').collect();
+    LAST_ERROR.with(|cell| {
+        *cell.borrow_mut() = CString::new(clean).unwrap_or_default();
+    });
+}
+
+/// The last error message on the calling thread (valid until the next
+/// failing call on that thread). Never null; empty when no error.
+#[no_mangle]
+pub extern "C" fn ceradoc_last_error() -> *const c_char {
+    LAST_ERROR.with(|cell| cell.borrow().as_ptr())
+}
+
+static ENGINES: OnceLock<Mutex<HashMap<u64, Arc<Engine>>>> = OnceLock::new();
+static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
+
+fn engines() -> &'static Mutex<HashMap<u64, Arc<Engine>>> {
+    ENGINES.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn parse_input(ptr: *const u8, len: usize) -> Result<String, String> {
+    if len == 0 {
+        return Ok(String::new());
+    }
+    if ptr.is_null() {
+        return Err("null input pointer".to_string());
+    }
+    let bytes = unsafe { std::slice::from_raw_parts(ptr, len) };
+    std::str::from_utf8(bytes)
+        .map(str::to_string)
+        .map_err(|e| format!("input is not UTF-8: {e}"))
+}
+
+fn output_buffer(text: String, out_len: *mut usize) -> *mut u8 {
+    let boxed = text.into_bytes().into_boxed_slice();
+    let len = boxed.len();
+    unsafe {
+        if !out_len.is_null() {
+            *out_len = len;
+        }
+    }
+    Box::into_raw(boxed) as *mut u8
+}
+
+fn guard(out_len: *mut usize, func: impl FnOnce() -> Result<String, String>) -> *mut u8 {
+    if !out_len.is_null() {
+        unsafe {
+            *out_len = 0;
+        }
+    }
+    match catch_unwind(AssertUnwindSafe(func)) {
+        Ok(Ok(text)) => output_buffer(text, out_len),
+        Ok(Err(error)) => {
+            set_error(&error);
+            ptr::null_mut()
+        }
+        Err(_) => {
+            set_error("engine panic");
+            ptr::null_mut()
+        }
+    }
+}
+
+fn json_text(value: &Value) -> Result<String, String> {
+    serde_json::to_string(value).map_err(|e| format!("json: {e}"))
+}
+
+fn engine_for(handle: u64) -> Result<Arc<Engine>, String> {
+    engines()
+        .lock()
+        .map_err(|_| "engine registry poisoned".to_string())?
+        .get(&handle)
+        .cloned()
+        .ok_or_else(|| format!("unknown engine handle {handle}"))
+}
+
+/// Load a sealed artifact and return its engine handle (0 on error).
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_new(artifact_ptr: *const u8, artifact_len: usize) -> u64 {
+    let result = catch_unwind(AssertUnwindSafe(|| -> Result<u64, String> {
+        let text = parse_input(artifact_ptr, artifact_len)?;
+        let engine = Engine::new(&text)?;
+        let handle = NEXT_HANDLE.fetch_add(1, Ordering::SeqCst);
+        engines()
+            .lock()
+            .map_err(|_| "engine registry poisoned".to_string())?
+            .insert(handle, Arc::new(engine));
+        Ok(handle)
+    }));
+    match result {
+        Ok(Ok(handle)) => handle,
+        Ok(Err(error)) => {
+            set_error(&error);
+            0
+        }
+        Err(_) => {
+            set_error("engine panic");
+            0
+        }
+    }
+}
+
+/// Release an engine handle (1 when released, 0 when unknown).
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_free(handle: u64) -> i32 {
+    match engines().lock() {
+        Ok(mut map) => i32::from(map.remove(&handle).is_some()),
+        Err(_) => {
+            set_error("engine registry poisoned");
+            0
+        }
+    }
+}
+
+/// Number of live engine handles (diagnostics / tests).
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_count() -> u64 {
+    engines().lock().map(|map| map.len() as u64).unwrap_or(0)
+}
+
+/// Parse `input` as a document through the handle's engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_document(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        let value = engine.parse("document", &input)?;
+        json_text(&value)
+    })
+}
+
+/// Parse `input` and transform the format model into CoreModel hub JSON.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_to_core(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        let value = engine.parse_to_core(&input)?;
+        json_text(&value)
+    })
+}
+
+/// The raw capture tree of `input` at `entry`.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_shape(
+    handle: u64,
+    entry_ptr: *const u8,
+    entry_len: usize,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let entry = parse_input(entry_ptr, entry_len)?;
+        let input = parse_input(input_ptr, input_len)?;
+        let value = engine.parse_shape(&entry, &input)?;
+        json_text(&value)
+    })
+}
+
+/// Parse `input` and serialize it back to AsciiDoc text.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_to_adoc(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.to_adoc(&input)
+    })
+}
+
+/// Serialize CoreModel hub JSON (JSON text) to AsciiDoc text.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_serialize_core_to_adoc(
+    handle: u64,
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let core_text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&core_text).map_err(|e| format!("core json: {e}"))?;
+        engine.serialize_core_to_adoc(&core)
+    })
+}
+
+/// Bytes-in -> bytes-out AsciiDoc to Markdown conversion.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_convert_asciidoc_to_markdown(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.convert_asciidoc_to_markdown(&input)
+    })
+}
+
+/// Inflate a raw capture tree (JSON text) through the handle's engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_inflate(
+    handle: u64,
+    raw_ptr: *const u8,
+    raw_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let raw_text = parse_input(raw_ptr, raw_len)?;
+        let raw: Value = serde_json::from_str(&raw_text).map_err(|e| format!("raw json: {e}"))?;
+        let value = engine.inflate(&raw)?;
+        json_text(&value)
+    })
+}
+
+/// Compile `.parg` source (with an optional model-bindings JSON table)
+/// to its sealed artifact text.
+#[no_mangle]
+pub extern "C" fn ceradoc_compile_artifact(
+    source_ptr: *const u8,
+    source_len: usize,
+    bindings_ptr: *const u8,
+    bindings_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let source = parse_input(source_ptr, source_len)?;
+        let bindings = if bindings_len == 0 {
+            None
+        } else {
+            let text = parse_input(bindings_ptr, bindings_len)?;
+            Some(serde_json::from_str::<Value>(&text).map_err(|e| format!("bindings json: {e}"))?)
+        };
+        crate::compile_artifact(&source, bindings.as_ref())
+    })
+}
+
+/// Parse Markdown input to its format-model wire JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_parse_markdown(
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let input = parse_input(input_ptr, input_len)?;
+        let value = crate::parse_markdown(&input)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize Markdown format-model wire JSON text to Markdown text.
+#[no_mangle]
+pub extern "C" fn ceradoc_serialize_markdown_model(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&text).map_err(|e| format!("format model json: {e}"))?;
+        crate::serialize_md_model(&model)
+    })
+}
+
+/// Transform Markdown format-model wire JSON text to CoreModel hub JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_md_to_core(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&text).map_err(|e| format!("format model json: {e}"))?;
+        let value = crate::md_to_core(&model)?;
+        json_text(&value)
+    })
+}
+
+/// Transform CoreModel hub JSON text to Markdown format-model wire JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_md_from_core(
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        let value = crate::md_from_core(&core)?;
+        json_text(&value)
+    })
+}
+
+/// Release a result buffer returned by any FFI function.
+#[no_mangle]
+pub extern "C" fn ceradoc_string_free(ptr: *mut u8, len: usize) {
+    if ptr.is_null() {
+        return;
+    }
+    let slice = ptr::slice_from_raw_parts_mut(ptr, len);
+    unsafe {
+        drop(Box::from_raw(slice));
+    }
+}

@@ -1,0 +1,61 @@
+= The named-hooks contract (bindings schema 1.2)
+
+Part of SSOT stage 2 (ceradoc#386): the binding tables carry the
+rule→model maps; the shapes the inflater runs for every format are the
+declarative verbs (`via: {verb: ...}` — see Ceradoc::BindingVerbs);
+everything left is a *named hook*. This page is the contract for what
+a hook is allowed to be.
+
+== The verb/hook line
+
+A **verb** is a pure data operation: it builds no models, parses no
+syntax, and holds no format vocabulary. `unwrap`, `flatten`,
+`promote`, and `string` (plus composition through `then:`) cover the
+recurring shapes — a wrapper capture, fields promoted out of a child,
+a stringified capture. If a step could run unchanged for a second
+format's raw tree, it is a verb.
+
+A **hook** is a step the format owns. It may:
+
+1. *Build models* — construct the format's model classes from captures
+   (`section`, `title`, `document`).
+2. *Apply format semantics* — decisions only that format's grammar
+   implies: the admonition-label check, delimiter→semantic-type
+   mapping, quote collapsing.
+3. *Interpret format nodes* — walks over the format's own node classes
+   (LineBreak markers, term models, attribute lists) whose meaning only
+   that format defines: inline extraction (`formatting`, `script`),
+   list nesting (`nest_list_items`), dlist tree assembly, image
+   attribute extraction.
+
+If a hook body would be identical for two formats *and* touches only
+hashes and scalars, it is a verb waiting to happen — migrate it.
+
+== The contract
+
+* A hook is *named* in the table's `hooks` map and resolved through the
+  format's registry (`Hooks#name`). No anonymous callables in tables.
+* A hook receives the rule's assigned attributes (raw captures on
+  `raw:` keys, inflated values otherwise) and returns the attribute
+  hash the model is built from — or, with `model: null`, the inflation
+  result itself.
+* A hook adds *at most one* semantic step beyond what its rule's verbs
+  express; if you need two, split the rule or the hook.
+* Hooks are pure with respect to their arguments: no mutation of the
+  capture tree, no process-global state.
+* Hooks carry their invariants in their own specs; the frozen-legacy
+  differential (M3) must stay byte-identical across any hook change.
+
+== Current residue (both formats)
+
+adoc — document, section, title (coerce), header_id (then),
+paragraph, list_item, dlist_term, definition_list_item,
+definition_list, formatting, script, inline_image, typographic_quote,
+table, table_cell.
+markdown — heading, code_block, block_quote, paragraph, list,
+definition_list, table, footnote, extension, math, ald_definition,
+ial_reference, strong, emphasis, link, image.
+
+Each of these passes the three-clause test above; the verb-expressible
+surface is already on verbs (19 adoc rules and the markdown `promote`
+family).

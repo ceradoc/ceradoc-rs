@@ -1,0 +1,81 @@
+---
+type: DocumentElement
+children:
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'This is some '
+  - type: TextContent
+    text: "*"
+  - type: TextContent
+    text: ref.[^fn]
+  content: This is some *ref.[^fn]
+  callouts: []
+- type: Footnote
+  id: fn
+  element_attributes:
+  - type: ElementAttribute
+    name: class
+    value: class
+  content: Some foot note text
+  backlink: true
+- type: QuoteBlock
+  children: []
+  content: a blockquote [^3]
+  callouts: []
+- type: ListBlock
+  marker_type: unordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: and a list item [^1]
+    marker: "*"
+    content: and a list item [^1]
+- type: SectionElement
+  title: And a header[^now]
+  level: 1
+  children: []
+- type: Footnote
+  id: '1'
+  content: some *text*
+  backlink: true
+- type: Footnote
+  id: '3'
+  content: |-
+    other text
+    with more lines
+  backlink: true
+- type: SourceBlock
+  children: []
+  content: "> and a quote"
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: A marker without a definition [^without].
+  content: A marker without a definition [^without].
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: A marker [^empty] used twice[^fn] and thrice[^fn].
+  content: A marker [^empty] used twice[^fn] and thrice[^fn].
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: "[^now]:"
+  content: "[^now]:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: "\tcode block\n    continued here"
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: "[^empty]:"
+  content: "[^empty]:"
+  callouts: []

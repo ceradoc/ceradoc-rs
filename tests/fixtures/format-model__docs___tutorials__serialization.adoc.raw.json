@@ -1,0 +1,2637 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Serialization",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Tutorials",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 3",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Serialization Tutorial",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "This tutorial teaches you how to serialize Ceradoc Document Models to AsciiDoc output. You'll learn to convert model objects back to AsciiDoc text.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Prerequisites",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Completed "
+                        },
+                        {
+                          "link": {
+                            "path": "document-modeling",
+                            "text": "Document Modeling Tutorial"
+                          }
+                        },
+                        {
+                          "text": " or equivalent"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Understanding of the Document Model"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Familiarity with AsciiDoc syntax"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Tutorial Overview",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "You'll learn to:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Serialize basic documents"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Serialize individual elements"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Serialize lists, tables, and blocks"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Serialize inline elements"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Perform round-trip serialization"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 1: Basic Serialization",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "input = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  == Section 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  This is a paragraph.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = doc.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Serialized output:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts output",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses an AsciiDoc document"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes it back to AsciiDoc"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Prints the result"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Serialized output:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "= Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "== Section 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "This is a paragraph",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 2: Serialize Individual Elements",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Serialize a paragraph",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph = Ceradoc::Model::Paragraph.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph.content = [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::TextElement.new(\"This is a paragraph with \"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Inline::Bold.new(content: \"bold text\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Paragraph:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts paragraph.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Serialize a section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section = Ceradoc::Model::Section.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.title = Ceradoc::Model::Title.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.title.level_int = 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.title.content = [\"Custom Section\"]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "para = Ceradoc::Model::Paragraph.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "para.content = [Ceradoc::Model::TextElement.new(\"Section content\")]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "section.blocks = [para]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Section:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts section.to_adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates a paragraph model with inline elements"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes the paragraph"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates a section model with content"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes the section"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Paragraph:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "This is a paragraph with *bold text*",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Section:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "== Custom Section",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Section content",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 3: Serialize Lists",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Unordered list",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "list = Ceradoc::Model::List::Unordered.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "item1 = Ceradoc::Model::ListItem.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "item1.content = [Ceradoc::Model::TextElement.new(\"First item\")]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "list.items << item1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "item2 = Ceradoc::Model::ListItem.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "item2.content = [Ceradoc::Model::TextElement.new(\"Second item\")]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "list.items << item2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Unordered list:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts list.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Ordered list",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ordered = Ceradoc::Model::List::Ordered.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "item = Ceradoc::Model::ListItem.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "item.content = [Ceradoc::Model::TextElement.new(\"Step one\")]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ordered.items << item",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "item = Ceradoc::Model::ListItem.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "item.content = [Ceradoc::Model::TextElement.new(\"Step two\")]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ordered.items << item",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Ordered list:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts ordered.to_adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates an unordered list model"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes the unordered list"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates an ordered list model"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes the ordered list"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Unordered list:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "* First item",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "* Second item",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ordered list:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ". Step one",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ". Step two",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 4: Serialize Tables",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "table = Ceradoc::Model::Table.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Add header row",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "header_row = Ceradoc::Model::TableRow.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "%w[Name Age City].each do |header_text|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  cell = Ceradoc::Model::TableCell.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  cell.content = [Ceradoc::Model::TextElement.new(header_text)]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  header_row.columns << cell",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "table.rows << header_row",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Add data row",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "data_row = Ceradoc::Model::TableRow.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "%w[Alice 25 NYC].each do |cell_text|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  cell = Ceradoc::Model::TableCell.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  cell.content = [Ceradoc::Model::TextElement.new(cell_text)]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  data_row.columns << cell",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "table.rows << data_row",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Table:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts table.to_adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates a table model"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Adds a header row with cells"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Adds a data row with cells"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes the table"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Table:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "|===",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "|Name |Age |City",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "|Alice |25 |NYC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "|===",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 5: Serialize Blocks",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Listing block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "listing = Ceradoc::Model::Block::Listing.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "listing.lines = [\"def hello\", \"  puts 'Hello, World!'\", \"end\"]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "listing.attributes = Ceradoc::Model::AttributeList.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "listing.attributes.add_positional(\"ruby\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Listing block:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts listing.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Quote block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "quote = Ceradoc::Model::Block::Quote.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "quote.lines = [\"This is a quote.\", \"It spans multiple lines.\"]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Quote block:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts quote.to_adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates a listing block with attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes the listing block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates a quote block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes the quote block"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Listing block:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "[source,ruby]",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "def hello",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts 'Hello, World!'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Quote block:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "____",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "This is a quote.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "It spans multiple lines.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "____",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 6: Serialize Inline Elements",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Create paragraph with various inline elements",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph = Ceradoc::Model::Paragraph.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "paragraph.content = [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::TextElement.new(\"Text with \"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Inline::Bold.new(content: \"bold\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::TextElement.new(\", \"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Inline::Italic.new(content: \"italic\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::TextElement.new(\", and \"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::Inline::Monospace.new(content: \"monospace\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Model::TextElement.new(\" text.\"),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Paragraph with inline elements:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts paragraph.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Link",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "link = Ceradoc::Model::Inline::Link.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "link.path = \"https://example.com\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "link.name = \"Example Site\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Link:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"#{link.to_adoc}\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Anchor",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "anchor = Ceradoc::Model::Inline::Anchor.new",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "anchor.id = \"section1\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Anchor:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"#{anchor.to_adoc}\\n\"",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates a paragraph with multiple inline element types"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes each inline element type"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates and serializes a link"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Creates and serializes an anchor"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Paragraph with inline elements:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Text with *bold*, _italic_, and `monospace` text.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Link:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "https://example.com[Example Site]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Anchor:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "[[section1]]",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 7: Round-Trip Preservation",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "original = <<~ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  = Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  == Section One",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  This is a paragraph with *bold* and _italic_ text.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  * List item 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  * List item 2",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ASCIIDOC",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Parse",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc1 = Ceradoc.parse(original)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Serialize",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "serialized = doc1.to_adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Parse again",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc2 = Ceradoc.parse(serialized)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Original document title: #{doc1.header.title}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Re-parsed document title: #{doc2.header.title}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Both should have the same structure",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Original sections: #{doc1.sections.size}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Re-parsed sections: #{doc2.sections.size}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"\\nSerialized output:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts serialized",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses an original document"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Serializes it to AsciiDoc"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses the serialized output again"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "4.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Compares the two models for semantic equivalence"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Original document title: Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Re-parsed document title: Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Original sections: 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Re-parsed sections: 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Serialized output:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "= Document Title",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "== Section One",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "This is a paragraph with *bold* and _italic_ text.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "* List item 1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "* List item 2",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Example 8: Using Ceradoc.convert",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The Code",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(\"= Test\\n\\nContent\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Convert to AsciiDoc (same as to_adoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = Ceradoc.convert(doc, to: :adoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts \"Converted output:\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts output",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What It Does",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Parses a document"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Uses the "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "convert"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " method with explicit format"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "3.",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Prints the result"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Expected Output",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Converted output:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "= Test",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Content",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Summary",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "In this tutorial you learned:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to serialize complete documents"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to serialize individual elements"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to serialize lists, tables, and blocks"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to serialize inline elements"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How round-trip serialization preserves semantics"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "How to use the "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "convert"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " method"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Exercises",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Practice your skills:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Create a document model programmatically and serialize it"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Write a function that adds a section to an existing document"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Create a custom block type and serialize it"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "4.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Parse a complex document, modify it, and serialize the changes"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Next Steps",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "round-tripping",
+                            "text": "Round-tripping Tutorial"
+                          }
+                        },
+                        {
+                          "text": " - Learn about preservation"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/pages/serialization",
+                            "text": "Serialization Layer"
+                          }
+                        },
+                        {
+                          "text": " - Deep dive into serializers"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/guides/custom-blocks",
+                            "text": "Custom Blocks Guide"
+                          }
+                        },
+                        {
+                          "text": " - Create custom serializers"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Source Code",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The source code for these examples is available at:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://github.com/ceradoc/ceradoc/tree/main/examples/serialization.rb",
+                            "text": "examples/serialization.rb"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

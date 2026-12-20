@@ -1,0 +1,2149 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Transformation Layer
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Section
+  source_line: 3
+  title:
+    model: Title
+    source_line: 3
+    content: Purpose
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 5
+    content:
+    - model: TextElement
+      source_line: 5
+      content:
+      - This page explains the Transformation layer, which converts the Abstract Syntax
+        Tree (AST) produced by the Parser into Ceradoc Model objects. Understanding
+        this layer is important for extending Ceradoc with custom elements.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 7
+  title:
+    model: Title
+    source_line: 7
+    content: Overview
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 9
+    content:
+    - model: TextElement
+      source_line: 9
+      content:
+      - model: TextElement
+        source_line: 9
+        content:
+        - 'The Transformation layer is the bridge between the Parser and the Model.
+          While the Parser produces an AST representing the '
+        line_break: ''
+      - model: Inline::Bold
+        source_line: 9
+        content:
+        - model: TextElement
+          source_line: 9
+          content:
+          - syntax
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 9
+        content:
+        - " of AsciiDoc, the Transformer converts this into Model objects representing
+          the "
+        line_break: ''
+      - model: Inline::Bold
+        source_line: 9
+        content:
+        - model: TextElement
+          source_line: 9
+          content:
+          - semantics
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 9
+        content:
+        - " of the document."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 11
+  title:
+    model: Title
+    source_line: 11
+    content: Why a Separate Transformation Layer?
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 13
+    content:
+    - model: TextElement
+      source_line: 13
+      content:
+      - 'Separating parsing from transformation provides several benefits:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 15
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 15
+      content:
+      - model: TextElement
+        source_line: 15
+        content:
+        - model: Inline::Bold
+          source_line: 15
+          content:
+          - model: TextElement
+            source_line: 15
+            content:
+            - Clean separation
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 15
+          content:
+          - " - Parser rules focus on syntax, transformer on semantics"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 16
+      content:
+      - model: TextElement
+        source_line: 16
+        content:
+        - model: Inline::Bold
+          source_line: 16
+          content:
+          - model: TextElement
+            source_line: 16
+            content:
+            - Testability
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 16
+          content:
+          - " - Each layer can be tested independently"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 17
+      content:
+      - model: TextElement
+        source_line: 17
+        content:
+        - model: Inline::Bold
+          source_line: 17
+          content:
+          - model: TextElement
+            source_line: 17
+            content:
+            - Flexibility
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 17
+          content:
+          - " - Different parsers could produce the same models"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 18
+      content:
+      - model: TextElement
+        source_line: 18
+        content:
+        - model: Inline::Bold
+          source_line: 18
+          content:
+          - model: TextElement
+            source_line: 18
+            content:
+            - Extensibility
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 18
+          content:
+          - " - Custom elements can be added without modifying parser"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 19
+    line_break: "\n"
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 20
+  title:
+    model: Title
+    source_line: 20
+    content: Document Resolution
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 22
+    content:
+    - model: TextElement
+      source_line: 22
+      content:
+      - When working with documents that have external references (includes, images,
+        media), you can "freeze" the document to resolve all references.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections:
+  - model: Section
+    source_line: 24
+    title:
+      model: Title
+      source_line: 24
+      content: The `freeze` Method
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 26
+      content:
+      - model: TextElement
+        source_line: 26
+        content:
+        - model: TextElement
+          source_line: 26
+          content:
+          - 'The '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 26
+          content:
+          - model: TextElement
+            source_line: 26
+            content:
+            - freeze
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 26
+          content:
+          - " method creates a NEW document with resolved references:"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 28
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 28
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 30
+        content:
+        - doc = Ceradoc::AsciiDoc.parse(File.read("document.adoc"))
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 31
+        line_break: "\n"
+      - model: TextElement
+        source_line: 32
+        content:
+        - "# Resolve includes only"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 33
+        content:
+        - 'frozen = doc.freeze(base_dir: "/path/to/docs", includes: true)'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 34
+        line_break: "\n"
+      - model: TextElement
+        source_line: 35
+        content:
+        - "# Create self-contained document with embedded images"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 36
+        content:
+        - frozen = doc.freeze(
+        line_break: "\n"
+      - model: TextElement
+        source_line: 37
+        content:
+        - '  base_dir: "/path/to/docs",'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 38
+        content:
+        - "  includes: true,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 39
+        content:
+        - "  images: :embed,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 40
+        content:
+        - '  output_dir: "/output"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 41
+        content:
+        - ")"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 44
+    title:
+      model: Title
+      source_line: 44
+      content: Resolution Strategies
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 46
+      content:
+      - model: TextElement
+        source_line: 46
+        content:
+        - 'For images and media references:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Table
+      source_line: 48
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 50
+          content:
+          - model: TextElement
+            content:
+            - Strategy
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 50
+          content:
+          - model: TextElement
+            content:
+            - Description
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 52
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ":reference"
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 53
+          content:
+          - model: TextElement
+            content:
+            - Keep path as-is (default)
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 55
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ":copy"
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 56
+          content:
+          - model: TextElement
+            content:
+            - Copy file to output directory, update path
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 58
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ":embed"
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 59
+          content:
+          - model: TextElement
+            content:
+            - Embed as data URI (base64) for self-contained output
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 48
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"1,3"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 61
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 62
+    title:
+      model: Title
+      source_line: 62
+      content: Resolution Infrastructure
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 64
+      content:
+      - model: TextElement
+        source_line: 64
+        content:
+        - 'The resolution infrastructure provides unified handling for different reference
+          types:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 66
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 66
+        content:
+        - model: TextElement
+          source_line: 66
+          content:
+          - model: Inline::Monospace
+            source_line: 66
+            content:
+            - model: TextElement
+              source_line: 66
+              content:
+              - Resolvable
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 66
+            content:
+            - " module - Interface for resolvable elements"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 67
+        content:
+        - model: TextElement
+          source_line: 67
+          content:
+          - model: Inline::Monospace
+            source_line: 67
+            content:
+            - model: TextElement
+              source_line: 67
+              content:
+              - Resolver
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 67
+            content:
+            - " class - Configurable resolution engine"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 68
+        content:
+        - model: TextElement
+          source_line: 68
+          content:
+          - model: Inline::Monospace
+            source_line: 68
+            content:
+            - model: TextElement
+              source_line: 68
+              content:
+              - IncludeResolver
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 68
+            content:
+            - " - Handles include directives"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 69
+        content:
+        - model: TextElement
+          source_line: 69
+          content:
+          - model: Inline::Monospace
+            source_line: 69
+            content:
+            - model: TextElement
+              source_line: 69
+              content:
+              - ImageResolver
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 69
+            content:
+            - " - Handles image references"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 70
+        content:
+        - model: TextElement
+          source_line: 70
+          content:
+          - model: Inline::Monospace
+            source_line: 70
+            content:
+            - model: TextElement
+              source_line: 70
+              content:
+              - MediaResolver
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 70
+            content:
+            - " - Handles video/audio references"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 71
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 72
+    title:
+      model: Title
+      source_line: 72
+      content: Legacy Method
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 74
+      content:
+      - model: TextElement
+        source_line: 74
+        content:
+        - model: TextElement
+          source_line: 74
+          content:
+          - 'The '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 74
+          content:
+          - model: TextElement
+            source_line: 74
+            content:
+            - expand_includes
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 74
+          content:
+          - " method is preserved for backward compatibility:"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 76
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 76
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 78
+        content:
+        - "# Equivalent to freeze(includes: true, images: :reference, media: :reference)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 79
+        content:
+        - expanded = doc.expand_includes("/path/to/docs")
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 82
+  title:
+    model: Title
+    source_line: 82
+    content: The Transformation Process
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 84
+    title:
+      model: Title
+      source_line: 84
+      content: AST Structure
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 86
+      content:
+      - model: TextElement
+        source_line: 86
+        content:
+        - 'The Parser produces an AST like:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 88
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 88
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 90
+        content:
+        - "{"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 91
+        content:
+        - '  header: { title: "My Document", ... },'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 92
+        content:
+        - "  sections: ["
+        line_break: "\n"
+      - model: TextElement
+        source_line: 93
+        content:
+        - '    { title: { level: 2, content: ["Section 1"] },'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 94
+        content:
+        - "      blocks: [...] }"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 95
+        content:
+        - "  ]"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 96
+        content:
+        - "}"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 99
+    title:
+      model: Title
+      source_line: 99
+      content: Model Transformation
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 101
+      content:
+      - model: TextElement
+        source_line: 101
+        content:
+        - 'The Transformer converts this AST node by node:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 103
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 103
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 105
+        content:
+        - '# AST: { title: { level: 2, content: ["Section 1"] } }'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 106
+        content:
+        - "# Becomes:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 107
+        content:
+        - Ceradoc::Model::Section.new(
+        line_break: "\n"
+      - model: TextElement
+        source_line: 108
+        content:
+        - '  title: Ceradoc::Model::Title.new(level_int: 2, content: ["Section 1"])'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 109
+        content:
+        - ")"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 112
+  title:
+    model: Title
+    source_line: 112
+    content: Transformer Architecture
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 114
+    title:
+      model: Title
+      source_line: 114
+      content: Main Transformer
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 116
+      content:
+      - model: TextElement
+        source_line: 116
+        content:
+        - model: Inline::Bold
+          source_line: 116
+          content:
+          - model: TextElement
+            source_line: 116
+            content:
+            - 'Location:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 116
+          content:
+          - " "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 116
+          content:
+          - model: TextElement
+            source_line: 116
+            content:
+            - lib/ceradoc/transformer.rb
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 118
+      content:
+      - model: TextElement
+        source_line: 118
+        content:
+        - 'The main transformer coordinates the transformation process:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 120
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 120
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 122
+        content:
+        - module Ceradoc
+        line_break: "\n"
+      - model: TextElement
+        source_line: 123
+        content:
+        - "  class Transformer"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 124
+        content:
+        - "    def transform(ast)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 125
+        content:
+        - "      # Transform document root"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 126
+        content:
+        - "      transform_document(ast)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 127
+        content:
+        - "    end"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 128
+        line_break: "\n"
+      - model: TextElement
+        source_line: 129
+        content:
+        - "    private"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 130
+        line_break: "\n"
+      - model: TextElement
+        source_line: 131
+        content:
+        - "    def transform_document(ast)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 132
+        content:
+        - "      # Create Document model"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 133
+        content:
+        - "      # Transform header"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 134
+        content:
+        - "      # Transform sections"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 135
+        content:
+        - "      # Return complete document"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 136
+        content:
+        - "    end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 137
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 138
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 141
+    title:
+      model: Title
+      source_line: 141
+      content: Transformers Router
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 143
+      content:
+      - model: TextElement
+        source_line: 143
+        content:
+        - model: Inline::Bold
+          source_line: 143
+          content:
+          - model: TextElement
+            source_line: 143
+            content:
+            - 'Location:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 143
+          content:
+          - " "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 143
+          content:
+          - model: TextElement
+            source_line: 143
+            content:
+            - lib/ceradoc/transformer_router.rb
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 145
+      content:
+      - model: TextElement
+        source_line: 145
+        content:
+        - 'Routes specific AST node types to their corresponding transformers:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 147
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 147
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 149
+        content:
+        - module Ceradoc
+        line_break: "\n"
+      - model: TextElement
+        source_line: 150
+        content:
+        - "  class TransformerRouter"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 151
+        content:
+        - "    TRANSFORMERS = {"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 152
+        content:
+        - "      section: SectionTransformer,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 153
+        content:
+        - "      paragraph: ParagraphTransformer,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 154
+        content:
+        - "      list: ListTransformer,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 155
+        content:
+        - "      # ... more transformers"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 156
+        content:
+        - "    }"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 157
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 158
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 161
+    title:
+      model: Title
+      source_line: 161
+      content: Individual Transformers
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 163
+      content:
+      - model: TextElement
+        source_line: 163
+        content:
+        - 'Each document type has a dedicated transformer:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 165
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 165
+        content:
+        - model: TextElement
+          source_line: 165
+          content:
+          - model: Inline::Monospace
+            source_line: 165
+            content:
+            - model: TextElement
+              source_line: 165
+              content:
+              - SectionTransformer
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 165
+            content:
+            - " - Transforms section nodes"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 166
+        content:
+        - model: TextElement
+          source_line: 166
+          content:
+          - model: Inline::Monospace
+            source_line: 166
+            content:
+            - model: TextElement
+              source_line: 166
+              content:
+              - ParagraphTransformer
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 166
+            content:
+            - " - Transforms paragraphs"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 167
+        content:
+        - model: TextElement
+          source_line: 167
+          content:
+          - model: Inline::Monospace
+            source_line: 167
+            content:
+            - model: TextElement
+              source_line: 167
+              content:
+              - ListTransformer
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 167
+            content:
+            - " - Transforms all list types"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 168
+        content:
+        - model: TextElement
+          source_line: 168
+          content:
+          - model: Inline::Monospace
+            source_line: 168
+            content:
+            - model: TextElement
+              source_line: 168
+              content:
+              - BlockTransformer
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 168
+            content:
+            - " - Transforms delimited blocks"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 169
+        content:
+        - model: TextElement
+          source_line: 169
+          content:
+          - model: Inline::Monospace
+            source_line: 169
+            content:
+            - model: TextElement
+              source_line: 169
+              content:
+              - InlineTransformer
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 169
+            content:
+            - " - Transforms inline elements"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 170
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 171
+  title:
+    model: Title
+    source_line: 171
+    content: Custom Transformers
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 173
+    content:
+    - model: TextElement
+      source_line: 173
+      content:
+      - 'To add a custom transformer for a new element:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections:
+  - model: Section
+    source_line: 175
+    title:
+      model: Title
+      source_line: 175
+      content: 1. Create the Transformer Class
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 177
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 177
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 179
+        content:
+        - module Ceradoc
+        line_break: "\n"
+      - model: TextElement
+        source_line: 180
+        content:
+        - "  class Transformer"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 181
+        content:
+        - "    class CustomBlockTransformer"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 182
+        content:
+        - "      def transform(ast_node)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 183
+        content:
+        - "        Ceradoc::Model::Block::Custom.new("
+        line_break: "\n"
+      - model: TextElement
+        source_line: 184
+        content:
+        - "          lines: ast_node[:lines],"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 185
+        content:
+        - "          attributes: transform_attributes(ast_node[:attributes])"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 186
+        content:
+        - "        )"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 187
+        content:
+        - "      end"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 188
+        line_break: "\n"
+      - model: TextElement
+        source_line: 189
+        content:
+        - "      private"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 190
+        line_break: "\n"
+      - model: TextElement
+        source_line: 191
+        content:
+        - "      def transform_attributes(ast_attributes)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 192
+        content:
+        - "        # Convert AST attributes to AttributeList"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 193
+        content:
+        - "      end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 194
+        content:
+        - "    end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 195
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 196
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 199
+    title:
+      model: Title
+      source_line: 199
+      content: 2. Register the Transformer
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 201
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 201
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 203
+        content:
+        - Ceradoc::TransformerRouter::TRANSFORMERS[:custom_block] =
+        line_break: "\n"
+      - model: TextElement
+        source_line: 204
+        content:
+        - "  Ceradoc::Transformer::CustomBlockTransformer"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 207
+    title:
+      model: Title
+      source_line: 207
+      content: 3. Create a Corresponding Model Class
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 209
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 209
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 211
+        content:
+        - module Ceradoc
+        line_break: "\n"
+      - model: TextElement
+        source_line: 212
+        content:
+        - "  module Model"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 213
+        content:
+        - "    module Block"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 214
+        content:
+        - "      class Custom < Core"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 215
+        content:
+        - "        attribute :lines, :array, default: -> { [] }"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 216
+        content:
+        - "        attribute :attributes, :AttributeList"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 217
+        content:
+        - "      end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 218
+        content:
+        - "    end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 219
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 220
+        content:
+        - end
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 223
+  title:
+    model: Title
+    source_line: 223
+    content: Transformer Registry
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 225
+    content:
+    - model: TextElement
+      source_line: 225
+      content:
+      - 'The transformer router maintains a registry of all transformers:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 227
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 227
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 229
+      content:
+      - "# Get transformer for a node type"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 230
+      content:
+      - transformer = Ceradoc::TransformerRouter.get_transformer(:section)
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 231
+      line_break: "\n"
+    - model: TextElement
+      source_line: 232
+      content:
+      - "# Transform a node"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 233
+      content:
+      - model = transformer.transform(ast_node)
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 236
+    content:
+    - model: TextElement
+      source_line: 236
+      content:
+      - model: Inline::Highlight
+        source_line: 236
+        content:
+        - model: TextElement
+          source_line: 236
+          content:
+          - " Transformation Rules\n\n"
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 238
+        content:
+        - "# Preserving Semantics"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 240
+    content:
+    - model: TextElement
+      source_line: 240
+      content:
+      - 'The transformer preserves semantic meaning, not necessarily exact formatting:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 242
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 242
+      content:
+      - model: TextElement
+        source_line: 242
+        content:
+        - model: TextElement
+          source_line: 242
+          content:
+          - 'AsciiDoc: '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 242
+          content:
+          - model: TextElement
+            source_line: 242
+            content:
+            - "==  Title  "
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 242
+          content:
+          - " (extra spaces)"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 243
+      content:
+      - model: TextElement
+        source_line: 243
+        content:
+        - model: TextElement
+          source_line: 243
+          content:
+          - 'Model: '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 243
+          content:
+          - model: TextElement
+            source_line: 243
+            content:
+            - 'Title.new(content: ["Title"])'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 243
+          content:
+          - " (normalized)"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 244
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 245
+    content:
+    - model: TextElement
+      source_line: 245
+      content:
+      - model: TextElement
+        source_line: 245
+        content:
+        - "#"
+        line_break: ''
+      - model: Inline::Highlight
+        source_line: 245
+        content:
+        - model: TextElement
+          source_line: 245
+          content:
+          - |2+
+             Handling Ambiguity
+
+            When AST structure is ambiguous, the transformer:
+
+            * Infers type from context
+            * Falls back to default behavior
+            * Logs warnings for uncertain cases
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 253
+        content:
+        - " Debugging Transformation"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 255
+    content:
+    - model: TextElement
+      source_line: 255
+      content:
+      - model: TextElement
+        source_line: 255
+        content:
+        - "#"
+        line_break: ''
+      - model: Inline::Highlight
+        source_line: 255
+        content:
+        - model: TextElement
+          source_line: 255
+          content:
+          - |2+
+             Inspect AST
+
+            To see what the parser produces:
+
+            [source,ruby]
+            ----
+            require 'ceradoc/parser'
+
+            parser = Ceradoc::Parser::AsciiDoc.new
+            ast = parser.parse("= Title\n\nContent")
+
+            puts ast.inspect
+            ----
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 269
+        content:
+        - "# Trace Transformation"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 271
+    content:
+    - model: TextElement
+      source_line: 271
+      content:
+      - 'Enable debug output to trace transformation:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 273
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 273
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 275
+      content:
+      - Ceradoc::Transformer.debug = true
+      line_break: "\n"
+    - model: TextElement
+      source_line: 276
+      content:
+      - doc = Ceradoc.parse(input)
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 279
+    content:
+    - model: TextElement
+      source_line: 279
+      content:
+      - model: Inline::Highlight
+        source_line: 279
+        content:
+        - model: TextElement
+          source_line: 279
+          content:
+          - " Common Transformation Issues\n\n"
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 281
+        content:
+        - "# Missing Transformer"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 283
+    content:
+    - model: TextElement
+      source_line: 283
+      content:
+      - model: Inline::Bold
+        source_line: 283
+        content:
+        - model: TextElement
+          source_line: 283
+          content:
+          - 'Error:'
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 283
+        content:
+        - " "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 283
+        content:
+        - model: TextElement
+          source_line: 283
+          content:
+          - 'No transformer found for node type: :custom'
+          line_break: ''
+        unconstrained: false
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 285
+    content:
+    - model: TextElement
+      source_line: 285
+      content:
+      - model: Inline::Bold
+        source_line: 285
+        content:
+        - model: TextElement
+          source_line: 285
+          content:
+          - 'Solution:'
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 285
+        content:
+        - " Register a transformer for the custom node type"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 287
+    content:
+    - model: TextElement
+      source_line: 287
+      content:
+      - model: TextElement
+        source_line: 287
+        content:
+        - "#"
+        line_break: ''
+      - model: Inline::Highlight
+        source_line: 287
+        content:
+        - model: TextElement
+          source_line: 287
+          content:
+          - |2+
+             Invalid AST Structure
+
+            *Error:* `Invalid AST node structure for :section`
+
+            *Solution:* Ensure parser produces correct AST structure
+
+            See link:/ceradoc/guides/troubleshooting[Troubleshooting] for more issues.
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 295
+        content:
+        - " Related Documentation"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 297
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 297
+      content:
+      - model: TextElement
+        source_line: 297
+        content:
+        - model: Inline::Link
+          source_line: 297
+          path: architecture
+          name: Architecture
+          right_constrain: false
+        - model: TextElement
+          source_line: 297
+          content:
+          - " - Overall system architecture"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 298
+      content:
+      - model: TextElement
+        source_line: 298
+        content:
+        - model: Inline::Link
+          source_line: 298
+          path: parsing
+          name: Parsing Layer
+          right_constrain: false
+        - model: TextElement
+          source_line: 298
+          content:
+          - " - How AST is produced"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 299
+      content:
+      - model: TextElement
+        source_line: 299
+        content:
+        - model: Inline::Link
+          source_line: 299
+          path: model
+          name: Document Model
+          right_constrain: false
+        - model: TextElement
+          source_line: 299
+          content:
+          - " - Model object details"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 300
+      content:
+      - model: TextElement
+        source_line: 300
+        content:
+        - model: Inline::Link
+          source_line: 300
+          path: "/ceradoc/guides/custom-blocks"
+          name: Custom Blocks Guide
+          right_constrain: false
+        - model: TextElement
+          source_line: 300
+          content:
+          - " - Creating custom elements"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 301
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 302
+    content:
+    - model: TextElement
+      source_line: 302
+      content:
+      - "## Bibliography"
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 304
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 304
+      content:
+      - model: TextElement
+        source_line: 304
+        content:
+        - model: Inline::Link
+          source_line: 304
+          path: https://en.wikipedia.org/wiki/Abstract_syntax_tree
+          name: Abstract Syntax Tree - Wikipedia
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 305
+      content:
+      - model: TextElement
+        source_line: 305
+        content:
+        - model: Inline::Link
+          source_line: 305
+          path: https://github.com/kschiess/parslet
+          name: Parslet - Parsing Expression Grammars
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  sections: []
+  attribute_list:
+frontmatter: |
+  title: Transformation
+  parent: Core Pages
+  nav_order: 4

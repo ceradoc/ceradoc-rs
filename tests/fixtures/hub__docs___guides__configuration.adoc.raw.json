@@ -1,0 +1,2314 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Configuration",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Guides",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 4",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Configuration Guide",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Task",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Understand and configure Ceradoc's parsing and serialization options.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Overview",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Ceradoc provides various configuration options for:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Parsing behavior"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Serialization output"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Error handling"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Schema selection"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Custom extensions"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Parsing Configuration",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Basic Parse Options",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "doc = Ceradoc.parse(input, options)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Available options:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Schema selection",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, schema: :iso)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, schema: :custom)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Error handling",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, strict: true)        # Raise on errors",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, strict: false)       # Skip errors (default)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Preserve whitespace",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, preserve_whitespace: true)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Custom attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, attributes: { \"key\" => \"value\" })",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "File Parse Options",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "doc = Ceradoc.parse_file(filename, options)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Additional file options:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Encoding",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"file.adoc\", encoding: \"UTF-8\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Base directory for includes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"main.adoc\", base_dir: \"/path/to/docs\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Cache parsing results",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"file.adoc\", cache: true)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Serialization Configuration",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Basic Serialization Options",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "output = doc.to_adoc(options)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Available options:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Indentation",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = doc.to_adoc(indent: 2)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Line width",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = doc.to_adoc(line_width: 80)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Attribute sorting",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = doc.to_adoc(sort_attributes: true)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Preserve original formatting",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = doc.to_adoc(preserve: true)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Convert Options",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "output = Ceradoc.convert(doc, to: :adoc, options)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Additional convert options:"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Format-specific options",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = Ceradoc.convert(doc, to: :html, options)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = Ceradoc.convert(doc, to: :adoc, options)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Output stream",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "File.open(\"output.adoc\", \"w\") do |f|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc.convert(doc, to: :adoc, output: f)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Configuration File",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Global Configuration",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Create a "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": ".ceradoc.yml"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " file in your project root:"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "yaml"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# .ceradoc.yml",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "parsing:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  schema: default",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  strict: false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  preserve_whitespace: false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  default_attributes:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    source-highlighter: rouge",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    icons: font",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "serialization:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  indent: 0",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  line_width: nil",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  sort_attributes: false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  format: adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  encoding: UTF-8",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Ceradoc automatically loads this configuration if present.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Environment-Specific Configuration",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# .ceradoc.yml",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "development:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  parsing:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    strict: true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "test:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  parsing:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    strict: false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "production:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  serialization:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    indent: 2",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Load with:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc.config.load_env(:production)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Schema Configuration",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Default Schema",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Set the default schema globally:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc.config.default_schema = :iso",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Schema-Specific Options",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Configure a schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Schema.configure(:iso) do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.strict_sections = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.require_metadata = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.allow_extensions = false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Attribute Configuration",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Document Attributes",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Set default document attributes:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# In .ceradoc.yml",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "parsing:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  default_attributes:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    author: John Doe",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    version: 1.0",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    toc: true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    toclevels: 3",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Runtime Attributes",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "doc = Ceradoc.parse(input, attributes: {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"author\" => \"Jane Doe\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"version\" => \"2.0\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "})",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Parser Configuration",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Parser Options",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Configure parser behavior",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Parser.configure do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.strict_syntax = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.warn_on_undefined = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.allow_extensions = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Custom Parser Rules",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Add custom parser rules",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Parser.add_rule(:custom_block) do |parser|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Custom parsing logic",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Serializer Configuration",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Output Formatting",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Configure output formatting",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Output::Adoc.configure do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.indent_sections = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.blank_line_after_block = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config compact_lists = false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Element Serialization",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Configure specific element serialization",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Output::Adoc.configure(:section) do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.underline_style = false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.anchor_before_title = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Extension Configuration",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Register Custom Elements",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# In .ceradoc.yml",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "extensions:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  custom_blocks:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - MyCustomBlock",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - AnotherBlock",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  custom_inline:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - MyInline",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  serializers:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - MyCustomSerializer",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Or programmatically:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc.config.extensions do |ext|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ext.register_block(MyCustomBlock)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ext.register_inline(MyInline)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ext.register_serializer(MyCustomSerializer)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Error Handling Configuration",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Error Reporting",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Configure error handling",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Errors.configure do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.raise_on_parse_error = false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.collect_errors = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.max_errors = 10",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Error Callbacks",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Set error callback",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc.config.on_error do |error|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  puts \"Parse error: #{error.message}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Log to external service",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Performance Configuration",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Caching",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Enable caching",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Cache.configure do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.enabled = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.size = 100",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.ttl = 3600",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Parallel Processing",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Configure parallel processing",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc.config.parallel do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.enabled = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.workers = 4",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Complete Configuration Example",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# config/initializers/ceradoc.rb",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc.configure do |config|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # General settings",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.default_schema = :iso",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.strict = false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Parser settings",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.parser do |parser|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    parser.warn_on_undefined = true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    parser.preserve_whitespace = false",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Serializer settings",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.serializer do |ser|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    ser.indent = 0",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    ser.line_width = nil",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Default attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.default_attributes = {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"source-highlighter\" => \"rouge\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"icons\" => \"font\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"toc\" => \"macro\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Extensions",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.extensions do |ext|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    ext.register_block(CustomBlock)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    ext.register_inline(CustomInline)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  # Error handling",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  config.error_handler do |err|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    Rails.logger.error(\"Ceradoc error: #{err.message}\")",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Environment Variables",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Ceradoc respects the following environment variables:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "bash"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "export CERADOC_SCHEMA=iso",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Strict mode",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "export CERADOC_STRICT=true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Debug mode",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "export CERADOC_DEBUG=1",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Cache directory",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "export CERADOC_CACHE=/tmp/ceradoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Configuration Precedence\n\nConfiguration is applied in this order (later overrides earlier):\n\n1. Default configuration\n2. `.ceradoc.yml` file\n3. Environment variables\n4. Runtime options (`parse(input, options)`)\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Troubleshooting"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Problem:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Configuration file isn't being loaded."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Solution:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Ensure "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": ".ceradoc.yml"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " is in the project root or current working directory. Check YAML syntax."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Problem:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Schema options aren't being applied."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Solution:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Verify schema is loaded before parsing. Check "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Schema.registered?"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " to confirm registration."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Problem:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Custom extensions aren't working."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_unconstrained": [
+                              {
+                                "text": "Solution:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Ensure extensions are loaded before use. Register extensions in an initializer or before first parse."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Summary\n\nIn this guide you learned:\n\n* How to configure parsing behavior\n* How to configure serialization output\n* How to use configuration files\n* How to configure schemas\n* How to handle errors\n* Performance optimization options\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Related Documentation"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "/ceradoc/pages/architecture",
+                                  "text": "Architecture"
+                                }
+                              },
+                              {
+                                "text": " - Configuration layer"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "schema-system",
+                                  "text": "Schema System Guide"
+                                }
+                              },
+                              {
+                                "text": " - Schema configuration"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "/ceradoc/references/api-reference",
+                                  "text": "API Reference"
+                                }
+                              },
+                              {
+                                "text": " - Configuration API"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Bibliography",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://github.com/ceradoc/ceradoc/blob/main/lib/ceradoc/configuration.rb",
+                                  "text": "Configuration implementation"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://www.rubyguides.com/2018/10/ruby-yaml/",
+                                  "text": "Ruby YAML Guide"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

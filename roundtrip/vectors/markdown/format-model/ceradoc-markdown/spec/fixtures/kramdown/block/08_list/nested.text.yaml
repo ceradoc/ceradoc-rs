@@ -1,0 +1,61 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: some item
+    sublist:
+      model: List
+      attributes: []
+      ordered: false
+      items:
+      - model: ListItem
+        attributes: []
+        text: nested
+        children: []
+      start_number: 1
+    children:
+    - model: Text
+      attributes: []
+      content: some item
+  - model: ListItem
+    attributes: []
+    text: "last item\n^\n*\tsome text"
+    children:
+    - model: Text
+      attributes: []
+      content: last item
+    - model: Text
+      attributes: []
+      content: "\n"
+    - model: Text
+      attributes: []
+      content: "^"
+    - model: Text
+      attributes: []
+      content: "\n"
+    - model: Text
+      attributes: []
+      content: "*"
+    - model: Text
+      attributes: []
+      content: "\tsome text"
+  start_number: 1
+- model: Paragraph
+  attributes: []
+  text: "\t* nested"
+  children:
+  - model: Text
+    attributes: []
+    content: "\t"
+  - model: Text
+    attributes: []
+    content: "*"
+  - model: Text
+    attributes: []
+    content: " nested"

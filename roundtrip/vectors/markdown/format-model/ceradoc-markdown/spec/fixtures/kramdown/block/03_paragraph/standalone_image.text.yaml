@@ -1,0 +1,56 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Paragraph
+  attributes: []
+  text: |-
+    para
+    {:standalone}
+  children:
+  - model: Text
+    attributes: []
+    content: para
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "{:standalone}"
+- model: Paragraph
+  attributes: []
+  text: '![standalone image](some.jpg){:#id .class key="value" standalone}'
+  children:
+  - model: Image
+    attributes: []
+    alt: standalone image
+    src: some.jpg
+  - model: Text
+    attributes: []
+    content: '{:#id .class key="value" standalone}'
+- model: Paragraph
+  attributes: []
+  text: '![standalone image](some.jpg){:#id .class key="value" standalone}'
+  children:
+  - model: Image
+    attributes: []
+    alt: standalone image
+    src: some.jpg
+  - model: Text
+    attributes: []
+    content: '{:#id .class key="value" standalone}'
+- model: AttributeList
+  id: block-id
+  classes:
+  - block-class
+  attributes:
+  - model: NamedValue
+    name: block-key
+    value: block-value
+- model: Paragraph
+  attributes: []
+  text: para
+  children:
+  - model: Text
+    attributes: []
+    content: para

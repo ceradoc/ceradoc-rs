@@ -1,0 +1,1789 @@
+---
+type: DocumentElement
+title: CoreModel Types Reference
+children:
+- type: FrontmatterBlock
+  children: []
+  callouts: []
+  entries:
+  - type: FrontmatterEntry
+    key: title
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: CoreModel Types Reference
+  - type: FrontmatterEntry
+    key: parent
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: References
+  - type: FrontmatterEntry
+    key: nav_order
+    value:
+      type: FrontmatterValue
+      value_type: integer
+      integer_value: 30
+- type: HeaderElement
+  id: _coremodel_types_reference
+  title: CoreModel Types Reference
+  level: 0
+  content: CoreModel Types Reference
+- type: ParagraphBlock
+  source_line: 3
+  children:
+  - type: TextContent
+    text: The CoreModel is Ceradoc's canonical document representation. All format
+      transformations use CoreModel as the hub.
+  content: The CoreModel is Ceradoc's canonical document representation. All format
+    transformations use CoreModel as the hub.
+  lines:
+  - The CoreModel is Ceradoc's canonical document representation. All format transformations
+    use CoreModel as the hub.
+  callouts: []
+- type: SectionElement
+  id: _architecture
+  title: Architecture
+  source_line: 5
+  level: 1
+  children:
+  - type: LiteralBlock
+    title: Hub-and-Spoke Model
+    source_line: 7
+    children: []
+    content: |2-
+                          ┌─────────────────────────────────────┐
+                          │           Source Formats            │
+                          │                                     │
+          ┌─────────┐     │  ┌─────────┐  ┌─────────┐  ┌──────┐ │     ┌─────────┐
+          │AsciiDoc │────►│  │ ToCore  │  │  From  │  │ HTML │────►│   HTML  │
+          │  .adoc  │     │  │         │  │  Core  │  │Render│ │     │  .html  │
+          └─────────┘     │  │         │  │         │  │      │ │     └─────────┘
+                          │  │         ▼  ▼         │  │      │ │
+          ┌─────────┐     │  │      ┌─────────┐     │  │      │ │     ┌─────────┐
+          │Markdown │────►│  │      │CoreModel│     │  │      │────►│Markdown │
+          │   .md   │     │  │      │   Hub   │     │  │      │ │     │   .md   │
+          └─────────┘     │  │      └─────────┘     │  │      │ │     └─────────┘
+                          │  │                     │  │      │ │
+          ┌─────────┐     │  │                     │  │      │ │     ┌─────────┐
+          │  HTML   │────►│  │                     │  │      │────►│ AsciiDoc│
+          │  .html  │     │  └─────────────────────┘  └──────┘ │     │  .adoc  │
+          └─────────┘     │                                      │     └─────────┘
+                          └──────────────────────────────────────┘
+    lines:
+    - "                    ┌─────────────────────────────────────┐"
+    - "                    │           Source Formats            │"
+    - "                    │                                     │"
+    - "    ┌─────────┐     │  ┌─────────┐  ┌─────────┐  ┌──────┐ │     ┌─────────┐"
+    - "    │AsciiDoc │────►│  │ ToCore  │  │  From  │  │ HTML │────►│   HTML  │"
+    - "    │  .adoc  │     │  │         │  │  Core  │  │Render│ │     │  .html  │"
+    - "    └─────────┘     │  │         │  │         │  │      │ │     └─────────┘"
+    - "                    │  │         ▼  ▼         │  │      │ │"
+    - "    ┌─────────┐     │  │      ┌─────────┐     │  │      │ │     ┌─────────┐"
+    - "    │Markdown │────►│  │      │CoreModel│     │  │      │────►│Markdown │"
+    - "    │   .md   │     │  │      │   Hub   │     │  │      │ │     │   .md   │"
+    - "    └─────────┘     │  │      └─────────┘     │  │      │ │     └─────────┘"
+    - "                    │  │                     │  │      │ │"
+    - "    ┌─────────┐     │  │                     │  │      │ │     ┌─────────┐"
+    - "    │  HTML   │────►│  │                     │  │      │────►│ AsciiDoc│"
+    - "    │  .html  │     │  └─────────────────────┘  └──────┘ │     │  .adoc  │"
+    - "    └─────────┘     │                                      │     └─────────┘"
+    - "                    └──────────────────────────────────────┘"
+    callouts: []
+- type: SectionElement
+  id: _base_class
+  title: Base Class
+  source_line: 29
+  level: 1
+  children:
+  - type: SectionElement
+    id: _base_class_ceradoccoremodelbase
+    title: Ceradoc::CoreModel::Base
+    source_line: 31
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 33
+      children:
+      - type: TextContent
+        text: 'All CoreModel elements inherit from '
+      - type: MonospaceElement
+        source_line: 33
+        children: []
+        content: Base
+        constraint: constrained
+      - type: TextContent
+        text: "."
+      content: All CoreModel elements inherit from Base.
+      lines:
+      - All CoreModel elements inherit from Base.
+      callouts: []
+    - type: DefinitionList
+      title: Class Methods
+      source_line: 35
+      items:
+      - type: DefinitionItem
+        source_line: 37
+        term: new(attributes = {})
+        terms:
+        - new(attributes = {})
+        definitions:
+        - Create new instance with attributes
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 38
+        term: attribute(name, type, options = {})
+        terms:
+        - attribute(name, type, options = {})
+        definitions:
+        - Define an attribute
+        attached_children: []
+    - type: DefinitionList
+      title: Instance Methods
+      source_line: 40
+      items:
+      - type: DefinitionItem
+        source_line: 42
+        term: to_h
+        terms:
+        - to_h
+        definitions:
+        - Convert to hash representation
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 43
+        term: to_json(*args)
+        terms:
+        - to_json(*args)
+        definitions:
+        - Convert to JSON
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 44
+        term: "==(other)"
+        terms:
+        - "==(other)"
+        definitions:
+        - Equality comparison
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 45
+        term: eql?(other)
+        terms:
+        - eql?(other)
+        definitions:
+        - Hash equality
+        attached_children: []
+- type: SectionElement
+  id: _structural_elements
+  title: Structural Elements
+  source_line: 47
+  level: 1
+  children:
+  - type: SectionElement
+    id: _structural_elements_ceradoccoremodelstructuralelement
+    title: Ceradoc::CoreModel::StructuralElement
+    source_line: 49
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 51
+      children:
+      - type: TextContent
+        text: Represents document structure (document, section).
+      content: Represents document structure (document, section).
+      lines:
+      - Represents document structure (document, section).
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 53
+      items:
+      - type: DefinitionItem
+        source_line: 55
+        term: element_type
+        terms:
+        - element_type
+        definitions:
+        - String - Element type ("document", "section")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 56
+        term: title
+        terms:
+        - title
+        definitions:
+        - String, nil - Element title
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 57
+        term: level
+        terms:
+        - level
+        definitions:
+        - Integer, nil - Section level (1-5, nil for document)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 58
+        term: id
+        terms:
+        - id
+        definitions:
+        - String, nil - Element identifier
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 59
+        term: children
+        terms:
+        - children
+        definitions:
+        - Array<Base> - Child elements
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 60
+        term: attributes
+        terms:
+        - attributes
+        definitions:
+        - Hash, nil - Additional attributes
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 62
+      children: []
+      content: |-
+        # Create a document
+        doc = Ceradoc::CoreModel::StructuralElement.new(
+          element_type: "document",
+          title: "My Document",
+          id: "my-doc",
+          children: []
+        )
+        # Create a section
+        section = Ceradoc::CoreModel::StructuralElement.new(
+          element_type: "section",
+          level: 1,
+          title: "Introduction",
+          id: "intro",
+          children: []
+        )
+      lines:
+      - "# Create a document"
+      - doc = Ceradoc::CoreModel::StructuralElement.new(
+      - '  element_type: "document",'
+      - '  title: "My Document",'
+      - '  id: "my-doc",'
+      - "  children: []"
+      - ")"
+      - "# Create a section"
+      - section = Ceradoc::CoreModel::StructuralElement.new(
+      - '  element_type: "section",'
+      - "  level: 1,"
+      - '  title: "Introduction",'
+      - '  id: "intro",'
+      - "  children: []"
+      - ")"
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _block_elements
+  title: Block Elements
+  source_line: 83
+  level: 1
+  children:
+  - type: SectionElement
+    id: _block_elements_ceradoccoremodelblock
+    title: Ceradoc::CoreModel::Block
+    source_line: 85
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 87
+      children:
+      - type: TextContent
+        text: Generic content block.
+      content: Generic content block.
+      lines:
+      - Generic content block.
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 89
+      items:
+      - type: DefinitionItem
+        source_line: 91
+        term: element_type
+        terms:
+        - element_type
+        definitions:
+        - String - Block type ("paragraph", "block")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 92
+        term: content
+        terms:
+        - content
+        definitions:
+        - String - Block content
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 93
+        term: delimiter_type
+        terms:
+        - delimiter_type
+        definitions:
+        - String, nil - Delimiter string ("----", "====", etc.)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 94
+        term: language
+        terms:
+        - language
+        definitions:
+        - String, nil - Code language
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 95
+        term: title
+        terms:
+        - title
+        definitions:
+        - String, nil - Block title
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 96
+        term: id
+        terms:
+        - id
+        definitions:
+        - String, nil - Block identifier
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 97
+        term: attributes
+        terms:
+        - attributes
+        definitions:
+        - Hash, nil - Additional attributes
+        attached_children: []
+    - type: DefinitionList
+      title: Delimiter Types
+      source_line: 99
+      items:
+      - type: DefinitionItem
+        source_line: 101
+        term: "”----“"
+        terms:
+        - "”----“"
+        definitions:
+        - Source/listing block
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 102
+        term: "”====“"
+        terms:
+        - "”====“"
+        definitions:
+        - Example block
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 103
+        term: "”____“"
+        terms:
+        - "”____“"
+        definitions:
+        - Quote block
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 104
+        term: "”****“"
+        terms:
+        - "”****“"
+        definitions:
+        - Sidebar block
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 105
+        term: "”++++“"
+        terms:
+        - "”++++“"
+        definitions:
+        - Pass block
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 106
+        term: "”....“"
+        terms:
+        - "”....“"
+        definitions:
+        - Literal block
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 107
+        term: "”--“"
+        terms:
+        - "”--“"
+        definitions:
+        - Open block
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 109
+      children: []
+      content: |-
+        # Paragraph
+        para = Ceradoc::CoreModel::Block.new(
+          element_type: "paragraph",
+          content: "This is a paragraph."
+        )
+        # Code block
+        code = Ceradoc::CoreModel::Block.new(
+          element_type: "block",
+          delimiter_type: "----",
+          content: "def hello; puts 'world'; end",
+          language: "ruby",
+          title: "Hello World Example"
+        )
+        # Quote block
+        quote = Ceradoc::CoreModel::Block.new(
+          element_type: "block",
+          delimiter_type: "____",
+          content: "To be or not to be.",
+          attributes: { "attribution" => "Shakespeare" }
+        )
+      lines:
+      - "# Paragraph"
+      - para = Ceradoc::CoreModel::Block.new(
+      - '  element_type: "paragraph",'
+      - '  content: "This is a paragraph."'
+      - ")"
+      - "# Code block"
+      - code = Ceradoc::CoreModel::Block.new(
+      - '  element_type: "block",'
+      - '  delimiter_type: "----",'
+      - '  content: "def hello; puts ''world''; end",'
+      - '  language: "ruby",'
+      - '  title: "Hello World Example"'
+      - ")"
+      - "# Quote block"
+      - quote = Ceradoc::CoreModel::Block.new(
+      - '  element_type: "block",'
+      - '  delimiter_type: "____",'
+      - '  content: "To be or not to be.",'
+      - '  attributes: { "attribution" => "Shakespeare" }'
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _block_elements_ceradoccoremodelannotationblock
+    title: Ceradoc::CoreModel::AnnotationBlock
+    source_line: 136
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 138
+      children:
+      - type: TextContent
+        text: Admonition block (NOTE, TIP, WARNING, etc.).
+      content: Admonition block (NOTE, TIP, WARNING, etc.).
+      lines:
+      - Admonition block (NOTE, TIP, WARNING, etc.).
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 140
+      items:
+      - type: DefinitionItem
+        source_line: 142
+        term: annotation_type
+        terms:
+        - annotation_type
+        definitions:
+        - String - Type ("NOTE", "TIP", "WARNING", "IMPORTANT", "CAUTION")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 143
+        term: content
+        terms:
+        - content
+        definitions:
+        - String - Block content
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 144
+        term: title
+        terms:
+        - title
+        definitions:
+        - String, nil - Block title
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 145
+        term: id
+        terms:
+        - id
+        definitions:
+        - String, nil - Block identifier
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 147
+      children: []
+      content: |-
+        note = Ceradoc::CoreModel::AnnotationBlock.new(
+          annotation_type: "NOTE",
+          content: "This is an important note."
+        )
+      lines:
+      - note = Ceradoc::CoreModel::AnnotationBlock.new(
+      - '  annotation_type: "NOTE",'
+      - '  content: "This is an important note."'
+      - ")"
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _list_elements
+  title: List Elements
+  source_line: 156
+  level: 1
+  children:
+  - type: SectionElement
+    id: _list_elements_ceradoccoremodellistblock
+    title: Ceradoc::CoreModel::ListBlock
+    source_line: 158
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 160
+      children:
+      - type: TextContent
+        text: List container (ordered, unordered, definition).
+      content: List container (ordered, unordered, definition).
+      lines:
+      - List container (ordered, unordered, definition).
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 162
+      items:
+      - type: DefinitionItem
+        source_line: 164
+        term: marker_type
+        terms:
+        - marker_type
+        definitions:
+        - String - List type ("ordered", "unordered", "definition")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 165
+        term: items
+        terms:
+        - items
+        definitions:
+        - Array<ListItem> - List items
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 166
+        term: title
+        terms:
+        - title
+        definitions:
+        - String, nil - List title
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 167
+        term: id
+        terms:
+        - id
+        definitions:
+        - String, nil - List identifier
+        attached_children: []
+    - type: DefinitionList
+      title: Marker Types
+      source_line: 169
+      items:
+      - type: DefinitionItem
+        source_line: 171
+        term: "”ordered“"
+        terms:
+        - "”ordered“"
+        definitions:
+        - Numbered list (. item)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 172
+        term: "”unordered“"
+        terms:
+        - "”unordered“"
+        definitions:
+        - Bulleted list (* item)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 173
+        term: "”definition“"
+        terms:
+        - "”definition“"
+        - " Definition list (`term"
+        definitions:
+        - definition`)
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 175
+      children: []
+      content: |-
+        # Unordered list
+        ulist = Ceradoc::CoreModel::ListBlock.new(
+          marker_type: "unordered",
+          items: [
+            Ceradoc::CoreModel::ListItem.new(content: "First item", marker: "*"),
+            Ceradoc::CoreModel::ListItem.new(content: "Second item", marker: "*")
+          ]
+        )
+        # Ordered list
+        olist = Ceradoc::CoreModel::ListBlock.new(
+          marker_type: "ordered",
+          items: [
+            Ceradoc::CoreModel::ListItem.new(content: "Step one", marker: "."),
+            Ceradoc::CoreModel::ListItem.new(content: "Step two", marker: ".")
+          ]
+        )
+      lines:
+      - "# Unordered list"
+      - ulist = Ceradoc::CoreModel::ListBlock.new(
+      - '  marker_type: "unordered",'
+      - "  items: ["
+      - '    Ceradoc::CoreModel::ListItem.new(content: "First item", marker: "*"),'
+      - '    Ceradoc::CoreModel::ListItem.new(content: "Second item", marker: "*")'
+      - "  ]"
+      - ")"
+      - "# Ordered list"
+      - olist = Ceradoc::CoreModel::ListBlock.new(
+      - '  marker_type: "ordered",'
+      - "  items: ["
+      - '    Ceradoc::CoreModel::ListItem.new(content: "Step one", marker: "."),'
+      - '    Ceradoc::CoreModel::ListItem.new(content: "Step two", marker: ".")'
+      - "  ]"
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _list_elements_ceradoccoremodellistitem
+    title: Ceradoc::CoreModel::ListItem
+    source_line: 197
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 199
+      children:
+      - type: TextContent
+        text: Individual list item.
+      content: Individual list item.
+      lines:
+      - Individual list item.
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 201
+      items:
+      - type: DefinitionItem
+        source_line: 203
+        term: content
+        terms:
+        - content
+        definitions:
+        - String - Item content
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 204
+        term: marker
+        terms:
+        - marker
+        definitions:
+        - String - Item marker ("*", ".", "**", "..")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 205
+        term: id
+        terms:
+        - id
+        definitions:
+        - String, nil - Item identifier
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 206
+        term: attached
+        terms:
+        - attached
+        definitions:
+        - Array<Base>, nil - Attached blocks (continuation)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 207
+        term: nested
+        terms:
+        - nested
+        definitions:
+        - Array<ListBlock>, nil - Nested lists
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 209
+      children: []
+      content: |-
+        item = Ceradoc::CoreModel::ListItem.new(
+          content: "Main item text",
+          marker: "*",
+          attached: [
+            Ceradoc::CoreModel::Block.new(
+              element_type: "paragraph",
+              content: "Attached paragraph via continuation"
+            )
+          ],
+          nested: [
+            Ceradoc::CoreModel::ListBlock.new(
+              marker_type: "unordered",
+              items: [...]
+            )
+          ]
+        )
+      lines:
+      - item = Ceradoc::CoreModel::ListItem.new(
+      - '  content: "Main item text",'
+      - '  marker: "*",'
+      - "  attached: ["
+      - "    Ceradoc::CoreModel::Block.new("
+      - '      element_type: "paragraph",'
+      - '      content: "Attached paragraph via continuation"'
+      - "    )"
+      - "  ],"
+      - "  nested: ["
+      - "    Ceradoc::CoreModel::ListBlock.new("
+      - '      marker_type: "unordered",'
+      - "      items: [...]"
+      - "    )"
+      - "  ]"
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _list_elements_ceradoccoremodeldefinitionitem
+    title: Ceradoc::CoreModel::DefinitionItem
+    source_line: 230
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 232
+      children:
+      - type: TextContent
+        text: Definition list item.
+      content: Definition list item.
+      lines:
+      - Definition list item.
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 234
+      items:
+      - type: DefinitionItem
+        source_line: 236
+        term: term
+        terms:
+        - term
+        definitions:
+        - String - The term being defined
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 237
+        term: definitions
+        terms:
+        - definitions
+        definitions:
+        - Array<String> - Collection of definitions for the term
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 239
+      children: []
+      content: |-
+        def_item = Ceradoc::CoreModel::DefinitionItem.new(
+          term: "API",
+          definitions: ["Application Programming Interface"]
+        )
+      lines:
+      - def_item = Ceradoc::CoreModel::DefinitionItem.new(
+      - '  term: "API",'
+      - '  definitions: ["Application Programming Interface"]'
+      - ")"
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _table_elements
+  title: Table Elements
+  source_line: 248
+  level: 1
+  children:
+  - type: SectionElement
+    id: _table_elements_ceradoccoremodeltable
+    title: Ceradoc::CoreModel::Table
+    source_line: 250
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 252
+      children:
+      - type: TextContent
+        text: Table container.
+      content: Table container.
+      lines:
+      - Table container.
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 254
+      items:
+      - type: DefinitionItem
+        source_line: 256
+        term: rows
+        terms:
+        - rows
+        definitions:
+        - Array<TableRow> - Table rows
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 257
+        term: title
+        terms:
+        - title
+        definitions:
+        - String, nil - Table title
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 258
+        term: id
+        terms:
+        - id
+        definitions:
+        - String, nil - Table identifier
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 259
+        term: frame
+        terms:
+        - frame
+        definitions:
+        - String, nil - Frame style ("all", "topbot", "sides", "none")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 260
+        term: grid
+        terms:
+        - grid
+        definitions:
+        - String, nil - Grid style ("all", "cols", "rows", "none")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 261
+        term: width
+        terms:
+        - width
+        definitions:
+        - String, nil - Table width (e.g., "100%")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 262
+        term: float
+        terms:
+        - float
+        definitions:
+        - String, nil - Float position ("left", "right", "center")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 263
+        term: cols
+        terms:
+        - cols
+        definitions:
+        - Array<String>, nil - Column width specifications
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 264
+        term: col_alignments
+        terms:
+        - col_alignments
+        definitions:
+        - Array<String>, nil - Column alignments
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 265
+        term: col_styles
+        terms:
+        - col_styles
+        definitions:
+        - Array<String>, nil - Column styles
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 266
+        term: bgcolor
+        terms:
+        - bgcolor
+        definitions:
+        - String, nil - Background color (CSS)
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 268
+      children: []
+      content: |-
+        table = Ceradoc::CoreModel::Table.new(
+          title: "Data Table",
+          frame: "all",
+          grid: "all",
+          cols: ["1", "2", "1"],
+          rows: [
+            Ceradoc::CoreModel::TableRow.new(
+              header: true,
+              cells: [
+                Ceradoc::CoreModel::TableCell.new(content: "Name", header: true),
+                Ceradoc::CoreModel::TableCell.new(content: "Value", header: true)
+              ]
+            ),
+            Ceradoc::CoreModel::TableRow.new(
+              cells: [
+                Ceradoc::CoreModel::TableCell.new(content: "Item 1"),
+                Ceradoc::CoreModel::TableCell.new(content: "100")
+              ]
+            )
+          ]
+        )
+      lines:
+      - table = Ceradoc::CoreModel::Table.new(
+      - '  title: "Data Table",'
+      - '  frame: "all",'
+      - '  grid: "all",'
+      - '  cols: ["1", "2", "1"],'
+      - "  rows: ["
+      - "    Ceradoc::CoreModel::TableRow.new("
+      - "      header: true,"
+      - "      cells: ["
+      - '        Ceradoc::CoreModel::TableCell.new(content: "Name", header: true),'
+      - '        Ceradoc::CoreModel::TableCell.new(content: "Value", header: true)'
+      - "      ]"
+      - "    ),"
+      - "    Ceradoc::CoreModel::TableRow.new("
+      - "      cells: ["
+      - '        Ceradoc::CoreModel::TableCell.new(content: "Item 1"),'
+      - '        Ceradoc::CoreModel::TableCell.new(content: "100")'
+      - "      ]"
+      - "    )"
+      - "  ]"
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _table_elements_ceradoccoremodeltablerow
+    title: Ceradoc::CoreModel::TableRow
+    source_line: 294
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 296
+      children:
+      - type: TextContent
+        text: Table row container.
+      content: Table row container.
+      lines:
+      - Table row container.
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 298
+      items:
+      - type: DefinitionItem
+        source_line: 300
+        term: cells
+        terms:
+        - cells
+        definitions:
+        - Array<TableCell> - Row cells
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 301
+        term: header
+        terms:
+        - header
+        definitions:
+        - 'Boolean - Is header row (default: false)'
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 303
+      children: []
+      content: |-
+        header_row = Ceradoc::CoreModel::TableRow.new(
+          header: true,
+          cells: [
+            Ceradoc::CoreModel::TableCell.new(content: "Column A", header: true),
+            Ceradoc::CoreModel::TableCell.new(content: "Column B", header: true)
+          ]
+        )
+      lines:
+      - header_row = Ceradoc::CoreModel::TableRow.new(
+      - "  header: true,"
+      - "  cells: ["
+      - '    Ceradoc::CoreModel::TableCell.new(content: "Column A", header: true),'
+      - '    Ceradoc::CoreModel::TableCell.new(content: "Column B", header: true)'
+      - "  ]"
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _table_elements_ceradoccoremodeltablecell
+    title: Ceradoc::CoreModel::TableCell
+    source_line: 315
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 317
+      children:
+      - type: TextContent
+        text: Table cell with full formatting support.
+      content: Table cell with full formatting support.
+      lines:
+      - Table cell with full formatting support.
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 319
+      items:
+      - type: DefinitionItem
+        source_line: 321
+        term: content
+        terms:
+        - content
+        definitions:
+        - String - Cell content
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 322
+        term: alignment
+        terms:
+        - alignment
+        definitions:
+        - String, nil - Horizontal alignment ("left", "center", "right")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 323
+        term: vertical_alignment
+        terms:
+        - vertical_alignment
+        definitions:
+        - String, nil - Vertical alignment ("top", "middle", "bottom")
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 324
+        term: colspan
+        terms:
+        - colspan
+        definitions:
+        - Integer, nil - Column span count
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 325
+        term: rowspan
+        terms:
+        - rowspan
+        definitions:
+        - Integer, nil - Row span count
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 326
+        term: header
+        terms:
+        - header
+        definitions:
+        - 'Boolean - Is header cell (default: false)'
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 327
+        term: style
+        terms:
+        - style
+        definitions:
+        - String, nil - Cell style ("default", "strong", "emphasis", "monospace",
+          etc.)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 328
+        term: bgcolor
+        terms:
+        - bgcolor
+        definitions:
+        - String, nil - Background color (CSS)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 329
+        term: color
+        terms:
+        - color
+        definitions:
+        - String, nil - Text color (CSS)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 330
+        term: width
+        terms:
+        - width
+        definitions:
+        - String, nil - Cell width (CSS)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 331
+        term: height
+        terms:
+        - height
+        definitions:
+        - String, nil - Cell height (CSS)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 332
+        term: repeat
+        terms:
+        - repeat
+        definitions:
+        - 'Boolean - Repeat last cell (default: false)'
+        attached_children: []
+    - type: DefinitionList
+      title: Cell Styles
+      source_line: 334
+      items:
+      - type: DefinitionItem
+        source_line: 336
+        term: "”default“"
+        terms:
+        - "”default“"
+        definitions:
+        - Normal text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 337
+        term: "”strong“"
+        terms:
+        - "”strong“"
+        definitions:
+        - Bold/strong text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 338
+        term: "”emphasis“"
+        terms:
+        - "”emphasis“"
+        definitions:
+        - Itic/emphasis text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 339
+        term: "”monospace“"
+        terms:
+        - "”monospace“"
+        definitions:
+        - Code/mono text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 340
+        term: "”asciidoc“"
+        terms:
+        - "”asciidoc“"
+        definitions:
+        - Parse nested AsciiDoc content
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 341
+        term: "”literal“"
+        terms:
+        - "”literal“"
+        definitions:
+        - Preserve whitespace
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 342
+        term: "”verse“"
+        terms:
+        - "”verse“"
+        definitions:
+        - Verse/poetry format
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 344
+      children: []
+      content: |-
+        # Basic cell
+        cell = Ceradoc::CoreModel::TableCell.new(content: "Data")
+        # Header cell
+        header = Ceradoc::CoreModel::TableCell.new(
+          content: "Title",
+          header: true,
+          alignment: "center"
+        )
+        # Spanning cell
+        spanning = Ceradoc::CoreModel::TableCell.new(
+          content: "Spans 2 columns",
+          colspan: 2,
+          alignment: "center"
+        )
+        # Styled cell
+        styled = Ceradoc::CoreModel::TableCell.new(
+          content: "Important",
+          style: "strong",
+          bgcolor: "#ffcccc"
+        )
+      lines:
+      - "# Basic cell"
+      - 'cell = Ceradoc::CoreModel::TableCell.new(content: "Data")'
+      - "# Header cell"
+      - header = Ceradoc::CoreModel::TableCell.new(
+      - '  content: "Title",'
+      - "  header: true,"
+      - '  alignment: "center"'
+      - ")"
+      - "# Spanning cell"
+      - spanning = Ceradoc::CoreModel::TableCell.new(
+      - '  content: "Spans 2 columns",'
+      - "  colspan: 2,"
+      - '  alignment: "center"'
+      - ")"
+      - "# Styled cell"
+      - styled = Ceradoc::CoreModel::TableCell.new(
+      - '  content: "Important",'
+      - '  style: "strong",'
+      - '  bgcolor: "#ffcccc"'
+      - ")"
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _inline_elements
+  title: Inline Elements
+  source_line: 372
+  level: 1
+  children:
+  - type: SectionElement
+    id: _inline_elements_ceradoccoremodelinlineelement
+    title: Ceradoc::CoreModel::InlineElement
+    source_line: 374
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 376
+      children:
+      - type: TextContent
+        text: Inline formatting element.
+      content: Inline formatting element.
+      lines:
+      - Inline formatting element.
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 378
+      items:
+      - type: DefinitionItem
+        source_line: 380
+        term: format_type
+        terms:
+        - format_type
+        definitions:
+        - String - Format type
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 381
+        term: content
+        terms:
+        - content
+        definitions:
+        - String - Element content
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 382
+        term: target
+        terms:
+        - target
+        definitions:
+        - String, nil - Link target (for links)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 383
+        term: attributes
+        terms:
+        - attributes
+        definitions:
+        - Hash, nil - Additional attributes
+        attached_children: []
+    - type: DefinitionList
+      title: Format Types
+      source_line: 385
+      items:
+      - type: DefinitionItem
+        source_line: 387
+        term: "”bold“"
+        terms:
+        - "”bold“"
+        definitions:
+        - Bold text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 388
+        term: "”italic“"
+        terms:
+        - "”italic“"
+        definitions:
+        - Italic text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 389
+        term: "”monospace“"
+        terms:
+        - "”monospace“"
+        definitions:
+        - Monospace/code text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 390
+        term: "”link“"
+        terms:
+        - "”link“"
+        definitions:
+        - Hyperlink
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 391
+        term: "”xref“"
+        terms:
+        - "”xref“"
+        definitions:
+        - Cross-reference
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 392
+        term: "”highlight“"
+        terms:
+        - "”highlight“"
+        definitions:
+        - Highlighted text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 393
+        term: "”subscript“"
+        terms:
+        - "”subscript“"
+        definitions:
+        - Subscript text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 394
+        term: "”superscript“"
+        terms:
+        - "”superscript“"
+        definitions:
+        - Superscript text
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 396
+      children: []
+      content: |-
+        # Bold text
+        bold = Ceradoc::CoreModel::InlineElement.new(
+          format_type: "bold",
+          content: "Important text"
+        )
+        # Link
+        link = Ceradoc::CoreModel::InlineElement.new(
+          format_type: "link",
+          content: "Click here",
+          target: "https://example.com"
+        )
+        # Cross-reference
+        xref = Ceradoc::CoreModel::InlineElement.new(
+          format_type: "xref",
+          content: "See Section 1",
+          target: "section-1"
+        )
+      lines:
+      - "# Bold text"
+      - bold = Ceradoc::CoreModel::InlineElement.new(
+      - '  format_type: "bold",'
+      - '  content: "Important text"'
+      - ")"
+      - "# Link"
+      - link = Ceradoc::CoreModel::InlineElement.new(
+      - '  format_type: "link",'
+      - '  content: "Click here",'
+      - '  target: "https://example.com"'
+      - ")"
+      - "# Cross-reference"
+      - xref = Ceradoc::CoreModel::InlineElement.new(
+      - '  format_type: "xref",'
+      - '  content: "See Section 1",'
+      - '  target: "section-1"'
+      - ")"
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _image_elements
+  title: Image Elements
+  source_line: 420
+  level: 1
+  children:
+  - type: SectionElement
+    id: _image_elements_ceradoccoremodelimage
+    title: Ceradoc::CoreModel::Image
+    source_line: 422
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 424
+      children:
+      - type: TextContent
+        text: Block image.
+      content: Block image.
+      lines:
+      - Block image.
+      callouts: []
+    - type: DefinitionList
+      title: Attributes
+      source_line: 426
+      items:
+      - type: DefinitionItem
+        source_line: 428
+        term: src
+        terms:
+        - src
+        definitions:
+        - String - Image source path or URL
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 429
+        term: alt
+        terms:
+        - alt
+        definitions:
+        - String, nil - Alt text
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 430
+        term: title
+        terms:
+        - title
+        definitions:
+        - String, nil - Image title/caption
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 431
+        term: width
+        terms:
+        - width
+        definitions:
+        - String, nil - Image width
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 432
+        term: height
+        terms:
+        - height
+        definitions:
+        - String, nil - Image height
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 433
+        term: id
+        terms:
+        - id
+        definitions:
+        - String, nil - Image identifier
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 434
+        term: link
+        terms:
+        - link
+        definitions:
+        - String, nil - Link target (clickable image)
+        attached_children: []
+    - type: SourceBlock
+      title: Example
+      source_line: 436
+      children: []
+      content: |-
+        image = Ceradoc::CoreModel::Image.new(
+          src: "images/diagram.png",
+          alt: "System Architecture",
+          title: "Figure 1: System Architecture",
+          width: "800"
+        )
+      lines:
+      - image = Ceradoc::CoreModel::Image.new(
+      - '  src: "images/diagram.png",'
+      - '  alt: "System Architecture",'
+      - '  title: "Figure 1: System Architecture",'
+      - '  width: "800"'
+      - ")"
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _working_with_coremodel
+  title: Working with CoreModel
+  source_line: 447
+  level: 1
+  children:
+  - type: SectionElement
+    id: _working_with_coremodel_creating_documents
+    title: Creating Documents
+    source_line: 449
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 451
+      children: []
+      content: |-
+        # Build a document programmatically
+        doc = Ceradoc::CoreModel::StructuralElement.new(
+          element_type: "document",
+          title: "Generated Document",
+          children: [
+            Ceradoc::CoreModel::StructuralElement.new(
+              element_type: "section",
+              level: 1,
+              title: "Introduction",
+              children: [
+                Ceradoc::CoreModel::Block.new(
+                  element_type: "paragraph",
+                  content: "This is the introduction."
+                )
+              ]
+            )
+          ]
+        )
+      lines:
+      - "# Build a document programmatically"
+      - doc = Ceradoc::CoreModel::StructuralElement.new(
+      - '  element_type: "document",'
+      - '  title: "Generated Document",'
+      - "  children: ["
+      - "    Ceradoc::CoreModel::StructuralElement.new("
+      - '      element_type: "section",'
+      - "      level: 1,"
+      - '      title: "Introduction",'
+      - "      children: ["
+      - "        Ceradoc::CoreModel::Block.new("
+      - '          element_type: "paragraph",'
+      - '          content: "This is the introduction."'
+      - "        )"
+      - "      ]"
+      - "    )"
+      - "  ]"
+      - ")"
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _working_with_coremodel_modifying_documents
+    title: Modifying Documents
+    source_line: 473
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 475
+      children: []
+      content: |-
+        # Parse existing document
+        doc = Ceradoc.parse(input, format: :asciidoc)
+        # Modify structure
+        doc.title = "Updated Title"
+        doc.children.each do |child|
+          if child.is_a?(Ceradoc::CoreModel::Block)
+            child.content = child.content.upcase
+          end
+        end
+        # Serialize to another format
+        html = Ceradoc.serialize(doc, to: :html)
+      lines:
+      - "# Parse existing document"
+      - 'doc = Ceradoc.parse(input, format: :asciidoc)'
+      - "# Modify structure"
+      - doc.title = "Updated Title"
+      - doc.children.each do |child|
+      - "  if child.is_a?(Ceradoc::CoreModel::Block)"
+      - "    child.content = child.content.upcase"
+      - "  end"
+      - end
+      - "# Serialize to another format"
+      - 'html = Ceradoc.serialize(doc, to: :html)'
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _working_with_coremodel_querying_documents
+    title: Querying Documents
+    source_line: 492
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 494
+      children: []
+      content: |-
+        # Find all sections
+        sections = doc.query('section')
+        # Find paragraphs
+        paragraphs = doc.query('paragraph')
+        # Find by ID
+        intro = doc.query('#intro').first
+        # Find by class
+        examples = doc.query('.example')
+        # Complex query
+        results = doc.query('section > paragraph:first-child')
+      lines:
+      - "# Find all sections"
+      - sections = doc.query('section')
+      - "# Find paragraphs"
+      - paragraphs = doc.query('paragraph')
+      - "# Find by ID"
+      - intro = doc.query('#intro').first
+      - "# Find by class"
+      - examples = doc.query('.example')
+      - "# Complex query"
+      - results = doc.query('section > paragraph:first-child')
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _working_with_coremodel_validation
+    title: Validation
+    source_line: 512
+    level: 2
+    children:
+    - type: SourceBlock
+      source_line: 514
+      children: []
+      content: |-
+        # Validate document structure
+        schema = Ceradoc::Validation::Schema.define do
+          required :title, type: String, min_length: 1
+          required :children, type: Array
+        end
+        result = schema.validate(doc)
+        if result.valid?
+          puts "Document is valid"
+        else
+          result.errors.each { |e| puts "#{e.path}: #{e.message}" }
+        end
+      lines:
+      - "# Validate document structure"
+      - schema = Ceradoc::Validation::Schema.define do
+      - "  required :title, type: String, min_length: 1"
+      - "  required :children, type: Array"
+      - end
+      - result = schema.validate(doc)
+      - if result.valid?
+      - '  puts "Document is valid"'
+      - else
+      - '  result.errors.each { |e| puts "#{e.path}: #{e.message}" }'
+      - end
+      language: ruby
+      callouts: []
+- type: SectionElement
+  id: _type_reference
+  title: Type Reference
+  source_line: 530
+  level: 1
+  children:
+  - type: DefinitionList
+    title: Attribute Types
+    source_line: 532
+    items:
+    - type: DefinitionItem
+      source_line: 534
+      term: ":string"
+      terms:
+      - ":string"
+      definitions:
+      - String value
+      attached_children: []
+    - type: DefinitionItem
+      source_line: 535
+      term: ":integer"
+      terms:
+      - ":integer"
+      definitions:
+      - Integer value
+      attached_children: []
+    - type: DefinitionItem
+      source_line: 536
+      term: ":boolean"
+      terms:
+      - ":boolean"
+      definitions:
+      - True/false value
+      attached_children: []
+    - type: DefinitionItem
+      source_line: 537
+      term: ":float"
+      terms:
+      - ":float"
+      definitions:
+      - Floating-point number
+      attached_children: []
+    - type: DefinitionItem
+      source_line: 538
+      term: ":date"
+      terms:
+      - ":date"
+      definitions:
+      - Date value
+      attached_children: []
+    - type: DefinitionItem
+      source_line: 539
+      term: ":time"
+      terms:
+      - ":time"
+      definitions:
+      - Time value
+      attached_children: []
+    - type: DefinitionItem
+      source_line: 540
+      term: ClassName
+      terms:
+      - ClassName
+      definitions:
+      - Nested model (e.g., TableRow)
+      attached_children: []
+    - type: DefinitionItem
+      source_line: 541
+      term: Array<ClassName>
+      terms:
+      - Array<ClassName>
+      definitions:
+      - Collection of models
+      attached_children: []
+  - type: SourceBlock
+    title: Collection Syntax
+    source_line: 543
+    children: []
+    content: |-
+      # Single nested model
+      attribute :image, Image
+      # Collection of models
+      attribute :rows, TableRow, collection: true
+      # Optional attribute
+      attribute :title, :string, default: nil
+      # With default value
+      attribute :level, :integer, default: -> { 1 }
+    lines:
+    - "# Single nested model"
+    - attribute :image, Image
+    - "# Collection of models"
+    - 'attribute :rows, TableRow, collection: true'
+    - "# Optional attribute"
+    - 'attribute :title, :string, default: nil'
+    - "# With default value"
+    - 'attribute :level, :integer, default: -> { 1 }'
+    language: ruby
+    callouts: []
+attributes:
+  type: Metadata

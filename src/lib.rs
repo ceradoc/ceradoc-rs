@@ -1,0 +1,249 @@
+//! ceradoc-rs — the Rust core for Ceradoc (#390).
+//!
+//! Stage 1 (this crate): execute a sealed PARG artifact's grammar
+//! through the parsanol engine and apply the embedded `model_bindings`
+//! table in Rust — parse + inflate with no Ruby in the loop.
+//!
+//! ```no_run
+//! use std::fs;
+//! let text = fs::read_to_string("grammar/ceradoc-adoc.artifact.json").unwrap();
+//! let inflated = ceradoc::parse(&text, "document", "= T\n\ntext\n").unwrap();
+//! ```
+
+pub mod adoc_core;
+pub mod adoc_serialize;
+pub mod artifact;
+pub mod bindings;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod capi;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod yaml;
+pub mod compile;
+pub mod hooks;
+mod markdown_hooks;
+mod md_entities;
+mod md_inflate;
+pub mod md_parse;
+pub mod md_serializer;
+pub mod md_transform;
+pub mod models_gen;
+pub mod wire;
+
+pub use artifact::{load_artifact, ModelBindings};
+pub use bindings::{Binding, Inflater, Via};
+pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
+pub use md_serializer::serialize_md_model;
+pub use md_transform::{md_from_core, md_to_core};
+
+use serde_json::Value;
+
+pub type Error = String;
+
+/// Parse Markdown input into the format-model wire JSON (standalone
+/// form of `Engine::parse_markdown`).
+pub fn parse_markdown(input: &str) -> Result<Value, Error> {
+    md_inflate::parse_markdown_model(input)
+}
+
+/// Parse `input` from the artifact's named entry and inflate the raw
+/// capture tree through the embedded model-bindings table.
+///
+/// The artifact must be its original sealed text: the engine verifies
+/// the byte checksum before executing.
+pub fn parse(artifact_json: &str, entry: &str, input: &str) -> Result<Value, Error> {
+    let (frontmatter, body) = split_frontmatter(input);
+    let raw = parse_shape(artifact_json, entry, &body)?;
+    let mut value = inflate(artifact_json, &raw)?;
+    attach_frontmatter(&mut value, entry, frontmatter);
+    Ok(value)
+}
+
+/// The format-agnostic `---\n...\n---\n` frontmatter split (the
+/// shared `CoreModel::FrontmatterBlock::TextSplitter` convention).
+pub fn split_frontmatter(text: &str) -> (Option<String>, String) {
+    if text.is_empty() {
+        return (None, String::new());
+    }
+    let lines: Vec<&str> = text.split_inclusive('\n').collect();
+    let opens = lines.first().is_some_and(|line| line.trim() == "---");
+    if !opens {
+        return (None, text.to_string());
+    }
+    let close = (1..lines.len()).find(|&i| {
+        let trimmed = lines[i].trim();
+        trimmed == "---" || trimmed == "..."
+    });
+    let Some(close) = close else {
+        return (None, text.to_string());
+    };
+    let frontmatter: String = lines[1..close].concat();
+    let mut body: String = lines[(close + 1)..].concat();
+    if body.starts_with('\n') {
+        body = body.trim_start_matches('\n').to_string();
+    }
+    (Some(frontmatter), body)
+}
+
+fn attach_frontmatter(value: &mut Value, entry: &str, frontmatter: Option<String>) {
+    if entry != "document" {
+        return;
+    }
+    let Some(frontmatter) = frontmatter else {
+        return;
+    };
+    if frontmatter.is_empty() {
+        return;
+    }
+    if let Some(map) = value.as_object_mut() {
+        if map.get("model").and_then(Value::as_str) == Some("Document") {
+            map.insert("frontmatter".to_string(), Value::String(frontmatter));
+        }
+    }
+}
+
+/// Parse + inflate with a rule-group filter: a rule tagged `group:` is
+/// included only when its tag is listed; untagged rules always run.
+pub fn parse_with_groups(
+    artifact_json: &str,
+    entry: &str,
+    input: &str,
+    groups: &[String],
+) -> Result<Value, Error> {
+    let raw = parse_shape(artifact_json, entry, input)?;
+    inflate_with_groups(artifact_json, &raw, groups)
+}
+
+/// The raw capture tree (the Ruby `GrammarBackend.parse` surface).
+pub fn parse_shape(artifact_json: &str, entry: &str, input: &str) -> Result<Value, Error> {
+    let parg = parsanol::parg::PargArtifact::from_json(artifact_json).map_err(|e| e.to_string())?;
+    parg.parse_shape(entry, input).map_err(|e| e.to_string())
+}
+
+/// Apply the embedded model-bindings table to a raw capture tree.
+pub fn inflate(artifact_json: &str, raw: &Value) -> Result<Value, Error> {
+    inflate_with_groups(artifact_json, raw, &[])
+}
+
+/// Apply the table with a rule-group filter (empty slice = every rule).
+pub fn inflate_with_groups(
+    artifact_json: &str,
+    raw: &Value,
+    groups: &[String],
+) -> Result<Value, Error> {
+    let artifact = load_artifact(artifact_json)?;
+    let filter = if groups.is_empty() {
+        None
+    } else {
+        Some(groups)
+    };
+    let table = ModelBindings::from_artifact_with_groups(&artifact, filter)?;
+    let layer = layer_of(&artifact);
+    let inflater = Inflater::for_layer(&table, layer, Some(artifact_json.to_string()))?;
+    inflater.inflate(raw)
+}
+
+/// Parse a named artifact entry and inflate it (the recursive path the
+/// table-cell inline hook needs).
+pub(crate) fn parse_entry_inflated(
+    artifact_json: &str,
+    entry: &str,
+    input: &str,
+) -> Result<Value, Error> {
+    let raw = parse_shape(artifact_json, entry, input)?;
+    inflate(artifact_json, &raw)
+}
+
+/// A loaded artifact engine: the parsed PARG artifact, its embedded
+/// model-bindings table, and the inflater — built once and reused
+/// across inputs (the handle-backed engine surface the bindings wrap).
+pub struct Engine {
+    parg: parsanol::parg::PargArtifact,
+    artifact_json: String,
+    inflater: Inflater,
+    pub layer: &'static str,
+}
+
+impl Engine {
+    pub fn new(artifact_json: &str) -> Result<Self, Error> {
+        let parg =
+            parsanol::parg::PargArtifact::from_json(artifact_json).map_err(|e| e.to_string())?;
+        let artifact = load_artifact(artifact_json)?;
+        let table = ModelBindings::from_artifact_with_groups(&artifact, None)?;
+        let layer = layer_of(&artifact);
+        let inflater = Inflater::for_layer(&table, layer, None)?;
+        Ok(Self {
+            parg,
+            artifact_json: artifact_json.to_string(),
+            inflater,
+            layer,
+        })
+    }
+
+    pub fn parse_shape(&self, entry: &str, input: &str) -> Result<Value, Error> {
+        self.parg
+            .parse_shape(entry, input)
+            .map_err(|e| e.to_string())
+    }
+
+    pub fn inflate(&self, raw: &Value) -> Result<Value, Error> {
+        // The inflater carries the artifact text so recursive entry
+        // parses (table-cell inline parsing) can run the same engine.
+        let inflater =
+            Inflater::for_layer_with_text(&self.inflater, Some(self.artifact_json.clone()));
+        inflater.inflate(raw)
+    }
+
+    pub fn parse(&self, entry: &str, input: &str) -> Result<Value, Error> {
+        let (frontmatter, body) = split_frontmatter(input);
+        let raw = self.parse_shape(entry, &body)?;
+        let mut value = self.inflate(&raw)?;
+        attach_frontmatter(&mut value, entry, frontmatter);
+        Ok(value)
+    }
+
+    /// Parse Markdown input into the format-model wire JSON (the Rust
+    /// counterpart of Ruby `Ceradoc::Markdown.parse(input).to_json`).
+    /// The Markdown grammar does not use the bound artifact; the method
+    /// ignores `self` and runs the crate's dedicated Markdown parser.
+    pub fn parse_markdown(&self, input: &str) -> Result<Value, Error> {
+        md_inflate::parse_markdown_model(input)
+    }
+
+    /// Parse AsciiDoc input from the `document` entry and transform the
+    /// resulting format-model JSON into the CoreModel hub JSON (the Rust
+    /// port of Ruby's `Ceradoc.parse(input, format: :asciidoc)`).
+    pub fn parse_to_core(&self, input: &str) -> Result<Value, Error> {
+        let format_model = self.parse("document", input)?;
+        crate::adoc_core::transform_with_engine(self, &format_model)
+    }
+
+    /// Bytes-in → bytes-out AsciiDoc to Markdown conversion through the
+    /// shared engine (the Rust fast path for `Ceradoc.convert`).
+    pub fn convert_asciidoc_to_markdown(&self, input: &str) -> Result<String, Error> {
+        let parsed = self.parse("document", input)?;
+        let core = crate::adoc_core::transform_with_engine_rich(self, &parsed)?;
+        let format_model = crate::md_transform::md_from_core(&core)?;
+        crate::md_serializer::serialize_md_model(&format_model)
+    }
+
+    /// Parse AsciiDoc input to the CoreModel hub JSON and serialize it
+    /// back to AsciiDoc text through the Rust FromCoreModel + Serializer
+    /// ports (the Rust counterpart of Ruby
+    /// `Ceradoc::AsciiDoc.serialize(Ceradoc.parse(input, format: :asciidoc))`).
+    pub fn to_adoc(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_to_core(input)?;
+        crate::adoc_serialize::adoc_to_adoc(&core)
+    }
+
+    /// Serialize CoreModel hub JSON to AsciiDoc text.
+    pub fn serialize_core_to_adoc(&self, core: &Value) -> Result<String, Error> {
+        crate::adoc_serialize::adoc_to_adoc(core)
+    }
+}
+
+fn layer_of(artifact: &Value) -> &'static str {
+    match artifact.get("grammar").and_then(Value::as_str) {
+        Some("CeradocMarkdown") => "md",
+        _ => "adoc",
+    }
+}

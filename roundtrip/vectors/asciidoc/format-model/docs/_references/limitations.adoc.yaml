@@ -1,0 +1,1827 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Known Limitations
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Paragraph
+  source_line: 3
+  content:
+  - model: TextElement
+    source_line: 3
+    content:
+    - This document lists known limitations and unsupported features in Ceradoc. Understanding
+      these helps avoid unexpected behavior.
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Section
+  source_line: 5
+  title:
+    model: Title
+    source_line: 5
+    content: Format Support Limitations
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 7
+    title:
+      model: Title
+      source_line: 7
+      content: HTML Input
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::Example
+      source_line: 9
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 9
+        positional:
+        - model: AttributeListAttribute
+          value: WARNING
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 11
+        content:
+        - model: TextElement
+          source_line: 11
+          content:
+          - 'HTML input parsing now works with '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 11
+          content:
+          - model: TextElement
+            source_line: 11
+            content:
+            - 'Ceradoc.parse(text, format: :html)'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 11
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 11
+          content:
+          - model: TextElement
+            source_line: 11
+            content:
+            - Ceradoc::Html.parse_to_core
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 11
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      delimiter_char: "="
+      delimiter_len: 4
+    - model: List::Unordered
+      source_line: 14
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 14
+        content:
+        - model: TextElement
+          source_line: 14
+          content:
+          - model: Inline::Monospace
+            source_line: 14
+            content:
+            - model: TextElement
+              source_line: 14
+              content:
+              - Ceradoc::Html.parse_to_core()
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 14
+            content:
+            - " - Returns a proper CoreModel"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 15
+        content:
+        - model: TextElement
+          source_line: 15
+          content:
+          - model: Inline::Monospace
+            source_line: 15
+            content:
+            - model: TextElement
+              source_line: 15
+              content:
+              - 'Ceradoc.parse(text, format: :html)'
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 15
+            content:
+            - " - Now works correctly"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 16
+        content:
+        - model: TextElement
+          source_line: 16
+          content:
+          - model: TextElement
+            source_line: 16
+            content:
+            - Cross-format conversion FROM HTML now works
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 17
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 18
+    title:
+      model: Title
+      source_line: 18
+      content: AsciiDoc Serialization
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::Example
+      source_line: 20
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 20
+        positional:
+        - model: AttributeListAttribute
+          value: WARNING
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 22
+        content:
+        - AsciiDoc serialization now works!
+        line_break: "\n"
+      delimiter_char: "="
+      delimiter_len: 4
+    - model: List::Unordered
+      source_line: 25
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 25
+        content:
+        - model: TextElement
+          source_line: 25
+          content:
+          - model: Inline::Monospace
+            source_line: 25
+            content:
+            - model: TextElement
+              source_line: 25
+              content:
+              - Ceradoc::AsciiDoc.serialize(core_model)
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 25
+            content:
+            - " - WORKS!"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 26
+        content:
+        - model: TextElement
+          source_line: 26
+          content:
+          - model: Inline::Monospace
+            source_line: 26
+            content:
+            - model: TextElement
+              source_line: 26
+              content:
+              - Ceradoc::AsciiDoc.serialize(ascii_doc_model)
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 26
+            content:
+            - " - NOW WORKS!"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 27
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 28
+    title:
+      model: Title
+      source_line: 28
+      content: Markdown Serialization from CoreModel
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::Example
+      source_line: 30
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 30
+        positional:
+        - model: AttributeListAttribute
+          value: WARNING
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 32
+        content:
+        - Markdown serialization from CoreModel is now supported!
+        line_break: "\n"
+      delimiter_char: "="
+      delimiter_len: 4
+    - model: List::Unordered
+      source_line: 35
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 35
+        content:
+        - model: TextElement
+          source_line: 35
+          content:
+          - model: Inline::Monospace
+            source_line: 35
+            content:
+            - model: TextElement
+              source_line: 35
+              content:
+              - Ceradoc::Markdown.serialize(markdown_model)
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 35
+            content:
+            - " - works"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 36
+        content:
+        - model: TextElement
+          source_line: 36
+          content:
+          - model: Inline::Monospace
+            source_line: 36
+            content:
+            - model: TextElement
+              source_line: 36
+              content:
+              - Ceradoc::Markdown.serialize(core_model)
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 36
+            content:
+            - " - NOW WORKS!"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 37
+        content:
+        - model: TextElement
+          source_line: 37
+          content:
+          - model: Inline::Monospace
+            source_line: 37
+            content:
+            - model: TextElement
+              source_line: 37
+              content:
+              - 'Ceradoc.serialize(core_model, to: :markdown)'
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 37
+            content:
+            - " - NOW WORKS!"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 38
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 39
+    title:
+      model: Title
+      source_line: 39
+      content: Cross-Format Conversion
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 41
+      content:
+      - model: TextElement
+        source_line: 41
+        content:
+        - 'All conversion paths now work:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 43
+      content:
+      - model: TextElement
+        source_line: 43
+        content:
+        - "| From | To | Status |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 44
+        content:
+        - "|------|----|--------|"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 45
+        content:
+        - "| AsciiDoc | HTML | Works |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 46
+        content:
+        - "| Markdown | HTML | Works |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 47
+        content:
+        - "| HTML | AsciiDoc | Works |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 48
+        content:
+        - "| HTML | Markdown | Works |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 49
+        content:
+        - "| AsciiDoc | Markdown | Works |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 50
+        content:
+        - "| Markdown | AsciiDoc | Works |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 51
+        content:
+        - "| DOCX | AsciiDoc | Works |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 52
+        content:
+        - "| DOCX | Markdown | Works |"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Admonition
+      source_line: 54
+      content:
+        model: TextElement
+        source_line: 54
+        content:
+        - model: TextElement
+          source_line: 54
+          content:
+          - Heading levels are mapped correctly between formats. AsciiDoc level 0
+            (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 54
+          content:
+          - model: TextElement
+            source_line: 54
+            content:
+            - "="
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 54
+          content:
+          - ") maps to Markdown level 1 ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 54
+          content:
+          - model: TextElement
+            source_line: 54
+            content:
+            - "#"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 54
+          content:
+          - "), and so on."
+          line_break: ''
+        line_break: "\n"
+      type: NOTE
+      line_break: ''
+    - model: LineBreak
+      source_line: 55
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 56
+  title:
+    model: Title
+    source_line: 56
+    content: Feature Limitations
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 58
+    title:
+      model: Title
+      source_line: 58
+      content: AsciiDoc Features Not Supported
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 60
+      content:
+      - model: TextElement
+        source_line: 60
+        content:
+        - 'The following AsciiDoc features are NOT supported by Ceradoc''s core parser:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::Example
+      source_line: 62
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 62
+        positional:
+        - model: AttributeListAttribute
+          value: NOTE
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 64
+        content:
+        - These are Metanorma-level features, not Ceradoc features.
+        line_break: "\n"
+      delimiter_char: "="
+      delimiter_len: 4
+    - model: List::Unordered
+      source_line: 67
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 67
+        content:
+        - model: TextElement
+          source_line: 67
+          content:
+          - model: TextElement
+            source_line: 67
+            content:
+            - Standards-specific attributes (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 67
+            content:
+            - model: TextElement
+              source_line: 67
+              content:
+              - ":docnumber:"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 67
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 67
+            content:
+            - model: TextElement
+              source_line: 67
+              content:
+              - ":doctype:"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 67
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 67
+            content:
+            - model: TextElement
+              source_line: 67
+              content:
+              - ":docstage:"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 67
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 68
+        content:
+        - model: TextElement
+          source_line: 68
+          content:
+          - model: TextElement
+            source_line: 68
+            content:
+            - Specialized term definitions (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 68
+            content:
+            - model: TextElement
+              source_line: 68
+              content:
+              - alt:[]
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 68
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 68
+            content:
+            - model: TextElement
+              source_line: 68
+              content:
+              - deprecated:[]
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 68
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 68
+            content:
+            - model: TextElement
+              source_line: 68
+              content:
+              - domain:[]
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 68
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 69
+        content:
+        - model: TextElement
+          source_line: 69
+          content:
+          - model: TextElement
+            source_line: 69
+            content:
+            - Bibliography with specialized citation format
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 70
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 71
+    title:
+      model: Title
+      source_line: 71
+      content: Supported AsciiDoc Features
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 73
+      content:
+      - model: TextElement
+        source_line: 73
+        content:
+        - 'Ceradoc DOES support core AsciiDoc:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 75
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 75
+        content:
+        - model: TextElement
+          source_line: 75
+          content:
+          - model: TextElement
+            source_line: 75
+            content:
+            - Document title and sections
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 76
+        content:
+        - model: TextElement
+          source_line: 76
+          content:
+          - model: TextElement
+            source_line: 76
+            content:
+            - Paragraphs and text
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 77
+        content:
+        - model: TextElement
+          source_line: 77
+          content:
+          - model: TextElement
+            source_line: 77
+            content:
+            - Lists (ordered, unordered, definition)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 78
+        content:
+        - model: TextElement
+          source_line: 78
+          content:
+          - model: TextElement
+            source_line: 78
+            content:
+            - 'Tables (with cell format specs, multi-line cells via '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 78
+            content:
+            - model: TextElement
+              source_line: 78
+              content:
+              - "+"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 78
+            content:
+            - " continuation, dynamic delimiters)"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 79
+        content:
+        - model: TextElement
+          source_line: 79
+          content:
+          - model: TextElement
+            source_line: 79
+            content:
+            - Code blocks
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 80
+        content:
+        - model: TextElement
+          source_line: 80
+          content:
+          - model: TextElement
+            source_line: 80
+            content:
+            - Blockquotes
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 81
+        content:
+        - model: TextElement
+          source_line: 81
+          content:
+          - model: TextElement
+            source_line: 81
+            content:
+            - Admonitions (NOTE, TIP, WARNING, etc.)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 82
+        content:
+        - model: TextElement
+          source_line: 82
+          content:
+          - model: TextElement
+            source_line: 82
+            content:
+            - Sidebar blocks (with attribute lists and nested content)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 83
+        content:
+        - model: TextElement
+          source_line: 83
+          content:
+          - model: TextElement
+            source_line: 83
+            content:
+            - Example blocks
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 84
+        content:
+        - model: TextElement
+          source_line: 84
+          content:
+          - model: TextElement
+            source_line: 84
+            content:
+            - Images (block and inline)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 85
+        content:
+        - model: TextElement
+          source_line: 85
+          content:
+          - model: TextElement
+            source_line: 85
+            content:
+            - Links and basic cross-references
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 86
+        content:
+        - model: TextElement
+          source_line: 86
+          content:
+          - model: TextElement
+            source_line: 86
+            content:
+            - Basic attributes
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 87
+        content:
+        - model: TextElement
+          source_line: 87
+          content:
+          - model: Inline::Monospace
+            source_line: 87
+            content:
+            - model: TextElement
+              source_line: 87
+              content:
+              - "%key"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 87
+            content:
+            - " definition lists"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 88
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 89
+    title:
+      model: Title
+      source_line: 89
+      content: Markdown Features
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 91
+      content:
+      - model: TextElement
+        source_line: 91
+        content:
+        - 'Ceradoc supports:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 93
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 93
+        content:
+        - model: TextElement
+          source_line: 93
+          content:
+          - model: TextElement
+            source_line: 93
+            content:
+            - CommonMark specification
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 94
+        content:
+        - model: TextElement
+          source_line: 94
+          content:
+          - model: TextElement
+            source_line: 94
+            content:
+            - GitHub Flavored Markdown (GFM) tables
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 95
+        content:
+        - model: TextElement
+          source_line: 95
+          content:
+          - model: TextElement
+            source_line: 95
+            content:
+            - GFM task lists
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 96
+        content:
+        - model: TextElement
+          source_line: 96
+          content:
+          - model: TextElement
+            source_line: 96
+            content:
+            - GFM strikethrough
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 97
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 98
+      content:
+      - model: TextElement
+        source_line: 98
+        content:
+        - 'Ceradoc does NOT support:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 100
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 100
+        content:
+        - model: TextElement
+          source_line: 100
+          content:
+          - model: TextElement
+            source_line: 100
+            content:
+            - LaTeX math
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 101
+        content:
+        - model: TextElement
+          source_line: 101
+          content:
+          - model: TextElement
+            source_line: 101
+            content:
+            - Complex HTML blocks
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 102
+        content:
+        - model: TextElement
+          source_line: 102
+          content:
+          - model: TextElement
+            source_line: 102
+            content:
+            - Custom containers
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 103
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 104
+    title:
+      model: Title
+      source_line: 104
+      content: DOCX Input
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 106
+      content:
+      - model: TextElement
+        source_line: 106
+        content:
+        - Ceradoc supports parsing DOCX (Word) files into CoreModel via the
+        line_break: "\n"
+      - model: TextElement
+        source_line: 107
+        content:
+        - model: Inline::Monospace
+          source_line: 107
+          content:
+          - model: TextElement
+            source_line: 107
+            content:
+            - ceradoc-docx
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 107
+          content:
+          - " gem and Uniword. The DOCX pipeline supports:"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 109
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 109
+        content:
+        - model: TextElement
+          source_line: 109
+          content:
+          - model: TextElement
+            source_line: 109
+            content:
+            - Headings (via style detection including custom heading styles)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 110
+        content:
+        - model: TextElement
+          source_line: 110
+          content:
+          - model: TextElement
+            source_line: 110
+            content:
+            - Paragraphs with inline formatting (bold, italic, underline, monospace,
+              etc.)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 111
+        content:
+        - model: TextElement
+          source_line: 111
+          content:
+          - model: TextElement
+            source_line: 111
+            content:
+            - Ordered and unordered lists (via numbering resolver)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 112
+        content:
+        - model: TextElement
+          source_line: 112
+          content:
+          - model: TextElement
+            source_line: 112
+            content:
+            - Tables with rowspan/colspan
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 113
+        content:
+        - model: TextElement
+          source_line: 113
+          content:
+          - model: TextElement
+            source_line: 113
+            content:
+            - Images (inline and anchored drawings)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 114
+        content:
+        - model: TextElement
+          source_line: 114
+          content:
+          - model: TextElement
+            source_line: 114
+            content:
+            - Hyperlinks and cross-references (bookmarks)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 115
+        content:
+        - model: TextElement
+          source_line: 115
+          content:
+          - model: TextElement
+            source_line: 115
+            content:
+            - Footnotes
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 116
+        content:
+        - model: TextElement
+          source_line: 116
+          content:
+          - model: TextElement
+            source_line: 116
+            content:
+            - Math formulas (OMML via Plurimath/LaTeX)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 117
+        content:
+        - model: TextElement
+          source_line: 117
+          content:
+          - model: TextElement
+            source_line: 117
+            content:
+            - Code blocks (via style detection)
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 118
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 119
+      content:
+      - model: TextElement
+        source_line: 119
+        content:
+        - 'DOCX limitations:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Unordered
+      source_line: 121
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 121
+        content:
+        - model: TextElement
+          source_line: 121
+          content:
+          - model: Inline::Bold
+            source_line: 121
+            content:
+            - model: TextElement
+              source_line: 121
+              content:
+              - Parse only
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 121
+            content:
+            - " -- CoreModel to DOCX is not yet implemented"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 122
+        content:
+        - model: TextElement
+          source_line: 122
+          content:
+          - model: Inline::Bold
+            source_line: 122
+            content:
+            - model: TextElement
+              source_line: 122
+              content:
+              - Print layout
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 122
+            content:
+            - " -- Page size, margins, headers/footers as page regions are discarded"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 123
+        content:
+        - model: TextElement
+          source_line: 123
+          content:
+          - model: Inline::Bold
+            source_line: 123
+            content:
+            - model: TextElement
+              source_line: 123
+              content:
+              - Complex fields
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 123
+            content:
+            - " -- Field characters (TOC, PAGE) are partially handled"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 124
+        content:
+        - model: TextElement
+          source_line: 124
+          content:
+          - model: Inline::Bold
+            source_line: 124
+            content:
+            - model: TextElement
+              source_line: 124
+              content:
+              - Tracked changes
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 124
+            content:
+            - " -- Deleted text is currently skipped"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 125
+        content:
+        - model: TextElement
+          source_line: 125
+          content:
+          - model: Inline::Bold
+            source_line: 125
+            content:
+            - model: TextElement
+              source_line: 125
+              content:
+              - VML shapes
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 125
+            content:
+            - " -- Only inline drawings are extracted"
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 126
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 127
+  title:
+    model: Title
+    source_line: 127
+    content: Working Patterns
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 129
+    content:
+    - model: TextElement
+      source_line: 129
+      content:
+      - 'These patterns are verified to work:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 131
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 131
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 133
+      content:
+      - "# Parse AsciiDoc and convert to HTML"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 134
+      content:
+      - adoc = "= Title\n\nParagraph."
+      line_break: "\n"
+    - model: TextElement
+      source_line: 135
+      content:
+      - 'html = Ceradoc.convert(adoc, from: :asciidoc, to: :html)'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 136
+      line_break: "\n"
+    - model: TextElement
+      source_line: 137
+      content:
+      - "# Parse Markdown and convert to HTML"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 138
+      content:
+      - md = "# Title\n\nParagraph."
+      line_break: "\n"
+    - model: TextElement
+      source_line: 139
+      content:
+      - 'html = Ceradoc.convert(md, from: :markdown, to: :html)'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 140
+      line_break: "\n"
+    - model: TextElement
+      source_line: 141
+      content:
+      - "# Parse AsciiDoc to CoreModel"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 142
+      content:
+      - adoc = "= Title\n\nParagraph."
+      line_break: "\n"
+    - model: TextElement
+      source_line: 143
+      content:
+      - 'core = Ceradoc.parse(adoc, format: :asciidoc)'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 144
+      line_break: "\n"
+    - model: TextElement
+      source_line: 145
+      content:
+      - "# Parse HTML to CoreModel (NOW WORKS!)"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 146
+      content:
+      - html = "<h1>Title</h1><p>Paragraph.</p>"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 147
+      content:
+      - 'core = Ceradoc.parse(html, format: :html)'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 148
+      line_break: "\n"
+    - model: TextElement
+      source_line: 149
+      content:
+      - "# Serialize CoreModel to HTML"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 150
+      content:
+      - html = Ceradoc::Html.serialize_static(core)
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 151
+      line_break: "\n"
+    - model: TextElement
+      source_line: 152
+      content:
+      - "# Serialize CoreModel to AsciiDoc"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 153
+      content:
+      - 'core = Ceradoc.parse("= Title", format: :asciidoc)'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 154
+      content:
+      - adoc = Ceradoc::AsciiDoc.serialize(core)
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 155
+      line_break: "\n"
+    - model: TextElement
+      source_line: 156
+      content:
+      - "# Convert HTML to AsciiDoc"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 157
+      content:
+      - html = "<h1>Title</h1><p>Paragraph.</p>"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 158
+      content:
+      - 'adoc = Ceradoc.convert(html, from: :html, to: :asciidoc)'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 159
+      line_break: "\n"
+    - model: TextElement
+      source_line: 160
+      content:
+      - "# Convert HTML to Markdown"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 161
+      content:
+      - html = "<h1>Title</h1><p>Paragraph.</p>"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 162
+      content:
+      - 'md = Ceradoc.convert(html, from: :html, to: :markdown)'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 163
+      line_break: "\n"
+    - model: TextElement
+      source_line: 164
+      content:
+      - "# Convert AsciiDoc to Markdown (NOW WORKS!)"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 165
+      content:
+      - adoc = "= Title\n\n== Section\n\nContent."
+      line_break: "\n"
+    - model: TextElement
+      source_line: 166
+      content:
+      - 'md = Ceradoc.convert(adoc, from: :asciidoc, to: :markdown)'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 167
+      line_break: "\n"
+    - model: TextElement
+      source_line: 168
+      content:
+      - "# Convert Markdown to AsciiDoc (NOW WORKS!)"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 169
+      content:
+      - md = "# Title\n\n## Section\n\nContent."
+      line_break: "\n"
+    - model: TextElement
+      source_line: 170
+      content:
+      - 'adoc = Ceradoc.convert(md, from: :markdown, to: :asciidoc)'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 171
+      line_break: "\n"
+    - model: TextElement
+      source_line: 172
+      content:
+      - "# Convert DOCX to AsciiDoc (requires ceradoc-docx gem)"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 173
+      content:
+      - require 'ceradoc/docx'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 174
+      content:
+      - 'adoc = Ceradoc.convert("input.docx", from: :docx, to: :asciidoc)'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 175
+      line_break: "\n"
+    - model: TextElement
+      source_line: 176
+      content:
+      - "# Convert DOCX to Markdown"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 177
+      content:
+      - 'md = Ceradoc.convert("input.docx", from: :docx, to: :markdown)'
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 180
+  title:
+    model: Title
+    source_line: 180
+    content: Non-Working Patterns
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 182
+    title:
+      model: Title
+      source_line: 182
+      content: HTML Serialization Bug
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::Example
+      source_line: 184
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 184
+        positional:
+        - model: AttributeListAttribute
+          value: WARNING
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 186
+        content:
+        - model: TextElement
+          source_line: 186
+          content:
+          - 'When using '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 186
+          content:
+          - model: TextElement
+            source_line: 186
+            content:
+            - Ceradoc::Html.serialize_static()
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 186
+          content:
+          - ", complex documents may output Ruby object representations instead of
+            proper HTML elements. This affects table cells and some nested structures."
+          line_break: ''
+        line_break: "\n"
+      delimiter_char: "="
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 189
+      content:
+      - model: TextElement
+        source_line: 189
+        content:
+        - This is a known issue in the HTML serializer. The parsing works correctly,
+          but the serialization layer needs improvement to properly handle all model
+          types.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 191
+    title:
+      model: Title
+      source_line: 191
+      content: Reporting Issues
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 193
+      content:
+      - model: TextElement
+        source_line: 193
+        content:
+        - 'If you encounter issues not listed here, please report them at:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 195
+      content:
+      - model: TextElement
+        source_line: 195
+        content:
+        - model: Inline::Link
+          source_line: 195
+          path: https://github.com/ceradoc/ceradoc/issues
+          right_constrain: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  attribute_list:
+frontmatter: |
+  title: Known Limitations
+  parent: References
+  nav_order: 50

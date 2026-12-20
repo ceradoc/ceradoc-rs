@@ -1,0 +1,597 @@
+---
+type: DocumentElement
+title: '11: CoreModel StructuralElement headings have no auto-generated IDs'
+children:
+- type: SectionElement
+  title: '11: CoreModel StructuralElement headings have no auto-generated IDs'
+  level: 1
+  children: []
+- type: SectionElement
+  title: 'Status: FIXED'
+  level: 2
+  children: []
+- type: ListBlock
+  marker_type: unordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: MonospaceElement
+      children: []
+      content: IdGenerator
+    - type: TextContent
+      text: " module added to "
+    - type: MonospaceElement
+      children: []
+      content: CoreModel
+    - type: TextContent
+      text: " with format-neutral ID generation from title text"
+    marker: "*"
+    content: "`IdGenerator` module added to `CoreModel` with format-neutral ID generation
+      from title text"
+  - type: ListItem
+    children:
+    - type: MonospaceElement
+      children: []
+      content: ToCoreModel
+    - type: TextContent
+      text: " transformer generates IDs from title when no explicit "
+    - type: MonospaceElement
+      children: []
+      content: "[[anchor]]"
+    - type: TextContent
+      text: " is present"
+    marker: "*"
+    content: "`ToCoreModel` transformer generates IDs from title when no explicit
+      `[[anchor]]` is present"
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: Explicit anchors take precedence over auto-generated IDs
+    marker: "*"
+    content: Explicit anchors take precedence over auto-generated IDs
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'Redundant '
+    - type: MonospaceElement
+      children: []
+      content: add_heading_ids
+    - type: TextContent
+      text: " Nokogiri post-processing removed from "
+    - type: MonospaceElement
+      children: []
+      content: ClassicRenderer
+    marker: "*"
+    content: Redundant `add_heading_ids` Nokogiri post-processing removed from `ClassicRenderer`
+- type: ParagraphBlock
+  children:
+  - type: BoldElement
+    children: []
+    content: 'Severity:'
+  - type: TextContent
+    text: " MEDIUM"
+  - type: TextContent
+    text: "\n"
+  - type: BoldElement
+    children: []
+    content: 'Location:'
+  - type: TextContent
+    text: " "
+  - type: MonospaceElement
+    children: []
+    content: lib/ceradoc/core_model/structural_element.rb
+  - type: TextContent
+    text: ", "
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/transform/to_core_model.rb
+  content: |-
+    **Severity:** MEDIUM
+    **Location:** `lib/ceradoc/core_model/structural_element.rb`, `ceradoc-adoc/lib/ceradoc/asciidoc/transform/to_core_model.rb`
+  callouts: []
+- type: SectionElement
+  title: Test file
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: "/Users/mulgogi/src/chinese/cham-format/cham-spec.adoc"
+  - type: TextContent
+    text: " — 137 headings, most without explicit "
+  - type: MonospaceElement
+    children: []
+    content: "[[anchor]]"
+  - type: TextContent
+    text: " syntax. Build output at "
+  - type: MonospaceElement
+    children: []
+    content: "/Users/mulgogi/src/chinese/cham-format/dist/index.html"
+  - type: TextContent
+    text: "."
+  content: "`/Users/mulgogi/src/chinese/cham-format/cham-spec.adoc` — 137 headings,
+    most without explicit `[[anchor]]` syntax. Build output at `/Users/mulgogi/src/chinese/cham-format/dist/index.html`."
+  callouts: []
+- type: SectionElement
+  title: Problem
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The AsciiDoc spec declares '
+  - type: MonospaceElement
+    children: []
+    content: ":sectanchors:"
+  - type: TextContent
+    text: " which should auto-generate "
+  - type: MonospaceElement
+    children: []
+    content: id
+  - type: TextContent
+    text: " attributes on every section heading. But in the pipeline:"
+  content: 'The AsciiDoc spec declares `:sectanchors:` which should auto-generate
+    `id` attributes on every section heading. But in the pipeline:'
+  callouts: []
+- type: ListBlock
+  marker_type: ordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'The AsciiDoc parser only creates an '
+    - type: MonospaceElement
+      children: []
+      content: id
+    - type: TextContent
+      text: " on a section when it sees explicit "
+    - type: MonospaceElement
+      children: []
+      content: "[[anchor]]"
+    - type: TextContent
+      text: " syntax before the heading."
+    marker: '1.'
+    content: The AsciiDoc parser only creates an `id` on a section when it sees explicit
+      `[[anchor]]` syntax before the heading.
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'The ToCoreModel transformer passes through whatever '
+    - type: MonospaceElement
+      children: []
+      content: id
+    - type: TextContent
+      text: " the parser set (or didn't set)."
+    marker: '1.'
+    content: The ToCoreModel transformer passes through whatever `id` the parser set
+      (or didn't set).
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: 'The CoreModel '
+    - type: MonospaceElement
+      children: []
+      content: StructuralElement
+    - type: TextContent
+      text: " has an "
+    - type: MonospaceElement
+      children: []
+      content: id
+    - type: TextContent
+      text: " attribute but no logic to generate one from the title."
+    marker: '1.'
+    content: The CoreModel `StructuralElement` has an `id` attribute but no logic
+      to generate one from the title.
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The result: headings without explicit anchors have no '
+  - type: MonospaceElement
+    children: []
+    content: id
+  - type: TextContent
+    text: " attribute. The TOC builder in the HTML renderer generates link targets
+      from heading text, but those targets don't exist in the page — the links are
+      broken."
+  content: 'The result: headings without explicit anchors have no `id` attribute.
+    The TOC builder in the HTML renderer generates link targets from heading text,
+    but those targets don''t exist in the page — the links are broken.'
+  callouts: []
+- type: SectionElement
+  title: Evidence
+  level: 2
+  children: []
+- type: SectionElement
+  title: 11A. Parser only captures explicit anchors
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/parser/content.rb:49-54
+  - type: TextContent
+    text: ":"
+  content: "`ceradoc-adoc/lib/ceradoc/asciidoc/parser/content.rb:49-54`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    def element_id
+      line_start? >>
+        ((str('[[') >> keyword.as(:id) >> str(']]')) |
+           (str('[#') >> keyword.as(:id) >> str(']'))
+        ) >> newline
+    end
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Only '
+  - type: MonospaceElement
+    children: []
+    content: "[[id]]"
+  - type: TextContent
+    text: " or "
+  - type: MonospaceElement
+    children: []
+    content: "[#id]"
+  - type: TextContent
+    text: " produce an "
+  - type: MonospaceElement
+    children: []
+    content: id
+  - type: TextContent
+    text: ". No fallback generation from heading text."
+  content: Only `[[id]]` or `[#id]` produce an `id`. No fallback generation from heading
+    text.
+  callouts: []
+- type: SectionElement
+  title: 11B. ToCoreModel passes through parser's id (or nil)
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-adoc/lib/ceradoc/asciidoc/transform/to_core_model.rb:125-135
+  - type: TextContent
+    text: " (the "
+  - type: MonospaceElement
+    children: []
+    content: transform_section
+  - type: TextContent
+    text: " method):"
+  content: "`ceradoc-adoc/lib/ceradoc/asciidoc/transform/to_core_model.rb:125-135`
+    (the `transform_section` method):"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    def transform_section(section)
+      title = extract_title_text(section.title)
+      # ...
+      element = Ceradoc::CoreModel::StructuralElement.new(
+        element_type: 'section',
+        level: level,
+        title: title,
+        # ...
+      )
+      element.id = section.id if section.id
+      element
+    end
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'When '
+  - type: MonospaceElement
+    children: []
+    content: section.id
+  - type: TextContent
+    text: " is "
+  - type: MonospaceElement
+    children: []
+    content: nil
+  - type: TextContent
+    text: " (no explicit "
+  - type: MonospaceElement
+    children: []
+    content: "[[anchor]]"
+  - type: TextContent
+    text: "), the CoreModel element gets no "
+  - type: MonospaceElement
+    children: []
+    content: id
+  - type: TextContent
+    text: "."
+  content: When `section.id` is `nil` (no explicit `[[anchor]]`), the CoreModel element
+    gets no `id`.
+  callouts: []
+- type: SectionElement
+  title: 11C. HTML Section converter only sets id when model.id exists
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-html/lib/ceradoc/html/converters/section.rb:58-59
+  - type: TextContent
+    text: ":"
+  content: "`ceradoc-html/lib/ceradoc/html/converters/section.rb:58-59`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    title_attrs = {}
+    title_attrs[:id] = model.id if model.id
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Headings without explicit anchors render as '
+  - type: MonospaceElement
+    children: []
+    content: "<h3>"
+  - type: TextContent
+    text: " with no "
+  - type: MonospaceElement
+    children: []
+    content: id
+  - type: TextContent
+    text: " attribute."
+  content: Headings without explicit anchors render as `<h3>` with no `id` attribute.
+  callouts: []
+- type: SectionElement
+  title: 11D. TOC builder generates IDs that don't exist
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: MonospaceElement
+    children: []
+    content: ceradoc-html/lib/ceradoc/html/theme/classic_renderer.rb:294-300
+  - type: TextContent
+    text: ":"
+  content: "`ceradoc-html/lib/ceradoc/html/theme/classic_renderer.rb:294-300`:"
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: |-
+    def extract_section_id(section)
+      if section.id
+        section.id
+      else
+        title = extract_section_title(section)
+        "_#{title.to_s.downcase.gsub(/[^a-z0-9]+/, '_').gsub(/^_+|_+$/, '')}"
+      end
+    end
+  language: ruby
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The TOC generates link targets like '
+  - type: MonospaceElement
+    children: []
+    content: "#_design_principles"
+  - type: TextContent
+    text: " for headings that have no "
+  - type: MonospaceElement
+    children: []
+    content: id
+  - type: TextContent
+    text: " in the page. The links point to nothing."
+  content: The TOC generates link targets like `#_design_principles` for headings
+    that have no `id` in the page. The links point to nothing.
+  callouts: []
+- type: SectionElement
+  title: '11E. Confirmed output: 137 headings, most without IDs'
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Building the CHAM spec produces:'
+  content: 'Building the CHAM spec produces:'
+  callouts: []
+- type: ListBlock
+  marker_type: unordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: '17 h2 headings — all with explicit '
+    - type: MonospaceElement
+      children: []
+      content: id
+    - type: TextContent
+      text: " (e.g., "
+    - type: MonospaceElement
+      children: []
+      content: id="introduction"
+    - type: TextContent
+      text: ")"
+    marker: "*"
+    content: 17 h2 headings — all with explicit `id` (e.g., `id="introduction"`)
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: '72 h3 headings — most WITHOUT '
+    - type: MonospaceElement
+      children: []
+      content: id
+    - type: TextContent
+      text: " until a post-processing workaround adds them"
+    marker: "*"
+    content: 72 h3 headings — most WITHOUT `id` until a post-processing workaround
+      adds them
+  - type: ListItem
+    children:
+    - type: TextContent
+      text: '48 h4 headings — most WITHOUT '
+    - type: MonospaceElement
+      children: []
+      content: id
+    - type: TextContent
+      text: " until post-processing"
+    marker: "*"
+    content: 48 h4 headings — most WITHOUT `id` until post-processing
+- type: SectionElement
+  title: 11F. Current workaround
+  level: 3
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The ClassicRenderer runs '
+  - type: MonospaceElement
+    children: []
+    content: add_heading_ids
+  - type: TextContent
+    text: " (Nokogiri post-processing) before section numbering to inject auto-generated
+      IDs. This works but is a renderer-side patch over a CoreModel gap. If another
+      format gem (DOCX, PDF) also needs heading IDs for cross-references, it must
+      reimplement the same logic."
+  content: The ClassicRenderer runs `add_heading_ids` (Nokogiri post-processing) before
+    section numbering to inject auto-generated IDs. This works but is a renderer-side
+    patch over a CoreModel gap. If another format gem (DOCX, PDF) also needs heading
+    IDs for cross-references, it must reimplement the same logic.
+  callouts: []
+- type: SectionElement
+  title: Impact
+  level: 2
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Cross-references from TOC and '
+  - type: MonospaceElement
+    children: []
+    content: "<<xref>>"
+  - type: TextContent
+    text: " links fail when targeting headings without explicit anchors. Every format
+      gem must independently implement ID generation."
+  content: Cross-references from TOC and `<<xref>>` links fail when targeting headings
+    without explicit anchors. Every format gem must independently implement ID generation.
+  callouts: []
+- type: SectionElement
+  title: Fix
+  level: 2
+  children: []
+- type: ListBlock
+  marker_type: ordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: BoldElement
+      children: []
+      content: ToCoreModel transformer
+    - type: TextContent
+      text: ": After constructing a "
+    - type: MonospaceElement
+      children: []
+      content: StructuralElement
+    - type: TextContent
+      text: " for a section, if "
+    - type: MonospaceElement
+      children: []
+      content: section.id
+    - type: TextContent
+      text: " is nil, generate an "
+    - type: MonospaceElement
+      children: []
+      content: id
+    - type: TextContent
+      text: " from the title text. The generation logic should live in one place (the
+        transformer), not in each format gem's renderer."
+    marker: '1.'
+    content: "**ToCoreModel transformer**: After constructing a `StructuralElement`
+      for a section, if `section.id` is nil, generate an `id` from the title text.
+      The generation logic should live in one place (the transformer), not in each
+      format gem's renderer."
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Example:'
+  content: 'Example:'
+  callouts: []
+- type: SourceBlock
+  children: []
+  content: element.id = section.id || generate_id_from_title(title)
+  language: ruby
+  callouts: []
+- type: ListBlock
+  marker_type: ordered
+  marker_level: 1
+  items:
+  - type: ListItem
+    children:
+    - type: BoldElement
+      children: []
+      content: Move ID generation to CoreModel or shared utility
+    - type: TextContent
+      text: ": The "
+    - type: MonospaceElement
+      children: []
+      content: generate_id_from_title
+    - type: TextContent
+      text: " method should be format-neutral: lowercase, strip non-alphanumeric characters,
+        replace spaces with underscores, prefix with "
+    - type: MonospaceElement
+      children: []
+      content: _
+    - type: TextContent
+      text: ". This is the same convention AsciiDoc uses and is applicable to HTML,
+        PDF, and DOCX."
+    marker: '1.'
+    content: "**Move ID generation to CoreModel or shared utility**: The `generate_id_from_title`
+      method should be format-neutral: lowercase, strip non-alphanumeric characters,
+      replace spaces with underscores, prefix with `_`. This is the same convention
+      AsciiDoc uses and is applicable to HTML, PDF, and DOCX."
+  - type: ListItem
+    children:
+    - type: BoldElement
+      children: []
+      content: Remove the Nokogiri post-processing workaround
+    - type: TextContent
+      text: ": Once the CoreModel carries auto-generated IDs, the "
+    - type: MonospaceElement
+      children: []
+      content: add_heading_ids
+    - type: TextContent
+      text: " method in the ClassicRenderer becomes unnecessary and can be removed."
+    marker: '1.'
+    content: "**Remove the Nokogiri post-processing workaround**: Once the CoreModel
+      carries auto-generated IDs, the `add_heading_ids` method in the ClassicRenderer
+      becomes unnecessary and can be removed."
+  - type: ListItem
+    children:
+    - type: BoldElement
+      children: []
+      content: Respect explicit anchors
+    - type: TextContent
+      text: ": Explicit "
+    - type: MonospaceElement
+      children: []
+      content: "[[anchor]]"
+    - type: TextContent
+      text: " values take precedence over auto-generated IDs. The current "
+    - type: MonospaceElement
+      children: []
+      content: element.id = section.id if section.id
+    - type: TextContent
+      text: " pattern already handles this — the fix is adding the else branch."
+    marker: '1.'
+    content: "**Respect explicit anchors**: Explicit `[[anchor]]` values take precedence
+      over auto-generated IDs. The current `element.id = section.id if section.id`
+      pattern already handles this — the fix is adding the else branch."

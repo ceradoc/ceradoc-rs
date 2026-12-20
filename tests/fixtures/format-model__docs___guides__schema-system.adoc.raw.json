@@ -1,0 +1,1846 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Schema System",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Guides",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 3",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Schema System Guide",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Task",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Use Ceradoc's schema system to handle specialized document types like ISO standards, technical specifications, or other structured documents.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Approach",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The schema system allows you to:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": "1.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Define custom parsing rules for specific document types"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "2.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Specify custom serialization formats"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "3.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Enforce document structure constraints"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "4.",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Handle type-specific attributes and metadata"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Understanding Schemas",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "A schema in Ceradoc defines:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Parsing rules"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - How to parse specific document types"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Serialization rules"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - How to serialize for specific output formats"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Structure constraints"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Required/optional elements"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Attribute definitions"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Document metadata"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Using Built-in Schemas",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "ISO Schema",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Parse ISO-standard documents:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"iso-document.adoc\", schema: :iso)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The ISO schema handles:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "ISO-specific front matter"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Standard numbering conventions"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "ISO metadata attributes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Clause structures"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Default Schema",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The default schema is used when no schema is specified:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# These are equivalent",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse(input, schema: :default)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Creating Custom Schemas",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 1: Define the Schema Class",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    class CustomSchema < Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def schema_name",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        :custom",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def rules",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        # Define parsing and serialization rules",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 2: Define Parsing Rules",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    class CustomSchema < Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def parsing_rules",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          front_matter: ->(node) { parse_front_matter(node) },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          metadata: ->(node) { parse_metadata(node) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      private",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def parse_front_matter(node)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        # Custom front matter parsing logic",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def parse_metadata(node)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        # Custom metadata parsing logic",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 3: Define Serialization Rules",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    class CustomSchema < Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def serialization_rules",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          front_matter: ->(doc) { serialize_front_matter(doc) },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          metadata: ->(doc) { serialize_metadata(doc) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      private",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def serialize_front_matter(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        # Custom front matter serialization logic",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def serialize_metadata(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        # Custom metadata serialization logic",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 4: Register the Schema",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc::Schema.register(:custom, Ceradoc::Schema::CustomSchema)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Step 5: Use the Schema",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"document.adoc\", schema: :custom)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Schema Attributes\n\nSchemas can define custom document attributes:\n\n[source,ruby]\n----\nmodule Ceradoc\n  module Schema\n    class TechSpecSchema < Schema\n      def default_attributes\n        {\n          \"doctype\" => \"technical-specification\",\n          \"status\" => \"draft\",\n          \"version\" => \"1.0\"\n        }\n      end\n    end\n  end\nend\n----\n\nThese attributes are automatically added to documents parsed with this schema.\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Schema Constraints"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Enforce document structure constraints:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    class StrictSchema < Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def required_sections",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        %w[introduction scope definitions references]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def validate_document(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        missing = required_sections - doc.sections.map { |s| s.title.content.first.to_s.downcase }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        unless missing.empty?",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          raise \"Missing required sections: #{missing.join(', ')}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Complete Example: Technical Report Schema",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    class TechReportSchema < Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def schema_name",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        :tech_report",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def default_attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          \"doctype\" => \"technical-report\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          \"org\" => \"Acme Corporation\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          \"confidentiality\" => \"public\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def required_sections",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        %w[abstract introduction methodology results conclusions]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def validate_document(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        missing = required_sections - doc.sections.map do |s|",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          s.title&.content&.first&.to_s&.downcase || \"\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        unless missing.empty?",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          warn \"Warning: Missing recommended sections: #{missing.join(', ')}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def pre_parse(input)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        # Add custom front matter if missing",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        unless input.include?(':doctype:')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          input = \":doctype: technical-report\\n\\n#{input}\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        input",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def post_serialize(output)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        # Add custom footer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        output + \"\\n\\n----\\nGenerated by Acme Tech Report Generator\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Register the schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Schema.register(:tech_report, Ceradoc::Schema::TechReportSchema)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Use the schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc = Ceradoc.parse_file(\"report.adoc\", schema: :tech_report)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Validate",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "doc.schema.validate_document(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Serialize with schema post-processing",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "output = doc.schema.post_serialize(doc.to_adoc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "puts output",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Schema Use Cases\n\n=== Standards Documents (ISO, IEC, IEEE)\n\n[source,ruby]\n----\ndoc = Ceradoc.parse_file(\"iso-12345.adoc\", schema: :iso)\n----\n\n* Handles ISO front matter\n* Processes ISO metadata\n* Enforces ISO structure\n\n=== Academic Papers\n\n[source,ruby]\n----\ndoc = Ceradoc.parse_file(\"paper.adoc\", schema: :academic)\n----\n\n* Abstract handling\n* Bibliography processing\n* Citation formatting\n\n=== Regulatory Documents\n\n[source,ruby]\n----\ndoc = Ceradoc.parse_file(\"regulation.adoc\", schema: :regulatory)\n----\n\n* Legal section numbering\n* Amendment tracking\n* Effective date handling\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Schema Architecture"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Schema Base Class",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    class Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      attr_reader :name, :options",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def initialize(options = {})",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        @options = options",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def schema_name",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        raise NotImplementedError",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def default_attributes",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        {}",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def parsing_rules",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        {}",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def serialization_rules",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        {}",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def validate_document(doc)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        # Override in subclass",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Schema Registry",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    class Registry",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def self.register(name, schema_class)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        schemas[name] = schema_class",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def self.get(name)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        schemas.fetch(name) { raise \"Unknown schema: #{name}\" }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def self.schemas",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        @schemas ||= {}",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "## Schema File Location",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Custom schemas can be organized in several ways:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "In lib/ceradoc/schema/",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# lib/ceradoc/schema/custom_schema.rb",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    class CustomSchema < Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      # ...",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "As standalone files",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# schemas/my_schema.rb",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "require 'ceradoc'",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "module MySchema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  class Custom < Ceradoc::Schema::Schema",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    # ...",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Troubleshooting\n\n**Problem:** Schema isn't being applied.\n\n**Solution:** Verify the schema is registered and the name matches exactly. Check `Ceradoc::Schema.registry.keys`.\n\n**Problem:** Document validation fails.\n\n**Solution:** Ensure all required sections are present with correct titles. Check case sensitivity in title matching.\n\n**Problem:** Custom attributes aren't showing up.\n\n**Solution:** Verify `default_attributes` returns a hash. Check that attributes don't conflict with document-level attributes.\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Summary"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "In this guide you learned:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "What schemas are and when to use them"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "How to use built-in schemas"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "How to create custom schemas"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "How to define parsing and serialization rules"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "How to validate documents against schemas"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Common schema use cases"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "highlight_unconstrained": [
+                              {
+                                "text": " Related Documentation\n\n* link:/ceradoc/pages/architecture[Architecture] - Schema layer in architecture\n* link:/ceradoc/references/extension-points[Extension Points] - Extending Ceradoc\n* link:/ceradoc/guides/configuration[Configuration Guide] - Configuration options\n* link:https://github.com/ceradoc/ceradoc/tree/main/lib/ceradoc/schema.rb[lib/ceradoc/schema.rb] - Schema implementation\n\n"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " Bibliography"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://www.iso.org/standards",
+                                  "text": "ISO Standards"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "link": {
+                                  "path": "https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/",
+                                  "text": "AsciiDoc Syntax Reference"
+                                }
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,2069 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Round-tripping Tutorial
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Section
+  source_line: 3
+  title:
+    model: Title
+    source_line: 3
+    content: Purpose
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 5
+    content:
+    - model: TextElement
+      source_line: 5
+      content:
+      - This tutorial teaches you about round-trip processing with Ceradoc - parsing
+        a document, serializing it, and parsing again while preserving semantic meaning.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 7
+  title:
+    model: Title
+    source_line: 7
+    content: Prerequisites
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: List::Unordered
+    source_line: 9
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 9
+      content:
+      - model: TextElement
+        source_line: 9
+        content:
+        - model: TextElement
+          source_line: 9
+          content:
+          - 'Completed '
+          line_break: ''
+        - model: Inline::Link
+          source_line: 9
+          path: basic-parsing
+          name: Basic Parsing Tutorial
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 10
+      content:
+      - model: TextElement
+        source_line: 10
+        content:
+        - model: TextElement
+          source_line: 10
+          content:
+          - 'Completed '
+          line_break: ''
+        - model: Inline::Link
+          source_line: 10
+          path: serialization
+          name: Serialization Tutorial
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 11
+      content:
+      - model: TextElement
+        source_line: 11
+        content:
+        - model: TextElement
+          source_line: 11
+          content:
+          - Understanding of semantic vs. syntactic preservation
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 12
+    line_break: "\n"
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 13
+  title:
+    model: Title
+    source_line: 13
+    content: Tutorial Overview
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 15
+    content:
+    - model: TextElement
+      source_line: 15
+      content:
+      - 'You''ll learn to:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 17
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 17
+      content:
+      - model: TextElement
+        source_line: 17
+        content:
+        - model: TextElement
+          source_line: 17
+          content:
+          - Understand what round-tripping means
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 18
+      content:
+      - model: TextElement
+        source_line: 18
+        content:
+        - model: TextElement
+          source_line: 18
+          content:
+          - Preserve semantic meaning through parse/serialize cycles
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 19
+      content:
+      - model: TextElement
+        source_line: 19
+        content:
+        - model: TextElement
+          source_line: 19
+          content:
+          - Handle common round-trip challenges
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 20
+      content:
+      - model: TextElement
+        source_line: 20
+        content:
+        - model: TextElement
+          source_line: 20
+          content:
+          - Verify semantic equivalence
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 21
+    line_break: "\n"
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 22
+  title:
+    model: Title
+    source_line: 22
+    content: What is Round-tripping?
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 24
+    content:
+    - model: TextElement
+      source_line: 24
+      content:
+      - 'Round-tripping is the process of:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Ordered
+    source_line: 26
+    prefix: "."
+    items:
+    - model: List::Item
+      source_line: 26
+      content:
+      - model: TextElement
+        source_line: 26
+        content:
+        - model: Inline::Bold
+          source_line: 26
+          content:
+          - model: TextElement
+            source_line: 26
+            content:
+            - Parse
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 26
+          content:
+          - " - Convert AsciiDoc text to a Document Model"
+          line_break: ''
+        line_break: "\n"
+      marker: '1.'
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 27
+      content:
+      - model: TextElement
+        source_line: 27
+        content:
+        - model: Inline::Bold
+          source_line: 27
+          content:
+          - model: TextElement
+            source_line: 27
+            content:
+            - Serialize
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 27
+          content:
+          - " - Convert the Document Model back to AsciiDoc text"
+          line_break: ''
+        line_break: "\n"
+      marker: '2.'
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 28
+      content:
+      - model: TextElement
+        source_line: 28
+        content:
+        - model: Inline::Bold
+          source_line: 28
+          content:
+          - model: TextElement
+            source_line: 28
+            content:
+            - Re-parse
+            line_break: ''
+          unconstrained: true
+        - model: TextElement
+          source_line: 28
+          content:
+          - " - Parse the serialized output again"
+          line_break: ''
+        line_break: "\n"
+      marker: '3.'
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 29
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 30
+    content:
+    - model: TextElement
+      source_line: 30
+      content:
+      - The goal is that the semantic meaning remains the same, even if the exact
+        formatting differs.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections:
+  - model: Section
+    source_line: 32
+    title:
+      model: Title
+      source_line: 32
+      content: Semantic vs. Syntactic Preservation
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 34
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 34
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 36
+        content:
+        - "# Original (syntactic variation)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 37
+        content:
+        - "==  My  Title"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 38
+        line_break: "\n"
+      - model: TextElement
+        source_line: 39
+        content:
+        - "# After round-trip (normalized)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 40
+        content:
+        - "== My Title"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 43
+      content:
+      - model: TextElement
+        source_line: 43
+        content:
+        - model: TextElement
+          source_line: 43
+          content:
+          - 'The '
+          line_break: ''
+        - model: Inline::Bold
+          source_line: 43
+          content:
+          - model: TextElement
+            source_line: 43
+            content:
+            - syntax
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 43
+          content:
+          - " differs (spacing), but the "
+          line_break: ''
+        - model: Inline::Bold
+          source_line: 43
+          content:
+          - model: TextElement
+            source_line: 43
+            content:
+            - semantics
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 43
+          content:
+          - ' are identical (level-2 heading "My Title").'
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 45
+  title:
+    model: Title
+    source_line: 45
+    content: 'Example 1: Basic Round-trip'
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 47
+    title:
+      model: Title
+      source_line: 47
+      content: The Code
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 49
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 49
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 51
+        content:
+        - require 'ceradoc'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 52
+        line_break: "\n"
+      - model: TextElement
+        source_line: 53
+        content:
+        - original = <<~ASCIIDOC
+        line_break: "\n"
+      - model: TextElement
+        source_line: 54
+        content:
+        - "  = Document Title"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 55
+        line_break: "\n"
+      - model: TextElement
+        source_line: 56
+        content:
+        - "  == Section One"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 57
+        line_break: "\n"
+      - model: TextElement
+        source_line: 58
+        content:
+        - "  This is a paragraph with *bold* and _italic_ text."
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 59
+        line_break: "\n"
+      - model: TextElement
+        source_line: 60
+        content:
+        - "  * List item 1"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 61
+        content:
+        - "  * List item 2"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 62
+        content:
+        - ASCIIDOC
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 63
+        line_break: "\n"
+      - model: TextElement
+        source_line: 64
+        content:
+        - "# Parse"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 65
+        content:
+        - doc1 = Ceradoc.parse(original)
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 66
+        line_break: "\n"
+      - model: TextElement
+        source_line: 67
+        content:
+        - "# Serialize"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 68
+        content:
+        - serialized = doc1.to_adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 69
+        line_break: "\n"
+      - model: TextElement
+        source_line: 70
+        content:
+        - "# Parse again"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 71
+        content:
+        - doc2 = Ceradoc.parse(serialized)
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 72
+        line_break: "\n"
+      - model: TextElement
+        source_line: 73
+        content:
+        - "# Compare"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 74
+        content:
+        - 'puts "Original title: #{doc1.header.title}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 75
+        content:
+        - 'puts "Re-parsed title: #{doc2.header.title}"'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 76
+        line_break: "\n"
+      - model: TextElement
+        source_line: 77
+        content:
+        - 'puts "\nOriginal sections: #{doc1.sections.size}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 78
+        content:
+        - 'puts "Re-parsed sections: #{doc2.sections.size}"'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 79
+        line_break: "\n"
+      - model: TextElement
+        source_line: 80
+        content:
+        - puts "\nSerialized output:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 81
+        content:
+        - puts serialized
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 84
+    title:
+      model: Title
+      source_line: 84
+      content: What It Does
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: List::Ordered
+      source_line: 86
+      prefix: "."
+      items:
+      - model: List::Item
+        source_line: 86
+        content:
+        - model: TextElement
+          source_line: 86
+          content:
+          - model: TextElement
+            source_line: 86
+            content:
+            - Parses the original document
+            line_break: ''
+          line_break: "\n"
+        marker: '1.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 87
+        content:
+        - model: TextElement
+          source_line: 87
+          content:
+          - model: TextElement
+            source_line: 87
+            content:
+            - Serializes it back to AsciiDoc
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 88
+        content:
+        - model: TextElement
+          source_line: 88
+          content:
+          - model: TextElement
+            source_line: 88
+            content:
+            - Parses the serialized output
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 89
+        content:
+        - model: TextElement
+          source_line: 89
+          content:
+          - model: TextElement
+            source_line: 89
+            content:
+            - Compares key properties
+            line_break: ''
+          line_break: "\n"
+        marker: '4.'
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 90
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 91
+    title:
+      model: Title
+      source_line: 91
+      content: Expected Output
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 93
+      title:
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 94
+        content:
+        - 'Original title: Document Title'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 95
+        content:
+        - 'Re-parsed title: Document Title'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 96
+        line_break: "\n"
+      - model: TextElement
+        source_line: 97
+        content:
+        - 'Original sections: 1'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 98
+        content:
+        - 'Re-parsed sections: 1'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 99
+        line_break: "\n"
+      - model: TextElement
+        source_line: 100
+        content:
+        - 'Serialized output:'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 101
+        content:
+        - "= Document Title"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 102
+        line_break: "\n"
+      - model: TextElement
+        source_line: 103
+        content:
+        - "== Section One"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 104
+        line_break: "\n"
+      - model: TextElement
+        source_line: 105
+        content:
+        - This is a paragraph with *bold* and _italic_ text.
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 106
+        line_break: "\n"
+      - model: TextElement
+        source_line: 107
+        content:
+        - "* List item 1"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 108
+        content:
+        - "* List item 2"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 111
+  title:
+    model: Title
+    source_line: 111
+    content: 'Example 2: Preserving Document Attributes'
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 113
+    title:
+      model: Title
+      source_line: 113
+      content: The Code
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 115
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 115
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 117
+        content:
+        - require 'ceradoc'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 118
+        line_break: "\n"
+      - model: TextElement
+        source_line: 119
+        content:
+        - original = <<~ASCIIDOC
+        line_break: "\n"
+      - model: TextElement
+        source_line: 120
+        content:
+        - "  = Document Title"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 121
+        content:
+        - "  :author: John Doe"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 122
+        content:
+        - "  :version: 1.0"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 123
+        line_break: "\n"
+      - model: TextElement
+        source_line: 124
+        content:
+        - "  Content here."
+        line_break: "\n"
+      - model: TextElement
+        source_line: 125
+        content:
+        - ASCIIDOC
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 126
+        line_break: "\n"
+      - model: TextElement
+        source_line: 127
+        content:
+        - doc1 = Ceradoc.parse(original)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 128
+        content:
+        - serialized = doc1.to_adoc
+        line_break: "\n"
+      - model: TextElement
+        source_line: 129
+        content:
+        - doc2 = Ceradoc.parse(serialized)
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 130
+        line_break: "\n"
+      - model: TextElement
+        source_line: 131
+        content:
+        - puts "Original attributes:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 132
+        content:
+        - 'doc1.document_attributes.data.each { |k, v| puts "  #{k}: #{v}" }'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 133
+        line_break: "\n"
+      - model: TextElement
+        source_line: 134
+        content:
+        - puts "\nRe-parsed attributes:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 135
+        content:
+        - 'doc2.document_attributes.data.each { |k, v| puts "  #{k}: #{v}" }'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 136
+        line_break: "\n"
+      - model: TextElement
+        source_line: 137
+        content:
+        - 'puts "\nAttributes match: #{doc1.document_attributes.data == doc2.document_attributes.data}"'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 140
+    title:
+      model: Title
+      source_line: 140
+      content: What It Does
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: List::Ordered
+      source_line: 142
+      prefix: "."
+      items:
+      - model: List::Item
+        source_line: 142
+        content:
+        - model: TextElement
+          source_line: 142
+          content:
+          - model: TextElement
+            source_line: 142
+            content:
+            - Parses a document with attributes
+            line_break: ''
+          line_break: "\n"
+        marker: '1.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 143
+        content:
+        - model: TextElement
+          source_line: 143
+          content:
+          - model: TextElement
+            source_line: 143
+            content:
+            - Serializes and re-parses
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 144
+        content:
+        - model: TextElement
+          source_line: 144
+          content:
+          - model: TextElement
+            source_line: 144
+            content:
+            - Compares attribute preservation
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 145
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 146
+    title:
+      model: Title
+      source_line: 146
+      content: Expected Output
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 148
+      title:
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 149
+        content:
+        - 'Original attributes:'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 150
+        content:
+        - "  author: John Doe"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 151
+        content:
+        - "  version: 1.0"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 152
+        line_break: "\n"
+      - model: TextElement
+        source_line: 153
+        content:
+        - 'Re-parsed attributes:'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 154
+        content:
+        - "  author: John Doe"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 155
+        content:
+        - "  version: 1.0"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 156
+        line_break: "\n"
+      - model: TextElement
+        source_line: 157
+        content:
+        - 'Attributes match: true'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 160
+  title:
+    model: Title
+    source_line: 160
+    content: 'Example 3: Preserving Nested Structure'
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 162
+    title:
+      model: Title
+      source_line: 162
+      content: The Code
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 164
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 164
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 166
+        content:
+        - require 'ceradoc'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 167
+        line_break: "\n"
+      - model: TextElement
+        source_line: 168
+        content:
+        - original = <<~ASCIIDOC
+        line_break: "\n"
+      - model: TextElement
+        source_line: 169
+        content:
+        - "  = Main"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 170
+        line_break: "\n"
+      - model: TextElement
+        source_line: 171
+        content:
+        - "  == Section 1"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 172
+        line_break: "\n"
+      - model: TextElement
+        source_line: 173
+        content:
+        - "  === Subsection 1.1"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 174
+        line_break: "\n"
+      - model: TextElement
+        source_line: 175
+        content:
+        - "  Content in 1.1"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 176
+        line_break: "\n"
+      - model: TextElement
+        source_line: 177
+        content:
+        - "  === Subsection 1.2"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 178
+        line_break: "\n"
+      - model: TextElement
+        source_line: 179
+        content:
+        - "  Content in 1.2"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 180
+        line_break: "\n"
+      - model: TextElement
+        source_line: 181
+        content:
+        - "  == Section 2"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 182
+        line_break: "\n"
+      - model: TextElement
+        source_line: 183
+        content:
+        - "  Content in section 2."
+        line_break: "\n"
+      - model: TextElement
+        source_line: 184
+        content:
+        - ASCIIDOC
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 185
+        line_break: "\n"
+      - model: TextElement
+        source_line: 186
+        content:
+        - doc1 = Ceradoc.parse(original)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 187
+        content:
+        - serialized = doc1.to_adoc
+        line_break: "\n"
+      - model: TextElement
+        source_line: 188
+        content:
+        - doc2 = Ceradoc.parse(serialized)
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 189
+        line_break: "\n"
+      - model: TextElement
+        source_line: 190
+        content:
+        - def count_sections(doc)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 191
+        content:
+        - "  count = 0"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 192
+        content:
+        - "  doc.sections.each do |s|"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 193
+        content:
+        - "    next unless s.is_a?(Ceradoc::Model::Section)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 194
+        content:
+        - "    count += 1"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 195
+        content:
+        - "    count += count_sections(s)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 196
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 197
+        content:
+        - "  count"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 198
+        content:
+        - end
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 199
+        line_break: "\n"
+      - model: TextElement
+        source_line: 200
+        content:
+        - 'puts "Original section count: #{count_sections(doc1)}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 201
+        content:
+        - 'puts "Re-parsed section count: #{count_sections(doc2)}"'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 204
+    title:
+      model: Title
+      source_line: 204
+      content: What It Does
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: List::Ordered
+      source_line: 206
+      prefix: "."
+      items:
+      - model: List::Item
+        source_line: 206
+        content:
+        - model: TextElement
+          source_line: 206
+          content:
+          - model: TextElement
+            source_line: 206
+            content:
+            - Parses a document with nested sections
+            line_break: ''
+          line_break: "\n"
+        marker: '1.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 207
+        content:
+        - model: TextElement
+          source_line: 207
+          content:
+          - model: TextElement
+            source_line: 207
+            content:
+            - Serializes and re-parses
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 208
+        content:
+        - model: TextElement
+          source_line: 208
+          content:
+          - model: TextElement
+            source_line: 208
+            content:
+            - Recursively counts sections in both versions
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 209
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 210
+    title:
+      model: Title
+      source_line: 210
+      content: Expected Output
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 212
+      title:
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 213
+        content:
+        - 'Original section count: 4'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 214
+        content:
+        - 'Re-parsed section count: 4'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 217
+  title:
+    model: Title
+    source_line: 217
+    content: 'Example 4: Preserving Block Types'
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 219
+    title:
+      model: Title
+      source_line: 219
+      content: The Code
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 221
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 221
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 223
+        content:
+        - require 'ceradoc'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 224
+        line_break: "\n"
+      - model: TextElement
+        source_line: 225
+        content:
+        - original = <<~ASCIIDOC
+        line_break: "\n"
+      - model: TextElement
+        source_line: 226
+        content:
+        - "  = Blocks"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 227
+        line_break: "\n"
+      - model: TextElement
+        source_line: 228
+        content:
+        - "  [source,ruby]"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 229
+        content:
+        - "  ----"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 230
+        content:
+        - "  def hello"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 231
+        content:
+        - '    puts "world"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 232
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 233
+        content:
+        - "  ----"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 234
+        line_break: "\n"
+      - model: TextElement
+        source_line: 235
+        content:
+        - "  ____"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 236
+        content:
+        - "  Quote block."
+        line_break: "\n"
+      - model: TextElement
+        source_line: 237
+        content:
+        - "  ____"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 238
+        line_break: "\n"
+      - model: TextElement
+        source_line: 239
+        content:
+        - "  NOTE: Admonition block."
+        line_break: "\n"
+      - model: TextElement
+        source_line: 240
+        content:
+        - ASCIIDOC
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 241
+        line_break: "\n"
+      - model: TextElement
+        source_line: 242
+        content:
+        - doc1 = Ceradoc.parse(original)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 243
+        content:
+        - serialized = doc1.to_adoc
+        line_break: "\n"
+      - model: TextElement
+        source_line: 244
+        content:
+        - doc2 = Ceradoc.parse(serialized)
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 245
+        line_break: "\n"
+      - model: TextElement
+        source_line: 246
+        content:
+        - def block_types(doc)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 247
+        content:
+        - "  section = doc.sections.find { |s| s.is_a?(Ceradoc::Model::Section) }"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 248
+        content:
+        - "  return [] unless section"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 249
+        content:
+        - "  section.contents.map { |b| b.class.name }"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 250
+        content:
+        - end
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 251
+        line_break: "\n"
+      - model: TextElement
+        source_line: 252
+        content:
+        - 'puts "Original block types: #{block_types(doc1).join('', '')}"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 253
+        content:
+        - 'puts "Re-parsed block types: #{block_types(doc2).join('', '')}"'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 256
+    title:
+      model: Title
+      source_line: 256
+      content: What It Does
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: List::Ordered
+      source_line: 258
+      prefix: "."
+      items:
+      - model: List::Item
+        source_line: 258
+        content:
+        - model: TextElement
+          source_line: 258
+          content:
+          - model: TextElement
+            source_line: 258
+            content:
+            - Parses a document with different block types
+            line_break: ''
+          line_break: "\n"
+        marker: '1.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 259
+        content:
+        - model: TextElement
+          source_line: 259
+          content:
+          - model: TextElement
+            source_line: 259
+            content:
+            - Serializes and re-parses
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 260
+        content:
+        - model: TextElement
+          source_line: 260
+          content:
+          - model: TextElement
+            source_line: 260
+            content:
+            - Compares block type preservation
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 261
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 262
+    title:
+      model: Title
+      source_line: 262
+      content: Expected Output
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 264
+      title:
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 265
+        content:
+        - 'Original block types: Ceradoc::Model::Block::Listing, Ceradoc::Model::Block::Quote,
+          Ceradoc::Model::Admonition'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 266
+        content:
+        - 'Re-parsed block types: Ceradoc::Model::Block::Listing, Ceradoc::Model::Block::Quote,
+          Ceradoc::Model::Admonition'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 269
+  title:
+    model: Title
+    source_line: 269
+    content: Round-trip Considerations
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 271
+    content:
+    - model: TextElement
+      source_line: 271
+      content:
+      - model: TextElement
+        source_line: 271
+        content:
+        - "#"
+        line_break: ''
+      - model: Inline::Highlight
+        source_line: 271
+        content:
+        - model: TextElement
+          source_line: 271
+          content:
+          - |2+
+             What Gets Preserved
+
+            * Semantic structure (sections, blocks, lists)
+            * Text content
+            * Inline formatting (bold, italic, links)
+            * Document attributes
+            * Block attributes
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 279
+        content:
+        - "# What May Change"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 281
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 281
+      content:
+      - model: TextElement
+        source_line: 281
+        content:
+        - model: TextElement
+          source_line: 281
+          content:
+          - Whitespace normalization
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 282
+      content:
+      - model: TextElement
+        source_line: 282
+        content:
+        - model: TextElement
+          source_line: 282
+          content:
+          - Attribute order
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 283
+      content:
+      - model: TextElement
+        source_line: 283
+        content:
+        - model: TextElement
+          source_line: 283
+          content:
+          - Delimiter length (for equivalent delimiters)
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 284
+      content:
+      - model: TextElement
+        source_line: 284
+        content:
+        - model: TextElement
+          source_line: 284
+          content:
+          - Quote style (when equivalent)
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 285
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 286
+    content:
+    - model: TextElement
+      source_line: 286
+      content:
+      - model: TextElement
+        source_line: 286
+        content:
+        - "#"
+        line_break: ''
+      - model: Inline::Highlight
+        source_line: 286
+        content:
+        - model: TextElement
+          source_line: 286
+          content:
+          - |2+
+             What May Not Round-trip
+
+            * Unrecognized features
+            * Complex macro expansions
+            * Conditional processing directives
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 292
+        content:
+        - " Verifying Semantic Equivalence"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 294
+    content:
+    - model: TextElement
+      source_line: 294
+      content:
+      - 'To verify round-trip success:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 296
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 296
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 298
+      content:
+      - def equivalent_models?(doc1, doc2)
+      line_break: "\n"
+    - model: TextElement
+      source_line: 299
+      content:
+      - "  # Compare structure"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 300
+      content:
+      - "  return false if doc1.header.title != doc2.header.title"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 301
+      content:
+      - "  return false if doc1.sections.size != doc2.sections.size"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 302
+      line_break: "\n"
+    - model: TextElement
+      source_line: 303
+      content:
+      - "  # Compare attributes"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 304
+      content:
+      - "  return false if doc1.document_attributes.data != doc2.document_attributes.data"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 305
+      line_break: "\n"
+    - model: TextElement
+      source_line: 306
+      content:
+      - "  true"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 307
+      content:
+      - rescue
+      line_break: "\n"
+    - model: TextElement
+      source_line: 308
+      content:
+      - "  false"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 309
+      content:
+      - end
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 310
+      line_break: "\n"
+    - model: TextElement
+      source_line: 311
+      content:
+      - original = "= Title\n\nContent"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 312
+      content:
+      - doc1 = Ceradoc.parse(original)
+      line_break: "\n"
+    - model: TextElement
+      source_line: 313
+      content:
+      - serialized = doc1.to_adoc
+      line_break: "\n"
+    - model: TextElement
+      source_line: 314
+      content:
+      - doc2 = Ceradoc.parse(serialized)
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 315
+      line_break: "\n"
+    - model: TextElement
+      source_line: 316
+      content:
+      - 'puts "Equivalent: #{equivalent_models?(doc1, doc2)}"'
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 319
+    content:
+    - model: TextElement
+      source_line: 319
+      content:
+      - model: Inline::Highlight
+        source_line: 319
+        content:
+        - model: TextElement
+          source_line: 319
+          content:
+          - |2+
+             Summary
+
+            In this tutorial you learned:
+
+            * What round-tripping means
+            * How semantic meaning is preserved
+            * What may change during round-trip
+            * How to verify semantic equivalence
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 328
+        content:
+        - " Exercises"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 330
+    content:
+    - model: TextElement
+      source_line: 330
+      content:
+      - 'Practice your skills:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Ordered
+    source_line: 332
+    prefix: "."
+    items:
+    - model: List::Item
+      source_line: 332
+      content:
+      - model: TextElement
+        source_line: 332
+        content:
+        - model: TextElement
+          source_line: 332
+          content:
+          - Round-trip a complex document and inspect the differences
+          line_break: ''
+        line_break: "\n"
+      marker: '1.'
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 333
+      content:
+      - model: TextElement
+        source_line: 333
+        content:
+        - model: TextElement
+          source_line: 333
+          content:
+          - Write a function that compares two document models for equivalence
+          line_break: ''
+        line_break: "\n"
+      marker: '2.'
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 334
+      content:
+      - model: TextElement
+        source_line: 334
+        content:
+        - model: TextElement
+          source_line: 334
+          content:
+          - Test round-tripping with tables and nested lists
+          line_break: ''
+        line_break: "\n"
+      marker: '3.'
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 335
+      content:
+      - model: TextElement
+        source_line: 335
+        content:
+        - model: TextElement
+          source_line: 335
+          content:
+          - Identify features that don't round-trip successfully
+          line_break: ''
+        line_break: "\n"
+      marker: '4.'
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 336
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 337
+    content:
+    - model: TextElement
+      source_line: 337
+      content:
+      - model: Inline::Highlight
+        source_line: 337
+        content:
+        - model: TextElement
+          source_line: 337
+          content:
+          - |2+
+             Next Steps
+
+            * link:html-conversion[HTML Conversion Tutorial] - Converting other formats
+            * link:/ceradoc/pages/architecture[Architecture] - Understanding the transformation layer
+            * link:/ceradoc/guides/troubleshooting[Troubleshooting] - Common issues
+
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 343
+        content:
+        - " Bibliography"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 345
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 345
+      content:
+      - model: TextElement
+        source_line: 345
+        content:
+        - model: Inline::Link
+          source_line: 345
+          path: https://en.wikipedia.org/wiki/Routing_Information_Protocol
+          name: Round-trip protocols
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 346
+      content:
+      - model: TextElement
+        source_line: 346
+        content:
+        - model: Inline::Link
+          source_line: 346
+          path: https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
+          name: AsciiDoc Syntax Reference
+          right_constrain: false
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  sections: []
+  attribute_list:
+frontmatter: |
+  title: Round-tripping
+  parent: Tutorials
+  nav_order: 4

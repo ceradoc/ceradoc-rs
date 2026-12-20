@@ -1,0 +1,260 @@
+# Correspondence tables (SSOT stage 3, ceradoc#387): the declared
+# class<->hook maps behind the adoc ToCoreModel/FromCoreModel dispatch.
+# to_core_model keys are class paths under Ceradoc::AsciiDoc::Model;
+# from_core_model keys under Ceradoc::CoreModel.
+#
+# Per entry:
+#   transformer — the group module owning the hook (document/block/list/
+#                 inline/table/other/include for to_core; core for
+#                 from_core); omitted when the hook needs no module
+#                 (the shared `ignore` no-op).
+#   hook        — the method owning the semantics for the pair;
+#                 `ignore` is the shared no-op (parse-only bookkeeping
+#                 nodes that carry no renderable text).
+#   priority    — registered into the prioritized registry; the lookup
+#                 checks subclass matches there before the ancestor walk.
+#   args        — extra static call arguments.
+#
+# Priority-ordering notes preserved from the hand-written registrations:
+# - to_core verbatim/quoted block families share priority 10 so a
+#   SourceCode/Literal/Pass never degrades to generic Block handling.
+# - from_core ReviewerBlock BEFORE AnnotationBlock at priority 10: the
+#   lookup takes the first subclass match, so the reviewer must win its
+#   own dispatch — otherwise it degrades to a REVIEWER: admonition
+#   line (#376).
+version: '1.0'
+
+to_core_model:
+  Document:
+    transformer: document
+    hook: transform_document
+  Section:
+    transformer: document
+    hook: transform_section
+  Paragraph:
+    transformer: block
+    hook: transform_paragraph
+  Block::SourceCode:
+    transformer: block
+    hook: transform_source_block
+    priority: 10
+  Block::Quote:
+    transformer: block
+    hook: transform_quote_block
+    priority: 10
+  Block::Example:
+    transformer: block
+    hook: transform_example_block
+    priority: 10
+  Block::Side:
+    transformer: block
+    hook: transform_sidebar_block
+    priority: 10
+  Block::Literal:
+    transformer: block
+    hook: transform_literal_block
+    priority: 10
+  Block::Pass:
+    transformer: block
+    hook: transform_pass_block
+    priority: 10
+  Block::Open:
+    transformer: block
+    hook: transform_open_block
+    priority: 10
+  Block::ReviewerComment:
+    transformer: block
+    hook: transform_reviewer_block
+    priority: 10
+  Block::Core:
+    transformer: block
+    hook: transform_core_block
+  CommentBlock:
+    transformer: other
+    hook: transform_comment_block
+  CommentLine:
+    transformer: other
+    hook: transform_comment_line
+  List::Unordered:
+    transformer: list
+    hook: transform_list
+    args: [unordered]
+  List::Ordered:
+    transformer: list
+    hook: transform_list
+    args: [ordered]
+  List::Definition:
+    transformer: list
+    hook: transform_list
+    args: [definition]
+  Inline::Bold:
+    transformer: inline
+    hook: transform_inline
+    args: [bold]
+  Inline::Italic:
+    transformer: inline
+    hook: transform_inline
+    args: [italic]
+  Inline::Monospace:
+    transformer: inline
+    hook: transform_inline
+    args: [monospace]
+  Inline::Highlight:
+    transformer: inline
+    hook: transform_inline
+    args: [highlight]
+  Inline::Strikethrough:
+    transformer: inline
+    hook: transform_inline
+    args: [strikethrough]
+  Inline::Subscript:
+    transformer: inline
+    hook: transform_inline
+    args: [subscript]
+  Inline::Superscript:
+    transformer: inline
+    hook: transform_inline
+    args: [superscript]
+  Inline::Underline:
+    transformer: inline
+    hook: transform_inline_text
+    args: [underline]
+  Inline::Link:
+    transformer: inline
+    hook: transform_link
+  Inline::CrossReference:
+    transformer: inline
+    hook: transform_cross_reference
+  Inline::Footnote:
+    transformer: inline
+    hook: transform_inline_footnote
+  Inline::Stem:
+    transformer: inline
+    hook: transform_stem
+  Inline::AttributeReference:
+    transformer: inline
+    hook: transform_attribute_reference
+  Inline::Passthrough:
+    transformer: inline
+    hook: transform_passthrough
+  Inline::HardLineBreak:
+    transformer: inline
+    hook: transform_hard_line_break
+  Inline::Span:
+    transformer: inline
+    hook: transform_span
+  Table:
+    transformer: table
+    hook: transform_table
+  TableRow:
+    transformer: table
+    hook: transform_table_row
+  TableCell:
+    transformer: table
+    hook: transform_table_cell
+  Term:
+    transformer: other
+    hook: transform_term
+  Admonition:
+    transformer: other
+    hook: transform_admonition
+  Image::BlockImage:
+    transformer: other
+    hook: transform_image
+  Image::InlineImage:
+    transformer: other
+    hook: transform_image
+  Bibliography:
+    transformer: other
+    hook: transform_bibliography
+  BibliographyEntry:
+    transformer: other
+    hook: transform_bibliography_entry
+  Embed:
+    transformer: include
+    hook: transform_embed
+  Include:
+    transformer: include
+    hook: transform_include
+  Audio:
+    hook: ignore
+  Video:
+    hook: ignore
+  ContentList:
+    hook: ignore
+  Tag:
+    hook: ignore
+  LineBreak:
+    hook: ignore
+  Break::PageBreak:
+    hook: ignore
+
+from_core_model:
+  StructuralElement:
+    transformer: core
+    hook: transform_structural_element
+  ReviewerBlock:
+    transformer: core
+    hook: transform_block
+    priority: 10
+  AnnotationBlock:
+    transformer: core
+    hook: transform_annotation
+    priority: 10
+  Block:
+    transformer: core
+    hook: transform_block
+  ListBlock:
+    transformer: core
+    hook: transform_list
+  ListItem:
+    transformer: core
+    hook: transform_list_item
+  DefinitionList:
+    transformer: core
+    hook: transform_definition_list
+  DefinitionItem:
+    transformer: core
+    hook: transform_definition_item
+  InlineElement:
+    transformer: core
+    hook: transform_inline
+  Table:
+    transformer: core
+    hook: transform_table
+  Term:
+    transformer: core
+    hook: transform_term
+  Image:
+    transformer: core
+    hook: transform_image
+  Footnote:
+    transformer: core
+    hook: transform_footnote
+  FootnoteReference:
+    transformer: core
+    hook: transform_footnote_reference
+  Abbreviation:
+    transformer: core
+    hook: transform_abbreviation
+  Toc:
+    transformer: core
+    hook: transform_toc
+  TocEntry:
+    transformer: core
+    hook: transform_toc_entry
+  Bibliography:
+    transformer: core
+    hook: transform_bibliography
+  BibliographyEntry:
+    transformer: core
+    hook: transform_bibliography_entry
+  CommentLine:
+    transformer: core
+    hook: transform_comment_line
+  Embed:
+    transformer: core
+    hook: transform_embed
+  Include:
+    transformer: core
+    hook: transform_include

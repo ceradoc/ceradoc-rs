@@ -1,0 +1,1955 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Transformation",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: Core Pages",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 4",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Transformation Layer",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "This page explains the Transformation layer, which converts the Abstract Syntax Tree (AST) produced by the Parser into Ceradoc Model objects. Understanding this layer is important for extending Ceradoc with custom elements.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Overview",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The Transformation layer is the bridge between the Parser and the Model. While the Parser produces an AST representing the "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "syntax"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " of AsciiDoc, the Transformer converts this into Model objects representing the "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "semantics"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " of the document."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Why a Separate Transformation Layer?",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Separating parsing from transformation provides several benefits:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Clean separation"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Parser rules focus on syntax, transformer on semantics"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Testability"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Each layer can be tested independently"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Flexibility"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Different parsers could produce the same models"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "bold_unconstrained": [
+                            {
+                              "text": "Extensibility"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " - Custom elements can be added without modifying parser"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Document Resolution",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "When working with documents that have external references (includes, images, media), you can \"freeze\" the document to resolve all references.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "The `freeze` Method",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "freeze"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " method creates a NEW document with resolved references:"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "doc = Ceradoc::AsciiDoc.parse(File.read(\"document.adoc\"))",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Resolve includes only",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "frozen = doc.freeze(base_dir: \"/path/to/docs\", includes: true)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Create self-contained document with embedded images",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "frozen = doc.freeze(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  base_dir: \"/path/to/docs\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  includes: true,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  images: :embed,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  output_dir: \"/output\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Resolution Strategies",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "For images and media references:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "table": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "named": {
+                                "named_key": "cols",
+                                "named_value": "\"1,3\""
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delim_char": "|",
+                    "rows": [
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Strategy "
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Description\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `:reference`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Keep path as-is (default)\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `:copy`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Copy file to output directory, update path\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `:embed`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Embed as data URI (base64) for self-contained output"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Resolution Infrastructure",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The resolution infrastructure provides unified handling for different reference types:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Resolvable"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " module - Interface for resolvable elements"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Resolver"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " class - Configurable resolution engine"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "IncludeResolver"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Handles include directives"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "ImageResolver"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Handles image references"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "MediaResolver"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Handles video/audio references"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Legacy Method",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "expand_includes"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " method is preserved for backward compatibility:"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Equivalent to freeze(includes: true, images: :reference, media: :reference)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "expanded = doc.expand_includes(\"/path/to/docs\")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "The Transformation Process",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "AST Structure",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The Parser produces an AST like:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "{",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  header: { title: \"My Document\", ... },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  sections: [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    { title: { level: 2, content: [\"Section 1\"] },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      blocks: [...] }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  ]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "}",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Model Transformation",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The Transformer converts this AST node by node:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# AST: { title: { level: 2, content: [\"Section 1\"] } }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Becomes:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "Ceradoc::Model::Section.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  title: Ceradoc::Model::Title.new(level_int: 2, content: [\"Section 1\"])",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Transformer Architecture",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Main Transformer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Location:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lib/ceradoc/transformer.rb"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The main transformer coordinates the transformation process:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  class Transformer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    def transform(ast)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      # Transform document root",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      transform_document(ast)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    private",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    def transform_document(ast)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      # Create Document model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      # Transform header",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      # Transform sections",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      # Return complete document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Transformers Router",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "bold_constrained": [
+                              {
+                                "text": "Location:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lib/ceradoc/transformer_router.rb"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Routes specific AST node types to their corresponding transformers:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  class TransformerRouter",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    TRANSFORMERS = {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      section: SectionTransformer,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      paragraph: ParagraphTransformer,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      list: ListTransformer,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      # ... more transformers",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Individual Transformers",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Each document type has a dedicated transformer:",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "unordered": [
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "SectionTransformer"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Transforms section nodes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "ParagraphTransformer"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Transforms paragraphs"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "ListTransformer"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Transforms all list types"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "BlockTransformer"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Transforms delimited blocks"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "InlineTransformer"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Transforms inline elements"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Custom Transformers",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "To add a custom transformer for a new element:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "1. Create the Transformer Class",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  class Transformer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    class CustomBlockTransformer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def transform(ast_node)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        Ceradoc::Model::Block::Custom.new(",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          lines: ast_node[:lines],",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "          attributes: transform_attributes(ast_node[:attributes])",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        )",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      private",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      def transform_attributes(ast_attributes)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        # Convert AST attributes to AttributeList",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "2. Register the Transformer",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc::TransformerRouter::TRANSFORMERS[:custom_block] =",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Transformer::CustomBlockTransformer",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "3. Create a Corresponding Model Class",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "module Ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  module Model",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    module Block",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      class Custom < Core",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :lines, :array, default: -> { [] }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "        attribute :attributes, :AttributeList",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "end",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Transformer Registry",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The transformer router maintains a registry of all transformers:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Get transformer for a node type",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "transformer = Ceradoc::TransformerRouter.get_transformer(:section)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Transform a node",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "model = transformer.transform(ast_node)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Transformation Rules\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# Preserving Semantics"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The transformer preserves semantic meaning, not necessarily exact formatting:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "AsciiDoc: "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "==  Title  "
+                            }
+                          ]
+                        },
+                        {
+                          "text": " (extra spaces)"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Model: "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "Title.new(content: [\"Title\"])"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " (normalized)"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Handling Ambiguity\n\nWhen AST structure is ambiguous, the transformer:\n\n* Infers type from context\n* Falls back to default behavior\n* Logs warnings for uncertain cases\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Debugging Transformation"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Inspect AST\n\nTo see what the parser produces:\n\n[source,ruby]\n----\nrequire 'ceradoc/parser'\n\nparser = Ceradoc::Parser::AsciiDoc.new\nast = parser.parse(\"= Title\\n\\nContent\")\n\nputs ast.inspect\n----\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# Trace Transformation"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Enable debug output to trace transformation:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "Ceradoc::Transformer.debug = true",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "doc = Ceradoc.parse(input)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Common Transformation Issues\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "# Missing Transformer"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "Error:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "No transformer found for node type: :custom"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "Solution:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Register a transformer for the custom node type"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "#"
+                    },
+                    {
+                      "highlight_unconstrained": [
+                        {
+                          "text": " Invalid AST Structure\n\n*Error:* `Invalid AST node structure for :section`\n\n*Solution:* Ensure parser produces correct AST structure\n\nSee link:/ceradoc/guides/troubleshooting[Troubleshooting] for more issues.\n\n"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " Related Documentation"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "architecture",
+                            "text": "Architecture"
+                          }
+                        },
+                        {
+                          "text": " - Overall system architecture"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "parsing",
+                            "text": "Parsing Layer"
+                          }
+                        },
+                        {
+                          "text": " - How AST is produced"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "model",
+                            "text": "Document Model"
+                          }
+                        },
+                        {
+                          "text": " - Model object details"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "/ceradoc/guides/custom-blocks",
+                            "text": "Custom Blocks Guide"
+                          }
+                        },
+                        {
+                          "text": " - Creating custom elements"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "## Bibliography",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://en.wikipedia.org/wiki/Abstract_syntax_tree",
+                            "text": "Abstract Syntax Tree - Wikipedia"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": {
+                      "text": [
+                        {
+                          "link": {
+                            "path": "https://github.com/kschiess/parslet",
+                            "text": "Parslet - Parsing Expression Grammars"
+                          }
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}
