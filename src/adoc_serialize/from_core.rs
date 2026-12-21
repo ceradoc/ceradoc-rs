@@ -1185,10 +1185,28 @@ fn terms_for(item: &Value) -> Vec<Value> {
 
 fn transform_definition_item(item: &Value, depth: usize) -> Result<Value, String> {
     let delimiter = ":".repeat(depth + 1);
-    let term_strings: Vec<Value> = terms_for(item)
-        .iter()
-        .map(|t| sv(&value_to_s(t)))
-        .collect();
+    let base_terms = terms_for(item);
+    let term_strings: Vec<Value> = if base_terms.len() <= 1 {
+        let rich = ruby_array(get(item, "term_children"));
+        if !rich.is_empty() {
+            let elements = create_text_elements(&Value::Array(rich))?;
+            let mut rendered = String::new();
+            for element in elements.as_array().map(Vec::as_slice).unwrap_or(&[]) {
+                rendered.push_str(&crate::adoc_serialize::serialize_adoc_model(element)?);
+            }
+            vec![sv(&rendered)]
+        } else {
+            base_terms
+                .iter()
+                .map(|t| sv(&value_to_s(t)))
+                .collect()
+        }
+    } else {
+        base_terms
+            .iter()
+            .map(|t| sv(&value_to_s(t)))
+            .collect()
+    };
     let mut contents = Vec::new();
     for defn in ruby_array(get(item, "definitions")) {
         let text = value_to_s(&defn);
