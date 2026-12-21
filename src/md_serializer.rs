@@ -53,7 +53,7 @@ fn serialize(element: &Value) -> Result<String, String> {
                 "Emphasis" => Ok(format!("*{}*", str_or_empty(get(element, "text")))),
                 "Text" => Ok(str_or_empty(get(element, "content"))),
                 "Strong" => Ok(format!("**{}**", str_or_empty(get(element, "text")))),
-                "Code" => Ok(format!("`{}`", str_or_empty(get(element, "text")))),
+                "Code" => Ok(serialize_code_span(&str_or_empty(get(element, "text")))),
                 "Strikethrough" => Ok(format!("~~{}~~", str_or_empty(get(element, "text")))),
                 "Highlight" => Ok(format!("=={}==", str_or_empty(get(element, "text")))),
                 "Subscript" => Ok(format!("<sub>{}</sub>", str_or_empty(get(element, "text")))),
@@ -87,6 +87,29 @@ fn serialize(element: &Value) -> Result<String, String> {
                 other => Err(format!("Unknown element type for serialization: {other}")),
             }
         }
+    }
+}
+
+fn serialize_code_span(text: &str) -> String {
+    let mut max_run = 0usize;
+    let mut current = 0usize;
+    for ch in text.chars() {
+        if ch == '`' {
+            current += 1;
+            max_run = max_run.max(current);
+        } else {
+            current = 0;
+        }
+    }
+    let fence = "`".repeat(max_run + 1);
+    let all_spaces = !text.is_empty() && text.chars().all(|c| c == ' ');
+    let pad = text.starts_with('`')
+        || text.ends_with('`')
+        || (text.starts_with(' ') && text.ends_with(' ') && !all_spaces);
+    if pad {
+        format!("{fence} {text} {fence}")
+    } else {
+        format!("{fence}{text}{fence}")
     }
 }
 
