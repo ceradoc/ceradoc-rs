@@ -331,7 +331,7 @@ fn serialize_link(element: &Value) -> Result<String, String> {
         Some(v) if truthy(Some(v)) => format!(" \"{}\"", str_or_empty(Some(v))),
         _ => String::new(),
     };
-    let autolink = ruby_strip(&url) == ruby_strip(&text);
+    let autolink = ruby_strip(&url) == ruby_strip(&text) && !url.contains('_');
     if autolink {
         Ok(format!("<{url}>"))
     } else {
