@@ -161,10 +161,6 @@ fn serialize_document(element: &Value) -> Result<String, String> {
             let prev = &blocks[i - 1];
             let gap = if model_of(prev) == Some("List") && model_of(block) == Some("List") {
                 "\n\n\n"
-            } else if model_of(prev) == Some("DefinitionList")
-                && model_of(block) == Some("DefinitionList")
-            {
-                "\n\n^\n\n"
             } else {
                 "\n\n"
             };

@@ -13,9 +13,8 @@ fn repo_root() -> PathBuf {
 
 #[test]
 fn asciidoc_to_markdown_matches_ruby_for_every_hub_vector() {
-    let artifact =
-        fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.artifact.json"))
-            .expect("adoc artifact");
+    let artifact = fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.artifact.json"))
+        .expect("adoc artifact");
     let engine = ceradoc::Engine::new(&artifact).expect("engine loads");
     let fixture_text = fs::read_to_string(
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -38,10 +37,22 @@ fn asciidoc_to_markdown_matches_ruby_for_every_hub_vector() {
                 checked += 1;
                 let want = want.as_str().unwrap_or_default();
                 if actual != want {
+                    let a: Vec<char> = actual.chars().collect();
+                    let e: Vec<char> = want.chars().collect();
+                    let idx = a
+                        .iter()
+                        .zip(e.iter())
+                        .position(|(x, y)| x != y)
+                        .unwrap_or_else(|| a.len().min(e.len()));
+                    let start = idx.saturating_sub(60);
                     failures.push(format!(
-                        "{rel}: rust={:?} expected={:?}",
-                        actual.chars().take(120).collect::<String>(),
-                        want.chars().take(120).collect::<String>()
+                        "{rel}: first diff at char {idx}\n  rust: {:?}\n  ruby: {:?}",
+                        a[start..(idx + 120).min(a.len())]
+                            .iter()
+                            .collect::<String>(),
+                        e[start..(idx + 120).min(e.len())]
+                            .iter()
+                            .collect::<String>()
                     ));
                 }
             }
@@ -53,7 +64,12 @@ fn asciidoc_to_markdown_matches_ruby_for_every_hub_vector() {
         "{} of {} vectors diverge:\n{}",
         failures.len(),
         expected.len(),
-        failures.iter().take(10).cloned().collect::<Vec<_>>().join("\n")
+        failures
+            .iter()
+            .take(10)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
     );
     assert_eq!(checked, 109);
 }
