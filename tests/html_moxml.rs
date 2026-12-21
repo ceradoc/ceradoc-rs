@@ -1,3 +1,5 @@
+#![cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+
 use serde_json::json;
 
 #[test]

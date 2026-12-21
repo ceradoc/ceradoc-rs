@@ -19,7 +19,7 @@ pub mod capi;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod yaml;
 pub mod compile;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
 pub mod html;
 pub mod hooks;
 mod markdown_hooks;
@@ -273,20 +273,20 @@ impl Engine {
     }
 
     /// Parse HTML to CoreModel wire JSON through moxml-rs + leptris-rs.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
     pub fn parse_html_to_core(&self, input: &str) -> Result<Value, Error> {
         crate::html::html_to_core(input)
     }
 
     /// Serialize CoreModel wire JSON to HTML through moxml-rs + leptris-rs.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
     pub fn core_to_html(&self, core: &Value) -> Result<String, Error> {
         crate::html::core_to_html(core)
     }
 
     /// Bytes-in → bytes-out AsciiDoc to HTML conversion through the shared
     /// engine and the moxml HTML serializer.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
     pub fn convert_asciidoc_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_to_core(input)?;
         crate::html::core_to_html(&core)
@@ -294,7 +294,7 @@ impl Engine {
 
     /// Bytes-in → bytes-out Markdown to HTML conversion through the shared
     /// engine and the moxml HTML serializer.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
     pub fn convert_markdown_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_markdown_to_core(input)?;
         crate::html::core_to_html(&core)
