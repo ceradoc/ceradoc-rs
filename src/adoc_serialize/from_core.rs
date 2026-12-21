@@ -669,14 +669,26 @@ fn build_verbatim_block(
                 ],
             ))
         }
-        Some("quote") => Ok(adoc_model(
-            "Block::Quote",
-            vec![
-                ("id", id),
-                ("title", title),
-                ("lines", Value::Array(clines()?)),
-            ],
-        )),
+        Some("quote") => {
+            let language = get(block, "language")
+                .filter(|value| !value.is_null())
+                .map(value_to_s)
+                .unwrap_or_default();
+            let attributes = if language.is_empty() {
+                Value::Null
+            } else {
+                attribute_list_value(vec!["quote".to_string(), language], vec![])
+            };
+            Ok(adoc_model(
+                "Block::Quote",
+                vec![
+                    ("id", id),
+                    ("title", title),
+                    ("lines", Value::Array(clines()?)),
+                    ("attributes", attributes),
+                ],
+            ))
+        }
         Some("example") => Ok(adoc_model(
             "Block::Example",
             vec![
