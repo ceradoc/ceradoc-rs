@@ -161,6 +161,10 @@ fn serialize_document(element: &Value) -> Result<String, String> {
             let prev = &blocks[i - 1];
             let gap = if model_of(prev) == Some("List") && model_of(block) == Some("List") {
                 "\n\n\n"
+            } else if model_of(prev) == Some("DefinitionList")
+                && model_of(block) == Some("DefinitionList")
+            {
+                "\n\n^\n\n"
             } else {
                 "\n\n"
             };
@@ -182,12 +186,45 @@ fn serialize_heading(element: &Value) -> Result<String, String> {
     Ok(format!("{hashes} {}", str_or_empty(get(element, "text"))))
 }
 
+fn is_markdown_emphasis(element: &Value) -> bool {
+    matches!(model_of(element), Some("Emphasis") | Some("Strong"))
+}
+
+fn escape_boundary_stars(text: &str, escape_leading: bool, escape_trailing: bool) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    for (idx, ch) in chars.iter().enumerate() {
+        if *ch == '*' {
+            let leading_run = escape_leading && chars[..=idx].iter().all(|c| *c == '*');
+            let trailing_run = escape_trailing && chars[idx..].iter().all(|c| *c == '*');
+            if leading_run || trailing_run {
+                out.push('\\');
+            }
+        }
+        out.push(*ch);
+    }
+    out
+}
+
 fn serialize_paragraph(element: &Value) -> Result<String, String> {
     let children = as_array_or_empty(get(element, "children"));
     if !children.is_empty() {
         let mut out = String::new();
-        for child in children {
-            out.push_str(&serialize_inline(child)?);
+        for (idx, child) in children.iter().enumerate() {
+            if model_of(child) == Some("Text") {
+                let escape_leading = idx > 0 && is_markdown_emphasis(&children[idx - 1]);
+                let escape_trailing = children
+                    .get(idx + 1)
+                    .map(is_markdown_emphasis)
+                    .unwrap_or(false);
+                out.push_str(&escape_boundary_stars(
+                    &str_or_empty(get(child, "content")),
+                    escape_leading,
+                    escape_trailing,
+                ));
+            } else {
+                out.push_str(&serialize_inline(child)?);
+            }
         }
         Ok(out)
     } else {
