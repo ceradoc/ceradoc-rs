@@ -198,11 +198,7 @@ fn renderable_content(v: &Value) -> Value {
     if children.is_empty() {
         return content;
     }
-    if ruby_truthy(&content)
-        && children
-            .iter()
-            .all(|c| type_of(c) == Some("TextContent"))
-    {
+    if ruby_truthy(&content) && children.iter().all(|c| type_of(c) == Some("TextContent")) {
         return content;
     }
     Value::Array(children)
@@ -227,7 +223,11 @@ fn flat_text(v: &Value) -> String {
             let target = get(v, "target").map(value_to_s).unwrap_or_default();
             format!("{}{}", content, target)
         }
-        t if is_core_inline_type(t) || is_core_block_type(t) || t == "TableCell" || t == "ListItem" => {
+        t if is_core_inline_type(t)
+            || is_core_block_type(t)
+            || t == "TableCell"
+            || t == "ListItem" =>
+        {
             let rc = renderable_content(v);
             match rc {
                 Value::String(s) => s,
@@ -383,9 +383,9 @@ fn extract_frontmatter(children: &[Value]) -> Result<(Vec<Value>, Option<String>
 }
 
 fn extract_title_heading(children: Vec<Value>, fallback_title: Value) -> (Vec<Value>, Value) {
-    let title_idx = children.iter().position(|c| {
-        type_of(c) == Some("HeaderElement") && ruby_level_zero(c)
-    });
+    let title_idx = children
+        .iter()
+        .position(|c| type_of(c) == Some("HeaderElement") && ruby_level_zero(c));
     match title_idx {
         None => (children, fallback_title),
         Some(idx) => {
@@ -467,10 +467,7 @@ fn transform_structural_element(element: &Value) -> Result<Value, String> {
             let header = if ruby_truthy(&title_text) {
                 let title = adoc_model(
                     "Title",
-                    vec![
-                        ("content", title_text.clone()),
-                        ("level_int", json!(0)),
-                    ],
+                    vec![("content", title_text.clone()), ("level_int", json!(0))],
                 );
                 adoc_model("Header", vec![("title", title)])
             } else {
@@ -600,18 +597,11 @@ fn build_callout_paragraphs(callouts: &[Value]) -> Result<Vec<Value>, String> {
     });
     let mut out = Vec::new();
     for callout in sorted {
-        let index = get(callout, "index")
-            .map(value_to_s)
-            .unwrap_or_default();
-        let content = get(callout, "content")
-            .map(value_to_s)
-            .unwrap_or_default();
+        let index = get(callout, "index").map(value_to_s).unwrap_or_default();
+        let content = get(callout, "content").map(value_to_s).unwrap_or_default();
         let text = format!("<{}> {}", index, content);
         let text_elems = create_text_elements(&Value::String(text))?;
-        out.push(adoc_model(
-            "Paragraph",
-            vec![("content", text_elems)],
-        ));
+        out.push(adoc_model("Paragraph", vec![("content", text_elems)]));
     }
     Ok(out)
 }
@@ -730,9 +720,7 @@ fn build_verbatim_block(
             ],
         )),
         Some("stem") => {
-            let lang = get(block, "language")
-                .map(value_to_s)
-                .unwrap_or_default();
+            let lang = get(block, "language").map(value_to_s).unwrap_or_default();
             let style = if lang == "asciimath" {
                 "asciimath"
             } else {
@@ -953,13 +941,16 @@ fn transform_table(table: &Value) -> Result<Value, String> {
                 "TableCell",
                 vec![
                     ("content", content),
-                    ("colspan", get(&cell, "colspan").cloned().unwrap_or(Value::Null)),
-                    ("rowspan", get(&cell, "rowspan").cloned().unwrap_or(Value::Null)),
-                    ("halign", halign_char(get(&cell, "alignment"))),
                     (
-                        "valign",
-                        valign_char(get(&cell, "vertical_alignment")),
+                        "colspan",
+                        get(&cell, "colspan").cloned().unwrap_or(Value::Null),
                     ),
+                    (
+                        "rowspan",
+                        get(&cell, "rowspan").cloned().unwrap_or(Value::Null),
+                    ),
+                    ("halign", halign_char(get(&cell, "alignment"))),
+                    ("valign", valign_char(get(&cell, "vertical_alignment"))),
                     ("style", style),
                 ],
             ));
@@ -977,11 +968,7 @@ fn transform_table(table: &Value) -> Result<Value, String> {
     let title = get(table, "title").cloned().unwrap_or(Value::Null);
     Ok(adoc_model(
         "Table",
-        vec![
-            ("id", id),
-            ("title", title),
-            ("rows", Value::Array(rows)),
-        ],
+        vec![("id", id), ("title", title), ("rows", Value::Array(rows))],
     ))
 }
 
@@ -1183,6 +1170,14 @@ fn terms_for(item: &Value) -> Vec<Value> {
     }
 }
 
+fn definition_term_text(term: &str) -> String {
+    if !term.is_empty() && (term.starts_with(':') || term.ends_with(':')) && !term.contains('`') {
+        format!("`{term}`")
+    } else {
+        term.to_string()
+    }
+}
+
 fn transform_definition_item(item: &Value, depth: usize) -> Result<Value, String> {
     let delimiter = ":".repeat(depth + 1);
     let base_terms = terms_for(item);
@@ -1198,13 +1193,13 @@ fn transform_definition_item(item: &Value, depth: usize) -> Result<Value, String
         } else {
             base_terms
                 .iter()
-                .map(|t| sv(&value_to_s(t)))
+                .map(|t| sv(&definition_term_text(&value_to_s(t))))
                 .collect()
         }
     } else {
         base_terms
             .iter()
-            .map(|t| sv(&value_to_s(t)))
+            .map(|t| sv(&definition_term_text(&value_to_s(t))))
             .collect()
     };
     let mut contents = Vec::new();
@@ -1250,6 +1245,28 @@ fn inline_content_payload(inline: &Value) -> Result<Value, String> {
     }
 }
 
+fn monospace_content_payload(inline: &Value) -> Result<Value, String> {
+    let subtree = inline_subtree(inline);
+    if subtree.is_empty() {
+        return Ok(get(inline, "content").cloned().unwrap_or(Value::Null));
+    }
+    let mut out = Vec::new();
+    for (idx, item) in subtree.iter().enumerate() {
+        if type_of(item) == Some("LinkElement")
+            && value_to_s(get(item, "content").unwrap_or(&Value::Null))
+                == value_to_s(get(item, "target").unwrap_or(&Value::Null))
+        {
+            let target = get(item, "target").cloned().unwrap_or(Value::Null);
+            out.push(adoc_model("Inline::Link", vec![("path", target)]));
+        } else if is_core_inline_type(type_of(item).unwrap_or("")) {
+            out.push(transform_inline(item, Some(&subtree), idx)?);
+        } else {
+            out.push(create_text_elements(item)?);
+        }
+    }
+    Ok(Value::Array(out))
+}
+
 fn converted_inline_content(inline: &Value) -> Result<Value, String> {
     let subtree = inline_subtree(inline);
     if subtree.is_empty() {
@@ -1292,9 +1309,7 @@ fn create_text_elements(content: &Value) -> Result<Value, String> {
             if is_core_inline_type(t) {
                 transform_inline(content, None, 0)
             } else if t == "TextContent" {
-                let text = get(content, "text")
-                    .map(value_to_s)
-                    .unwrap_or_default();
+                let text = get(content, "text").map(value_to_s).unwrap_or_default();
                 Ok(adoc_model("TextElement", vec![("content", sv(&text))]))
             } else {
                 transform_core(content)
@@ -1314,12 +1329,10 @@ fn sibling_edge(items: &[Value], index: usize, last: bool) -> Option<char> {
     let text = match item {
         Value::String(s) => s.clone(),
         Value::Object(_) => match type_of(item) {
-            Some("TextContent") => get(item, "text")
-                .map(value_to_s)
-                .unwrap_or_default(),
-            t if t.map(is_core_inline_type).unwrap_or(false) => get(item, "content")
-                .map(value_to_s)
-                .unwrap_or_default(),
+            Some("TextContent") => get(item, "text").map(value_to_s).unwrap_or_default(),
+            t if t.map(is_core_inline_type).unwrap_or(false) => {
+                get(item, "content").map(value_to_s).unwrap_or_default()
+            }
             _ => return None,
         },
         _ => return None,
@@ -1386,7 +1399,7 @@ fn transform_inline(
         Some("monospace") => adoc_model(
             "Inline::Monospace",
             vec![
-                ("content", inline_content_payload(inline)?),
+                ("content", monospace_content_payload(inline)?),
                 ("unconstrained", Value::Bool(unconstrained)),
             ],
         )
@@ -1416,10 +1429,7 @@ fn transform_inline(
         .pipe_ok(),
         Some("underline") => {
             let markup = converted_inline_markup(inline)?;
-            Ok(adoc_model(
-                "Inline::Underline",
-                vec![("text", sv(&markup))],
-            ))
+            Ok(adoc_model("Inline::Underline", vec![("text", sv(&markup))]))
         }
         Some("link") => {
             let path = get(inline, "target").cloned().unwrap_or(Value::Null);
@@ -1437,18 +1447,14 @@ fn transform_inline(
             if spelling.is_empty() {
                 spelling = "alt".to_string();
             }
-            let term = get(inline, "content")
-                .map(value_to_s)
-                .unwrap_or_default();
+            let term = get(inline, "content").map(value_to_s).unwrap_or_default();
             Ok(adoc_model(
                 "Term",
                 vec![("term", sv(&term)), ("type", sv(&spelling))],
             ))
         }
         Some("xref") => {
-            let label = get(inline, "content")
-                .map(value_to_s)
-                .unwrap_or_default();
+            let label = get(inline, "content").map(value_to_s).unwrap_or_default();
             let target_val = get(inline, "target").cloned().unwrap_or(Value::Null);
             let target_s = value_to_s(&target_val);
             let args = if label.is_empty() || label == target_s {
@@ -1489,9 +1495,7 @@ fn transform_inline(
         }
         Some("hard_line_break") => Ok(adoc_model("Inline::HardLineBreak", vec![])),
         Some("span") => {
-            let text = get(inline, "content")
-                .map(value_to_s)
-                .unwrap_or_default();
+            let text = get(inline, "content").map(value_to_s).unwrap_or_default();
             let attrs = span_attribute_list(inline);
             Ok(adoc_model(
                 "Inline::Span",
@@ -1539,9 +1543,9 @@ fn swap_emphasis_nesting(inline: &Value, unconstrained: bool) -> Result<Option<V
     }
     let inner_kids = inline_subtree(only);
     if !inner_kids.is_empty()
-        && !inner_kids.iter().all(|kid| {
-            matches!(type_of(kid), Some("TextContent") | Some("TextElement"))
-        })
+        && !inner_kids
+            .iter()
+            .all(|kid| matches!(type_of(kid), Some("TextContent") | Some("TextElement")))
     {
         return Ok(None);
     }
@@ -1595,12 +1599,8 @@ fn span_attribute_list(inline: &Value) -> Value {
     let mut positional: Vec<Value> = Vec::new();
     let mut named_entries: Vec<(String, String)> = Vec::new();
     for attribute in entries {
-        let name = get(&attribute, "name")
-            .map(value_to_s)
-            .unwrap_or_default();
-        let value = get(&attribute, "value")
-            .map(value_to_s)
-            .unwrap_or_default();
+        let name = get(&attribute, "name").map(value_to_s).unwrap_or_default();
+        let value = get(&attribute, "value").map(value_to_s).unwrap_or_default();
         if name == "positional" {
             positional.push(adoc_model(
                 "AttributeListAttribute",
@@ -1668,9 +1668,7 @@ fn transform_image(image: &Value) -> Result<Value, String> {
 
 fn transform_footnote(v: &Value) -> Result<Value, String> {
     let id = get(v, "id").cloned().unwrap_or(Value::Null);
-    let content = get(v, "content")
-        .map(value_to_s)
-        .unwrap_or_default();
+    let content = get(v, "content").map(value_to_s).unwrap_or_default();
     Ok(adoc_model(
         "Inline::Footnote",
         vec![("id", id), ("text", sv(&content))],
@@ -1811,9 +1809,7 @@ fn transform_include_like(v: &Value, model: &str) -> Result<Value, String> {
         }
     }
     let attrs = attribute_list_value(positional, named);
-    let line_break = get(v, "line_break")
-        .map(value_to_s)
-        .unwrap_or_default();
+    let line_break = get(v, "line_break").map(value_to_s).unwrap_or_default();
     Ok(adoc_model(
         model,
         vec![
@@ -1881,38 +1877,14 @@ fn fm_value_from(v: &Value) -> FmVal {
     }
     let value_type = get(v, "value_type").and_then(Value::as_str).unwrap_or("");
     match value_type {
-        "string" => FmVal::Str(
-            get(v, "string_value")
-                .map(value_to_s)
-                .unwrap_or_default(),
-        ),
-        "integer" => FmVal::Int(
-            get(v, "integer_value")
-                .map(value_to_s)
-                .unwrap_or_default(),
-        ),
-        "float" => FmVal::Float(
-            get(v, "float_value")
-                .map(value_to_s)
-                .unwrap_or_default(),
-        ),
+        "string" => FmVal::Str(get(v, "string_value").map(value_to_s).unwrap_or_default()),
+        "integer" => FmVal::Int(get(v, "integer_value").map(value_to_s).unwrap_or_default()),
+        "float" => FmVal::Float(get(v, "float_value").map(value_to_s).unwrap_or_default()),
         "boolean" => FmVal::Bool(matches!(get(v, "boolean_value"), Some(Value::Bool(true)))),
-        "date" => FmVal::Date(
-            get(v, "date_value").map(value_to_s).unwrap_or_default(),
-        ),
-        "datetime" => FmVal::DateTime(
-            get(v, "datetime_value")
-                .map(value_to_s)
-                .unwrap_or_default(),
-        ),
-        "time" => FmVal::Time(
-            get(v, "time_value").map(value_to_s).unwrap_or_default(),
-        ),
-        "symbol" => FmVal::Symbol(
-            get(v, "symbol_value")
-                .map(value_to_s)
-                .unwrap_or_default(),
-        ),
+        "date" => FmVal::Date(get(v, "date_value").map(value_to_s).unwrap_or_default()),
+        "datetime" => FmVal::DateTime(get(v, "datetime_value").map(value_to_s).unwrap_or_default()),
+        "time" => FmVal::Time(get(v, "time_value").map(value_to_s).unwrap_or_default()),
+        "symbol" => FmVal::Symbol(get(v, "symbol_value").map(value_to_s).unwrap_or_default()),
         "nil" => FmVal::Null,
         "array" => {
             let items = ruby_array(get(v, "items"));
@@ -1925,9 +1897,7 @@ fn fm_value_from(v: &Value) -> FmVal {
                     .iter()
                     .map(|e| {
                         let key = get(e, "key").map(value_to_s).unwrap_or_default();
-                        let val = get(e, "value")
-                            .map(fm_value_from)
-                            .unwrap_or(FmVal::Null);
+                        let val = get(e, "value").map(fm_value_from).unwrap_or(FmVal::Null);
                         (key, val)
                     })
                     .collect(),
@@ -1992,9 +1962,7 @@ fn yaml_token_like_non_string(s: &str) -> bool {
             // scanner would return string for those; approximate by requiring
             // one of the numeric recognizable shapes.
             let digits_only = signed.chars().all(|c| c.is_ascii_digit());
-            digits_only
-                || signed.chars().filter(|c| *c == '.').count() <= 1
-                || signed.contains(':')
+            digits_only || signed.chars().filter(|c| *c == '.').count() <= 1 || signed.contains(':')
         };
     if numeric {
         return true;
@@ -2027,8 +1995,24 @@ fn yaml_plain_safe(s: &str) -> bool {
     let first = s.chars().next().unwrap();
     if matches!(
         first,
-        '-' | '?' | ':' | ',' | '[' | ']' | '{' | '}' | '#' | '&' | '*' | '!' | '|' | '>'
-            | '\'' | '"' | '%' | '@' | '`'
+        '-' | '?'
+            | ':'
+            | ','
+            | '['
+            | ']'
+            | '{'
+            | '}'
+            | '#'
+            | '&'
+            | '*'
+            | '!'
+            | '|'
+            | '>'
+            | '\''
+            | '"'
+            | '%'
+            | '@'
+            | '`'
     ) {
         return false;
     }
@@ -2211,11 +2195,7 @@ fn emit_yaml_scalar(val: &FmVal, cont_indent: usize, out: &mut String) -> Result
     Ok(())
 }
 
-fn emit_yaml_value(
-    val: &FmVal,
-    key_indent: usize,
-    out: &mut String,
-) -> Result<(), String> {
+fn emit_yaml_value(val: &FmVal, key_indent: usize, out: &mut String) -> Result<(), String> {
     match val {
         FmVal::Map(entries) if !entries.is_empty() => {
             out.push('\n');
@@ -2293,4 +2273,3 @@ fn emit_yaml_seq(items: &[FmVal], indent: usize, out: &mut String) -> Result<(),
     }
     Ok(())
 }
-
