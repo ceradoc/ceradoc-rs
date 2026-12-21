@@ -1497,8 +1497,17 @@ impl ToCore {
                     ("language", sv("nomarkdown")),
                 ],
             )),
-            _ if content.is_empty() => None,
-            _ => Some(core("ParagraphBlock", vec![("content", sv(&content))])),
+            _ if content.is_empty() => Some(core(
+                "ParagraphBlock",
+                vec![("content", sv(&format!("{{::{name}/}}")))],
+            )),
+            _ => Some(core(
+                "ParagraphBlock",
+                vec![(
+                    "content",
+                    sv(&format!("{{::{name}}}{content}{{:/{name}}}")),
+                )],
+            )),
         }
     }
 
