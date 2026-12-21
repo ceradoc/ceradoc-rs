@@ -1207,7 +1207,7 @@ impl ToCore {
             "Abbreviation" => Some(self.transform_abbreviation(v)),
             "HorizontalRule" => Some(self.transform_horizontal_rule(v)),
             "Math" => Some(self.transform_math(v)),
-            "Extension" => Some(self.transform_extension(v)),
+            "Extension" => self.transform_extension(v),
             "AttributeList" => None,
             "Comment" => Some(self.transform_comment_block(v)),
             "CrossReference" => Some(self.transform_cross_reference(v)),
@@ -1484,14 +1484,15 @@ impl ToCore {
         }
     }
 
-    fn transform_extension(&self, v: &Value) -> Value {
+    fn transform_extension(&self, v: &Value) -> Option<Value> {
         let name = str_or_empty(get(v, "name"));
         let content = str_or_empty(get(v, "content"));
         match name.as_str() {
-            "toc" => core("Toc", vec![]),
-            "comment" => core("CommentBlock", vec![("content", sv(&content))]),
-            "nomarkdown" => core("PassBlock", vec![("content", sv(&content))]),
-            _ => core("ParagraphBlock", vec![("content", sv(&content))]),
+            "toc" => Some(core("Toc", vec![])),
+            "comment" => Some(core("CommentBlock", vec![("content", sv(&content))])),
+            "nomarkdown" => Some(core("PassBlock", vec![("content", sv(&content))])),
+            _ if content.is_empty() => None,
+            _ => Some(core("ParagraphBlock", vec![("content", sv(&content))])),
         }
     }
 
