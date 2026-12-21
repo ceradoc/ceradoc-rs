@@ -122,9 +122,11 @@ grammar CeradocMarkdown version "0.1.0" {
   # ---- kramdown extensions / math ----
   extension_name = 1*%x61-7A
   extension_option = (1*word_dash_char "=" (("\"" *(!"\"" any_char) "\"") / ("'" *(!"'" any_char) "'") / 1*(!(space_char / "/" / "}") any_char)))
-  extension_options = *(1*whitespace extension_option)
+  extension_class_option = (("." / "#") 1*word_dash_char)
+  extension_options = *(1*whitespace (extension_option / extension_class_option))
   extension_self_closing = ("{::" (extension_name as ext_name) (extension_options as ext_options) *whitespace "/}")
-  extension_with_body = ("{::" (extension_name as ext_name) (extension_options as ext_options) "}" ((*(!"{:/" any_char)) as ext_body) "{:/}")
+  extension_close = ("{:/" [extension_name] "}")
+  extension_with_body = ("{::" (extension_name as ext_name) (extension_options as ext_options) "}" ((*(!extension_close any_char)) as ext_body) extension_close)
   extension = ((extension_self_closing / extension_with_body) as extension)
   block_math = ("$$" line_ending ((*(!"$$" any_char)) as math_content) "$$")
 
