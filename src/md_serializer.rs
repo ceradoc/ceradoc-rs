@@ -50,9 +50,15 @@ fn serialize(element: &Value) -> Result<String, String> {
                 "Image" => serialize_image(element),
                 "HorizontalRule" => Ok("* * *".to_string()),
                 "Table" => serialize_table(element),
-                "Emphasis" => Ok(format!("*{}*", str_or_empty(get(element, "text")))),
+                "Emphasis" => Ok(format!(
+                    "*{}*",
+                    escape_stars(&str_or_empty(get(element, "text")))
+                )),
                 "Text" => Ok(str_or_empty(get(element, "content"))),
-                "Strong" => Ok(format!("**{}**", str_or_empty(get(element, "text")))),
+                "Strong" => Ok(format!(
+                    "**{}**",
+                    escape_stars(&str_or_empty(get(element, "text")))
+                )),
                 "Code" => Ok(serialize_code_span(&str_or_empty(get(element, "text")))),
                 "Strikethrough" => Ok(format!("~~{}~~", str_or_empty(get(element, "text")))),
                 "Highlight" => Ok(format!("=={}==", str_or_empty(get(element, "text")))),
@@ -88,6 +94,19 @@ fn serialize(element: &Value) -> Result<String, String> {
             }
         }
     }
+}
+
+fn escape_stars(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut escaped = false;
+    for ch in text.chars() {
+        if ch == '*' && !escaped {
+            out.push('\\');
+        }
+        out.push(ch);
+        escaped = if ch == '\\' { !escaped } else { false };
+    }
+    out
 }
 
 fn serialize_code_span(text: &str) -> String {
