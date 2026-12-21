@@ -2357,8 +2357,11 @@ impl FromCore {
 
     fn transform_comment_block(&self, block: &Value) -> Value {
         md(
-            "Comment",
-            vec![("text", sv(&str_or_empty(get(block, "content"))))],
+            "Extension",
+            vec![
+                ("name", sv("comment")),
+                ("content", sv(&str_or_empty(get(block, "content")))),
+            ],
         )
     }
 
