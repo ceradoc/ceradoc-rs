@@ -317,9 +317,16 @@ fn serialize_code_block(element: &Value) -> Result<String, String> {
 fn serialize_blockquote(element: &Value) -> Result<String, String> {
     let content = str_or_empty(get(element, "content"));
     let mut out = String::new();
-    for line in ruby_lines(&content) {
-        out.push_str("> ");
-        out.push_str(&line);
+    for (idx, line) in ruby_lines(&content).into_iter().enumerate() {
+        let bare = line.trim_end_matches(['\n', '\r']);
+        let trimmed = bare.trim_start();
+        let lazy = idx > 0 && trimmed == "-";
+        if lazy {
+            out.push_str(&line);
+        } else {
+            out.push_str("> ");
+            out.push_str(&line);
+        }
     }
     Ok(out)
 }
