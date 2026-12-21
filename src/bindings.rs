@@ -203,16 +203,6 @@ impl Inflater {
         })
     }
 
-    /// Clone an inflater's compiled bindings with a different artifact
-    /// context text (the Engine reuse path).
-    pub fn for_layer_with_text(other: &Inflater, artifact_json: Option<String>) -> Self {
-        Self {
-            bindings: other.bindings.clone(),
-            layer: other.layer,
-            artifact_json,
-        }
-    }
-
     fn find(&self, node: &Map<String, Value>) -> Option<&Binding> {
         let mut keys: Vec<&String> = node.keys().collect();
         keys.sort();
@@ -227,6 +217,23 @@ impl Inflater {
         let env = HookEnv {
             layer: self.layer,
             artifact_json: self.artifact_json.as_deref(),
+            engine: None,
+        };
+        Ok(self.transform(node, &env)?.value)
+    }
+
+    /// Inflate through a loaded engine: recursive entry parses reuse the
+    /// engine's parsed artifact and bindings instead of re-parsing the
+    /// sealed JSON per call (the table-cell hot path).
+    pub(crate) fn inflate_with_engine(
+        &self,
+        node: &Value,
+        engine: &crate::Engine,
+    ) -> Result<Value, BindError> {
+        let env = HookEnv {
+            layer: self.layer,
+            artifact_json: None,
+            engine: Some(engine),
         };
         Ok(self.transform(node, &env)?.value)
     }

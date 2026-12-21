@@ -164,7 +164,6 @@ pub(crate) fn parse_entry_inflated(
 /// across inputs (the handle-backed engine surface the bindings wrap).
 pub struct Engine {
     parg: parsanol::parg::PargArtifact,
-    artifact_json: String,
     inflater: Inflater,
     pub layer: &'static str,
 }
@@ -179,7 +178,6 @@ impl Engine {
         let inflater = Inflater::for_layer(&table, layer, None)?;
         Ok(Self {
             parg,
-            artifact_json: artifact_json.to_string(),
             inflater,
             layer,
         })
@@ -192,11 +190,10 @@ impl Engine {
     }
 
     pub fn inflate(&self, raw: &Value) -> Result<Value, Error> {
-        // The inflater carries the artifact text so recursive entry
-        // parses (table-cell inline parsing) can run the same engine.
-        let inflater =
-            Inflater::for_layer_with_text(&self.inflater, Some(self.artifact_json.clone()));
-        inflater.inflate(raw)
+        // The inflater keeps a reference to this engine so recursive
+        // entry parses (table-cell inline parsing) reuse the parsed
+        // artifact and bindings.
+        self.inflater.inflate_with_engine(raw, self)
     }
 
     pub fn parse(&self, entry: &str, input: &str) -> Result<Value, Error> {

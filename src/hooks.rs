@@ -16,16 +16,23 @@ use crate::wire;
 pub(crate) type HookResult = Result<Value, crate::Error>;
 
 /// Context a hook needs beyond its capture attributes: the format layer
-/// and the sealed artifact text for recursive entry parses (table-cell
-/// inline parsing).
+/// and the loaded engine (or, for the free-function path, the sealed
+/// artifact text) for recursive entry parses (table-cell inline parsing).
 pub(crate) struct HookEnv<'a> {
     #[allow(dead_code)]
     pub layer: &'static str,
     pub artifact_json: Option<&'a str>,
+    pub engine: Option<&'a crate::Engine>,
 }
 
 impl HookEnv<'_> {
     fn parse_entry(&self, entry: &str, input: &str) -> Result<Value, String> {
+        if let Some(engine) = self.engine {
+            let raw = engine
+                .parse_shape(entry, input)
+                .map_err(|e| e.to_string())?;
+            return engine.inflate(&raw).map_err(|e| e.to_string());
+        }
         let artifact = self
             .artifact_json
             .ok_or_else(|| "hook needs artifact context".to_string())?;
