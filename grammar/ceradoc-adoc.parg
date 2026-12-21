@@ -167,7 +167,7 @@ grammar CeradocAdoc version "0.2.0" {
   bold_unconstrained = (("*" "*" (1*1(((1*(!("*") any_char))) as text)) "*" "*")) as bold_unconstrained
   span_constrained = (attribute_list "#" ((1*(!("#" / "\n") any_char))) as text "#" !("#") !(WORD)) as span_constrained
   span_unconstrained = (attribute_list "#" "#" ((1*(!("#" / "\n") any_char))) as text "#" "#") as span_unconstrained
-  italic_constrained = ((!< WORD "_" !("_") (1*1(((1*(!("_" / "\n") any_char))) as text)) "_" !("_") !(WORD))) as italic_constrained
+  italic_constrained = ((!< WORD "_" !("_") (1*1(((1*(!("_" / "\n\n") any_char))) as text)) "_" !("_") !(WORD))) as italic_constrained
   italic_unconstrained = (("_" "_" (1*1(((1*(!("_") any_char))) as text)) "_" "_")) as italic_unconstrained
   highlight_constrained = ((!< WORD "#" !("#") (1*1(((1*(!("#" / "\n") any_char))) as text)) "#" !("#") !(WORD))) as highlight_constrained
   highlight_unconstrained = (("#" "#" (1*1(((1*(!("#") any_char))) as text)) "#" "#")) as highlight_unconstrained
