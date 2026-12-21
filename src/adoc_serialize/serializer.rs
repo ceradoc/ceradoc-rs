@@ -1169,7 +1169,7 @@ fn block_gen_attributes(v: &Value) -> String {
     }
 }
 
-fn block_gen_delimiter(v: &Value) -> String {
+fn block_gen_delimiter(v: &Value, lines: &str) -> String {
     let ch_val = attr_value(v, "delimiter_char");
     let len_val = attr_value(v, "delimiter_len");
     if ch_val.is_null() || len_val.is_null() {
@@ -1184,7 +1184,20 @@ fn block_gen_delimiter(v: &Value) -> String {
     if len <= 0 {
         return String::new();
     }
-    ch.repeat(len as usize)
+    let mut out_len = len as usize;
+    if let Some(delim_ch) = ch.chars().next() {
+        let max_embedded = lines
+            .lines()
+            .map(|line| line.trim_end_matches([' ', '\t', '\r']))
+            .filter(|line| !line.is_empty() && line.chars().all(|c| c == delim_ch))
+            .map(|line| line.chars().count())
+            .max()
+            .unwrap_or(0);
+        if max_embedded >= out_len {
+            out_len = max_embedded + 1;
+        }
+    }
+    ch.repeat(out_len)
 }
 
 fn block_gen_lines(v: &Value) -> Result<String, String> {
@@ -1206,8 +1219,8 @@ fn serialize_block(v: &Value, kind: BlockKind) -> Result<String, String> {
     let anchor = block_gen_anchor(v)?;
     let title = block_gen_title(v)?;
     let attrs = block_gen_attributes(v);
-    let delim = block_gen_delimiter(v);
     let lines = block_gen_lines(v)?;
+    let delim = block_gen_delimiter(v, &lines);
 
     match kind {
         BlockKind::Core => Ok(format!(

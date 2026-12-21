@@ -100,3 +100,19 @@ fn engine_to_adoc_matches_every_input_vector() {
     assert_eq!(checked, 109, "expected 109 checked input vectors");
     println!("checked {checked} input vectors, 0 diffs");
 }
+
+#[test]
+fn verbatim_block_delimiter_widens_past_embedded_fence_lines() {
+    let engine = ceradoc::Engine::new(ceradoc::ADOC_ARTIFACT).expect("engine loads");
+    let input = "[source,asciidoc]\n-----\n[source,ruby]\n----\nputs 1\n----\n-----\n";
+    let core = engine.parse_to_core(input).expect("parse_to_core");
+    let serialized = engine.serialize_core_to_adoc(&core).expect("serialize");
+    assert!(
+        serialized.contains("[source,asciidoc]\n-----\n"),
+        "outer fence must widen past embedded delimiter lines:\n{serialized}"
+    );
+    assert!(
+        !serialized.contains("\n----\n\n\n"),
+        "serialized output must not close the outer fence early:\n{serialized}"
+    );
+}
