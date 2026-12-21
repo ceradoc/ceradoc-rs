@@ -1490,7 +1490,13 @@ impl ToCore {
         match name.as_str() {
             "toc" => Some(core("Toc", vec![])),
             "comment" => Some(core("CommentBlock", vec![("content", sv(&content))])),
-            "nomarkdown" => Some(core("PassBlock", vec![("content", sv(&content))])),
+            "nomarkdown" => Some(core(
+                "PassBlock",
+                vec![
+                    ("content", sv(&content)),
+                    ("language", sv("nomarkdown")),
+                ],
+            )),
             _ if content.is_empty() => None,
             _ => Some(core("ParagraphBlock", vec![("content", sv(&content))])),
         }
@@ -2012,6 +2018,11 @@ impl FromCore {
             md(
                 "Math",
                 vec![("content", sv(&content)), ("inline", Value::Bool(false))],
+            )
+        } else if get(block, "language").and_then(Value::as_str) == Some("nomarkdown") {
+            md(
+                "Extension",
+                vec![("name", sv("nomarkdown")), ("content", sv(&content))],
             )
         } else {
             md("Pass", vec![("content", sv(&content))])
