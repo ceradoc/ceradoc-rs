@@ -1672,11 +1672,37 @@ fn attach_element_attributes(target: &mut Value, attrs: Vec<Value>) {
     let Some(map) = target.as_object_mut() else {
         return;
     };
-    if let Some(Value::Array(existing)) = map.get_mut("element_attributes") {
+    let existing = if let Some(Value::Array(existing)) = map.get_mut("element_attributes") {
         existing.extend(attrs);
+        existing
     } else {
         map.insert("element_attributes".to_string(), Value::Array(attrs));
-    }
+        match map.get_mut("element_attributes") {
+            Some(Value::Array(existing)) => existing,
+            _ => return,
+        }
+    };
+    // Canonical order (id, named attributes, classes) matches what an
+    // IAL re-parses to, so leading and trailing IALs on one block
+    // round-trip to the same order; exact repeats collapse.
+    let mut seen: Vec<(String, String)> = Vec::new();
+    existing.retain(|attr| {
+        let key = (
+            str_or_empty(get(attr, "name")),
+            str_or_empty(get(attr, "value")),
+        );
+        if seen.contains(&key) {
+            false
+        } else {
+            seen.push(key);
+            true
+        }
+    });
+    existing.sort_by_key(|attr| match get(attr, "name").and_then(Value::as_str) {
+        Some("id") => 0,
+        Some("class") => 2,
+        _ => 1,
+    });
 }
 
 // ---------------------------------------------------------------------------
