@@ -87,7 +87,7 @@ fn markdown_parse_matches_every_format_model_vector() {
     let mut files = Vec::new();
     collect_json(&root, &mut files);
     files.sort();
-    assert_eq!(files.len(), 239, "expected 239 sealed format-model vectors");
+    assert_eq!(files.len(), 249, "expected 249 sealed format-model vectors");
 
     let mut failures = Vec::new();
     let mut passed = 0usize;
@@ -127,5 +127,5 @@ fn markdown_parse_matches_every_format_model_vector() {
             .collect::<Vec<_>>()
             .join("\n")
     );
-    assert_eq!(passed, 239);
+    assert_eq!(passed, 249);
 }

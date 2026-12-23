@@ -58,13 +58,13 @@ fn markdown_serializer_matches_every_expected_text() {
     let expected_all: BTreeMap<String, String> =
         serde_json::from_str(&fs::read_to_string(&fixture_path).expect("fixture"))
             .expect("fixture parses");
-    assert_eq!(expected_all.len(), 239, "expected 239 serialized fixtures");
+    assert_eq!(expected_all.len(), 249, "expected 249 serialized fixtures");
 
     let root = repo_root().join("roundtrip/vectors/markdown/format-model");
     let mut files = Vec::new();
     collect_json(&root, &mut files);
     files.sort();
-    assert_eq!(files.len(), 239, "expected 239 sealed format-model vectors");
+    assert_eq!(files.len(), 249, "expected 249 sealed format-model vectors");
 
     let mut failures = Vec::new();
     for path in &files {

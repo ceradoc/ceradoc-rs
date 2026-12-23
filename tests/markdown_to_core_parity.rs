@@ -85,8 +85,8 @@ fn markdown_to_core_matches_every_hub_vector() {
     files.sort();
     assert_eq!(
         files.len(),
-        239,
-        "expected the sealed markdown vector set (239), got {}",
+        249,
+        "expected the sealed markdown vector set (249), got {}",
         files.len()
     );
 
@@ -148,7 +148,7 @@ fn engine_markdown_helpers_match_free_functions() {
     let mut files = Vec::new();
     collect_json(&hub_root, &mut files);
     files.sort();
-    assert_eq!(files.len(), 239, "expected 239 sealed markdown hub vectors");
+    assert_eq!(files.len(), 249, "expected 249 sealed markdown hub vectors");
 
     let mut failures = Vec::new();
     for path in &files {
