@@ -1210,6 +1210,7 @@ impl MdCtx {
             "table" => self.hook_table(&attrs),
             "footnote" => self.hook_footnote(&attrs),
             "extension" => self.hook_extension(&attrs),
+            "triple_extension" => self.hook_triple_extension(&attrs),
             "math" => self.hook_math(&attrs),
             "ald_definition" => self.hook_ald_definition(&attrs),
             "ial_reference" => self.hook_ial_reference(&attrs),
@@ -1482,6 +1483,46 @@ impl MdCtx {
             Value::String(value_to_s(obj(&node, "ext_name").unwrap_or(&Value::Null))),
         );
         out.insert("options".to_string(), options);
+        if let Some(body) = obj(&node, "ext_body") {
+            if !body.is_null() {
+                out.insert("content".to_string(), Value::String(value_to_s(body)));
+            }
+        }
+        Ok(Value::Object(out))
+    }
+
+    fn hook_triple_extension(&mut self, attrs: &Map<String, Value>) -> Result<Value, String> {
+        let node = match attrs.get("triple_extension") {
+            Some(v) if truthy(v) => v.clone(),
+            _ => Value::Object(attrs.clone()),
+        };
+        let mut out = Map::new();
+        out.insert(
+            "name".to_string(),
+            Value::String(value_to_s(obj(&node, "ext_name").unwrap_or(&Value::Null))),
+        );
+        if let Some(ial) = obj(&node, "ext_ial") {
+            if !ial.is_null() {
+                let parsed = parse_ial_content(&value_to_s(ial));
+                if let Some(id) = parsed.id {
+                    out.insert("id".to_string(), Value::String(id));
+                }
+                out.insert(
+                    "classes".to_string(),
+                    Value::Array(
+                        parsed
+                            .classes
+                            .iter()
+                            .map(|c| Value::String(c.clone()))
+                            .collect(),
+                    ),
+                );
+                out.insert(
+                    "attributes".to_string(),
+                    Value::Array(named_values(&parsed.attributes)),
+                );
+            }
+        }
         if let Some(body) = obj(&node, "ext_body") {
             if !body.is_null() {
                 out.insert("content".to_string(), Value::String(value_to_s(body)));

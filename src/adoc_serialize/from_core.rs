@@ -563,10 +563,11 @@ fn transform_block(block: &Value) -> Result<Value, String> {
         Some("paragraph") => {
             let id = get(block, "id").cloned().unwrap_or(Value::Null);
             let text_elems = create_text_elements(&content)?;
-            return Ok(adoc_model(
+            let model = adoc_model(
                 "Paragraph",
                 vec![("id", id), ("content", text_elems)],
-            ));
+            );
+            return Ok(attach_block_attribute_list(block, model));
         }
         Some("comment") => {
             let text = safe_content_to_string(&content);
@@ -577,6 +578,7 @@ fn transform_block(block: &Value) -> Result<Value, String> {
 
     let content_text = safe_content_to_string(&content);
     let result = build_verbatim_block(semantic.as_deref(), block, &content_text)?;
+    let result = attach_block_attribute_list(block, result);
     if verbatim_with_callouts(semantic.as_deref(), block) {
         let callouts = ruby_array(get(block, "callouts"));
         let paragraphs = build_callout_paragraphs(&callouts)?;
@@ -586,6 +588,115 @@ fn transform_block(block: &Value) -> Result<Value, String> {
     } else {
         Ok(result)
     }
+}
+
+// Rebuilds the AsciiDoc block attribute list from the CoreModel generic
+// semantics: block_semantic_type is the style (when it is not the
+// class's own semantic type) and element_attributes are the named
+// attributes ("positional" entries stay positional).
+fn block_attribute_list_value(block: &Value) -> Option<Value> {
+    let class_semantic = class_semantic_type(type_of(block).unwrap_or(""));
+    let mut positional: Vec<String> = Vec::new();
+    if let Some(style) = get(block, "block_semantic_type").and_then(Value::as_str) {
+        if !style.is_empty() && Some(style) != class_semantic {
+            positional.push(style.to_string());
+        }
+    }
+    let mut grouped: Vec<(String, Vec<Value>)> = Vec::new();
+    for attr in ruby_array(get(block, "element_attributes")) {
+        let name = get(&attr, "name").and_then(Value::as_str).unwrap_or("");
+        if name.is_empty() {
+            continue;
+        }
+        let value = match get(&attr, "value") {
+            Some(Value::String(s)) => s.clone(),
+            Some(Value::Null) | None => String::new(),
+            Some(other) => value_to_s(other),
+        };
+        if name == "positional" {
+            positional.push(value);
+            continue;
+        }
+        if let Some(entry) = grouped.iter_mut().find(|(n, _)| n == name) {
+            entry.1.push(sv(&value));
+        } else {
+            grouped.push((name.to_string(), vec![sv(&value)]));
+        }
+    }
+    if positional.is_empty() && grouped.is_empty() {
+        return None;
+    }
+    let pos_models: Vec<Value> = positional
+        .into_iter()
+        .map(|v| adoc_model("AttributeListAttribute", vec![("value", sv(&v))]))
+        .collect();
+    let named_models: Vec<Value> = grouped
+        .into_iter()
+        .map(|(name, values)| {
+            adoc_model(
+                "NamedAttribute",
+                vec![("name", sv(&name)), ("value", Value::Array(values))],
+            )
+        })
+        .collect();
+    Some(adoc_model(
+        "AttributeList",
+        vec![
+            ("positional", Value::Array(pos_models)),
+            ("named", Value::Array(named_models)),
+        ],
+    ))
+}
+
+fn attach_block_attribute_list(block: &Value, result: Value) -> Value {
+    let Some(attrs) = block_attribute_list_value(block) else {
+        return result;
+    };
+    match result {
+        Value::Array(items) => Value::Array(
+            items
+                .into_iter()
+                .map(|item| merge_block_attribute_list(item, &attrs))
+                .collect(),
+        ),
+        other => merge_block_attribute_list(other, &attrs),
+    }
+}
+
+fn merge_block_attribute_list(model: Value, attrs: &Value) -> Value {
+    let Value::Object(mut map) = model else {
+        return model;
+    };
+    let is_block = map
+        .get("model")
+        .and_then(Value::as_str)
+        .map(|m| m.starts_with("Block::") || m == "Paragraph")
+        .unwrap_or(false);
+    if !is_block {
+        return Value::Object(map);
+    }
+    let existing = map.get("attributes").cloned().unwrap_or(Value::Null);
+    let merged = merge_attribute_lists(&existing, attrs);
+    map.insert("attributes".to_string(), merged);
+    Value::Object(map)
+}
+
+fn merge_attribute_lists(existing: &Value, extra: &Value) -> Value {
+    let mut positional: Vec<Value> = Vec::new();
+    let mut named: Vec<Value> = Vec::new();
+    for list in [existing, extra] {
+        if let Value::Object(obj) = list {
+            positional.extend(ruby_array(obj.get("positional")));
+            named.extend(ruby_array(obj.get("named")));
+        }
+    }
+    adoc_model(
+        "AttributeList",
+        vec![
+            ("positional", Value::Array(positional)),
+            ("named", Value::Array(named)),
+        ],
+    )
 }
 
 fn build_callout_paragraphs(callouts: &[Value]) -> Result<Vec<Value>, String> {

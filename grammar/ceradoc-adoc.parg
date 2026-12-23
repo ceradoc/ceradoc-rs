@@ -342,8 +342,12 @@ grammar CeradocAdoc version "0.2.0" {
   document_attributes = ((1*document_attribute) as document_attributes)
 
   # ---- bibliography.rb ----
-  text_line_g = ([element_id_inline] [*literal_space] (text_any as text) ((newline_single as line_break) / !(any_char)))
-  bib_entry = (((!("*") any_char) " [[[" ((1*(! ("," / "[" / "]" / "\n") any_char)) as anchor_name) [("," ((1*(! ("]" / "\n") any_char)) as document_id))] "]]]" [(((0*1text_line_g) (*text_line_g)) as ref_text)] [((1*newline_single) as line_break)]) as bibliography_entry)
+  # A [bibliography] section: `[bibliography]`, a section title, then one
+  # `* [[[anchor_name(,document_id)]]], ref text` entry per line (#585).
+  # The bibliography hook assembles the Bibliography model (id, title,
+  # entries) from these captures.
+  bibliography_entry = ((&(ulist_marker_1) ((ulist_marker_1 as marker) [space] "[[[" ((1*(! ("," / "[" / "]" / "\n") any_char)) as anchor_name) [("," ((1*(! ("]" / "\n") any_char)) as document_id))] "]]]" [*literal_space] [(text_any) as ref_text] [(newline_single) as line_break])) as bibliography_entry)
+  bibliography = (([(element_id)] &(("[bibliography]" line_ending)) (attribute_list line_ending) (section_title_2 as title) ((1*(list_item_separator bibliography_entry)) as entries)) as bibliography)
 
   # ---- text.rb block_image ----
   attribute_list_macro = (&("[") "[" !("[") (((named_many / positional_one_named_many / positional_many_named_many / positional_many / positional_zero_or_one) as attribute_array) as attribute_list_macro) "]")
@@ -381,7 +385,7 @@ grammar CeradocAdoc version "0.2.0" {
   section_title_6 = ((((6*8("="))) as level) !("=") [*" "] (text as text) endline_r)
   section_title_7 = ((((7*8("="))) as level) !("=") [*" "] (text as text) endline_r)
   section_title_8 = ((((8*8("="))) as level) !("=") [*" "] (text as text) endline_r)
-  contents_r = ((1*(bib_entry / block_image / tag / comment_block / comment_line / include_directive / embed_directive / admonition_line / block_3 / (table as table) / (page_break as page_break) / paragraph / list_1 / (empty_line as line_break))) as contents)
+  contents_r = ((1*(bibliography / block_image / tag / comment_block / comment_line / include_directive / embed_directive / admonition_line / block_3 / (table as table) / (page_break as page_break) / paragraph / list_1 / (empty_line as line_break))) as contents)
   section_block_2 = (section_header (section_title_2 as title) [(contents_r)])
   section_block_3 = (section_header (section_title_3 as title) [(contents_r)])
   section_block_4 = (section_header (section_title_4 as title) [(contents_r)])
@@ -429,7 +433,7 @@ grammar CeradocAdoc version "0.2.0" {
   # ---- base.rb rule(:document) — ported members in Ruby order ----
   # the repetition itself is the capture: parenthesize so `as` binds to
   # the star, not the body (per-iteration capture would fragment the tree)
-  document = (*(((header) as header) / document_attributes / section_2 / admonition_line / bib_entry / block_3 / block_image / comment_block / comment_line / include_directive / embed_directive / list_1 / (table) as table / (page_break) as page_break / paragraph / tag / (empty_line as line_break) / (any_char as unparsed))) as document
+  document = (*(((header) as header) / document_attributes / bibliography / section_2 / admonition_line / block_3 / block_image / comment_block / comment_line / include_directive / embed_directive / list_1 / (table) as table / (page_break) as page_break / paragraph / tag / (empty_line as line_break) / (any_char as unparsed))) as document
 
   entry document: document
 

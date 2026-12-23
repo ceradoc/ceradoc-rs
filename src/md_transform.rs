@@ -1142,19 +1142,32 @@ impl ToCore {
     fn transform_document(&self, doc: &Value) -> Result<Value, String> {
         let blocks = as_array_or_empty(get(doc, "blocks"));
         let mut children: Vec<Value> = Vec::new();
+        let mut pending_attrs: Vec<Value> = Vec::new();
         for block in blocks {
             if model_of(block) == Some("AttributeList") {
                 let attrs = element_attributes_from(block, true);
                 if let Some(last) = children.last_mut() {
+                    set_id_from_element_attributes(last, &attrs);
                     attach_element_attributes(last, attrs);
+                } else {
+                    // A leading IAL (no preceding block) applies to the
+                    // following block.
+                    pending_attrs.extend(attrs);
                 }
                 continue;
             }
             let Some(mut node) = self.transform_node(block) else {
                 continue;
             };
-            let attrs = element_attributes_from(block, false);
-            attach_element_attributes(&mut node, attrs);
+            if !pending_attrs.is_empty() {
+                let pending = std::mem::take(&mut pending_attrs);
+                set_id_from_element_attributes(&mut node, &pending);
+                attach_element_attributes(&mut node, pending);
+            }
+            if model_of(block) != Some("ExtensionBlock") {
+                let attrs = element_attributes_from(block, false);
+                attach_element_attributes(&mut node, attrs);
+            }
             children.push(node);
         }
         if let Some(Value::String(text)) = get(doc, "frontmatter") {
@@ -1208,6 +1221,7 @@ impl ToCore {
             "HorizontalRule" => Some(self.transform_horizontal_rule(v)),
             "Math" => Some(self.transform_math(v)),
             "Extension" => self.transform_extension(v),
+            "ExtensionBlock" => Some(self.transform_extension_block(v)),
             "AttributeList" => None,
             "Comment" => Some(self.transform_comment_block(v)),
             "CrossReference" => Some(self.transform_cross_reference(v)),
@@ -1511,6 +1525,24 @@ impl ToCore {
         }
     }
 
+    fn transform_extension_block(&self, v: &Value) -> Value {
+        let name = str_or_empty(get(v, "name"));
+        let content = str_or_empty(get(v, "content"));
+        let mut pairs: Vec<(&str, Value)> = Vec::new();
+        if let Some(id) = get(v, "id") {
+            if !id.is_null() {
+                pairs.push(("id", sv(&str_or_empty(Some(id)))));
+            }
+        }
+        pairs.push(("block_semantic_type", sv(&name)));
+        let attrs = element_attributes_from(v, true);
+        if !attrs.is_empty() {
+            pairs.push(("element_attributes", Value::Array(attrs)));
+        }
+        pairs.push(("content", sv(&content)));
+        core("Block", pairs)
+    }
+
     fn transform_comment_block(&self, v: &Value) -> Value {
         let content = str_or_empty(get(v, "text"));
         core("CommentBlock", vec![("content", sv(&content))])
@@ -1611,6 +1643,28 @@ fn element_attributes_from(block: &Value, include_id: bool) -> Vec<Value> {
     attrs
 }
 
+fn set_id_from_element_attributes(target: &mut Value, attrs: &[Value]) {
+    let Some(map) = target.as_object_mut() else {
+        return;
+    };
+    let has_id = map
+        .get("id")
+        .map(|id| !id.is_null() && !str_or_empty(Some(id)).is_empty())
+        .unwrap_or(false);
+    if has_id {
+        return;
+    }
+    if let Some(id) = attrs
+        .iter()
+        .find(|a| get(a, "name").and_then(Value::as_str) == Some("id"))
+        .map(|a| str_or_empty(get(a, "value")))
+    {
+        if !id.is_empty() {
+            map.insert("id".to_string(), sv(&id));
+        }
+    }
+}
+
 fn attach_element_attributes(target: &mut Value, attrs: Vec<Value>) {
     if attrs.is_empty() {
         return;
@@ -1688,6 +1742,9 @@ impl FromCore {
             "Include" => Ok(Res::Model(self.transform_include(core))),
             "TextContent" => Ok(Res::Text(str_or_empty(get(core, "text")))),
             "RawInlineElement" => Ok(Res::Text(cgi_escape_html(&str_or_empty(get(core, "content"))))),
+            "Block" if extension_block_role(core).is_some() => {
+                Ok(Res::Model(self.transform_extension_block_core(core)))
+            }
             t if is_block_like_type(t) => self.transform_block(core),
             t if is_inline_core_type(t) => self.transform_inline(core),
             _ => Ok(Res::Model(core.clone())),
@@ -1697,6 +1754,12 @@ impl FromCore {
     fn append_ial(&self, core: &Value, result: Res) -> Res {
         if !matches!(core, Value::Object(_)) {
             return result;
+        }
+        if let Res::Model(model) = &result {
+            if model_of(model) == Some("ExtensionBlock") {
+                // The attribute list is already carried in the block header.
+                return result;
+            }
         }
         let attrs = as_array_or_empty(get(core, "element_attributes"));
         let Some(ial) = ial_block_for(attrs) else {
@@ -1818,6 +1881,45 @@ impl FromCore {
             items.push(self.transform_value(child)?);
         }
         Ok(Res::List(items))
+    }
+
+    fn transform_extension_block_core(&self, block: &Value) -> Value {
+        let role = extension_block_role(block).unwrap_or_default();
+        let mut id: Option<String> = get(block, "id")
+            .filter(|v| !v.is_null())
+            .map(|v| str_or_empty(Some(v)))
+            .filter(|s| !s.is_empty());
+        let mut classes: Vec<Value> = Vec::new();
+        let mut attributes: Vec<Value> = Vec::new();
+        for attr in as_array_or_empty(get(block, "element_attributes")) {
+            let name = str_or_empty(get(attr, "name"));
+            let value = str_or_empty(get(attr, "value"));
+            match name.as_str() {
+                "id" => {
+                    if id.is_none() && !value.is_empty() {
+                        id = Some(value);
+                    }
+                }
+                "class" => classes.push(Value::String(value)),
+                _ => attributes.push(md(
+                    "NamedValue",
+                    vec![("name", sv(&name)), ("value", sv(&value))],
+                )),
+            }
+        }
+        let content = core_flat_text(block);
+        let mut pairs: Vec<(&str, Value)> = vec![("name", sv(&role))];
+        if let Some(id) = id {
+            pairs.push(("id", sv(&id)));
+        }
+        if !classes.is_empty() {
+            pairs.push(("classes", Value::Array(classes)));
+        }
+        if !attributes.is_empty() {
+            pairs.push(("attributes", Value::Array(attributes)));
+        }
+        pairs.push(("content", sv(&content)));
+        md("ExtensionBlock", pairs)
     }
 
     fn transform_block(&self, block: &Value) -> Result<Res, String> {
@@ -2624,6 +2726,50 @@ fn resolve_markdown_semantic(block: &Value) -> Option<String> {
         "++++" => Some("pass".to_string()),
         _ => None,
     }
+}
+
+// A generic CoreModel::Block whose block_semantic_type names a role
+// (not one of the hub's own structural semantics) round-trips through
+// the Metanorma Markdown extension-block model.
+const INTERNAL_BLOCK_SEMANTICS: &[&str] = &[
+    "paragraph",
+    "comment",
+    "source_code",
+    "listing",
+    "literal",
+    "pass",
+    "stem",
+    "quote",
+    "open",
+    "example",
+    "sidebar",
+    "verse",
+    "partintro",
+    "abstract",
+    "horizontal_rule",
+    "reviewer",
+    "frontmatter",
+    "table",
+    "thematic_break",
+    "line_break",
+    "page_break",
+    "include",
+    "unparsed",
+    "tag",
+    "unknown",
+    "generic",
+];
+
+fn extension_block_role(block: &Value) -> Option<String> {
+    if ctype(block) != Some("Block") {
+        return None;
+    }
+    let role = get(block, "block_semantic_type").and_then(Value::as_str)?;
+    let role = role.strip_prefix("markdown_extension:").unwrap_or(role);
+    if role.is_empty() || INTERNAL_BLOCK_SEMANTICS.contains(&role) {
+        return None;
+    }
+    Some(role.to_string())
 }
 
 fn cgi_escape_html(s: &str) -> String {
