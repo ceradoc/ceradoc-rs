@@ -61,6 +61,7 @@ pub(crate) fn is_asciidoc_hook(name: &str) -> bool {
             | "table"
             | "title"
             | "section"
+            | "bibliography"
             | "document"
             | "comment_line"
             | "attribute_list"
@@ -1278,6 +1279,7 @@ fn apply_asciidoc(name: &str, attrs: Map<String, Value>, env: &HookEnv) -> HookR
         "table" => hook_table(&attrs, env),
         "title" => hook_title(&attrs),
         "section" => hook_section(&attrs),
+        "bibliography" => hook_bibliography(&attrs),
         "document" => hook_document(&attrs),
         "comment_line" => hook_comment_line(&attrs),
         "attribute_list" => hook_attribute_list(&attrs),
@@ -1934,6 +1936,74 @@ fn hook_section(attrs: &Map<String, Value>) -> HookResult {
         map.get("sections").cloned().unwrap_or(Value::Null),
     );
     Ok(mat_map("adoc", "Section", &out))
+}
+
+/// `[bibliography]` section: title text plus bulleted entries whose text
+/// starts with a bibliographic anchor (`* [[[anchor_name(,document_id)]]],
+/// ref text`). The entry's trailing inline text is flattened to the
+/// rendered `ref_text` (the leading separator comma stays part of it, as
+/// the serializers emit `ref_text` directly after `]]]`).
+fn hook_bibliography(attrs: &Map<String, Value>) -> HookResult {
+    let raw = attrs.get("bibliography").cloned().unwrap_or(Value::Null);
+    if !raw.is_object() || is_model(&raw) {
+        return Ok(raw);
+    }
+    let map = raw.as_object().unwrap();
+    let title = match map.get("title") {
+        Some(value) if is_model_named(value, "Title") => {
+            ruby_to_s(&field_clone(value, "content")).trim().to_string()
+        }
+        Some(value) => ruby_to_s(value),
+        None => String::new(),
+    };
+    let entries_in = match map.get("entries") {
+        Some(Value::Array(items)) => items.clone(),
+        Some(Value::Null) | None => Vec::new(),
+        Some(other) => vec![other.clone()],
+    };
+    let entries: Vec<Value> = entries_in
+        .iter()
+        .map(|item| {
+            let entry = field(item, "bibliography_entry").unwrap_or(item);
+            let mut out = Map::new();
+            out.insert("anchor_name".to_string(), field_clone(entry, "anchor_name"));
+            out.insert("document_id".to_string(), field_clone(entry, "document_id"));
+            let ref_text = flatten_ref_text(entry.get("ref_text"));
+            let ref_text = ref_text.trim();
+            let ref_text = ref_text.strip_prefix(',').map(str::trim_start).unwrap_or(ref_text);
+            out.insert("ref_text".to_string(), Value::String(ref_text.to_string()));
+            out.insert("line_break".to_string(), Value::String(String::new()));
+            mat_map("adoc", "BibliographyEntry", &out)
+        })
+        .collect();
+    let mut out = Map::new();
+    out.insert("id".to_string(), map.get("id").cloned().unwrap_or(Value::Null));
+    out.insert("title".to_string(), Value::String(title));
+    out.insert("entries".to_string(), Value::Array(entries));
+    Ok(mat_map("adoc", "Bibliography", &out))
+}
+
+/// Flatten an entry's trailing inline capture (`text_any`) to text.
+fn flatten_ref_text(value: Option<&Value>) -> String {
+    match value {
+        None | Some(Value::Null) => String::new(),
+        Some(Value::String(text)) => text.clone(),
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(|item| flatten_ref_text(Some(item)))
+            .collect::<Vec<_>>()
+            .join(""),
+        Some(Value::Object(map)) => {
+            if let Some(text) = map.get("text") {
+                flatten_ref_text(Some(text))
+            } else if map.contains_key("model") || map.contains_key("type") {
+                crate::adoc_core::extract_text(value.unwrap())
+            } else {
+                String::new()
+            }
+        }
+        Some(other) => ruby_to_s(other),
+    }
 }
 
 fn hook_document(attrs: &Map<String, Value>) -> HookResult {

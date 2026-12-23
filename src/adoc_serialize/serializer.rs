@@ -1074,13 +1074,20 @@ fn serialize_audio_video(v: &Value, kind: &str) -> Result<String, String> {
 
 fn serialize_bibliography(v: &Value) -> Result<String, String> {
     let anchor = anchor_of(v).unwrap_or_default();
-    let mut adoc = format!("{}\n", anchor);
-    adoc.push_str("[bibliography]");
+    let mut adoc = if anchor.is_empty() {
+        String::new()
+    } else {
+        format!("{anchor}\n")
+    };
+    adoc.push_str("[bibliography]\n");
     adoc.push_str(&format!("== {}\n\n", attr_string(v, "title")));
     if let Some(Value::Array(entries)) = get(v, "entries") {
         for entry in entries {
-            adoc.push_str(&serialize_child(entry, &Ctx::default())?);
-            adoc.push('\n');
+            let serialized = serialize_child(entry, &Ctx::default())?;
+            adoc.push_str(&serialized);
+            if !serialized.ends_with('\n') {
+                adoc.push('\n');
+            }
         }
     }
     Ok(adoc)
@@ -1104,7 +1111,10 @@ fn serialize_bibliography_entry(v: &Value) -> String {
     adoc.push_str("]]]");
     if has_ref {
         let text = serialize_children(ref_text.unwrap(), &Ctx::default()).unwrap_or_default();
-        adoc.push_str(&text);
+        if !text.is_empty() {
+            adoc.push_str(", ");
+            adoc.push_str(&text);
+        }
     }
     let line_break = match attr_value(v, "line_break") {
         Value::Null => "\n".to_string(),
