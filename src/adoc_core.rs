@@ -332,7 +332,7 @@ fn link_text(v: &Value) -> String {
 // Text extract visitor (port of Transform::TextExtractVisitor)
 // ---------------------------------------------------------------------------
 
-fn extract_text(v: &Value) -> String {
+pub(crate) fn extract_text(v: &Value) -> String {
     match v {
         Value::Null => String::new(),
         Value::String(s) => s.clone(),
