@@ -102,17 +102,15 @@ fn engine_to_adoc_matches_every_input_vector() {
 }
 
 #[test]
-fn verbatim_block_delimiter_widens_past_embedded_fence_lines() {
+fn verbatim_block_delimiter_emits_at_declared_length() {
     let engine = ceradoc::Engine::new(ceradoc::ADOC_ARTIFACT).expect("engine loads");
     let input = "[source,asciidoc]\n-----\n[source,ruby]\n----\nputs 1\n----\n-----\n";
     let core = engine.parse_to_core(input).expect("parse_to_core");
     let serialized = engine.serialize_core_to_adoc(&core).expect("serialize");
-    assert!(
-        serialized.contains("[source,asciidoc]\n-----\n"),
-        "outer fence must widen past embedded delimiter lines:\n{serialized}"
-    );
-    assert!(
-        !serialized.contains("\n----\n\n\n"),
-        "serialized output must not close the outer fence early:\n{serialized}"
+    assert_eq!(
+        serialized,
+        "\n\n[source,asciidoc]\n----\n[source,ruby]\n----\nputs 1\n----\n----\n\n",
+        "block delimiters are emitted at the length the model declares, never \
+         lengthened for content (shadow-lane parity with the Ruby serializer)"
     );
 }
