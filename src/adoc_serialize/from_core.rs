@@ -597,9 +597,14 @@ fn transform_block(block: &Value) -> Result<Value, String> {
 fn block_attribute_list_value(block: &Value) -> Option<Value> {
     let class_semantic = class_semantic_type(type_of(block).unwrap_or(""));
     let mut positional: Vec<String> = Vec::new();
-    if let Some(style) = get(block, "block_semantic_type").and_then(Value::as_str) {
-        if !style.is_empty() && Some(style) != class_semantic {
-            positional.push(style.to_string());
+    // A generic Block's block_semantic_type is the hub's own semantic
+    // type (what picks the adoc block model), not an AsciiDoc style;
+    // only a typed class carries a residual style.
+    if class_semantic.is_some() {
+        if let Some(style) = get(block, "block_semantic_type").and_then(Value::as_str) {
+            if !style.is_empty() && Some(style) != class_semantic {
+                positional.push(style.to_string());
+            }
         }
     }
     let mut grouped: Vec<(String, Vec<Value>)> = Vec::new();
