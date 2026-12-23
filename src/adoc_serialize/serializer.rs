@@ -1179,7 +1179,7 @@ fn block_gen_attributes(v: &Value) -> String {
     }
 }
 
-fn block_gen_delimiter(v: &Value, lines: &str) -> String {
+fn block_gen_delimiter(v: &Value) -> String {
     let ch_val = attr_value(v, "delimiter_char");
     let len_val = attr_value(v, "delimiter_len");
     if ch_val.is_null() || len_val.is_null() {
@@ -1194,20 +1194,10 @@ fn block_gen_delimiter(v: &Value, lines: &str) -> String {
     if len <= 0 {
         return String::new();
     }
-    let mut out_len = len as usize;
-    if let Some(delim_ch) = ch.chars().next() {
-        let max_embedded = lines
-            .lines()
-            .map(|line| line.trim_end_matches([' ', '\t', '\r']))
-            .filter(|line| !line.is_empty() && line.chars().all(|c| c == delim_ch))
-            .map(|line| line.chars().count())
-            .max()
-            .unwrap_or(0);
-        if max_embedded >= out_len {
-            out_len = max_embedded + 1;
-        }
-    }
-    ch.repeat(out_len)
+    // Mirrors the Ruby serializer (gen_delimiter): the delimiter is
+    // emitted at its declared length, never lengthened for content —
+    // the two lanes must stay byte-identical (shadow lane).
+    ch.repeat(len as usize)
 }
 
 fn block_gen_lines(v: &Value) -> Result<String, String> {
@@ -1230,7 +1220,7 @@ fn serialize_block(v: &Value, kind: BlockKind) -> Result<String, String> {
     let title = block_gen_title(v)?;
     let attrs = block_gen_attributes(v);
     let lines = block_gen_lines(v)?;
-    let delim = block_gen_delimiter(v, &lines);
+    let delim = block_gen_delimiter(v);
 
     match kind {
         BlockKind::Core => Ok(format!(
