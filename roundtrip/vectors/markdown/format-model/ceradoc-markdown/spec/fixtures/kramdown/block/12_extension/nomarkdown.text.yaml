@@ -1,0 +1,62 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Paragraph
+  attributes: []
+  text: This is a simple paragraph.
+  children:
+  - model: Text
+    attributes: []
+    content: This is a simple paragraph.
+- model: Extension
+  attributes: []
+  name: nomarkdown
+  options:
+  - model: NamedValue
+  content: "  \nThis *is* not processed \n  "
+- model: Paragraph
+  attributes: []
+  text: And another paragraph
+  children:
+  - model: Text
+    attributes: []
+    content: And another paragraph
+- model: Extension
+  attributes: []
+  name: nomarkdown
+  options:
+  - model: NamedValue
+- model: Extension
+  attributes: []
+  name: nomarkdown
+  options:
+  - model: NamedValue
+  content: |2
+
+    <em>bold</em>
+- model: Extension
+  attributes: []
+  name: nomarkdown
+  options:
+  - model: NamedValue
+  content: |2
+
+    \begin{itemize}
+    \item[Yes] YESSSS!
+    \end{itemize}
+- model: Paragraph
+  attributes: []
+  text: |-
+    {::nomarkdown}
+    Another paragraph
+  children:
+  - model: Text
+    attributes: []
+    content: "{::nomarkdown}"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: Another paragraph

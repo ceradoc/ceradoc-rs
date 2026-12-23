@@ -23,7 +23,7 @@ fn asciidoc_to_markdown_matches_ruby_for_every_hub_vector() {
     .expect("conversion fixture");
     let expected: Value = serde_json::from_str(&fixture_text).expect("fixture json");
     let expected = expected.as_object().expect("fixture mapping");
-    assert_eq!(expected.len(), 109, "expected 109 conversion vectors");
+    assert_eq!(expected.len(), 113, "expected 113 conversion vectors");
 
     let root = repo_root().join("roundtrip/vectors/asciidoc/hub");
     let mut failures = Vec::new();
@@ -71,5 +71,5 @@ fn asciidoc_to_markdown_matches_ruby_for_every_hub_vector() {
             .collect::<Vec<_>>()
             .join("\n")
     );
-    assert_eq!(checked, 109);
+    assert_eq!(checked, 113);
 }

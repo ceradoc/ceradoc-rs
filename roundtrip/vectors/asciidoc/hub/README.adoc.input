@@ -16,9 +16,10 @@ what it presses into every format: faithful, verifiable, round-trip-intact.
 History: Coradoc -> Coridoc -> Ceradoc. The project lives at
 link:https://github.com/ceradoc[github.com/ceradoc] and
 link:https://www.ceradoc.org[www.ceradoc.org]. The Ruby package is published as
-the single `ceradoc` gem; the older `ceradoc-adoc`, `ceradoc-markdown`,
-`ceradoc-html`, `ceradoc-docx`, and `ceradoc-mirror` names are deprecated shims
-that depend on `ceradoc`. The legacy `coradoc*` and `coridoc*` gems on
+the single `ceradoc` gem, which carries every format (the former
+`ceradoc-adoc`, `ceradoc-markdown`, `ceradoc-html`, `ceradoc-docx` and
+`ceradoc-mirror` gems are no longer published -- depend on `ceradoc` instead).
+The legacy `coradoc*` and `coridoc*` gems on
 RubyGems.org are frozen and will not receive further releases. Module namespace:
 `Ceradoc`; CLI: `ceradoc`; environment variables: `CERADOC_*`.
 ====
@@ -211,7 +212,7 @@ html = Ceradoc.convert(md_text, from: :markdown, to: :html)
 # HTML to Markdown
 md = Ceradoc.convert(html_text, from: :html, to: :markdown)
 
-# DOCX to AsciiDoc (requires ceradoc-docx gem)
+# DOCX to AsciiDoc
 adoc = Ceradoc.convert("document.docx", from: :docx, to: :asciidoc)
 
 # DOCX to Markdown
@@ -726,10 +727,11 @@ ceradoc/
 │       ├── hooks.rb        # Plugin lifecycle hooks
 │       ├── extensions.rb   # Custom element extensions
 │       └── cli.rb          # CLI implementation
-├── ceradoc-adoc/           # AsciiDoc format gem
-├── ceradoc-docx/           # DOCX format gem (OOXML → CoreModel via Uniword)
-├── ceradoc-html/           # HTML format gem
-├── ceradoc-markdown/       # Markdown format gem
+├── ceradoc-adoc/           # AsciiDoc spec suite (library lives in ceradoc/lib)
+├── ceradoc-docx/           # DOCX spec suite (OOXML → CoreModel via Uniword)
+├── ceradoc-html/           # HTML spec suite
+├── ceradoc-markdown/       # Markdown spec suite
+├── ceradoc-mirror/         # Mirror (ProseMirror JSON) spec suite
 ├── spec/                   # Test files
 └── exe/
     └── ceradoc             # CLI executable
