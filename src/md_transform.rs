@@ -2124,13 +2124,18 @@ impl FromCore {
             Some("subscript") => Ok(Res::Model(md("Subscript", vec![("text", sv(&content))]))),
             Some("superscript") => Ok(Res::Model(md("Superscript", vec![("text", sv(&content))]))),
             Some("underline") => Ok(Res::Model(md("Underline", vec![("text", sv(&content))]))),
-            Some("xref") => Ok(Res::Model(md(
-                "CrossReference",
-                vec![
-                    ("text", sv(&content)),
-                    ("target", sv(&str_or_empty(get(element, "target")))),
-                ],
-            ))),
+            Some("xref") => {
+                let target = str_or_empty(get(element, "target"));
+                let text = if content.is_empty() {
+                    target.clone()
+                } else {
+                    content
+                };
+                Ok(Res::Model(md(
+                    "CrossReference",
+                    vec![("text", sv(&text)), ("target", sv(&target))],
+                )))
+            }
             Some("raw_inline") => Ok(Res::Text(cgi_escape_html(&content))),
             _ => Ok(Res::Text(content)),
         }
