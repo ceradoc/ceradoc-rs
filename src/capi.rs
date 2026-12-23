@@ -416,6 +416,37 @@ pub extern "C" fn ceradoc_adoc_from_core(
     })
 }
 
+/// Needs/provides view over CoreModel hub JSON text (JSON document
+/// keyed by node id).
+#[no_mangle]
+pub extern "C" fn ceradoc_needs_provides(
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        json_text(&crate::needs_provides::needs_provides(&core))
+    })
+}
+
+/// Needs/provides view over a single CoreModel node JSON subtree.
+#[no_mangle]
+pub extern "C" fn ceradoc_node_needs_provides(
+    node_ptr: *const u8,
+    node_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(node_ptr, node_len)?;
+        let node: Value =
+            serde_json::from_str(&text).map_err(|e| format!("node json: {e}"))?;
+        json_text(&crate::needs_provides::node_needs_provides(&node))
+    })
+}
+
 /// Release a result buffer returned by any FFI function.
 #[no_mangle]
 pub extern "C" fn ceradoc_string_free(ptr: *mut u8, len: usize) {

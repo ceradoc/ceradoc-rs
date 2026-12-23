@@ -1573,10 +1573,21 @@ fn transform_inline(
             let label = get(inline, "content").map(value_to_s).unwrap_or_default();
             let target_val = get(inline, "target").cloned().unwrap_or(Value::Null);
             let target_s = value_to_s(&target_val);
-            let args = if label.is_empty() || label == target_s {
+            let mut arg_values: Vec<Value> = Vec::new();
+            if !label.is_empty() && label != target_s {
+                arg_values.push(sv(&label));
+            }
+            if let Some(Value::Array(ref_args)) = get(inline, "reference_args") {
+                for ra in ref_args {
+                    let name = value_to_s(get(ra, "name").unwrap_or(&Value::Null));
+                    let value = value_to_s(get(ra, "value").unwrap_or(&Value::Null));
+                    arg_values.push(sv(&format!("{name}={value}")));
+                }
+            }
+            let args = if arg_values.is_empty() {
                 Value::Null
             } else {
-                Value::Array(vec![sv(&label)])
+                Value::Array(arg_values)
             };
             Ok(adoc_model(
                 "Inline::CrossReference",

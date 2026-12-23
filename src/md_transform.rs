@@ -424,6 +424,16 @@ fn parse_address(raw: &str, hint: Option<SchemeHint>) -> Option<Address> {
     }
 }
 
+fn xref_hint(raw: &str) -> SchemeHint {
+    if url_matches(raw) {
+        SchemeHint::Url
+    } else if raw.contains('#') && !raw.starts_with('#') {
+        SchemeHint::Path
+    } else {
+        SchemeHint::Anchor
+    }
+}
+
 fn address_to_value(address: &Address) -> Value {
     let mut map = Map::new();
     map.insert("scheme".to_string(), sv(address.scheme));
@@ -446,6 +456,12 @@ fn address_to_value(address: &Address) -> Value {
 fn link_options() -> Value {
     let mut map = Map::new();
     map.insert("type".to_string(), sv("LinkOptions"));
+    Value::Object(map)
+}
+
+fn navigation_options() -> Value {
+    let mut map = Map::new();
+    map.insert("type".to_string(), sv("NavigationOptions"));
     Value::Object(map)
 }
 
@@ -509,6 +525,28 @@ fn derive_link_edges(target: Option<&Value>, content: &str) -> Vec<Value> {
         None,
         label,
         link_options(),
+    )]
+}
+
+fn derive_xref_edges(target: &str, content: &str) -> Vec<Value> {
+    if target.is_empty() {
+        return Vec::new();
+    }
+    let hint = xref_hint(target);
+    let Some(address) = parse_address(target, Some(hint)) else {
+        return Vec::new();
+    };
+    let label = if content.is_empty() {
+        None
+    } else {
+        Some(content)
+    };
+    vec![build_edge(
+        "navigation",
+        address_to_value(&address),
+        None,
+        label,
+        navigation_options(),
     )]
 }
 
@@ -1443,10 +1481,13 @@ impl ToCore {
     fn transform_cross_reference(&self, v: &Value) -> Value {
         let content = extract_text(get(v, "text").unwrap_or(&Value::Null));
         let target = str_or_empty(get(v, "target"));
-        core(
-            "CrossReferenceElement",
-            vec![("content", sv(&content)), ("target", sv(&target))],
-        )
+        let mut pairs: Vec<(&str, Value)> =
+            vec![("content", sv(&content)), ("target", sv(&target))];
+        let edges = derive_xref_edges(&target, &content);
+        if !edges.is_empty() {
+            pairs.push(("edges", Value::Array(edges)));
+        }
+        core("CrossReferenceElement", pairs)
     }
 
     fn transform_footnote(&self, v: &Value) -> Value {
