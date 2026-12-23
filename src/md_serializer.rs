@@ -52,14 +52,14 @@ fn serialize(element: &Value) -> Result<String, String> {
                 "Table" => serialize_table(element),
                 "Emphasis" => Ok(format!(
                     "*{}*",
-                    escape_stars(&str_or_empty(get(element, "text")))
+                    str_or_empty(get(element, "text"))
                 )),
                 "Text" => Ok(str_or_empty(get(element, "content"))),
                 "Strong" => Ok(format!(
                     "**{}**",
-                    escape_stars(&str_or_empty(get(element, "text")))
+                    str_or_empty(get(element, "text"))
                 )),
-                "Code" => Ok(serialize_code_span(&str_or_empty(get(element, "text")))),
+                "Code" => Ok(format!("`{}`", str_or_empty(get(element, "text")))),
                 "Strikethrough" => Ok(format!("~~{}~~", str_or_empty(get(element, "text")))),
                 "Highlight" => Ok(format!("=={}==", str_or_empty(get(element, "text")))),
                 "Subscript" => Ok(format!("<sub>{}</sub>", str_or_empty(get(element, "text")))),
@@ -97,42 +97,6 @@ fn serialize(element: &Value) -> Result<String, String> {
     }
 }
 
-fn escape_stars(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut escaped = false;
-    for ch in text.chars() {
-        if ch == '*' && !escaped {
-            out.push('\\');
-        }
-        out.push(ch);
-        escaped = if ch == '\\' { !escaped } else { false };
-    }
-    out
-}
-
-fn serialize_code_span(text: &str) -> String {
-    let mut max_run = 0usize;
-    let mut current = 0usize;
-    for ch in text.chars() {
-        if ch == '`' {
-            current += 1;
-            max_run = max_run.max(current);
-        } else {
-            current = 0;
-        }
-    }
-    let fence = "`".repeat(max_run + 1);
-    let all_spaces = !text.is_empty() && text.chars().all(|c| c == ' ');
-    let pad = text.starts_with('`')
-        || text.ends_with('`')
-        || (text.starts_with(' ') && text.ends_with(' ') && !all_spaces);
-    if pad {
-        format!("{fence} {text} {fence}")
-    } else {
-        format!("{fence}{text}{fence}")
-    }
-}
-
 fn serialize_inline(element: &Value) -> Result<String, String> {
     match element {
         Value::Null => Ok(String::new()),
@@ -162,10 +126,6 @@ fn serialize_document(element: &Value) -> Result<String, String> {
             let prev = &blocks[i - 1];
             let gap = if model_of(prev) == Some("List") && model_of(block) == Some("List") {
                 "\n\n\n"
-            } else if model_of(prev) == Some("DefinitionList")
-                && model_of(block) == Some("DefinitionList")
-            {
-                "\n\n^\n\n"
             } else {
                 "\n\n"
             };
@@ -187,45 +147,12 @@ fn serialize_heading(element: &Value) -> Result<String, String> {
     Ok(format!("{hashes} {}", str_or_empty(get(element, "text"))))
 }
 
-fn is_markdown_emphasis(element: &Value) -> bool {
-    matches!(model_of(element), Some("Emphasis") | Some("Strong"))
-}
-
-fn escape_boundary_stars(text: &str, escape_leading: bool, escape_trailing: bool) -> String {
-    let chars: Vec<char> = text.chars().collect();
-    let mut out = String::with_capacity(text.len());
-    for (idx, ch) in chars.iter().enumerate() {
-        if *ch == '*' {
-            let leading_run = escape_leading && chars[..=idx].iter().all(|c| *c == '*');
-            let trailing_run = escape_trailing && chars[idx..].iter().all(|c| *c == '*');
-            if leading_run || trailing_run {
-                out.push('\\');
-            }
-        }
-        out.push(*ch);
-    }
-    out
-}
-
 fn serialize_paragraph(element: &Value) -> Result<String, String> {
     let children = as_array_or_empty(get(element, "children"));
     if !children.is_empty() {
         let mut out = String::new();
-        for (idx, child) in children.iter().enumerate() {
-            if model_of(child) == Some("Text") {
-                let escape_leading = idx > 0 && is_markdown_emphasis(&children[idx - 1]);
-                let escape_trailing = children
-                    .get(idx + 1)
-                    .map(is_markdown_emphasis)
-                    .unwrap_or(false);
-                out.push_str(&escape_boundary_stars(
-                    &str_or_empty(get(child, "content")),
-                    escape_leading,
-                    escape_trailing,
-                ));
-            } else {
-                out.push_str(&serialize_inline(child)?);
-            }
+        for child in children {
+            out.push_str(&serialize_inline(child)?);
         }
         Ok(out)
     } else {
@@ -322,16 +249,9 @@ fn serialize_code_block(element: &Value) -> Result<String, String> {
 fn serialize_blockquote(element: &Value) -> Result<String, String> {
     let content = str_or_empty(get(element, "content"));
     let mut out = String::new();
-    for (idx, line) in ruby_lines(&content).into_iter().enumerate() {
-        let bare = line.trim_end_matches(['\n', '\r']);
-        let trimmed = bare.trim_start();
-        let lazy = idx > 0 && trimmed == "-";
-        if lazy {
-            out.push_str(&line);
-        } else {
-            out.push_str("> ");
-            out.push_str(&line);
-        }
+    for line in ruby_lines(&content) {
+        out.push_str("> ");
+        out.push_str(&line);
     }
     Ok(out)
 }
@@ -343,7 +263,7 @@ fn serialize_link(element: &Value) -> Result<String, String> {
         Some(v) if truthy(Some(v)) => format!(" \"{}\"", str_or_empty(Some(v))),
         _ => String::new(),
     };
-    let autolink = ruby_strip(&url) == ruby_strip(&text) && !url.contains('_');
+    let autolink = ruby_strip(&url) == ruby_strip(&text);
     if autolink {
         Ok(format!("<{url}>"))
     } else {
