@@ -1717,6 +1717,65 @@ impl<'a> Xf<'a> {
         })
     }
 
+    // Preserves the block attribute list when its style is not a
+    // structural AsciiDoc style consumed into the CoreModel type: the
+    // style becomes block_semantic_type and the named attributes
+    // become element_attributes (leading `requirement`-style semantics
+    // for generic objects such as Metanorma requirement blocks).
+    fn block_attribute_extras(&self, block: &Value) -> Vec<(&'static str, Value)> {
+        let Some(attrs) = as_attribute_list(get(block, "attributes")) else {
+            return Vec::new();
+        };
+        let mut extras: Vec<(&'static str, Value)> = Vec::new();
+        if let Some(style) = self.first_positional_attr(block) {
+            if !style.is_empty() {
+                extras.push(("block_semantic_type", sv(&style)));
+            }
+        }
+        let mut entries: Vec<Value> = Vec::new();
+        if let Some(Value::Array(positional)) = get(attrs, "positional") {
+            for entry in positional.iter().skip(1) {
+                let value = match get(entry, "value") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if !value.is_empty() {
+                    entries.push(block_element_attribute("positional", &value));
+                }
+            }
+        }
+        if let Some(Value::Array(named)) = get(attrs, "named") {
+            for entry in named {
+                let name = match get(entry, "name") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if name.is_empty() {
+                    continue;
+                }
+                let values: Vec<Value> = match get(entry, "value") {
+                    Some(Value::Array(items)) => items.clone(),
+                    Some(Value::Null) | None => vec![],
+                    Some(other) => vec![other.clone()],
+                };
+                for value in values {
+                    let text = match value {
+                        Value::String(s) => unquote_attribute_value(&s),
+                        Value::Null => String::new(),
+                        other => value_to_s(Some(&other)),
+                    };
+                    entries.push(block_element_attribute(&name, &text));
+                }
+            }
+        }
+        if !entries.is_empty() {
+            extras.push(("element_attributes", Value::Array(entries)));
+        }
+        extras
+    }
+
     fn named_attribute_value(&self, block: &Value, name: &str) -> Option<String> {
         let attrs = as_attribute_list(get(block, "attributes"))?;
         let named = get(attrs, "named").and_then(Value::as_array)?;
@@ -1876,7 +1935,10 @@ impl<'a> Xf<'a> {
                 };
                 self.transform_typed_block(block, core_type, vec![])
             }
-            None => self.transform_typed_block(block, native_type, vec![]),
+            None => {
+                let extras = self.block_attribute_extras(block);
+                self.transform_typed_block(block, native_type, extras)
+            }
         }
     }
 
@@ -2952,6 +3014,25 @@ fn escaped_fragment_group(group: &[Value]) -> bool {
             _ => false,
         }
     })
+}
+
+fn block_element_attribute(name: &str, value: &str) -> Value {
+    core(
+        "ElementAttribute",
+        vec![("name", sv(name)), ("value", sv(value))],
+    )
+}
+
+fn unquote_attribute_value(value: &str) -> String {
+    let bytes = value.as_bytes();
+    if bytes.len() >= 2 {
+        let first = bytes[0];
+        let last = bytes[bytes.len() - 1];
+        if (first == b'"' && last == b'"') || (first == b'\'' && last == b'\'') {
+            return value[1..value.len() - 1].to_string();
+        }
+    }
+    value.to_string()
 }
 
 fn span_attribute_entries(attrs: Option<&Value>) -> Vec<Value> {

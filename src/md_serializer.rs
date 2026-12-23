@@ -73,6 +73,7 @@ fn serialize(element: &Value) -> Result<String, String> {
                 "AttributeList" => serialize_attribute_list(element),
                 "Math" => serialize_math(element),
                 "Extension" => serialize_extension(element),
+                "ExtensionBlock" => serialize_extension_block(element),
                 "DefinitionList" => serialize_definition_list(element),
                 "Footnote" => serialize_footnote(element),
                 "FootnoteReference" => Ok(format!("[^{}]", str_or_empty(get(element, "id")))),
@@ -490,6 +491,36 @@ fn serialize_extension(element: &Value) -> Result<String, String> {
             str_or_empty(get(element, "content"))
         ))
     }
+}
+
+fn serialize_extension_block(element: &Value) -> Result<String, String> {
+    let name = str_or_empty(get(element, "name"));
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(id) = get(element, "id").filter(|v| truthy(Some(v))) {
+        parts.push(format!("#{}", str_or_empty(Some(id))));
+    }
+    for cls in as_array_or_empty(get(element, "classes")) {
+        parts.push(format!(".{}", str_or_empty(Some(cls))));
+    }
+    for nv in as_array_or_empty(get(element, "attributes")) {
+        parts.push(format!(
+            "{}=\"{}\"",
+            str_or_empty(get(nv, "name")),
+            str_or_empty(get(nv, "value"))
+        ));
+    }
+    let attrs = if parts.is_empty() {
+        String::new()
+    } else {
+        format!("{{{}}}", parts.join(" "))
+    };
+    let content = str_or_empty(get(element, "content"));
+    let newline = if content.is_empty() || content.ends_with('\n') {
+        ""
+    } else {
+        "\n"
+    };
+    Ok(format!("::: {name}{attrs}\n{content}{newline}:::"))
 }
 
 fn serialize_footnote(element: &Value) -> Result<String, String> {

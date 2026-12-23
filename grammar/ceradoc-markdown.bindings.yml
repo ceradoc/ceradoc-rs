@@ -25,6 +25,7 @@ hooks:
   table: Hooks#table
   footnote: Hooks#footnote
   extension: Hooks#extension
+  triple_extension: Hooks#triple_extension
   math: Hooks#math
   ald_definition: Hooks#ald_definition
   ial_reference: Hooks#ial_reference
@@ -184,6 +185,24 @@ rules:
       ext_body: ext_body
     optional: [ext_body]
     via: extension
+    group: block
+  # Metanorma Markdown triple-colon extension block: `::: role{attrs} ... :::`.
+  triple_extension:
+    keys: [triple_extension]
+    model: ExtensionBlock
+    raw:
+      triple_extension: triple_extension
+    via: triple_extension
+    group: block
+  triple_extension_bare:
+    keys: [ext_name, ext_ial, ext_body]
+    model: ExtensionBlock
+    raw:
+      ext_name: ext_name
+      ext_ial: ext_ial
+      ext_body: ext_body
+    optional: [ext_ial]
+    via: triple_extension
     group: block
   block_math:
     keys: [math_content]

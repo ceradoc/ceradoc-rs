@@ -97,8 +97,8 @@ grammar CeradocMarkdown version "0.1.0" {
   block_quote_body = (((block_quote_item *(continuation block_quote_item))) as block_quote)
   block_quote = (block_quote_marker bq_scope)
 
-  ial_block = (*3whitespace (ial / ald) line_ending_or_eof)
-  paragraph_interrupt = (blank_line / atx_heading / thematic_break / code_fence_open / block_quote / ial_block / extension / unordered_list_marker / ordered_list_marker / definition_marker)
+  ial_block = (*3whitespace (ial / ald / mn_ial) line_ending_or_eof)
+  paragraph_interrupt = (blank_line / atx_heading / thematic_break / code_fence_open / block_quote / ial_block / extension / triple_extension / unordered_list_marker / ordered_list_marker / definition_marker)
   paragraph_line = (((1*line_char) as ln !any_char) / ((*line_char) as ln line_ending))
   paragraph_continued_line = (ign_ws_rep paragraph_line)
   paragraph_cont = !paragraph_interrupt
@@ -116,6 +116,9 @@ grammar CeradocMarkdown version "0.1.0" {
   ial_key_value = (1*word_dash_char "=" (("\"" *(!"\"" any_char) "\"") / ("'" *(!"'" any_char) "'") / 1*(!(space_char / "}") any_char)))
   ial_content = 1*(*whitespace (ial_class / ial_id / ial_key_value))
   ial = ("{:" (ial_content as ial) "}")
+  # Metanorma Markdown attribute-list form: `{.role #id key=value}`
+  # without the kramdown colon.
+  mn_ial = ("{" (ial_content as ial) "}")
   ald_name = (1*word_char ":")
   ald = ("{:" (ald_name as ald_name) 1*whitespace (ial_content as ial) "}")
 
@@ -128,6 +131,12 @@ grammar CeradocMarkdown version "0.1.0" {
   extension_close = ("{:/" [extension_name] "}")
   extension_with_body = ("{::" (extension_name as ext_name) (extension_options as ext_options) "}" ((*(!extension_close any_char)) as ext_body) extension_close)
   extension = ((extension_self_closing / extension_with_body) as extension)
+
+  # ---- Metanorma Markdown extension blocks: ::: role{attrs} ... ::: ----
+  triple_extension_close = (*whitespace ":::" *whitespace line_ending_or_eof)
+  triple_extension_name = (1*word_dash_char)
+  triple_extension_ial = ("{" (ial_content as ext_ial) "}")
+  triple_extension = ((":::" 1*whitespace (triple_extension_name as ext_name) [*whitespace] [triple_extension_ial] *whitespace line_ending_or_eof ((*(!triple_extension_close any_char)) as ext_body) triple_extension_close) as triple_extension)
   block_math = ("$$" line_ending ((*(!"$$" any_char)) as math_content) "$$")
 
   # ---- GFM tables ----
@@ -137,7 +146,7 @@ grammar CeradocMarkdown version "0.1.0" {
   table_separator_row = (("|" [whitespace] 1*((table_separator_cell as sep) [whitespace] "|" [whitespace])) / ((table_separator_cell as sep) [whitespace] "|" [whitespace] *((table_separator_cell as sep) [whitespace] "|" [whitespace]) [(table_separator_cell as sep_tail)]))
   table = ((table_row as table_header) line_ending (table_separator_row as table_separator) line_ending ((1*((table_row as table_body_row) (line_ending / !any_char))) as table_body))
 
-  block = (blank_line / eob_marker / atx_heading / thematic_break / indented_code_block / fenced_code_block / block_quote / setext_heading / unordered_list / ordered_list / definition_list / footnote_definition / abbreviation_definition / ial_block / extension / block_math / table / paragraph)
+  block = (blank_line / eob_marker / atx_heading / thematic_break / indented_code_block / fenced_code_block / block_quote / setext_heading / unordered_list / ordered_list / definition_list / footnote_definition / abbreviation_definition / ial_block / extension / triple_extension / block_math / table / paragraph)
 
   # ---- lists ----
   list_interrupt = (1*blank_line / atx_heading / thematic_break / code_fence_open / block_quote / unordered_list_marker / ordered_list_marker)
