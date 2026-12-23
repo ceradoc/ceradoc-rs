@@ -2598,34 +2598,62 @@ impl<'a> Xf<'a> {
 
     fn transform_cross_reference(&self, xref: &Value) -> Result<Value, String> {
         let target = opt_string_field(xref, "href");
-        let args_first: Option<String> = match get(xref, "args") {
-            Some(Value::Array(items)) => match items.first() {
-                Some(Value::Null) | None => None,
-                Some(other) => Some(value_to_s(Some(other))),
-            },
-            _ => None,
+        let parsed = parse_xref_args(get(xref, "args").unwrap_or(&Value::Null));
+        let content = match &parsed.display {
+            Some(display) => Some(display.clone()),
+            None if parsed.named.is_empty() => target.clone(),
+            None => None,
         };
-        let content = args_first.or_else(|| target.clone());
+        let reference_args: Vec<Value> = parsed
+            .named
+            .iter()
+            .map(|(name, value)| {
+                let mut map = Map::new();
+                map.insert("type".to_string(), sv("ReferenceArg"));
+                map.insert("name".to_string(), sv(name));
+                map.insert("value".to_string(), sv(value));
+                Value::Object(map)
+            })
+            .collect();
         let mut value = core(
             "CrossReferenceElement",
             vec![
                 ("target", sopt(target.clone())),
                 ("content", sopt(content.clone())),
                 ("source_line", field_or_null(xref, "source_line")),
+                ("reference_args", Value::Array(reference_args)),
             ],
         );
         let mut edges = Vec::new();
         if let Some(t) = &target {
             if !t.is_empty() {
                 let hint = xref_hint(t);
-                if let Some(address) = parse_address(t, Some(hint)) {
-                    edges.push(build_edge(
-                        "navigation",
-                        address_to_value(&address),
-                        None,
-                        content.as_deref(),
-                        navigation_options(),
-                    ));
+                if let Some(mut address) = parse_address(t, Some(hint)) {
+                    let label = content.as_deref();
+                    if parsed.named.is_empty() {
+                        edges.push(build_edge(
+                            "navigation",
+                            address_to_value(&address),
+                            None,
+                            label,
+                            navigation_options(),
+                        ));
+                    } else {
+                        if let Some((_, locator)) =
+                            parsed.named.iter().find(|(name, _)| name == "clause")
+                        {
+                            address.fragment = Some(locator.clone());
+                        } else if let Some((_, locator)) = parsed.named.first() {
+                            address.fragment = Some(locator.clone());
+                        }
+                        edges.push(build_edge(
+                            "citation",
+                            address_to_value(&address),
+                            None,
+                            label,
+                            citation_options(),
+                        ));
+                    }
                 }
             }
         }
@@ -3798,6 +3826,77 @@ fn parse_address_anchor(raw: &str) -> Address {
     }
 }
 
+struct ParsedXrefArgs {
+    display: Option<String>,
+    named: Vec<(String, String)>,
+}
+
+fn parse_xref_args(args: &Value) -> ParsedXrefArgs {
+    let mut pieces: Vec<String> = Vec::new();
+    match args {
+        Value::Array(items) => {
+            for item in items {
+                if item.is_null() {
+                    continue;
+                }
+                let text = value_to_s(Some(item));
+                pieces.extend(text.split(',').map(str::to_string));
+            }
+        }
+        Value::String(text) => {
+            pieces.extend(text.split(',').map(str::to_string));
+        }
+        _ => {}
+    }
+    let mut display_parts: Vec<String> = Vec::new();
+    let mut named: Vec<(String, String)> = Vec::new();
+    for piece in pieces {
+        let trimmed = piece.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if let Some(named_arg) = parse_xref_named_arg(trimmed) {
+            named.push(named_arg);
+        } else {
+            display_parts.push(piece);
+        }
+    }
+    let display = if display_parts.is_empty() {
+        None
+    } else {
+        Some(display_parts.join(","))
+    };
+    ParsedXrefArgs { display, named }
+}
+
+// A reference locator argument: `key=value` with a word key. Anything
+// else is display text.
+fn parse_xref_named_arg(piece: &str) -> Option<(String, String)> {
+    let (key, value) = piece.split_once('=')?;
+    let key = key.trim();
+    let mut chars = key.chars();
+    let first = chars.next()?;
+    if !(first.is_ascii_alphabetic() || first == '_') {
+        return None;
+    }
+    if !chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
+        return None;
+    }
+    Some((key.to_string(), strip_matching_quotes(value.trim())))
+}
+
+fn strip_matching_quotes(value: &str) -> String {
+    let bytes = value.as_bytes();
+    if bytes.len() >= 2 {
+        let first = bytes[0];
+        let last = bytes[bytes.len() - 1];
+        if (first == b'"' && last == b'"') || (first == b'\'' && last == b'\'') {
+            return value[1..value.len() - 1].to_string();
+        }
+    }
+    value.to_string()
+}
+
 fn xref_hint(raw: &str) -> SchemeHint {
     if url_matches(raw) {
         SchemeHint::Url
@@ -3844,6 +3943,12 @@ fn link_options() -> Value {
 fn navigation_options() -> Value {
     let mut map = Map::new();
     map.insert("type".to_string(), sv("NavigationOptions"));
+    Value::Object(map)
+}
+
+fn citation_options() -> Value {
+    let mut map = Map::new();
+    map.insert("type".to_string(), sv("CitationOptions"));
     Value::Object(map)
 }
 

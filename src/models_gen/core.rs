@@ -86,6 +86,70 @@ pub struct CoreAnnotationBlock {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "AnnotationParam")]
+pub struct CoreAnnotationParam {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub key: Option<String>,
+    #[serde(default)]
+    pub value: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "AnnotationSpan")]
+pub struct CoreAnnotationSpan {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub section_name: Option<String>,
+    #[serde(default)]
+    pub target: Option<String>,
+    #[serde(default)]
+    pub kind: Option<String>,
+    #[serde(default)]
+    pub marker_id: Option<i64>,
+    #[serde(default)]
+    pub params: Option<Vec<CoreAnnotationParam>>,
+    #[serde(default)]
+    pub headword: Option<String>,
+    #[serde(default)]
+    pub value: Option<String>,
+    #[serde(default)]
+    pub contributor: Option<String>,
+    #[serde(default)]
+    pub role: Option<String>,
+    #[serde(default)]
+    pub dynasty: Option<String>,
+    #[serde(default)]
+    pub era: Option<String>,
+    #[serde(default)]
+    pub era_code: Option<String>,
+    #[serde(default)]
+    pub era_year: Option<i64>,
+    #[serde(default)]
+    pub iso: Option<i64>,
+    #[serde(default)]
+    pub nature: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "Bibliography")]
 pub struct CoreBibliography {
     #[serde(default)]
@@ -279,6 +343,8 @@ pub struct CoreCrossReferenceElement {
     pub constraint: Option<String>,
     #[serde(default)]
     pub edges: Option<Vec<serde_json::Value>>,
+    #[serde(default)]
+    pub reference_args: Option<Vec<CoreReferenceArg>>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -344,6 +410,8 @@ pub struct CoreDocumentElement {
     pub children: Option<Vec<CoreModel>>,
     #[serde(default)]
     pub attributes: Option<Box<CoreMetadata>>,
+    #[serde(default)]
+    pub annotations: Option<Vec<CoreAnnotationSpan>>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -384,6 +452,45 @@ pub struct CoreEmbed {
     pub line_break: Option<String>,
     #[serde(default)]
     pub edges: Option<Vec<serde_json::Value>>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "EmbeddedContent")]
+pub struct CoreEmbeddedContent {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub children: Option<Vec<CoreModel>>,
+    #[serde(default)]
+    pub block_semantic_type: Option<String>,
+    #[serde(default)]
+    pub delimiter_type: Option<String>,
+    #[serde(default)]
+    pub content: Option<String>,
+    #[serde(default)]
+    pub lines: Option<Vec<String>>,
+    #[serde(default)]
+    pub language: Option<String>,
+    #[serde(default)]
+    pub callouts: Option<Vec<CoreCallout>>,
+    #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
+    pub fragment: Option<String>,
+    #[serde(default)]
+    pub format: Option<String>,
+    #[serde(default)]
+    pub options: Option<Box<CoreIncludeOptions>>,
+    #[serde(default)]
+    pub raw_options: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -1293,6 +1400,25 @@ pub struct CoreRawInlineElement {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "ReferenceArg")]
+pub struct CoreReferenceArg {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub value: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "ReviewerBlock")]
 pub struct CoreReviewerBlock {
     #[serde(default)]
@@ -1901,6 +2027,10 @@ pub enum CoreModel {
     CoreAbstractBlock(Box<CoreAbstractBlock>),
     #[serde(rename = "AnnotationBlock")]
     CoreAnnotationBlock(Box<CoreAnnotationBlock>),
+    #[serde(rename = "AnnotationParam")]
+    CoreAnnotationParam(Box<CoreAnnotationParam>),
+    #[serde(rename = "AnnotationSpan")]
+    CoreAnnotationSpan(Box<CoreAnnotationSpan>),
     #[serde(rename = "Bibliography")]
     CoreBibliography(Box<CoreBibliography>),
     #[serde(rename = "BibliographyEntry")]
@@ -1927,6 +2057,8 @@ pub enum CoreModel {
     CoreElementAttribute(Box<CoreElementAttribute>),
     #[serde(rename = "Embed")]
     CoreEmbed(Box<CoreEmbed>),
+    #[serde(rename = "EmbeddedContent")]
+    CoreEmbeddedContent(Box<CoreEmbeddedContent>),
     #[serde(rename = "ExampleBlock")]
     CoreExampleBlock(Box<CoreExampleBlock>),
     #[serde(rename = "Footnote")]
@@ -1995,6 +2127,8 @@ pub enum CoreModel {
     CoreQuoteBlock(Box<CoreQuoteBlock>),
     #[serde(rename = "RawInlineElement")]
     CoreRawInlineElement(Box<CoreRawInlineElement>),
+    #[serde(rename = "ReferenceArg")]
+    CoreReferenceArg(Box<CoreReferenceArg>),
     #[serde(rename = "ReviewerBlock")]
     CoreReviewerBlock(Box<CoreReviewerBlock>),
     #[serde(rename = "SectionElement")]

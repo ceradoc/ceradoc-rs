@@ -264,6 +264,23 @@ pub struct MdExtension {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "ExtensionBlock")]
+pub struct MdExtensionBlock {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub attribute_list: Option<String>,
+    #[serde(default)]
+    pub classes: Option<Vec<String>>,
+    #[serde(default)]
+    pub attributes: Option<Vec<MdNamedValue>>,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub content: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "Footnote")]
 pub struct MdFootnote {
     #[serde(default)]
@@ -715,6 +732,8 @@ pub enum MdModel {
     MdExampleBlock(Box<MdExampleBlock>),
     #[serde(rename = "Extension")]
     MdExtension(Box<MdExtension>),
+    #[serde(rename = "ExtensionBlock")]
+    MdExtensionBlock(Box<MdExtensionBlock>),
     #[serde(rename = "Footnote")]
     MdFootnote(Box<MdFootnote>),
     #[serde(rename = "FootnoteReference")]

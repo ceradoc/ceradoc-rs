@@ -29,6 +29,7 @@ pub mod md_parse;
 pub mod md_serializer;
 pub mod md_transform;
 pub mod models_gen;
+pub mod needs_provides;
 pub mod wire;
 
 /// The sealed AsciiDoc grammar artifact shipped with the crate.
@@ -42,6 +43,7 @@ pub use bindings::{Binding, Inflater, Via};
 pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
 pub use md_serializer::serialize_md_model;
 pub use md_transform::{md_from_core, md_to_core};
+pub use needs_provides::{needs_provides, node_needs_provides};
 
 use serde_json::Value;
 
@@ -298,6 +300,16 @@ impl Engine {
     pub fn convert_markdown_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_markdown_to_core(input)?;
         crate::html::core_to_html(&core)
+    }
+
+    /// Needs/provides view over a CoreModel hub JSON document.
+    pub fn needs_provides(&self, core: &Value) -> Result<Value, Error> {
+        Ok(crate::needs_provides::needs_provides(core))
+    }
+
+    /// Needs/provides view over a single CoreModel node subtree.
+    pub fn node_needs_provides(&self, node: &Value) -> Result<Value, Error> {
+        Ok(crate::needs_provides::node_needs_provides(node))
     }
 }
 
