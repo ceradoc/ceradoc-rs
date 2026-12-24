@@ -1263,6 +1263,8 @@ impl ToCore {
             "AttributeList" => None,
             "Comment" => Some(self.transform_comment_block(v)),
             "CrossReference" => Some(self.transform_cross_reference(v)),
+            "Include" => Some(self.transform_directive_core(v, "Include")),
+            "Embed" => Some(self.transform_directive_core(v, "Embed")),
             "HardLineBreak" => Some(core("HardLineBreakElement", vec![])),
             "Literal" => Some(core(
                 "LiteralBlock",
@@ -1589,6 +1591,16 @@ impl ToCore {
         core("CommentBlock", vec![("content", sv(&content))])
     }
 
+    fn transform_directive_core(&self, v: &Value, core_type: &str) -> Value {
+        core(
+            core_type,
+            vec![
+                ("target", sv(&str_or_empty(get(v, "target")))),
+                ("raw_options", sv(&str_or_empty(get(v, "raw_options")))),
+            ],
+        )
+    }
+
     fn transform_definition_list(&self, v: &Value) -> Value {
         let mut items: Vec<Value> = Vec::new();
         for term in as_array_or_empty(get(v, "items")) {
@@ -1807,6 +1819,7 @@ impl FromCore {
             "BibliographyEntry" => Ok(Res::Model(self.transform_bibliography_entry(core))),
             "TocEntry" => Ok(Res::Model(self.transform_toc_entry(core))),
             "Include" => Ok(Res::Model(self.transform_include(core))),
+            "Embed" => Ok(Res::Model(self.transform_embed(core))),
             "TextContent" => Ok(Res::Text(str_or_empty(get(core, "text")))),
             "RawInlineElement" => Ok(Res::Text(cgi_escape_html(&str_or_empty(get(core, "content"))))),
             "Block" if extension_block_role(core).is_some() => {
@@ -2564,12 +2577,23 @@ impl FromCore {
     }
 
     fn transform_include(&self, element: &Value) -> Value {
-        let text = format!(
-            "include::{}[{}]",
-            str_or_empty(get(element, "target")),
-            str_or_empty(get(element, "raw_options"))
-        );
-        md("Comment", vec![("text", sv(&text))])
+        md(
+            "Include",
+            vec![
+                ("target", sv(&str_or_empty(get(element, "target")))),
+                ("raw_options", sv(&str_or_empty(get(element, "raw_options")))),
+            ],
+        )
+    }
+
+    fn transform_embed(&self, element: &Value) -> Value {
+        md(
+            "Embed",
+            vec![
+                ("target", sv(&str_or_empty(get(element, "target")))),
+                ("raw_options", sv(&str_or_empty(get(element, "raw_options")))),
+            ],
+        )
     }
 
     fn transform_bibliography(&self, bib: &Value) -> Value {

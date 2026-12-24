@@ -209,6 +209,23 @@ pub struct MdDocument {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "Embed")]
+pub struct MdEmbed {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub attribute_list: Option<String>,
+    #[serde(default)]
+    pub classes: Option<Vec<String>>,
+    #[serde(default)]
+    pub attributes: Option<Vec<MdNamedValue>>,
+    #[serde(default)]
+    pub target: Option<String>,
+    #[serde(default)]
+    pub raw_options: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "Emphasis")]
 pub struct MdEmphasis {
     #[serde(default)]
@@ -389,6 +406,23 @@ pub struct MdImage {
     pub src: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "Include")]
+pub struct MdInclude {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub attribute_list: Option<String>,
+    #[serde(default)]
+    pub classes: Option<Vec<String>>,
+    #[serde(default)]
+    pub attributes: Option<Vec<MdNamedValue>>,
+    #[serde(default)]
+    pub target: Option<String>,
+    #[serde(default)]
+    pub raw_options: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -726,6 +760,8 @@ pub enum MdModel {
     MdDefinitionTerm(Box<MdDefinitionTerm>),
     #[serde(rename = "Document")]
     MdDocument(Box<MdDocument>),
+    #[serde(rename = "Embed")]
+    MdEmbed(Box<MdEmbed>),
     #[serde(rename = "Emphasis")]
     MdEmphasis(Box<MdEmphasis>),
     #[serde(rename = "ExampleBlock")]
@@ -748,6 +784,8 @@ pub enum MdModel {
     MdHorizontalRule(Box<MdHorizontalRule>),
     #[serde(rename = "Image")]
     MdImage(Box<MdImage>),
+    #[serde(rename = "Include")]
+    MdInclude(Box<MdInclude>),
     #[serde(rename = "Link")]
     MdLink(Box<MdLink>),
     #[serde(rename = "List")]

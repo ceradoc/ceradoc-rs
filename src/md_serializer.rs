@@ -91,6 +91,16 @@ fn serialize(element: &Value) -> Result<String, String> {
                 "Pass" => serialize_pass(element),
                 "Literal" => serialize_literal(element),
                 "HardLineBreak" => Ok("  \n".to_string()),
+                "Include" => Ok(format!(
+                    "include::{}[{}]",
+                    str_or_empty(get(element, "target")),
+                    str_or_empty(get(element, "raw_options"))
+                )),
+                "Embed" => Ok(format!(
+                    "embed::{}[{}]",
+                    str_or_empty(get(element, "target")),
+                    str_or_empty(get(element, "raw_options"))
+                )),
                 other => Err(format!("Unknown element type for serialization: {other}")),
             }
         }

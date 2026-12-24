@@ -86,6 +86,37 @@ pub struct CoreAnnotationBlock {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "AnnotationMarker")]
+pub struct CoreAnnotationMarker {
+    #[serde(default)]
+    pub id: Option<i64>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub section_index: Option<i64>,
+    #[serde(default)]
+    pub block_index: Option<i64>,
+    #[serde(default)]
+    pub block_index_in_section: Option<i64>,
+    #[serde(default)]
+    pub offset: Option<i64>,
+    #[serde(default)]
+    pub length: Option<i64>,
+    #[serde(default)]
+    pub text: Option<String>,
+    #[serde(default)]
+    pub line: Option<i64>,
+    #[serde(default)]
+    pub column: Option<i64>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "AnnotationParam")]
 pub struct CoreAnnotationParam {
     #[serde(default)]
@@ -128,6 +159,8 @@ pub struct CoreAnnotationSpan {
     #[serde(default)]
     pub params: Option<Vec<CoreAnnotationParam>>,
     #[serde(default)]
+    pub extra_params: Option<Vec<CoreAnnotationParam>>,
+    #[serde(default)]
     pub headword: Option<String>,
     #[serde(default)]
     pub value: Option<String>,
@@ -147,6 +180,35 @@ pub struct CoreAnnotationSpan {
     pub iso: Option<i64>,
     #[serde(default)]
     pub nature: Option<String>,
+    #[serde(default)]
+    pub line: Option<i64>,
+    #[serde(default)]
+    pub column: Option<i64>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "AnnotationTextSection")]
+pub struct CoreAnnotationTextSection {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub level: Option<String>,
+    #[serde(default)]
+    pub label: Option<String>,
+    #[serde(default)]
+    pub index: Option<i64>,
+    #[serde(default)]
+    pub start_block: Option<i64>,
+    #[serde(default)]
+    pub end_block: Option<i64>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -412,6 +474,10 @@ pub struct CoreDocumentElement {
     pub attributes: Option<Box<CoreMetadata>>,
     #[serde(default)]
     pub annotations: Option<Vec<CoreAnnotationSpan>>,
+    #[serde(default)]
+    pub annotation_markers: Option<Vec<CoreAnnotationMarker>>,
+    #[serde(default)]
+    pub annotation_text_sections: Option<Vec<CoreAnnotationTextSection>>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -2027,10 +2093,14 @@ pub enum CoreModel {
     CoreAbstractBlock(Box<CoreAbstractBlock>),
     #[serde(rename = "AnnotationBlock")]
     CoreAnnotationBlock(Box<CoreAnnotationBlock>),
+    #[serde(rename = "AnnotationMarker")]
+    CoreAnnotationMarker(Box<CoreAnnotationMarker>),
     #[serde(rename = "AnnotationParam")]
     CoreAnnotationParam(Box<CoreAnnotationParam>),
     #[serde(rename = "AnnotationSpan")]
     CoreAnnotationSpan(Box<CoreAnnotationSpan>),
+    #[serde(rename = "AnnotationTextSection")]
+    CoreAnnotationTextSection(Box<CoreAnnotationTextSection>),
     #[serde(rename = "Bibliography")]
     CoreBibliography(Box<CoreBibliography>),
     #[serde(rename = "BibliographyEntry")]
