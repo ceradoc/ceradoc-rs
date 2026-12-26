@@ -1,0 +1,38 @@
+name: conformance-nightly
+
+# Nightly cross-runtime conformance (#670): pulls the latest sealed parity
+# vector corpus from ceradoc-ruby via `--ref` and replays the native-lane
+# vectors through the Rust engine, uploading the drift report as an artifact.
+
+on:
+  schedule:
+    # every day at 03:43 UTC
+    - cron: '43 3 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: ceradoc-ruby ref (commit, tag or branch) holding roundtrip/vectors
+        default: main
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Replay the ceradoc-ruby corpus (Rust)
+        env:
+          CORPUS_REF: ${{ github.event.inputs.ref || 'main' }}
+        run: cargo run --release -p conformance -- --ref "$CORPUS_REF" --report conformance-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conformance-report-rs
+          path: conformance-report.json
+          if-no-files-found: ignore

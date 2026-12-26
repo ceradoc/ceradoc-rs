@@ -20,6 +20,9 @@ mod citation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod yaml;
 pub mod compile;
+pub mod conformance;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod conformance_runner;
 #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
 pub mod html;
 pub mod hooks;
