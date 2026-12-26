@@ -348,6 +348,9 @@ pub(crate) fn extract_text(v: &Value) -> String {
                     "Term" => value_to_s(get(v, "term")),
                     "Inline::Link" => link_text(v),
                     "Inline::CrossReference" => str_field(v, "href").unwrap_or_default(),
+                    "Inline::Citation" => {
+                        crate::citation::string_list(get(v, "keys")).join(",")
+                    }
                     "Inline::Stem" => value_to_s(get(v, "content")),
                     "Inline::Footnote" => match get(v, "text") {
                         None | Some(Value::Null) => String::new(),
