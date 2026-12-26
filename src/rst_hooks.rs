@@ -1121,29 +1121,36 @@ fn column_ranges(line: &str) -> Vec<(usize, Option<usize>)> {
     ranges
 }
 
+/// Ruby `/\A=+(\s+=+)+\s*\z/`: two or more `=` runs separated by whitespace.
+/// Requiring a second run is what keeps a single `====` section underline out
+/// of the simple-table rule.
 fn simple_border(line: &str) -> bool {
-    let trimmed = line.trim_end();
-    // `\A=+(\s+=+)+\s*\z`
-    if !trimmed.starts_with('=') {
+    let Some(mut rest) = strip_run(line, '=') else {
         return false;
-    }
-    let mut rest = trimmed;
-    let mut runs = 0usize;
-    while let Some(stripped) = rest.strip_prefix('=') {
-        let _ = stripped;
-        let eq = rest.chars().take_while(|char| *char == '=').count();
-        rest = &rest[eq..];
+    };
+    let mut runs = 1usize;
+    loop {
+        let Some(after_space) = strip_space(rest) else {
+            break;
+        };
+        let Some(after_run) = strip_run(after_space, '=') else {
+            break;
+        };
+        rest = after_run;
         runs += 1;
-        let ws = rest.chars().take_while(|char| char.is_whitespace()).count();
-        if ws == 0 {
-            break;
-        }
-        rest = &rest[ws..];
-        if rest.is_empty() {
-            break;
-        }
     }
-    runs >= 2 && rest.is_empty()
+    runs >= 2 && rest.trim_end().is_empty()
+}
+
+/// The text after a run of `char`, or nothing when there is no run.
+fn strip_run<'text>(text: &'text str, char: char) -> Option<&'text str> {
+    let count = text.chars().take_while(|c| *c == char).count();
+    (count > 0).then(|| &text[count..])
+}
+
+fn strip_space(text: &str) -> Option<&str> {
+    let count = text.chars().take_while(|char| char.is_whitespace()).count();
+    (count > 0).then(|| &text[count..])
 }
 
 fn table_cell(text: &str, colspan: usize, hooks: &Hooks, env: &HookEnv) -> Result<Value, Error> {
