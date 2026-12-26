@@ -543,6 +543,133 @@ pub extern "C" fn ceradoc_engine_convert_selagraph_to_asciidoc(
     })
 }
 
+/// Transform LaTeX format-model wire JSON text to CoreModel hub JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_latex_to_core(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&text).map_err(|e| format!("format model json: {e}"))?;
+        let value = crate::latex_core::latex_to_core(&model)?;
+        json_text(&value)
+    })
+}
+
+/// Transform CoreModel hub JSON text to LaTeX format-model wire JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_latex_from_core(
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        let value = crate::latex_core::latex_from_core(&core)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize LaTeX format-model wire JSON text to LaTeX text.
+#[no_mangle]
+pub extern "C" fn ceradoc_serialize_latex_model(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&text).map_err(|e| format!("format model json: {e}"))?;
+        crate::latex_serialize::serialize_latex_model(&model)
+    })
+}
+
+/// Parse `input` as LaTeX and transform the format model into CoreModel hub
+/// JSON through the handle's engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_latex_to_core(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        let value = engine.parse_latex_to_core(&input)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize CoreModel hub JSON (JSON text) to LaTeX text through the
+/// handle's engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_serialize_core_to_latex(
+    handle: u64,
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let core_text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&core_text).map_err(|e| format!("core json: {e}"))?;
+        engine.serialize_core_to_latex(&core)
+    })
+}
+
+/// Parse `input` as LaTeX and serialize it back to LaTeX text.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_to_latex(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.to_latex(&input)
+    })
+}
+
+/// Bytes-in -> bytes-out LaTeX to Markdown conversion.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_convert_latex_to_markdown(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.convert_latex_to_markdown(&input)
+    })
+}
+
+/// Bytes-in -> bytes-out LaTeX to AsciiDoc conversion.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_convert_latex_to_asciidoc(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.convert_latex_to_asciidoc(&input)
+    })
+}
+
 /// Needs/provides view over CoreModel hub JSON text (JSON document
 /// keyed by node id).
 #[no_mangle]

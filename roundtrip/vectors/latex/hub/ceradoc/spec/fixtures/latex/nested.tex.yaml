@@ -1,0 +1,163 @@
+---
+type: DocumentElement
+title: Nested Constructs
+children:
+- type: SectionElement
+  title: Nested Lists
+  level: 1
+  children:
+  - type: ParagraphBlock
+    children:
+    - type: TextContent
+      text: An itemize environment may contain another list environment, and the
+    content: An itemize environment may contain another list environment, and the
+    callouts: []
+  - type: ParagraphBlock
+    children:
+    - type: TextContent
+      text: inner list belongs to the item that precedes it.
+    content: inner list belongs to the item that precedes it.
+    callouts: []
+  - type: ListBlock
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      children:
+      - type: TextContent
+        text: Outer item with a nested ordered list
+      content: Outer item with a nested ordered list
+      nested_list:
+        type: ListBlock
+        marker_type: ordered
+        marker_level: 1
+        items:
+        - type: ListItem
+          children:
+          - type: TextContent
+            text: Inner one
+          content: Inner one
+        - type: ListItem
+          children:
+          - type: TextContent
+            text: Inner two
+          content: Inner two
+    - type: ListItem
+      children:
+      - type: TextContent
+        text: Second outer item
+      content: Second outer item
+  - type: ParagraphBlock
+    children:
+    - type: TextContent
+      text: A description environment is a list whose items carry their own labels.
+    content: A description environment is a list whose items carry their own labels.
+    callouts: []
+  - type: DefinitionList
+    items:
+    - type: DefinitionItem
+      term: Alpha
+      terms:
+      - Alpha
+      definitions:
+      - The first Greek letter
+      attached_children: []
+    - type: DefinitionItem
+      term: Beta
+      terms:
+      - Beta
+      definitions:
+      - The second Greek letter
+      attached_children: []
+- type: SectionElement
+  title: Citations
+  level: 1
+  children:
+  - type: ParagraphBlock
+    children:
+    - type: TextContent
+      text: A citation without a locator names the entries it cites
+    content: A citation without a locator names the entries it cites
+    callouts: []
+  - type: ParagraphBlock
+    children:
+    - type: CitationElement
+      children: []
+      content: knuth84
+      edges:
+      - kind: citation
+        address:
+          scheme: anchor
+          target: knuth84
+        label: knuth84
+        options:
+          type: CitationOptions
+      keys:
+      - knuth84
+    - type: TextContent
+      text: ", and a citation with a locator narrows them"
+    content: knuth84, and a citation with a locator narrows them
+    callouts: []
+  - type: ParagraphBlock
+    children:
+    - type: CitationElement
+      children: []
+      content: knuth84
+      edges:
+      - kind: citation
+        address:
+          scheme: anchor
+          target: knuth84
+          fragment: p.~5
+        label: knuth84
+        options:
+          type: CitationOptions
+      keys:
+      - knuth84
+      locator: p.~5
+    - type: TextContent
+      text: "."
+    content: knuth84.
+    callouts: []
+- type: SectionElement
+  title: Cross-References
+  level: 1
+  children:
+  - type: ParagraphBlock
+    children:
+    - type: TextContent
+      text: See Section~
+    - type: CrossReferenceElement
+      children: []
+      content: sec:nested-lists
+      target: sec:nested-lists
+      edges:
+      - kind: navigation
+        address:
+          scheme: anchor
+          target: sec:nested-lists
+        label: sec:nested-lists
+        options:
+          type: NavigationOptions
+    - type: TextContent
+      text: " and the bibliography entries cited"
+    content: See Section~sec:nested-lists and the bibliography entries cited
+    callouts: []
+  - type: ParagraphBlock
+    children:
+    - type: TextContent
+      text: above.
+    content: above.
+    callouts: []
+attributes:
+  type: Metadata
+  entries:
+  - type: MetadataEntry
+    key: latex-author
+    value: Carol
+  - type: MetadataEntry
+    key: latex-date
+    value: '2026-02-02'
+  - type: MetadataEntry
+    key: latex-documentclass
+    value: article

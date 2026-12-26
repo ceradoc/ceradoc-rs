@@ -506,7 +506,7 @@ fn build_edge(
     Value::Object(map)
 }
 
-fn derive_link_edges(target: Option<&Value>, content: &str) -> Vec<Value> {
+pub(crate) fn derive_link_edges(target: Option<&Value>, content: &str) -> Vec<Value> {
     let Some(target) = target else {
         return Vec::new();
     };
@@ -553,6 +553,29 @@ fn derive_xref_edges(target: &str, content: &str) -> Vec<Value> {
         None,
         label,
         navigation_options(),
+    )]
+}
+
+/// `CoreModel::LinkElement#derive_edge` for a `\url{…}`/`\href{…}{…}`
+/// reference: the label is the run's flat text.
+pub(crate) fn derive_selagraph_link_edges(target: &str, content: &str) -> Vec<Value> {
+    if target.is_empty() {
+        return Vec::new();
+    }
+    let Some(address) = parse_address(target, None) else {
+        return Vec::new();
+    };
+    let label = if content.is_empty() {
+        None
+    } else {
+        Some(content)
+    };
+    vec![build_edge(
+        "link",
+        address_to_value(&address),
+        None,
+        label,
+        link_options(),
     )]
 }
 
@@ -629,7 +652,7 @@ pub(crate) fn derive_selagraph_xref_edges(
     }
 }
 
-fn derive_citation_edges(keys: &[String], locator: Option<&str>) -> Vec<Value> {
+pub(crate) fn derive_citation_edges(keys: &[String], locator: Option<&str>) -> Vec<Value> {
     let Some(key) = keys.first() else {
         return Vec::new();
     };
