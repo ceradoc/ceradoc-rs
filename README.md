@@ -83,6 +83,34 @@ The engine is pure Rust over JSON `Value`s and `String`s; the C ABI is exposed
 in `capi` for the Ruby FFI fallback, and the WASM/Python crates wrap the same
 functions.
 
+## Cross-runtime conformance
+
+The sealed parity vector corpus lives in `ceradoc-ruby`
+(`roundtrip/vectors/`: `manifest.yml` plus `.input`/`.json`/`.yaml` per
+vector). The `conformance` workspace package replays every vector whose
+format has a native lane (`native_lane_formats` in the manifest) through the
+Rust engine at both layers (`hub` and `format-model`):
+
+- the materialized model must equal the sealed `.json` — a failure names the
+  vector id and the first diverging node path;
+- its canonical serialization must equal the sealed canonical output;
+- every manifest checksum must match.
+
+Formats without a native lane are reported as "not covered", never as a
+pass; the coverage statement is generated from the manifest. The Python and
+TypeScript bindings expose the same runner through the shared
+`conformance_manifest` / `conformance_compare` / `conformance_canonical`
+helpers in `ceradoc::conformance`.
+
+```bash
+cargo run -p conformance -- --vectors /path/to/ceradoc-ruby/roundtrip/vectors
+cargo run -p conformance -- --ref main --report conformance-report.json
+```
+
+`--ref <commit|tag|branch>` fetches `roundtrip/vectors/` from `ceradoc-ruby`
+at that ref so every runtime tests the identical corpus. The JSON report is
+the nightly drift artifact (`conformance-nightly.yml`).
+
 ## Development
 
 ```bash
