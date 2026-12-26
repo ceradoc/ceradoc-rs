@@ -1,4 +1,5 @@
-//! Inflated-tree parity for the LaTeX and Selagraph bindings lanes
+//! Inflated-tree parity for the LaTeX, Selagraph and reStructuredText
+//! bindings lanes
 //! (ceradoc/ceradoc-rs#30): parsing either sealed artifact through the
 //! engine's raw tree + native hooks produces the same wire JSON as the
 //! sealed format-model vectors (the Ruby `Ceradoc::Latex.parse` /
@@ -133,6 +134,11 @@ fn assert_format_parity(format: &str, artifact: &str, minimum: usize) {
 #[test]
 fn latex_inflated_tree_matches_every_sealed_vector() {
     assert_format_parity("latex", ceradoc::LATEX_ARTIFACT, 27);
+}
+
+#[test]
+fn rst_inflated_tree_matches_every_sealed_vector() {
+    assert_format_parity("rst", ceradoc::RST_ARTIFACT, 38);
 }
 
 #[test]

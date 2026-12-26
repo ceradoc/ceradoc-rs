@@ -1,0 +1,252 @@
+# Rule -> model bindings for the reStructuredText grammar
+# (ceradoc/ceradoc-rs#31). `rake grammar:compile` embeds this table in the
+# artifact under `model_bindings`; `Ceradoc::Native::Engine` (and the
+# ceradoc-rs crate) reads it from there, so reStructuredText parses through
+# the same bindings lane as AsciiDoc, LaTeX and Selagraph instead of through
+# `Parsanol::PARG::Artifact` alone.
+#
+# Schema 1.2. reStructuredText is a STRUCTURAL grammar: every block rule
+# wraps its captures in one named capture (`(… ) as section`), so every rule
+# below is keyed on that single name and declares no `captures` — the
+# evaluator hands the rule's `via` the wrapped payload as `node`, which is
+# the `node[kind]` the Ruby builder reads (`Ceradoc::Rst::Parser#build_block`).
+#
+# `model` is the name resolved through `Ceradoc::Rst::Model::Base::TYPE_TO_CLASS`
+# (null = a rule whose hook builds the model, or several, itself). A rule's
+# step is `via`: a hook name implemented in the engine's hook table — the
+# genuinely semantic residue of `Ceradoc::Rst::Parser` and
+# `Ceradoc::Rst::TableBuilder` — or a declarative verb (see
+# `Ceradoc::BindingVerbs`).
+#
+# Two entries of the same grammar serve the two recursive re-entries the
+# Ruby parser makes: `document` is the root (the hook that assembles the
+# Document, promotes a document title and normalizes section levels), and
+# `blocks` is a bare block sequence — what a de-indented nested body
+# re-parses through (`Parser#parse_body`), where no document node is built
+# and no document-wide transform runs.
+#
+# A capture the model does not carry (the paragraph lines that introduce a
+# literal block, an unknown `..` construct's layout, the whitespace a
+# `line_block_line` indents by) gets no rule: it stays a raw capture map and
+# the hook that owns the construct reads past it.
+version: '1.2'
+hooks:
+  document: Hooks#document
+  section: Hooks#section
+  transition: Hooks#transition
+  paragraph: Hooks#paragraph
+  bullet_list: Hooks#bullet_list
+  enumerated_list: Hooks#enumerated_list
+  list_item: Hooks#list_item
+  definition_term: Hooks#definition_term
+  definition_list: Hooks#definition_list
+  field: Hooks#field
+  field_list: Hooks#field_list
+  block_quote: Hooks#block_quote
+  line_block: Hooks#line_block
+  literal_block: Hooks#literal_block
+  doctest_block: Hooks#doctest_block
+  directive: Hooks#directive
+  directive_option: Hooks#directive_option
+  labeled: Hooks#labeled
+  substitution: Hooks#substitution
+  target: Hooks#target
+  comment: Hooks#comment
+  grid_table: Hooks#grid_table
+  simple_table: Hooks#simple_table
+  inline_text: Hooks#inline_text
+  escaped: Hooks#escaped
+  inline_container: Hooks#inline_container
+  literal: Hooks#literal
+  interpreted: Hooks#interpreted
+  reference: Hooks#reference
+  anonymous_reference: Hooks#anonymous_reference
+  footnote_reference: Hooks#footnote_reference
+  citation_reference: Hooks#citation_reference
+  substitution_reference: Hooks#substitution_reference
+  inline_target: Hooks#inline_target
+rules:
+  # ── root ───────────────────────────────────────────────────────────────
+  # The block sequence under one named capture. The hook assembles the
+  # Document, then runs docutils' document-title promotion and the
+  # section-level normalization the Ruby parser runs once per document.
+  document:
+    keys: [document]
+    model: Document
+    via: document
+
+  # ── sections ───────────────────────────────────────────────────────────
+  # A title line underlined (and optionally overlined) with one repeated
+  # adornment character. The overline optional is committed only when a full
+  # over/title/underline triple follows, so it is absent, not empty, when the
+  # source spells the title with an underline alone.
+  section:
+    keys: [section]
+    model: Section
+    via: section
+  transition:
+    keys: [transition]
+    model: Transition
+    via: transition
+
+  # ── blocks ─────────────────────────────────────────────────────────────
+  paragraph:
+    keys: [paragraph]
+    model: Paragraph
+    via: paragraph
+  bullet_list:
+    keys: [bullet_list]
+    model: BulletList
+    via: bullet_list
+  # One hook builds several models: the grammar gathers every
+  # blank-line-separated enumerated item into one list, and docutils starts a
+  # new list whenever the enumerator family changes, so the run splits there.
+  enumerated_list:
+    keys: [enumerated_list]
+    model: null
+    via: enumerated_list
+  # Both list flavours capture an `item`; one hook reads either (`build_list_item`).
+  item:
+    keys: [item]
+    model: ListItem
+    via: list_item
+  block_quote:
+    keys: [block_quote]
+    model: BlockQuote
+    via: block_quote
+  line_block:
+    keys: [line_block]
+    model: LineBlock
+    via: line_block
+  # A paragraph line ending in `::`: the indented body as written.
+  literal_block:
+    keys: [literal_block]
+    model: LiteralBlock
+    via: literal_block
+  doctest_block:
+    keys: [doctest_block]
+    model: DoctestBlock
+    via: doctest_block
+  # The `+---+` / `====  ====` flavours are recognized structurally by the
+  # grammar; the cell geometry is worked out in the hook (`TableBuilder`).
+  grid_table:
+    keys: [grid_table]
+    model: GridTable
+    via: grid_table
+  simple_table:
+    keys: [simple_table]
+    model: SimpleTable
+    via: simple_table
+
+  # ── explicit markup (`.. `) ────────────────────────────────────────────
+  # The hook names the class: a directive whose body is verbatim source code
+  # is a literal block carrying the directive and its language
+  # (`Parser::CODE_DIRECTIVES`), so the rule declares no model of its own.
+  directive:
+    keys: [directive]
+    model: null
+    via: directive
+  # A directive's `:name: value` option line. Bound on its own so the
+  # directive hook receives typed options (`build_directive`).
+  option:
+    keys: [option]
+    model: DirectiveOption
+    via: directive_option
+  # `.. [label] text` — one hook reads either labelled construct
+  # (`build_labeled`); the model decides the class.
+  footnote:
+    keys: [footnote]
+    model: Footnote
+    via: labeled
+  citation:
+    keys: [citation]
+    model: Citation
+    via: labeled
+  substitution:
+    keys: [substitution]
+    model: SubstitutionDefinition
+    via: substitution
+  target:
+    keys: [target]
+    model: Target
+    via: target
+  comment:
+    keys: [comment]
+    model: Comment
+    via: comment
+
+  # ── field and definition lists ─────────────────────────────────────────
+  # Both are a repetition of one named item; the item binds on its own so the
+  # list hook collects typed terms/fields (`build_definition_list`,
+  # `build_field_list`).
+  definition_item:
+    keys: [definition_item]
+    model: DefinitionTerm
+    via: definition_term
+  definition_list:
+    keys: [definition_list]
+    model: DefinitionList
+    via: definition_list
+  field:
+    keys: [field]
+    model: Field
+    via: field
+  field_list:
+    keys: [field_list]
+    model: FieldList
+    via: field_list
+
+  # ── inlines ────────────────────────────────────────────────────────────
+  # The inline entry runs on one paragraph's folded text; every rule here
+  # re-enters it for the nested runs (`Parser#parse_inline`).
+  text:
+    keys: [text]
+    model: Text
+    via: inline_text
+  # `\x`: the escape is not part of the text.
+  escaped:
+    keys: [escaped]
+    model: Text
+    via: escaped
+  emphasis:
+    keys: [emphasis]
+    model: Emphasis
+    via: inline_container
+  strong:
+    keys: [strong]
+    model: Strong
+    via: inline_container
+  literal:
+    keys: [literal]
+    model: Literal
+    via: literal
+  # `:role:`text`` and the role-less `` `text` `` spelling (`plain_interpreted`).
+  interpreted:
+    keys: [interpreted]
+    model: InterpretedText
+    via: interpreted
+  # `` `text <target>`_ `` and the phrase spelling `` `text`_ ``.
+  reference:
+    keys: [reference]
+    model: Reference
+    via: reference
+  anonymous_reference:
+    keys: [anonymous_reference]
+    model: Reference
+    via: anonymous_reference
+  footnote_reference:
+    keys: [footnote_reference]
+    model: FootnoteReference
+    via: footnote_reference
+  citation_reference:
+    keys: [citation_reference]
+    model: CitationReference
+    via: citation_reference
+  substitution_reference:
+    keys: [substitution_reference]
+    model: SubstitutionReference
+    via: substitution_reference
+  inline_target:
+    keys: [inline_target]
+    model: InlineTarget
+    via: inline_target
