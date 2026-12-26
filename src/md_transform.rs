@@ -176,7 +176,7 @@ fn md(model: &str, pairs: Vec<(&str, Value)>) -> Value {
 // ---------------------------------------------------------------------------
 
 #[derive(Clone)]
-struct Address {
+pub(crate) struct Address {
     scheme: &'static str,
     target: String,
     fragment: Option<String>,
@@ -185,7 +185,7 @@ struct Address {
 
 #[derive(Clone, Copy)]
 #[allow(dead_code)]
-enum SchemeHint {
+pub(crate) enum SchemeHint {
     Url,
     Path,
     Anchor,
@@ -399,7 +399,7 @@ fn parse_anchor(raw: &str) -> Address {
     }
 }
 
-fn parse_address(raw: &str, hint: Option<SchemeHint>) -> Option<Address> {
+pub(crate) fn parse_address(raw: &str, hint: Option<SchemeHint>) -> Option<Address> {
     match hint {
         None => {
             if url_matches(raw) {
@@ -424,7 +424,7 @@ fn parse_address(raw: &str, hint: Option<SchemeHint>) -> Option<Address> {
     }
 }
 
-fn xref_hint(raw: &str) -> SchemeHint {
+pub(crate) fn xref_hint(raw: &str) -> SchemeHint {
     if url_matches(raw) {
         SchemeHint::Url
     } else if raw.contains('#') && !raw.starts_with('#') {
@@ -434,7 +434,7 @@ fn xref_hint(raw: &str) -> SchemeHint {
     }
 }
 
-fn address_to_value(address: &Address) -> Value {
+pub(crate) fn address_to_value(address: &Address) -> Value {
     let mut map = Map::new();
     map.insert("scheme".to_string(), sv(address.scheme));
     if !address.target.is_empty() {
@@ -459,13 +459,13 @@ fn link_options() -> Value {
     Value::Object(map)
 }
 
-fn navigation_options() -> Value {
+pub(crate) fn navigation_options() -> Value {
     let mut map = Map::new();
     map.insert("type".to_string(), sv("NavigationOptions"));
     Value::Object(map)
 }
 
-fn citation_options() -> Value {
+pub(crate) fn citation_options() -> Value {
     let mut map = Map::new();
     map.insert("type".to_string(), sv("CitationOptions"));
     Value::Object(map)
@@ -554,6 +554,79 @@ fn derive_xref_edges(target: &str, content: &str) -> Vec<Value> {
         label,
         navigation_options(),
     )]
+}
+
+/// `CoreModel::Image#derive_edge` for a Selagraph block image: a file-like
+/// source is a path and a URL stays a URL; the alt text is the label and
+/// rides in the options as well.
+pub(crate) fn derive_selagraph_image_edges(
+    src: Option<&str>,
+    alt: Option<&str>,
+    id: Option<&str>,
+) -> Vec<Value> {
+    let Some(src) = src else {
+        return Vec::new();
+    };
+    if src.is_empty() {
+        return Vec::new();
+    }
+    let hint = if url_matches(src) {
+        SchemeHint::Url
+    } else {
+        SchemeHint::Path
+    };
+    let Some(address) = parse_address(src, Some(hint)) else {
+        return Vec::new();
+    };
+    let label = alt.filter(|alt| !alt.is_empty());
+    vec![build_edge(
+        "image_ref",
+        address_to_value(&address),
+        id,
+        label,
+        image_ref_options(label),
+    )]
+}
+
+/// `CoreModel::CrossReferenceElement#derive_edge` for a Selagraph
+/// `<<target>>` / `<<target,locality>>` reference: bare targets are
+/// document-internal anchors, and a locality turns the edge into a citation
+/// whose locator rides on `Address#fragment`.
+pub(crate) fn derive_selagraph_xref_edges(
+    target: &str,
+    locality: Option<&str>,
+) -> Vec<Value> {
+    if target.is_empty() {
+        return Vec::new();
+    }
+    let hint = xref_hint(target);
+    let Some(mut address) = parse_address(target, Some(hint)) else {
+        return Vec::new();
+    };
+    let label = if target.is_empty() {
+        None
+    } else {
+        Some(target)
+    };
+    match locality {
+        Some(locality) if !locality.is_empty() => {
+            address.fragment = Some(locality.to_string());
+            vec![build_edge(
+                "citation",
+                address_to_value(&address),
+                None,
+                label,
+                citation_options(),
+            )]
+        }
+        _ => vec![build_edge(
+            "navigation",
+            address_to_value(&address),
+            None,
+            label,
+            navigation_options(),
+        )],
+    }
 }
 
 fn derive_citation_edges(keys: &[String], locator: Option<&str>) -> Vec<Value> {
