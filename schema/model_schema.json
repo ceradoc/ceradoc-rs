@@ -1096,6 +1096,144 @@
             "render_nil": false
           }
         ],
+        "CitationElement": [
+          {
+            "name": "id",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "title",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "source_line",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "element_attributes",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "ElementAttribute",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "metadata_entries",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "MetadataEntry",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "poly",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "format_type",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "content",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "nested_elements",
+            "kind": "poly",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "target",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "stem_type",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "constraint",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "edges",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "keys",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "locator",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "prefix",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "suffix",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
         "CommentBlock": [
           {
             "name": "id",
@@ -6292,6 +6430,14 @@
             "model_wire": null,
             "collection": false,
             "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "poly",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
           }
         ],
         "TermElement": [
@@ -6936,6 +7082,11 @@
         },
         "Callout": {
           "type": "Callout"
+        },
+        "CitationElement": {
+          "type": "CitationElement",
+          "children": [],
+          "edges": []
         },
         "CommentBlock": {
           "type": "CommentBlock",
@@ -9399,6 +9550,56 @@
             "render_nil": true
           }
         ],
+        "Inline::Citation": [
+          {
+            "name": "id",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "source_line",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "keys",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "locator",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "prefix",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "suffix",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
         "Inline::CrossReference": [
           {
             "name": "id",
@@ -11475,6 +11676,9 @@
           "content": null,
           "unconstrained": true
         },
+        "Inline::Citation": {
+          "model": "Inline::Citation"
+        },
         "Inline::CrossReference": {
           "model": "Inline::CrossReference"
         },
@@ -11862,6 +12066,72 @@
           },
           {
             "name": "content",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Citation": [
+          {
+            "name": "id",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "attribute_list",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "classes",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "attributes",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "NamedValue",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "keys",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "locator",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "prefix",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "suffix",
             "kind": "scalar",
             "scalar": "string",
             "model_wire": null,
@@ -13798,6 +14068,10 @@
         },
         "Blockquote": {
           "model": "Blockquote",
+          "attributes": []
+        },
+        "Citation": {
+          "model": "Citation",
           "attributes": []
         },
         "Code": {

@@ -41,6 +41,7 @@ fn is_core_inline_type(t: &str) -> bool {
             | "HighlightElement"
             | "LinkElement"
             | "CrossReferenceElement"
+            | "CitationElement"
             | "StemElement"
             | "FootnoteElement"
             | "HardLineBreakElement"
@@ -89,6 +90,7 @@ fn inline_format_type_for_type(t: &str) -> Option<&'static str> {
         "HighlightElement" => Some("highlight"),
         "LinkElement" => Some("link"),
         "CrossReferenceElement" => Some("xref"),
+        "CitationElement" => Some("citation"),
         "StemElement" => Some("stem"),
         "FootnoteElement" => Some("footnote"),
         "HardLineBreakElement" => Some("hard_line_break"),
@@ -1593,6 +1595,21 @@ fn transform_inline(
                 "Inline::CrossReference",
                 vec![("href", target_val), ("args", args)],
             ))
+        }
+        Some("citation") => {
+            let keys = crate::citation::string_list(get(inline, "keys"));
+            let mut pairs: Vec<(&str, Value)> =
+                vec![("keys", Value::Array(keys.iter().map(|k| sv(k)).collect()))];
+            if let Some(locator) = crate::citation::string_field(get(inline, "locator")) {
+                pairs.push(("locator", sv(&locator)));
+            }
+            if let Some(prefix) = crate::citation::string_field(get(inline, "prefix")) {
+                pairs.push(("prefix", sv(&prefix)));
+            }
+            if let Some(suffix) = crate::citation::string_field(get(inline, "suffix")) {
+                pairs.push(("suffix", sv(&suffix)));
+            }
+            Ok(adoc_model("Inline::Citation", pairs))
         }
         Some("footnote") => {
             let id = get(inline, "target").cloned().unwrap_or(Value::Null);

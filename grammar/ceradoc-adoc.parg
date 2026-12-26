@@ -159,6 +159,8 @@ grammar CeradocAdoc version "0.2.0" {
   macro_content = 1*((!(macro_kw) !("]") any_char) / (macro_kw ":" "[" macro_content "]"))
   footnote = ("footnote:" [(keyword) as id] "[" ((macro_content)) as footnote "]")
 
+  citation = ("cite:[" ((*((!("]" / "\n") any_char))) as citation) "]")
+
   stem = (stem_type ":[" ((1*(!("]") any_char))) as content "]") as stem
 
   # constrained/unstrained marks — content keeps Ruby's .as(:text).repeat(1,1)
@@ -176,15 +178,15 @@ grammar CeradocAdoc version "0.2.0" {
   superscript = ("^" (1*1(((1*(!("^" / "\n") any_char))) as text)) "^") as superscript
   subscript = ("~" (1*1(((1*(!("~" / "\n") any_char))) as text)) "~") as subscript
 
-  inline = (typographic_quote / bold_unconstrained / bold_constrained / span_unconstrained / span_constrained / italic_unconstrained / italic_constrained / highlight_unconstrained / highlight_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript / attribute_reference / escaped_xref / escape_char / cross_reference / term_inline / term_inline2 / footnote / stem / link / inline_image / inline_passthrough / underline / small / hard_line_break)
+  inline = (typographic_quote / bold_unconstrained / bold_constrained / span_unconstrained / span_constrained / italic_unconstrained / italic_constrained / highlight_unconstrained / highlight_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript / attribute_reference / escaped_xref / escape_char / cross_reference / term_inline / term_inline2 / footnote / citation / stem / link / inline_image / inline_passthrough / underline / small / hard_line_break)
 
   # text.rb/inline.rb text layers
-  inline_chars = (("[" / "*" / "#" / "_" / "{" / "<" / "^" / "~" / "`" / "\\") / typographic_quote / "https" / "http" / "link:" / "image:" / "+++" / "pass:" / term_type / "footnote" / stem_type / ("\\" "<" "<") / hard_line_break)
+  inline_chars = (("[" / "*" / "#" / "_" / "{" / "<" / "^" / "~" / "`" / "\\") / typographic_quote / "https" / "http" / "link:" / "image:" / "+++" / "pass:" / term_type / "footnote" / "cite:" / stem_type / ("\\" "<" "<") / hard_line_break)
   text_formatted = (&(inline_chars) inline)
   # First characters at which any `inline` alternative can start (a superset). A character
   # outside it cannot begin inline markup, so the text loops skip the ~27-way inline
   # choice there; runs of non-ASCII text are consumed in one step.
-  inline_head = (%x22-2B / "<" / %x5B-60 / %x7B-7E / " +" / ("h" "ttp" / "f" ("tp" / "ootnote:") / "l" ("ink:" / "atexmath") / "i" "mage:" / "p" "ass:" / "t" "erm" / "a" ("lt" / "sciimath") / "d" ("eprecated" / "omain") / "s" "tem"))
+  inline_head = (%x22-2B / "<" / %x5B-60 / %x7B-7E / " +" / ("h" "ttp" / "f" ("tp" / "ootnote:") / "c" "ite:" / "l" ("ink:" / "atexmath") / "i" "mage:" / "p" "ass:" / "t" "erm" / "a" ("lt" / "sciimath") / "d" ("eprecated" / "omain") / "s" "tem"))
   text_unformatted = 1*(1*%x80-10FFFF / (!("\\" "<" "<") !(&(inline_head) inline) !("\n") %x01-7F))
   text_any = ((2*((text_formatted / (text_unformatted) as text))) / (1*1(text_formatted)) / text_unformatted)
 
@@ -241,7 +243,7 @@ grammar CeradocAdoc version "0.2.0" {
   ulist_marker_5 = ([*literal_space] (5"*" !("*") !("===")))
   olist_marker_5 = ([*literal_space] 5"." !(".") !((*((%x30-39 / "." / "<" / ">" / "^") / "+")) "|"))
   list_marker_5 = (olist_marker_5 / ulist_marker_5)
-  inline_lb = (typographic_quote / bold_unconstrained / bold_constrained / span_unconstrained / span_constrained / italic_unconstrained / italic_constrained / highlight_unconstrained / highlight_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript / attribute_reference / escaped_xref / escape_char / cross_reference / term_inline / term_inline2 / footnote / stem / link / inline_image / inline_passthrough / underline / small)
+  inline_lb = (typographic_quote / bold_unconstrained / bold_constrained / span_unconstrained / span_constrained / italic_unconstrained / italic_constrained / highlight_unconstrained / highlight_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript / attribute_reference / escaped_xref / escape_char / cross_reference / term_inline / term_inline2 / footnote / citation / stem / link / inline_image / inline_passthrough / underline / small)
   list_body_hard_break = ((" +" "\n") / ("\\" "\n"))
   list_body_text_unformatted = (1*(1*%x80-10FFFF / (!("\\<<") !(&(inline_head) inline_lb) !(list_body_hard_break) !("\n") %x01-7F)))
   list_body_text_any = (1*(inline_lb / (list_body_text_unformatted as text)))

@@ -11,28 +11,31 @@ children:
       text: Root level
     marker: '1.'
     content: Root level
-- type: ListBlock
-  marker_type: unordered
-  marker_level: 1
-  items:
-  - type: ListItem
-    children:
-    - type: TextContent
-      text: Second level
-    marker: "*"
-    content: Second level
     nested_list:
       type: ListBlock
       marker_type: unordered
       marker_level: 1
       items:
       - type: ListItem
-        children: []
+        children:
+        - type: TextContent
+          text: Second level
         marker: "*"
-        content: Third level
-  - type: ListItem
-    children:
-    - type: TextContent
-      text: Back to second level
-    marker: "*"
-    content: Back to second level
+        content: Second level
+        nested_list:
+          type: ListBlock
+          marker_type: unordered
+          marker_level: 1
+          items:
+          - type: ListItem
+            children:
+            - type: TextContent
+              text: Third level
+            marker: "*"
+            content: Third level
+      - type: ListItem
+        children:
+        - type: TextContent
+          text: Back to second level
+        marker: "*"
+        content: Back to second level

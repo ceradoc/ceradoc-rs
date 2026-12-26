@@ -16,6 +16,7 @@ pub mod artifact;
 pub mod bindings;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod capi;
+mod citation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod yaml;
 pub mod compile;

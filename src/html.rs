@@ -102,9 +102,16 @@ fn append_children(spec: &mut ElementSpec, node: &Value) -> Result<(), String> {
         for child in children {
             append_node(spec, child)?;
         }
-    } else {
-        push_text(spec, &str_field(node, "content"));
+        return Ok(());
     }
+    let nested = array_field(node, "nested_elements");
+    if !nested.is_empty() {
+        for child in nested {
+            append_node(spec, child)?;
+        }
+        return Ok(());
+    }
+    push_text(spec, &str_field(node, "content"));
     Ok(())
 }
 

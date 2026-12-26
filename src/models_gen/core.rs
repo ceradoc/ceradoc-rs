@@ -331,6 +331,45 @@ pub struct CoreCallout {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "CitationElement")]
+pub struct CoreCitationElement {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub children: Option<Vec<CoreModel>>,
+    #[serde(default)]
+    pub format_type: Option<String>,
+    #[serde(default)]
+    pub content: Option<String>,
+    #[serde(default)]
+    pub nested_elements: Option<Vec<CoreModel>>,
+    #[serde(default)]
+    pub target: Option<String>,
+    #[serde(default)]
+    pub stem_type: Option<String>,
+    #[serde(default)]
+    pub constraint: Option<String>,
+    #[serde(default)]
+    pub edges: Option<Vec<serde_json::Value>>,
+    #[serde(default)]
+    pub keys: Option<Vec<String>>,
+    #[serde(default)]
+    pub locator: Option<String>,
+    #[serde(default)]
+    pub prefix: Option<String>,
+    #[serde(default)]
+    pub suffix: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "CommentBlock")]
 pub struct CoreCommentBlock {
     #[serde(default)]
@@ -1893,6 +1932,8 @@ pub struct CoreTerm {
     pub definition: Option<String>,
     #[serde(default)]
     pub source: Option<String>,
+    #[serde(default)]
+    pub children: Option<Vec<CoreModel>>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -2111,6 +2152,8 @@ pub enum CoreModel {
     CoreBoldElement(Box<CoreBoldElement>),
     #[serde(rename = "Callout")]
     CoreCallout(Box<CoreCallout>),
+    #[serde(rename = "CitationElement")]
+    CoreCitationElement(Box<CoreCitationElement>),
     #[serde(rename = "CommentBlock")]
     CoreCommentBlock(Box<CoreCommentBlock>),
     #[serde(rename = "CommentLine")]

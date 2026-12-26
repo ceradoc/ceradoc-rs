@@ -65,6 +65,7 @@ pub(crate) fn is_asciidoc_hook(name: &str) -> bool {
             | "document"
             | "comment_line"
             | "attribute_list"
+            | "citation"
     )
 }
 
@@ -88,6 +89,7 @@ pub(crate) fn is_markdown_hook(name: &str) -> bool {
             | "emphasis"
             | "link"
             | "image"
+            | "citation"
     )
 }
 
@@ -1283,6 +1285,7 @@ fn apply_asciidoc(name: &str, attrs: Map<String, Value>, env: &HookEnv) -> HookR
         "document" => hook_document(&attrs),
         "comment_line" => hook_comment_line(&attrs),
         "attribute_list" => hook_attribute_list(&attrs),
+        "citation" => hook_citation(&attrs),
         other => Err(format!("unknown AsciiDoc hook {other:?}")),
     }
 }
@@ -1692,6 +1695,26 @@ fn hook_inline_image(attrs: &Map<String, Value>) -> HookResult {
     out.insert("attributes".to_string(), residual);
     for (key, value) in promoted {
         out.insert(key, value);
+    }
+    Ok(Value::Object(out))
+}
+
+fn hook_citation(attrs: &Map<String, Value>) -> HookResult {
+    let raw = attrs.get("citation").map(ruby_to_s).unwrap_or_default();
+    let parts = crate::citation::parse(&raw);
+    let mut out = Map::new();
+    out.insert(
+        "keys".to_string(),
+        Value::Array(parts.keys.into_iter().map(Value::String).collect()),
+    );
+    if let Some(locator) = parts.locator {
+        out.insert("locator".to_string(), Value::String(locator));
+    }
+    if let Some(prefix) = parts.prefix {
+        out.insert("prefix".to_string(), Value::String(prefix));
+    }
+    if let Some(suffix) = parts.suffix {
+        out.insert("suffix".to_string(), Value::String(suffix));
     }
     Ok(Value::Object(out))
 }

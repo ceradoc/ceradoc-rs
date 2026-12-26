@@ -36,6 +36,7 @@ hooks:
   document: StructureHooks#document
   comment_line: StructureHooks#comment_line
   attribute_list: StructureHooks#attribute_list
+  citation: Hooks#citation
 rules:
   header:
     keys: [header]
@@ -245,6 +246,15 @@ rules:
         id:
           key: id
           as: string
+  # Inline citation macro: `cite:[keys,locator=?,prefix=?,suffix=?]`.
+  # The bracket text is parsed into the typed citation fields by the
+  # citation hook.
+  citation:
+    keys: [citation]
+    model: Inline::Citation
+    captures:
+      citation: citation
+    via: citation
   bold_constrained:
     keys: [bold_constrained]
     model: Inline::Bold

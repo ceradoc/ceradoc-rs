@@ -205,6 +205,7 @@ fn serialize_model(v: &Value, model: &str, ctx: &Ctx) -> Result<String, String> 
         "Inline::Span" => Ok(serialize_span(v)),
         "Inline::Link" => Ok(serialize_link(v)),
         "Inline::CrossReference" => serialize_cross_reference(v),
+        "Inline::Citation" => Ok(crate::citation::format_from_model(v)),
         "Inline::Footnote" => Ok(serialize_footnote(v)),
         "Inline::Stem" => serialize_stem(v),
         "Inline::AttributeReference" => Ok(format!("{{{}}}", attr_string(v, "name"))),

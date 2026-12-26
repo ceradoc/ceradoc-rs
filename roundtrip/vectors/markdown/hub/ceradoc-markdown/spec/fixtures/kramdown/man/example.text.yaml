@@ -74,21 +74,28 @@ children:
       text: with multiple
     marker: "*"
     content: with multiple
-  - type: ListItem
-    children:
-    - type: TextContent
-      text: items and
-    marker: "*"
-    content: items and
     nested_list:
       type: ListBlock
       marker_type: unordered
       marker_level: 1
       items:
       - type: ListItem
-        children: []
+        children:
+        - type: TextContent
+          text: items and
         marker: "*"
-        content: nested
+        content: items and
+        nested_list:
+          type: ListBlock
+          marker_type: unordered
+          marker_level: 1
+          items:
+          - type: ListItem
+            children:
+            - type: TextContent
+              text: nested
+            marker: "*"
+            content: nested
   - type: ListItem
     children:
     - type: TextContent
@@ -107,12 +114,10 @@ children:
     blockquotes are fine
 
     1. numbered lists
-
     1. work too
-    1. and they
-    1. can be
-          1. nested
-
+        1. and they
+        1. can be
+            1. nested
     1. again
   callouts: []
 - type: SourceBlock

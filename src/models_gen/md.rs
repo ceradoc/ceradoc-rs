@@ -73,6 +73,27 @@ pub struct MdBlockquote {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "Citation")]
+pub struct MdCitation {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub attribute_list: Option<String>,
+    #[serde(default)]
+    pub classes: Option<Vec<String>>,
+    #[serde(default)]
+    pub attributes: Option<Vec<MdNamedValue>>,
+    #[serde(default)]
+    pub keys: Option<Vec<String>>,
+    #[serde(default)]
+    pub locator: Option<String>,
+    #[serde(default)]
+    pub prefix: Option<String>,
+    #[serde(default)]
+    pub suffix: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "Code")]
 pub struct MdCode {
     #[serde(default)]
@@ -744,6 +765,8 @@ pub enum MdModel {
     MdAttributeList(Box<MdAttributeList>),
     #[serde(rename = "Blockquote")]
     MdBlockquote(Box<MdBlockquote>),
+    #[serde(rename = "Citation")]
+    MdCitation(Box<MdCitation>),
     #[serde(rename = "Code")]
     MdCode(Box<MdCode>),
     #[serde(rename = "CodeBlock")]
