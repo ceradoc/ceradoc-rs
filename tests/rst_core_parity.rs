@@ -333,3 +333,70 @@ fn malformed_input_returns_errors() {
     }))
     .is_err());
 }
+
+/// A CoreModel inline carrier that reaches BLOCK position is a paragraph of
+/// its own, whatever its specific class — the correspondence table's
+/// per-class inline hooks describe the inline position only. The sealed
+/// corpus never exercises this, so it is pinned here instead.
+#[test]
+fn inline_carriers_at_block_position_become_paragraphs() {
+    let core = serde_json::json!({
+        "type": "DocumentElement",
+        "title": "Doc",
+        "children": [
+            {
+                "type": "BoldElement",
+                "content": "bold",
+                "children": [{"type": "TextContent", "text": "bold"}]
+            },
+            {"type": "LinkElement", "target": "https://example.com", "content": "link"},
+            {"type": "FootnoteElement", "id": "1", "target": "1", "content": "1"}
+        ]
+    });
+    let document = rst_from_core(&core).expect("from_core");
+    let blocks = document
+        .get("blocks")
+        .and_then(Value::as_array)
+        .expect("blocks array");
+    // The FootnoteElement carries an id, so an anchor Target precedes its
+    // block; it is not a conversion of the node.
+    let kinds: Vec<&str> = blocks
+        .iter()
+        .filter_map(|b| b.get("type").and_then(Value::as_str))
+        .filter(|t| *t != "Target")
+        .collect();
+    assert!(!kinds.is_empty());
+    assert!(
+        kinds.iter().all(|t| *t == "Paragraph"),
+        "expected only paragraphs, got {kinds:?}"
+    );
+}
+
+/// The same inline classes keep their inline construct in inline position.
+#[test]
+fn inline_carriers_keep_their_construct_inline() {
+    let core = serde_json::json!({
+        "type": "DocumentElement",
+        "children": [{
+            "type": "ParagraphBlock",
+            "content": "bold",
+            "children": [{
+                "type": "BoldElement",
+                "content": "bold",
+                "children": [{"type": "TextContent", "text": "bold"}]
+            }]
+        }]
+    });
+    let document = rst_from_core(&core).expect("from_core");
+    let paragraph = document
+        .get("blocks")
+        .and_then(Value::as_array)
+        .and_then(|b| b.first())
+        .expect("first block");
+    let first_child = paragraph
+        .get("children")
+        .and_then(Value::as_array)
+        .and_then(|c| c.first())
+        .expect("first inline child");
+    assert_eq!(first_child.get("type").and_then(Value::as_str), Some("Strong"));
+}

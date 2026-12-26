@@ -970,6 +970,13 @@ fn anchor_target(node: &Value) -> Option<Value> {
 }
 
 fn convert_core_node(node: &Value, offset: i64) -> Result<Vec<Value>, String> {
+    // The per-class inline hooks describe the INLINE position only. A
+    // CoreModel inline carrier that reaches block position is a paragraph of
+    // its own whatever its specific class, so block dispatch resolves it to
+    // the generic entry — which is dual-position and knows it.
+    if is_inline_subclass(node) && type_of(node) != Some("InlineElement") {
+        return Ok(vec![core_paragraph(node)?]);
+    }
     match type_of(node) {
         Some("SectionElement") => Ok(vec![core_section(node, offset)?]),
         // Document/Preamble/Header: a structural container contributes its
