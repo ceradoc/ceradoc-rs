@@ -1293,39 +1293,34 @@ fn core_definition_blocks(item: &Value, offset: i64) -> Result<Vec<Value>, Strin
 
 /// Whether a CoreModel node is a `Block` subclass (the definition-children
 /// test in FromCoreModel).
+/// Ruby `node.is_a?(CoreModel::Block)` — the Block subclasses only. The
+/// siblings that merely carry `content` (Image, Table, ListBlock,
+/// DefinitionList, Footnote, Bibliography, Toc, CommentLine) are `< Base`,
+/// not `< Block`, so a content attribute is NOT the test.
 fn is_core_block(node: &Value) -> bool {
-    wire::attr_kind("core", type_of(node).unwrap_or(""), "content").is_some()
-        || matches!(
-            type_of(node),
-            Some(
-                "ParagraphBlock"
-                    | "LiteralBlock"
-                    | "SourceBlock"
-                    | "ListingBlock"
-                    | "StemBlock"
-                    | "QuoteBlock"
-                    | "VerseBlock"
-                    | "ExampleBlock"
-                    | "SidebarBlock"
-                    | "AbstractBlock"
-                    | "OpenBlock"
-                    | "AnnotationBlock"
-                    | "CommentBlock"
-                    | "CommentLine"
-                    | "PassBlock"
-                    | "HorizontalRuleBlock"
-                    | "Image"
-                    | "Table"
-                    | "ListBlock"
-                    | "DefinitionList"
-                    | "Bibliography"
-                    | "Toc"
-                    | "Footnote"
-                    | "PartintroBlock"
-                    | "EmbeddedContent"
-                    | "FrontmatterBlock"
-            )
+    matches!(
+        type_of(node),
+        Some(
+            "ParagraphBlock"
+                | "LiteralBlock"
+                | "SourceBlock"
+                | "ListingBlock"
+                | "StemBlock"
+                | "QuoteBlock"
+                | "VerseBlock"
+                | "ExampleBlock"
+                | "SidebarBlock"
+                | "AbstractBlock"
+                | "OpenBlock"
+                | "AnnotationBlock"
+                | "CommentBlock"
+                | "PassBlock"
+                | "HorizontalRuleBlock"
+                | "PartintroBlock"
+                | "EmbeddedContent"
+                | "FrontmatterBlock"
         )
+    )
 }
 
 /// Formats differ on whether a block carries its text in `content` or in
