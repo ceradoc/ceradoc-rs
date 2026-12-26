@@ -360,8 +360,7 @@ pub extern "C" fn ceradoc_md_from_core(
 ) -> *mut u8 {
     guard(out_len, || {
         let text = parse_input(core_ptr, core_len)?;
-        let core: Value =
-            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        let core: Value = serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
         let value = crate::md_from_core(&core)?;
         json_text(&value)
     })
@@ -409,8 +408,7 @@ pub extern "C" fn ceradoc_adoc_from_core(
 ) -> *mut u8 {
     guard(out_len, || {
         let text = parse_input(core_ptr, core_len)?;
-        let core: Value =
-            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        let core: Value = serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
         let value = crate::adoc_serialize::from_core_model(&core)?;
         json_text(&value)
     })
@@ -441,8 +439,7 @@ pub extern "C" fn ceradoc_selagraph_from_core(
 ) -> *mut u8 {
     guard(out_len, || {
         let text = parse_input(core_ptr, core_len)?;
-        let core: Value =
-            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        let core: Value = serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
         let value = crate::selagraph_core::selagraph_from_core(&core)?;
         json_text(&value)
     })
@@ -568,8 +565,7 @@ pub extern "C" fn ceradoc_latex_from_core(
 ) -> *mut u8 {
     guard(out_len, || {
         let text = parse_input(core_ptr, core_len)?;
-        let core: Value =
-            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        let core: Value = serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
         let value = crate::latex_core::latex_from_core(&core)?;
         json_text(&value)
     })
@@ -670,6 +666,137 @@ pub extern "C" fn ceradoc_engine_convert_latex_to_asciidoc(
     })
 }
 
+/// Transform an RST format-model JSON document (JSON text) to the CoreModel
+/// hub JSON.
+#[no_mangle]
+pub extern "C" fn ceradoc_rst_to_core(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let model_text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&model_text).map_err(|e| format!("rst model json: {e}"))?;
+        let value = crate::rst_core::rst_to_core(&model)?;
+        json_text(&value)
+    })
+}
+
+/// Transform a CoreModel hub JSON document (JSON text) to the RST
+/// format-model JSON.
+#[no_mangle]
+pub extern "C" fn ceradoc_rst_from_core(
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let core_text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&core_text).map_err(|e| format!("core json: {e}"))?;
+        let value = crate::rst_core::rst_from_core(&core)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize an RST format-model JSON document (JSON text) to
+/// reStructuredText text.
+#[no_mangle]
+pub extern "C" fn ceradoc_serialize_rst_model(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let model_text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&model_text).map_err(|e| format!("rst model json: {e}"))?;
+        crate::rst_serialize::serialize_rst_model(&model)
+    })
+}
+
+/// Parse `input` as reStructuredText and transform it to the CoreModel hub
+/// JSON through the handle's engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_rst_to_core(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        let value = engine.parse_rst_to_core(&input)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize CoreModel hub JSON (JSON text) to reStructuredText text through
+/// the handle's engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_serialize_core_to_rst(
+    handle: u64,
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let core_text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&core_text).map_err(|e| format!("core json: {e}"))?;
+        engine.serialize_core_to_rst(&core)
+    })
+}
+
+/// Parse `input` as reStructuredText and serialize it back to
+/// reStructuredText text.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_to_rst(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.to_rst(&input)
+    })
+}
+
+/// Bytes-in -> bytes-out reStructuredText to Markdown conversion.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_convert_rst_to_markdown(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.convert_rst_to_markdown(&input)
+    })
+}
+
+/// Bytes-in -> bytes-out reStructuredText to AsciiDoc conversion.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_convert_rst_to_asciidoc(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.convert_rst_to_asciidoc(&input)
+    })
+}
+
 /// Needs/provides view over CoreModel hub JSON text (JSON document
 /// keyed by node id).
 #[no_mangle]
@@ -680,8 +807,7 @@ pub extern "C" fn ceradoc_needs_provides(
 ) -> *mut u8 {
     guard(out_len, || {
         let text = parse_input(core_ptr, core_len)?;
-        let core: Value =
-            serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        let core: Value = serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
         json_text(&crate::needs_provides::needs_provides(&core))
     })
 }
@@ -695,8 +821,7 @@ pub extern "C" fn ceradoc_node_needs_provides(
 ) -> *mut u8 {
     guard(out_len, || {
         let text = parse_input(node_ptr, node_len)?;
-        let node: Value =
-            serde_json::from_str(&text).map_err(|e| format!("node json: {e}"))?;
+        let node: Value = serde_json::from_str(&text).map_err(|e| format!("node json: {e}"))?;
         json_text(&crate::needs_provides::node_needs_provides(&node))
     })
 }

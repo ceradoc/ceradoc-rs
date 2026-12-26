@@ -1,0 +1,160 @@
+---
+type: DocumentElement
+title: Interpreted-Text Roles
+children:
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'Interpreted text is the generic inline construct: the parser reads '
+  - type: SpanElement
+    element_attributes: []
+    children: []
+    content: plain interpreted text
+  - type: TextContent
+    text: " with no role at all, and an explicit role when the document names one."
+  content: |-
+    Interpreted text is the generic inline construct: the parser reads
+    `plain interpreted text` with no role at all, and an explicit role
+    when the document names one.
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The standard roles carry their own semantics: '
+  - type: SpanElement
+    element_attributes:
+    - type: ElementAttribute
+      name: role
+      value: emphasis
+    children: []
+    content: stressed words
+  - type: TextContent
+    text: ", "
+  - type: SpanElement
+    element_attributes:
+    - type: ElementAttribute
+      name: role
+      value: strong
+    children: []
+    content: bold words
+  - type: TextContent
+    text: ", "
+  - type: SpanElement
+    element_attributes:
+    - type: ElementAttribute
+      name: role
+      value: literal
+    children: []
+    content: inline code
+  - type: TextContent
+    text: ", "
+  - type: SpanElement
+    element_attributes:
+    - type: ElementAttribute
+      name: role
+      value: sub
+    children: []
+    content: subscript
+  - type: TextContent
+    text: " and "
+  - type: SpanElement
+    element_attributes:
+    - type: ElementAttribute
+      name: role
+      value: sup
+    children: []
+    content: superscript
+  - type: TextContent
+    text: "."
+  content: |-
+    The standard roles carry their own semantics: :emphasis:`stressed
+    words`, :strong:`bold words`, :literal:`inline code`, :sub:`subscript`
+    and :sup:`superscript`.
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'A role may also carry a reference rather than a style. The '
+  - type: CrossReferenceElement
+    element_attributes:
+    - type: ElementAttribute
+      name: role
+      value: ref
+    children: []
+    content: role target
+    target: role target
+    edges:
+    - kind: navigation
+      address:
+        scheme: anchor
+        target: role target
+      label: role target
+      options:
+        type: NavigationOptions
+  - type: TextContent
+    text: " role points at a section by name, and the "
+  - type: CrossReferenceElement
+    element_attributes:
+    - type: ElementAttribute
+      name: role
+      value: doc
+    children: []
+    content: references
+    target: references
+    edges:
+    - kind: navigation
+      address:
+        scheme: anchor
+        target: references
+      label: references
+      options:
+        type: NavigationOptions
+  - type: TextContent
+    text: " role points at another document by name."
+  content: |-
+    A role may also carry a reference rather than a style. The :ref:`role
+    target` role points at a section by name, and the :doc:`references`
+    role points at another document by name.
+  callouts: []
+- type: SectionElement
+  id: role target
+  title: Defining a role
+  level: 1
+  children: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: A document extends the role vocabulary with a directive. The class argument
+      names the role the new one inherits from.
+  content: |-
+    A document extends the role vocabulary with a directive. The class
+    argument names the role the new one inherits from.
+  callouts: []
+- type: OpenBlock
+  title: role
+  element_attributes:
+  - type: ElementAttribute
+    name: directive
+    value: role
+  - type: ElementAttribute
+    name: argument
+    value: accent(emphasis)
+  children: []
+  callouts: []
+- type: ParagraphBlock
+  children:
+  - type: TextContent
+    text: 'The role is then available to the rest of the document, so '
+  - type: SpanElement
+    element_attributes:
+    - type: ElementAttribute
+      name: role
+      value: accent
+    children: []
+    content: this text is accented
+  - type: TextContent
+    text: " renders with the inherited emphasis."
+  content: |-
+    The role is then available to the rest of the document, so
+    :accent:`this text is accented` renders with the inherited emphasis.
+  callouts: []

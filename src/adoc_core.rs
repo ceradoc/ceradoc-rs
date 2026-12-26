@@ -4071,7 +4071,7 @@ fn derive_citation_edges(
     )]
 }
 
-fn footnote_edges(target: Option<&str>, id: Option<&str>) -> Vec<Value> {
+pub(crate) fn footnote_edges(target: Option<&str>, id: Option<&str>) -> Vec<Value> {
     let anchor = match target {
         Some(t) if !t.is_empty() => Some(t),
         _ => match id {
