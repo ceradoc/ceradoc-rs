@@ -1,0 +1,397 @@
+# Ceradoc Selagraph grammar — PARG single source of truth.
+#
+# Selagraph is a textual syntax whose design makes open-ended semantics
+# native: a document declares the semantic vocabularies it consumes
+# (`use iso-standard`), configures them in-document (`iso-standard { … }`),
+# attaches namespaced semantic types to its blocks as *data*
+# (`~~ Scope` + `type: iso-standard.section.scope`), and reads structured
+# metadata back through typed interpolation
+# (`{ iso-standard.meta.identifier.docnumber }`).
+#
+# The syntax has never been implemented; this grammar is derived from the
+# only corpus that exists — `selagraph/selagraph` `rice.sel` (27 KB) and
+# `sample.sel`. Every rule below is exercised by that corpus. Where the
+# corpus is ambiguous the chosen reading is written down next to the rule
+# and in the module documentation (lib/ceradoc/selagraph/README notes in
+# syntax_spec).
+#
+# The interpretive layer (ceradoc#630) is declared below the statement
+# rules: `mode: interpretive` turns a document into a program — `module` /
+# `type` / `meta` / `fn` author a vocabulary, `rule` derives content and
+# `assert` states conformance, and `{ … }` is a real expression. In the
+# default `markup` mode all of it is literal text that round-trips
+# unchanged.
+#
+# Compile with `Ceradoc::Native.compile_artifact`; `syntax_spec` fails on a
+# stale artifact. Two entry points:
+#
+#   document — the block layer. Line oriented; every construct is its own
+#              rule with typed captures. Sections are captured with their
+#              `level` and nested into a tree by Ceradoc::Selagraph::Parser
+#              (a flat capture keeps the block layer linear in the input —
+#              depth-unrolled section rules re-parse the tail of the
+#              document once per level, ceradoc#308).
+#   inline   — the inline layer, run over the text the block layer captured.
+
+grammar CeradocSelagraph version "0.1.0" {
+
+  # ---- terminals ----
+  any_char = %x00-10FFFF
+  line_ending_raw = ("\n" / "\r\n")
+  line_ending = (line_ending_raw / !any_char)
+  line_char = (!("\n" / "\r") any_char)
+  line_text = (1*line_char)
+  rest_of_line = (*line_char)
+  space = (" " / "\t")
+  spaces = (*space)
+  indent = (1*space)
+  blank_line = ((spaces line_ending_raw) / (1*space !any_char))
+
+  # Identifier: a name segment, or a dot-separated path (`iso-standard`,
+  # `section.refsig`, `this.iso-standard.meta.author.tc`).
+  name_char = (%x41-5A / %x61-7A / %x30-39 / "_" / "-")
+  name_segment = (1*name_char)
+  dotted_name = ((name_segment *(1*("." name_segment))) as name)
+  # A path that contains at least one dot — the `iso-standard.foreword`
+  # shape an insertion references.
+  qualified_name = ((name_segment 1*("." name_segment)) as name)
+
+  # ---- document frame ----
+  # `#!/usr/bin/env selagraph` — the interpreter line, first line only.
+  shebang = ("#!" (rest_of_line as text) line_ending) as shebang
+
+  # `preamble — a backtick-prefixed document directive. The corpus uses
+  # exactly one: `preamble, which marks everything before the first
+  # section as front matter. Modelled as a directive with a name so the
+  # spelling stays data, not a parser branch.
+  preamble_directive = (("`" (name_segment as name) spaces line_ending) as preamble)
+
+  # `use iso-standard` / `use stem` — declare a semantic vocabulary the
+  # document consumes. This is Selagraph's module import.
+  module_import = (("use" 1*" " (dotted_name as module) spaces line_ending) as module_import)
+
+  # ---- named brace blocks: module configuration and metadata ----
+  # `iso-standard { … }`, `document { … }`, `meta { … }`,
+  # `iso-standard.meta { … }`. One shape: a name, a brace, a body of
+  # entries, a closing brace. The name decides the kind — a `.meta`
+  # suffix (or the bare name `meta`) is a MetadataBlock, anything else is
+  # a ModuleConfig — and the split is made on the *declared* name, which
+  # is the syntax's own namespacing rule, not content sniffing.
+  #
+  # Entries: `key: value`, `key:` (no value), `key { … }` (nested braces)
+  # and `key:` followed by a more-indented run (`appendix:` in rice.sel).
+  # Indentation is captured per entry so the parser can nest the
+  # indentation form exactly like the braced form.
+  brace_block = ((dotted_name as name) spaces "{" line_ending (*(brace_entry) as entries) brace_gap spaces "}" line_ending) as brace_block
+
+  brace_gap = (*(blank_line))
+  brace_entry = (brace_gap (((*(" ")) as indent) (dotted_name as key) spaces (( ":" spaces [(config_value) as value] line_ending) / ( "{" line_ending (*(brace_entry) as entries) brace_gap spaces "}" line_ending)))) as entry
+
+  config_value = ((1*line_char))
+
+  # ---- statements ----
+  # `this.secnum = nil` — assign into the document's own namespace.
+  assignment = ((dotted_name as name) spaces "=" spaces (1*line_char) as expression line_ending) as assignment
+
+  # `review(name: ISO, date: 20170101, from: this.foreword) { … }` — a
+  # first-class review annotation: typed arguments plus an annotated body.
+  review_annotation = ("review" "(" (*(call_argument) as arguments) argument_separator (")" / "}") spaces [(brace_body)]) as review_annotation
+
+  # `iso-standard.term(term = paddy, alt = […], definition = …)` — the
+  # term constructor. `term` is a language-level constructor name (like
+  # `use` and `review`), not a module method: its arguments are the
+  # term's fields.
+  term_constructor = (((name_segment as module) "." "term" spaces "(" (*(call_argument) as arguments) argument_separator (")" / "}")) as term)
+
+  # Any other `receiver.method(args) { … }` — `iso-standard.normref.boilerplate(only: below)`,
+  # `bibgroup.new(:normative) { … }`, `address ( name = Vache Equipment … )`.
+  # The corpus closes an argument list with `)` and with `}` (rice.sel
+  # lines 206 and 218), so both are accepted; the spelling is captured.
+  method_call = ((dotted_name as path) spaces "(" (*(call_argument) as arguments) argument_separator ((")" / "}") as close) spaces [(brace_body)]) as method_call
+
+  call_argument = (argument_separator (((((name_segment as name) spaces (":" / "=") spaces (argument_value as value)) / ((name_segment as name) spaces (brace_body)) / ((argument_value as value))) as argument)) [","])
+
+  argument_separator = (*(space / line_ending_raw))
+  argument_value = ((1*(brace_group / bracket_group / paren_group / (!("\n" / "\r" / ")" / "}" / "]" / ",") any_char))))
+
+  brace_group = ("{" (*(brace_group / !("}") any_char)) "}")
+  bracket_group = ("[" (*(bracket_group / !("]") any_char)) "]")
+  paren_group = ("(" (*(paren_group / !(")") any_char)) ")")
+
+  # A statement inside a `{ … }` body: an assignment, a nested call, or a
+  # bare line (`iso712 = bib.iso(code: 712)`).
+  # A statement inside a `{ … }` body: an assignment, a nested call, or a
+  # bare line (`iso712 = bib.iso(code: 712)`). Indented like the corpus
+  # writes it; a lone `}` closes the body and is never a statement.
+  statement = (((spaces (assignment) / (method_call) / (term_constructor)) / ((spaces !("}" spaces line_ending_raw) (1*line_char) as text) line_ending)) as statement)
+
+  # A `{ … }` body: statements separated by blank lines.
+  brace_body = ("{" line_ending (*(((blank_line) as gap) / statement) as body) brace_gap spaces "}" line_ending)
+
+  # ---- interpretive layer ----
+  # A document that computes declares it: `mode: interpretive`. Absent, the
+  # document is `markup` — the default — and every construct below is inert
+  # text that round-trips unchanged.
+  mode_directive = (("mode" ":" spaces (("markup" / "interpretive") as mode) spaces line_ending) as mode_directive)
+
+  # A vocabulary authored in Selagraph itself:
+  #
+  #   module iso-standard {
+  #     type clause extends section { requires: title, allows: [paragraph, list] }
+  #     meta identifier { docnumber: string, edition: integer }
+  #     fn boilerplate(only: below|above) -> block
+  #   }
+  #
+  # Members are one per line; the body of a `type` / `meta` declaration is
+  # its property list, parsed into typed slots by the tree builder.
+  module_declaration = (("module" 1*" " (dotted_name as name) spaces "{" line_ending (*(module_member) as members) brace_gap spaces "}" line_ending) as module_declaration)
+  module_member = (brace_gap (((*(" ")) as indent) (type_declaration / meta_declaration / fn_declaration) line_ending)) as member
+
+  type_declaration = (("type" 1*" " (name_segment as name) [(" " 1*"extends" 1*" " (name_segment as parent))] spaces "{" (type_body) "}" spaces) as type_declaration)
+  type_body = ((*(!("}" / "\n" / "\r") any_char)) as body)
+
+  meta_declaration = (("meta" 1*" " (name_segment as name) spaces "{" (meta_body) "}" spaces) as meta_declaration)
+  meta_body = ((*(!("}" / "\n" / "\r") any_char)) as body)
+
+  fn_declaration = (("fn" 1*" " (name_segment as name) spaces "(" (*(fn_parameter) as params) spaces ")" spaces "->" spaces (name_segment as result)) as fn_declaration)
+  fn_parameter = ((((name_segment as name) spaces ":" spaces (fn_param_type as type)) as param) [","])
+  fn_param_type = (1*(!("," / ")" / "\n" / "\r") any_char))
+
+  # `rule toc { … }` — a derivation. Each non-blank body line is one
+  # expression; the lines are held in source order. An optional
+  # `depth: <n>` slot states the rule's own recursion bound in the document,
+  # so a rule that derives content a later pass matches again says how far
+  # it may go (`rule expand depth: 2 { … }`).
+  rule_declaration = (("rule" 1*" " (name_segment as name) spaces [(("depth") ":" spaces ((1*%x30-39) as depth) spaces)] "{" line_ending (*(rule_slot) as statements) brace_gap spaces "}" line_ending) as rule_declaration)
+  rule_slot = (brace_gap (((*(" ")) as indent) !("}" spaces line_ending) ((1*line_char) as expression) line_ending)) as statement
+
+  # `assert <expression>` — an executable conformance statement. The rest of
+  # the line is an expression, parsed into a typed AST by the parser.
+  assert_statement = (("assert" 1*" " (rest_of_line as expression) line_ending) as assert_statement)
+
+  # ---- attributes ----
+  # A Selagraph attribute line: `key: value` at the start of a line. The
+  # same shape carries a section's semantic type (`type:`), a term's
+  # fields (`def:`, `alt:`, `domain:`, `source:`, `r:`) and module-level
+  # data (`iso.source: iso6646, section 3.1`). Which of those it is
+  # follows from *where* it sits — directly under a heading it is that
+  # heading's attribute block — so the grammar captures one node shape
+  # and the parser attaches it positionally.
+  attribute_line = ((spaces (dotted_name as key) spaces ":" !(":") ((1*" ") / &(line_ending_raw) / !any_char) [(config_value) as value] line_ending) as attribute)
+
+  # AsciiDoc-inherited document attribute: `:sectnums:`.
+  document_attribute = (":" (dotted_name as key) ":" spaces [(config_value) as value] line_ending) as document_attribute
+
+  # ---- headings ----
+  # 2..6 tildes = heading, level = the number of tildes. A heading carries
+  # either a title or, when it is bare, an attribute block on the very
+  # next line — that lookahead is what tells the bare `~~` at rice.sel:175
+  # (a title-less typed section) apart from the bare `~~~~` at rice.sel:677
+  # (a delimited block), which is always followed by a blank line.
+  tilde_run = ((2*6"~") !"~")
+  heading = ((tilde_run as level) spaces (line_text as title) line_ending) as heading
+  bare_heading = ((tilde_run as level) line_ending &(attribute_line)) as heading
+  # `= Title` — the document title. Selagraph's heading marker is `~`, but
+  # the corpus (sample.sel) writes the document title the AsciiDoc way,
+  # exactly as it inherits `[cols=…]` tables and `image::` from AsciiDoc.
+  # Level 0 keeps it out of the section numbering.
+  document_title = (("=" !("=") spaces (line_text as title) line_ending)) as document_title
+
+  # ---- anchors, block attributes, block titles ----
+  anchor_line = (("[[" ((1*(!("]]" / "\n" / "\r") any_char)) as id) "]]" spaces line_ending) / ("[#" (name_segment as id) "]" spaces line_ending)) as anchor
+  # `[%inline-header]`, `[appendix,obligation=normative]`, `[cols="…"]`,
+  # `[source,ruby]`, `[stem]`, `[bibliography]`, `[loweralpha]`.
+  block_attribute = ("[" !(("[" / "#")) ((1*(!("]" / "\n" / "\r") any_char)) as text) "]" spaces line_ending) as block_attribute
+  # A block attribute line that carries a Selagraph declaration is a
+  # declaration list: one or more `key: value` declarations,
+  # comma-separated, possibly sharing the line with the AsciiDoc-inherited
+  # attributes (`[type: iso-standard.table, cols="<,^", options="header"]`).
+  # The line is captured verbatim — the tree builder reads the declarations
+  # out of it — but the grammar recognizes the shape, because the
+  # declaration list is what tells a typed block's fence from a bare
+  # heading: a tilde run alone on a line that follows a declaration list
+  # opens a typed block and is not a heading.
+  declaration_name = (name_segment *(1*("." name_segment)))
+  declaration_list = ("[" !(("[" / "#")) &(spaces declaration_name spaces ":" !(":")) ((1*(!("]" / "\n" / "\r") any_char)) as text) "]" spaces line_ending) as declaration_list
+  # A typed block: the declaration list that types it and the bare tilde
+  # run that opens it are one rule, so the bare-heading rule never sees a
+  # tilde run that follows a declaration list and reads a typed block that
+  # begins with its field lines as a heading.
+  typed_block = ((declaration_list) (tilde_block)) as typed_block
+  # `.Title` — no space after the dot (that is the ordered-list marker).
+  block_title = ("." !(" ") !(".") (line_text as text) line_ending) as block_title
+
+  # ---- comments ----
+  comment_line = ("//" !("/") [(line_text as text)] line_ending) as comment
+  comment_block = ("////" line_ending (*(comment_block_line) as lines) "////" line_ending) as comment_block
+  comment_block_line = (!("////" line_ending) (line_text as text) line_ending)
+
+  # ---- admonitions ----
+  admonition_type = ((("N" / "n") ("O" / "o") ("T" / "t") ("E" / "e")) / (("T" / "t") ("I" / "i") ("P" / "p")) / (("W" / "w") ("A" / "a") ("R" / "r") ("N" / "n") ("I" / "i") ("N" / "n") ("G" / "g")) / (("C" / "c") ("A" / "a") ("U" / "u") ("T" / "t") ("I" / "i") ("O" / "o") ("N" / "n")) / (("I" / "i") ("M" / "m") ("P" / "p") ("O" / "o") ("R" / "r") ("T" / "t") ("A" / "a") ("N" / "n") ("T" / "t")) / (("E" / "e") ("D" / "d") ("I" / "i") ("T" / "t") ("O" / "o") ("R" / "r")) / (("T" / "t") ("O" / "o") ("D" / "d") ("O" / "o")) / (("A" / "a") ("D" / "d") ("M" / "m") ("O" / "o") ("N" / "n") ("I" / "i") ("T" / "t") ("I" / "i") ("O" / "o") ("N" / "n")))
+  admonition_line = (((admonition_type as admonition_type) ":" " " (line_text as text) line_ending)) as admonition
+
+  # ---- images ----
+  block_image = ("image::" ((1*(!("[" / "\n" / "\r") any_char)) as target) "[" [(1*(!("]" / "\n" / "\r") any_char)) as attributes] "]" spaces line_ending) as image
+
+  # ---- verbatim / delimited blocks ----
+  # `--`, `++++`, `_____`, `====`: a delimiter run opens the block and the
+  # exact same run closes it (state-captured, so `++++` bodies may contain
+  # `++`). The body is captured line-verbatim.
+  state fence: string
+  delimited_block = ((set fence = ((2*"-" / 2*"+" / 2*"_" / 2*"="))) as delimiter line_ending (*(fence_line) as lines) (state fence) spaces line_ending) as delimited_block
+  fence_line = (!(((state fence) spaces line_ending)) ((line_text as text) line_ending / (spaces line_ending_raw)))
+
+  # A bare tilde run on its own line — `~~~~` — delimits a block whose
+  # body is markup, so the body is parsed as blocks (rice.sel:677-687 and
+  # 727-733 wrap titled images and a `[source,ruby]` listing).
+  #
+  # The fence is a stack slot, not a scalar: a typed block may carry a
+  # component, whose fence is one run longer than its own, and the inner
+  # block's fence must not replace the enclosing one's. `peek` is the
+  # closing-fence test the body's blocks read, `pop` the close itself.
+  state tilde_fence: stack
+  tilde_block = ((push tilde_fence = (tilde_run)) as delimiter line_ending (*(tilde_block_line) as content) (pop tilde_fence) spaces line_ending) as tilde_block
+  tilde_block_line = (!(((peek tilde_fence) spaces line_ending)) ((block) as block))
+
+  # ---- tables (AsciiDoc PSV; state-driven delimiter) ----
+  state tdc: string
+  state tdf: string
+  fspec_char = (%x30-39 / "." / "<" / ">" / "d" / "s" / "e" / "m" / "a" / "l" / "h" / "v" / "+" / "^" / "*")
+  cell_format = (1*fspec_char)
+  table_start = ((set tdc = ("|" as delim_char)) (set tdf = (2*"=")))
+  table_close = ((state tdc) (state tdf))
+  cell_boundary = ((state tdc) / "\n" / "\r")
+  cell_line = (*( !cell_boundary !(&("+" line_ending_raw)) !(&(cell_format (state tdc))) any_char))
+  cell_break = ("+" line_ending_raw spaces)
+  cell_content = ((cell_line as text) (*(cell_break (cell_line as text))))
+  table_cell = ((spaces [(cell_format) as cell_format] (state tdc) (cell_content as text)) as cell)
+  table_row = ((1*(!table_close table_cell)) as cells line_ending)
+  table = ((table_start line_ending (table_rows as rows) table_close line_ending) as table)
+  # A row may be preceded by blank lines and comments (rice.sel separates
+  # the header group from the body with a blank line and carries a `//`
+  # note between rows).
+  table_rows = (1*(!table_close ((*(blank_line / comment_line)) (table_row as row))))
+
+  # ---- lists ----
+  ulist_marker_1 = ("*" !("*"))
+  ulist_marker_2 = (indent ("**" !("*")))
+  ulist_marker_3 = (indent ("***" !("*")))
+  olist_marker_1 = ("." !(".") !((1*(%x30-39 / "." / "<" / ">" / "^") / "+") "|"))
+  olist_marker_2 = (indent (".." !(".")))
+  olist_marker_3 = (indent ("..." !(".")))
+  list_marker_1 = (olist_marker_1 / ulist_marker_1)
+  list_marker_2 = (olist_marker_2 / ulist_marker_2)
+  list_marker_3 = (olist_marker_3 / ulist_marker_3)
+
+  list_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / heading / tilde_block / typed_block / delimited_block / table_start / block_title / block_attribute / anchor_line / comment_line / admonition_line / attribute_line / block_image / mode_directive / module_declaration / rule_declaration / assert_statement)
+  list_text_line = (!(list_interrupt) !(list_marker_1) !("\n" / "\r") (line_text as text) line_ending)
+  # The list family is the marker family: an item rule pairs its own marker
+  # with its own list, so a `.` item parses as ordered and a `*` item as
+  # unordered. Both families shared one item rule before, which made the
+  # `unordered_list_*` alternative win every match and `.` lists read as
+  # bullets (ceradoc/ceradoc-ruby#648).
+  ulist_item_1 = (((ulist_marker_1 as marker) " " (line_text as text) line_ending (*(list_text_line) as continuation)) as item)
+  olist_item_1 = (((olist_marker_1 as marker) " " (line_text as text) line_ending (*(list_text_line) as continuation)) as item)
+  ulist_item_2 = (((ulist_marker_2 as marker) " " (line_text as text) line_ending (*(list_text_line) as continuation)) as item)
+  olist_item_2 = (((olist_marker_2 as marker) " " (line_text as text) line_ending (*(list_text_line) as continuation)) as item)
+  ulist_item_3 = (((ulist_marker_3 as marker) " " (line_text as text) line_ending (*(list_text_line) as continuation)) as item)
+  olist_item_3 = (((olist_marker_3 as marker) " " (line_text as text) line_ending (*(list_text_line) as continuation)) as item)
+  unordered_list_1 = ((1*ulist_item_1) as unordered)
+  ordered_list_1 = ((1*olist_item_1) as ordered)
+  unordered_list_2 = ((1*ulist_item_2) as unordered)
+  ordered_list_2 = ((1*olist_item_2) as ordered)
+  unordered_list_3 = ((1*ulist_item_3) as unordered)
+  ordered_list_3 = ((1*olist_item_3) as ordered)
+  list_1 = ((unordered_list_1 / ordered_list_1) as list)
+  list_2 = ((unordered_list_2 / ordered_list_2) as list)
+  list_3 = ((unordered_list_3 / ordered_list_3) as list)
+  list = ((list_3 / list_2 / list_1) as list)
+
+  # A bibliography entry: `* [[[anchor,document_id]]], reference text`. The
+  # comma after `]]]` is the separator the serializer writes, not part of
+  # the reference text (it used to be captured into `ref_text`, making the
+  # canonical output grow a comma on every pass).
+  bibliography_entry = (((ulist_marker_1 as marker) " " "[[[" ((1*(!("," / "[" / "]" / "\n" / "\r") any_char)) as anchor_name) [("," ((1*(!("]" / "\n" / "\r") any_char)) as document_id))] "]]]" spaces [(",")] spaces ((line_text) as ref_text) line_ending) as bibliography_entry)
+  bibliography = ((1*bibliography_entry) as entries)
+
+  # `stem:[w]:: is the mass fraction …` — a definition list item.
+  definition_line = (((1*(!("::" / "\n" / "\r") any_char)) as term) "::" spaces [(line_text) as definition] line_ending) as definition
+
+  # ---- paragraphs ----
+  paragraph_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / document_title / module_import / brace_block / review_annotation / term_constructor / method_call / assignment / heading / bare_heading / tilde_block / typed_block / delimited_block / table_start / anchor_line / block_title / block_attribute / block_image / comment_line / comment_block / admonition_line / document_attribute / attribute_line / bibliography_entry / definition_line / (list_marker_1 " ") / (list_marker_2 " ") / (list_marker_3 " "))
+  paragraph_line = (!(paragraph_interrupt) (line_text as text) line_ending)
+  paragraph = ((1*paragraph_line) as lines) as paragraph
+
+  # ---- the document ----
+  block = (blank_line / comment_block / comment_line / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / document_title / module_import / brace_block / review_annotation / term_constructor / method_call / assignment / admonition_line / document_attribute / anchor_line / block_title / typed_block / block_attribute / block_image / definition_line / attribute_line / bibliography / heading / bare_heading / tilde_block / delimited_block / table / list / paragraph)
+
+  document = ([(shebang)] *(block) as blocks) as document
+  entry document: document
+
+  # ---- inline layer ----
+  # Run over the text the block layer captured. Order is load-bearing:
+  # the macro forms (stem/footnote) precede the emphasis forms so
+  # `stem:[t_90]` never reads as italic `_90`.
+  entity = (("&" ((1*(!(";" / "\n" / "\r") any_char)) as name) ";")) as entity
+  escape_char = ("\\" ((%x21-2f / %x3a-3b / %x3d-40 / "[" / %x5d-60 / %x7b-7e)) as text) as escape
+
+  macro_kw = ("footnoteref" / "footnote" / "latexmath" / "asciimath" / "stem")
+  macro_content = 1*((!(macro_kw) !("]") any_char) / (macro_kw ":" "[" macro_content "]"))
+  stem_type = ("stem" / "latexmath" / "asciimath")
+  stem = (((stem_type as stem_type) ":[" (macro_content) as content "]")) as stem
+  footnote = ("footnote:" [(name_segment) as id] "[" (macro_content) as content "]" ) as footnote
+  footnoteref = ("footnoteref:" "[" ((1*(!("," / "]") any_char)) as target) [("," (macro_content) as content)] "]" ) as footnoteref
+
+  # `{ iso-standard.meta.identifier.docnumber }` — typed interpolation.
+  interpolation = (("{" spaces ((1*(!("}" / "\n" / "\r") any_char)) as path) spaces "}") as interpolation)
+  # `<iso-standard.foreword.boilerplate>` — a module element insertion.
+  insertion = ("<" (qualified_name as target) ">") as insertion
+  # `<hdk>` and `<<paddy>>`, `<<iso20483,section 3.1>>`.
+  # Two spellings, one meaning; the capture name records which, so the
+  # serializer can put each back the way it was written.
+  cross_reference_double = ("<<" ((1*(!(">>" / "\n" / "\r") any_char)) as target) ">>") as cross_reference_xref
+  cross_reference_single = ("<" ((name_segment !(".")) as target) ">") as cross_reference_angle
+
+  role_span = ("[" ((1*(!("]") any_char)) as role) "]" "#" ((1*(!("#" / "\n" / "\r") any_char)) as text) "#") as role_span
+  uri_char = (%x41-5A / %x61-7A / %x30-39 / "_" / "." / "-" / ":" / "/" / "&" / "?" / "=" / "+" / "," / "%" / "#" / "~" / ";")
+  link = ((&(("http" / "https" / "ftp") "://")) ((1*uri_char) as target)) as link
+
+  bold_constrained = ((!<WORD "*" !("*") !(" ") (1*(!("*" / ("\n" "\n")) any_char)) as text) "*" !("*") !(name_char)) as bold
+  bold_unconstrained = ("**" ((1*(!("**") any_char)) as text) "**") as bold
+  italic_constrained = ((!<WORD "_" !("_") !(" ") (1*(!("_" / ("\n" "\n")) any_char)) as text) "_" !("_") !(name_char)) as italic
+  italic_unconstrained = ("__" ((1*(!("__") any_char)) as text) "__") as italic
+  monospace_constrained = ((!<WORD "`" !("`") (1*(!("`" / "\n" / "\r") any_char)) as text) "`" !("`") !(name_char)) as monospace
+  monospace_unconstrained = ("``" ((1*(!("``") any_char)) as text) "``") as monospace
+  superscript = ("^" ((1*(!("^" / "\n" / "\r") any_char)) as text) "^") as superscript
+  subscript = ("~" ((1*(!("~" / "\n" / "\r") any_char)) as text) "~") as subscript
+
+  inline = (cross_reference_double / cross_reference_single / insertion / interpolation / stem / footnote / footnoteref / role_span / link / entity / escape_char / bold_unconstrained / bold_constrained / italic_unconstrained / italic_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript)
+  inline_chars = ("<" / "{" / "*" / "_" / "`" / "[" / "&" / "\\" / "^" / "~" / ("h" "ttp" / "f" "tp") / macro_kw)
+  text_formatted = (&(inline_chars) inline)
+  # A character in inline_chars only starts markup when the whole inline
+  # rule matches there — the guard re-runs `inline`, so prose containing
+  # the word "stem" or a stray "[" stays text.
+  text_unformatted = (1*(1*%x80-10FFFF / (!(&(inline_chars) inline) !("\n") %x01-7F) / ("\n" !("\n"))))
+
+  inline_document = (*(text_formatted / (text_unformatted) as text)) as content
+  entry inline: inline_document
+
+  test document {
+    accept "#!/usr/bin/env selagraph\n\n`preamble\n\nuse iso-standard\n"
+    accept "~~ Scope\n  type: iso-standard.section.scope\n\nText.\n"
+    accept "meta {\n  language: en\n}\n"
+    accept "iso-standard {\n  table.caption: Table\n}\n"
+    accept "{ iso-standard.meta.identifier.docnumber }\n"
+    accept "review(name: ISO) {\nA note.\n}\n"
+    accept "~~\ntype: iso-standard.section.normref\ntitle: Normative References\n"
+    accept "mode: interpretive\n"
+    accept "module m {\n  type clause extends section { requires: title, allows: [paragraph, list] }\n}\n"
+    accept "rule toc {\n  for s in sections { entry(s.title, s.id) }\n}\n"
+    accept "rule expand depth: 2 {\n  for s in sections { section(s.title) }\n}\n"
+    accept "assert count(sections) > 0\n"
+    accept "[type: iso-standard.requirement]\n~~~~\nobligation: normative\nsubject: milled rice\n\nThe mass fraction shall not be greater than 15 %.\n~~~~\n"
+    accept "[type: iso-standard.requirement]\n~~~~\nobligation: normative\n\n[type: iso-standard.requirement.specification]\n~~~~~\nThe mass fraction shall not be greater than 15 %.\n~~~~~\n~~~~\n"
+    accept "[lang: fr, type: iso-standard.note]\n====\nLa fraction massique ne doit pas dépasser 15 %.\n====\n"
+    accept "~~~~\n\nThe mass fraction shall not be greater than 15 %.\n~~~~\n"
+  }
+}

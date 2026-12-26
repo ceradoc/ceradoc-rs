@@ -308,6 +308,16 @@ impl Inflater {
                 attrs.insert(attr.clone(), value.clone());
             }
         }
+        // A rule that declares no capture and has a `via` receives the
+        // node's sole capture as `node`: the `{label => payload}` shape
+        // every construct of a structural grammar emits then reads in the
+        // hook the way the Ruby builders read it (`label, payload =
+        // node.first`), with no capture wiring restating the label.
+        if binding.via.is_some() && binding.captures.is_empty() && binding.raw.is_empty() {
+            if let [sole] = children.values().collect::<Vec<_>>()[..] {
+                attrs.insert("node".to_string(), sole.clone());
+            }
+        }
 
         let mut result = match &binding.via {
             None => {
@@ -364,10 +374,14 @@ impl Inflater {
             }
         };
 
-        let is_model_map = result
-            .as_object()
-            .map(|map| map.get("model").and_then(Value::as_str).is_some())
-            .unwrap_or(false);
+        // Only the AsciiDoc lane stamps the source line a node was parsed
+        // from: its Ruby parser does, and the other formats' models leave the
+        // attribute at its default.
+        let is_model_map = self.layer == "adoc"
+            && result
+                .as_object()
+                .map(|map| map.get("model").and_then(Value::as_str).is_some())
+                .unwrap_or(false);
         if is_model_map {
             let needs_line = result
                 .as_object()

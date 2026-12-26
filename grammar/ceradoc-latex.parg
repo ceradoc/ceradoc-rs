@@ -1,0 +1,216 @@
+# Ceradoc LaTeX grammar — PARG single source of truth.
+#
+# The grammar owns LaTeX document structure: the preamble/body split,
+# sectioning commands, environments (lists, quotes, floats, verbatim,
+# tabular, display math), display math delimiters, and the inline
+# constructs that carry an argument. Ceradoc::Latex::Parser only walks the
+# resulting capture tree and builds the typed Latex::Model tree from it.
+#
+# Balanced `\begin{…}` / `\end{…}` pairs that have no rule of their own are
+# matched through the `env` stack slot: `begin_any` pushes the environment
+# name, `end_any` pops it and requires the same name back. Nested pairs
+# therefore close correctly without a hand-written token walk.
+#
+# Capture labels are unique within their rule and never reuse a rule name,
+# so every node of the capture tree has exactly one key.
+#
+# Compile with `Ceradoc::Native.compile_artifact` (see
+# spec/ceradoc/latex_spec.rb, which asserts the committed artifact is fresh).
+
+grammar CeradocLatex version "0.2.0" {
+  any_char = %x00-10FFFF
+  line_char = (!("\r" / "\n") any_char)
+  line_ending = ("\r\n" / "\n" / "\r")
+  eof = (!any_char)
+  line_ending_or_eof = (line_ending / eof)
+  space = (" " / %x09)
+  # A line holding only spaces. Deliberately strict about the line
+  # ending: an empty match would spin any repetition it sits in.
+  blank_line = ( *space line_ending )
+
+  state env: stack
+
+  # ── shared atoms ─────────────────────────────────────────────────────
+
+  comment = ("%" (*line_char) line_ending_or_eof)
+  optional_argument = ("[" (*(!"]" any_char)) as optional "]")
+  # A braced argument read verbatim: reference keys, image paths, column
+  # specifications. Nested braces do not occur in any of them.
+  raw_argument = ("{" (*(!"}" any_char)) as argument "}")
+
+  # ── inline level ─────────────────────────────────────────────────────
+
+  # Inline alternatives that may appear anywhere. A bare `}` is deliberately
+  # absent: inside a braced group it would steal the closing brace, so the
+  # stray-brace fallback lives in `inline` only, and a balanced `{…}` is one
+  # unit (`brace_group`) so nested braces close correctly.
+  group_content = (brace_group / emphasis / reference / citation / link / multicolumn_command / footnote / inline_math_paren / inline_math_dollar / spacing_command / linebreak_command / known_word / unknown_command / group_newline / text_run)
+
+  inline = (brace_group / emphasis / reference / citation / link / multicolumn_command / footnote / inline_math_paren / inline_math_dollar / ("$" as dollar) / spacing_command / linebreak_command / known_word / unknown_command / ("{" as lbrace) / ("}" as rbrace) / paragraph_newline / text_run)
+
+  text_run = ((1*(!("\\" / "{" / "}" / "$" / "%" / "&" / "\r" / "\n") any_char)) as text)
+
+  # A single line ending inside a paragraph is a space; the first line
+  # ending of a blank line ends the paragraph instead, so it is refused here
+  # and left for the block level to consume. Inside a braced group every line
+  # ending is a space.
+  paragraph_newline = ((line_ending as newline) !blank_line)
+  group_newline = ((line_ending as newline))
+
+  group = ("{" (*(group_content) as content) "}")
+  brace_group = ((group) as braces)
+
+  bold_command = (("\\" "textbf" group) as bold)
+  italic_command = (("\\" ("textit" / "emph") group) as italic)
+  monospace_command = (("\\" "texttt" group) as monospace)
+  underline_command = (("\\" "underline" group) as underline)
+  smallcaps_command = (("\\" "textsc" group) as smallcaps)
+  strikethrough_command = (("\\" "sout" group) as strikethrough)
+  emphasis = (bold_command / italic_command / monospace_command / underline_command / smallcaps_command / strikethrough_command)
+
+  reference = (("\\" ("ref" / "eqref" / "autoref") raw_argument) as xref)
+  citation = (("\\" ("cite" / "citep" / "citet") [optional_argument] raw_argument) as citation)
+  url_command = (("\\" "url" raw_argument) as url)
+  # `\href{destination}{label}`: the destination is raw, the label is inline
+  # content, so each gets its own capture.
+  href_target = ("{" (*(!"}" any_char)) as target "}")
+  href_command = (("\\" "href" href_target group) as href)
+  link = (url_command / href_command)
+  # `\multicolumn{span}{column spec}{content}`: a tabular cell spanning
+  # several columns. Span and column spec are raw arguments, the cell text
+  # is inline content.
+  multicolumn_span = ("{" (*(!"}" any_char)) as span "}")
+  multicolumn_spec = ("{" (*(!"}" any_char)) as spec "}")
+  multicolumn_command = (("\\" "multicolumn" multicolumn_span multicolumn_spec group) as multicolumn)
+  footnote = (("\\" "footnote" group) as footnote)
+
+  inline_math_paren = (("\\" "(" (*(!"\\)" any_char)) as content "\\)") as math)
+  inline_math_dollar = (("$" (*(!"$" any_char)) as content "$") as math)
+
+  linebreak_command = (("\\" "\\") as linebreak)
+  spacing_command = (("\\" ("em" / "emsp" / "enspace" / "quad" / "qquad")) as space)
+  known_word = (("\\" "LaTeX") as latex / ("\\" "TeX") as tex)
+
+  # A braced group read as one span, with no inner captures: used where the
+  # exact source text is the payload (an unmodelled command).
+  raw_group = ("{" (*(raw_group / (!("{" / "}") any_char))) "}")
+
+  # Anything else is carried verbatim, together with the braced arguments
+  # that follow it, so no author text is dropped. The label-free groups make
+  # the capture collapse to the command's full source span.
+  unknown_command = (("\\" (1*(ALPHA / "@")) (*(raw_group))) as raw)
+
+  # ── block level ──────────────────────────────────────────────────────
+
+  block = (section_block / display_math / environment / image_block / caption_block / label_block / skipped_command / comment / blank_line / paragraph)
+
+  paragraph = ((1*(!block_interrupt inline)) as paragraph)
+
+  section_command = ("\\" (("chapter" / "section" / "subsection" / "subsubsection" / "paragraph")) as command)
+  label_command = (("\\" "label" raw_argument) as label)
+  caption_command = (("\\" "caption" [optional_argument] group) as caption)
+  image_command = ("\\" "includegraphics")
+  item_command = ("\\" "item")
+  begin_any = ("\\" "begin" "{" (push env = (env_name)) "}")
+  end_any = ("\\" "end" "{" (pop env) "}")
+  env_name = ((1*(ALPHA / "@" / "*" / "_")) as env)
+
+  skipped_command_name = ("\\" ("usepackage" / "newcommand" / "renewcommand" / "maketitle" / "tableofcontents" / "clearpage" / "newpage" / "noindent" / "hfill" / "vfill" / "bibliographystyle" / "bibliography" / "printbibliography"))
+  skipped_command = (skipped_command_name (*([optional_raw] raw_group)))
+  optional_raw = ("[" (*(!"]" any_char)) "]")
+
+  # `\end{…}` as a plain marker: a paragraph stops before it without popping
+  # the environment stack itself.
+  end_any_marker = ("\\" "end" "{")
+  block_interrupt = (blank_line / comment / section_command / display_math / begin_any / end_any_marker / item_command / image_command / caption_command / label_command / skipped_command_name)
+
+  section_block = ((section_command ["*"] [optional_argument] (group as title) [label_command]) as section)
+  label_block = (label_command)
+  caption_block = (caption_command)
+
+  # Display math: `\[…\]` and `$$…$$`.
+  bracket_math = (("\\[" (*(!"\\]" any_char)) as content "\\]") as display_math)
+  dollar_math = (("$$" (*(!"$$" any_char)) as content "$$") as display_math)
+  display_math = (bracket_math / dollar_math)
+
+  image_block = ((image_command [optional_argument] (raw_argument as path)) as image)
+
+  # ── environments ─────────────────────────────────────────────────────
+
+  environment = (list_environment / quote_environment / verbatim_environment / math_environment / figure_environment / tabular_environment / alignment_environment / generic_environment)
+
+  list_name = ("itemize" / "enumerate" / "description")
+  list_environment = (("\\" "begin{" (list_name as kind) "}" (*(list_entry) as items) "\\" "end{" list_name "}") as list)
+  item_label = ("[" (*(!"]" any_char)) as label "]")
+  list_item = (("\\" "item" [item_label] (*(block) as blocks)) as item)
+  # Blank lines and comments between items are layout, not items.
+  list_entry = (list_item / blank_line / comment)
+
+  quote_name = ("quote" / "quotation")
+  quote_environment = (("\\" "begin{" quote_name "}" (*(block) as blocks) "\\" "end{" quote_name "}") as quote)
+
+  verbatim_name = ("verbatim" / "lstlisting")
+  verbatim_environment = (("\\" "begin{" verbatim_name "}" (*(!"\\end{" any_char)) as content "\\" "end{" verbatim_name "}") as verbatim)
+
+  math_name = ("equation*" / "align*" / "equation" / "align" / "displaymath" / "math")
+  math_environment = (("\\" "begin{" math_name "}" (*(!"\\end{" any_char)) as content "\\" "end{" math_name "}") as math_environment)
+
+  figure_name = ("figure*" / "figure")
+  figure_environment = (("\\" "begin{" figure_name "}" (*(figure_item) as body) "\\" "end{" figure_name "}") as figure)
+  figure_item = (caption_command / label_command / block)
+
+  tabular_name = ("tabular*" / "tabular" / "longtable")
+  tabular_environment = (("\\" "begin{" tabular_name "}" [optional_argument] [(group as columns)] (*(table_line) as rows) "\\" "end{" tabular_name "}") as tabular)
+  table_line = (table_rule / blank_line / comment / table_row)
+  table_rule = ("\\" ("hline" / "toprule" / "midrule" / "bottomrule") / "\\" "cline" raw_argument)
+  row_end = ("\\\\" / ("\\" "tabularnewline"))
+  # The final row may omit its terminator.
+  table_row = (((cell_nonempty *(ampersand cell)) as cells) [row_end])
+  cell = ((*(table_cell_content)) as cell)
+  cell_nonempty = ((1*(table_cell_content)) as cell)
+  # A cell stops at its own row terminator and at its `\end{…}`. Inside a
+  # braced group `\\` is a line break again, so a nested group keeps it.
+  table_cell_content = (environment / (!row_end (!end_any_marker inline)))
+  ampersand = ("&")
+
+  alignment_name = ("center" / "flushleft" / "flushright")
+  alignment_environment = (("\\" "begin{" (alignment_name as kind) "}" (*(block) as blocks) "\\" "end{" alignment_name "}") as alignment)
+
+  # The body of an unmodelled environment is carried as raw source, so the
+  # nested pairs inside it are scanned without emitting captures: the
+  # labeled `content` then collapses to the exact source span.
+  raw_environment_item = (raw_nested_environment / (!end_any any_char))
+  raw_nested_environment = (begin_silent (*(raw_environment_item)) end_silent)
+  begin_silent = ("\\" "begin" "{" (push env = (env_name_silent)) "}")
+  end_silent = ("\\" "end" "{" (pop env) "}")
+  env_name_silent = (1*(ALPHA / "@" / "*" / "_"))
+  generic_environment = ((begin_any (*(raw_environment_item) as content) end_any) as raw_environment)
+
+  # ── document level ───────────────────────────────────────────────────
+
+  documentclass_command = (("\\" "documentclass" [optional_argument] (raw_argument as value)) as documentclass)
+  title_command = (("\\" "title" [optional_argument] (raw_argument as value)) as title)
+  author_command = (("\\" "author" [optional_argument] (raw_argument as value)) as author)
+  date_command = (("\\" "date" [optional_argument] (raw_argument as value)) as date)
+  metadata_command = (documentclass_command / title_command / author_command / date_command)
+
+  document_begin = ("\\" "begin{document}")
+  preamble_text = (!document_begin (1*line_char) line_ending_or_eof)
+  preamble_noise = (skipped_command / comment / blank_line / preamble_text)
+  preamble_item = (metadata_command / preamble_noise)
+
+  document_environment = ((document_begin (*(block) as blocks) "\\" "end{document}") as document)
+  # LaTeX ignores everything after `\end{document}`; so does the grammar.
+  document_tail = (*any_char)
+  sealed_document = ((*(preamble_item) as preamble) document_environment document_tail)
+
+  # A source with no `\begin{document}` is read as a bare body: its leading
+  # declarations are still metadata, everything after them is body.
+  bare_body = (((*(metadata_command) as preamble)) ((*(block) as blocks)) as body)
+
+  # The lookahead decides which form applies before either consumes anything,
+  # so a preamble never swallows a body that has no document environment.
+  has_document_environment = (*(preamble_item) document_begin)
+  document = ((&(has_document_environment) sealed_document) / bare_body)
+  entry document: document
+}

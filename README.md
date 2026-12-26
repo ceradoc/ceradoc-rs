@@ -1,7 +1,8 @@
 # ceradoc-rs
 
 The Rust core for [Ceradoc](https://www.ceradoc.org): a sealed-PARG PEG
-engine executing the AsciiDoc and Markdown grammars, a typed wire IR, and the
+engine executing the AsciiDoc, Markdown, LaTeX and Selagraph grammars through
+their embedded model-bindings tables, a typed wire IR, and the
 AsciiDoc/Markdown CoreModel transforms and serializers.
 
 This crate is the single engine behind all Ceradoc runtime bindings:
@@ -89,7 +90,8 @@ cargo test --release   # parity, artifact integrity, fuzz/no-panic, perf gates
 cargo doc --open       # API documentation
 ```
 
-The test suite covers the sealed AsciiDoc and Markdown vectors in
-`roundtrip/vectors/` plus cross-runtime expected fixtures in `tests/fixtures/`.
+The test suite covers the sealed AsciiDoc, Markdown, LaTeX and Selagraph
+vectors in `roundtrip/vectors/` plus cross-runtime expected fixtures in
+`tests/fixtures/`.
 The grammar artifacts and `schema/model_schema.json` are the single source of
 truth shared with the other runtime repositories.

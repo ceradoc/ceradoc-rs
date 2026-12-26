@@ -1,0 +1,298 @@
+# Rule -> model bindings for the Selagraph grammar (ceradoc-rs#30). `rake
+# grammar:compile` embeds this table in the artifact under `model_bindings`;
+# `Ceradoc::Native::Engine` (and the ceradoc-rs crate) reads it from there, so
+# Selagraph parses through the same bindings lane as AsciiDoc instead of
+# through `Parsanol::PARG::Artifact` alone.
+#
+# Schema 1.2: `keys` is the raw-tree node's exact capture-key set, `model`
+# the name resolved through `Selagraph::Model::TYPE_TO_CLASS` (null = a rule
+# whose hook builds the node, or one that picks between classes), `captures`/
+# `children` feed the recursive inflation, `defaults` fixes attributes. A
+# rule's step is `via`: a hook name implemented in the engine's hook table
+# (the genuinely semantic residue of `Ceradoc::Selagraph::Parser`), or a
+# declarative verb — `unwrap`, `flatten`, `promote`, `string`.
+#
+# A rule that declares no capture and has a `via` receives the node's sole
+# capture as `node` — the `{label => payload}` shape every Selagraph construct
+# has, read the way the Ruby builders read it (`kind, body = node.first`).
+#
+# The block layer is captured flat, so three placements are positional and
+# belong to the pass the `document` / `tilde_block` hooks run rather than to
+# any single rule: section nesting by level, the `[[anchor]]` / `[attribute]` /
+# `.Title` run that belongs to the block after it, and the `key: value` run
+# that is a heading's attribute block. `anchor`, `block_attribute` and
+# `block_title` therefore carry no rule — they reach that pass as raw capture
+# maps. The interpretive layer's expressions (`rule`, `assert`) are read by the
+# engine's own expression reader, the twin of
+# `Ceradoc::Selagraph::Expression::Parser`.
+version: '1.2'
+hooks:
+  document: Hooks#document
+  heading: Hooks#heading
+  document_title: Hooks#document_title
+  preamble: Hooks#preamble
+  mode_directive: Hooks#mode_directive
+  module_import: Hooks#module_import
+  brace_block: Hooks#brace_block
+  attribute_line: Hooks#attribute_line
+  document_attribute: Hooks#document_attribute
+  paragraph: Hooks#paragraph
+  admonition: Hooks#admonition
+  comment_line: Hooks#comment_line
+  comment_block: Hooks#comment_block
+  delimited_block: Hooks#delimited_block
+  tilde_block: Hooks#tilde_block
+  typed_block: Hooks#typed_block
+  block_image: Hooks#block_image
+  table: Hooks#table
+  table_row: Hooks#table_row
+  table_cell: Hooks#table_cell
+  list: Hooks#list
+  list_item: Hooks#list_item
+  bibliography: Hooks#bibliography
+  bibliography_entry: Hooks#bibliography_entry
+  definition: Hooks#definition
+  assignment: Hooks#assignment
+  method_call: Hooks#method_call
+  review_annotation: Hooks#review_annotation
+  term: Hooks#term
+  argument: Hooks#argument
+  statement: Hooks#statement
+  module_declaration: Hooks#module_declaration
+  rule_declaration: Hooks#rule_declaration
+  assert_statement: Hooks#assert_statement
+  nested_inline: Hooks#nested_inline
+  interpolation: Hooks#interpolation
+  insertion: Hooks#insertion
+  cross_reference_xref: Hooks#cross_reference_xref
+  cross_reference_angle: Hooks#cross_reference_angle
+  stem: Hooks#stem
+  footnote: Hooks#footnote
+  footnoteref: Hooks#footnoteref
+  role_span: Hooks#role_span
+  link: Hooks#link
+  entity: Hooks#entity
+  escape: Hooks#escape
+rules:
+  # ── document frame ──────────────────────────────────────────────────────
+  document:
+    keys: [document]
+    model: Document
+    via: document
+  document_title:
+    keys: [document_title]
+    model: Section
+    via: document_title
+  preamble:
+    keys: [preamble]
+    model: Preamble
+    via: preamble
+  mode_directive:
+    keys: [mode_directive]
+    model: ModeDirective
+    via: mode_directive
+  module_import:
+    keys: [module_import]
+    model: ModuleImport
+    via: module_import
+  # `meta { … }` is a MetadataBlock, any other named brace block a
+  # ModuleConfig: the declared name decides.
+  brace_block:
+    keys: [brace_block]
+    model: null
+    via: brace_block
+
+  # ── structure ───────────────────────────────────────────────────────────
+  heading:
+    keys: [heading]
+    model: Section
+    via: heading
+  # A `key: value` line is typed data; which slot it fills follows from where
+  # it sits, so the tree pass places it.
+  attribute:
+    keys: [attribute]
+    model: Attribute
+    via: attribute_line
+  document_attribute:
+    keys: [document_attribute]
+    model: DocumentAttribute
+    via: document_attribute
+  paragraph:
+    keys: [paragraph]
+    model: Paragraph
+    via: paragraph
+  admonition:
+    keys: [admonition]
+    model: Admonition
+    via: admonition
+  comment:
+    keys: [comment]
+    model: CommentLine
+    via: comment_line
+  comment_block:
+    keys: [comment_block]
+    model: CommentBlock
+    via: comment_block
+  delimited_block:
+    keys: [delimited_block]
+    model: DelimitedBlock
+    via: delimited_block
+  tilde_block:
+    keys: [tilde_block]
+    model: DelimitedBlock
+    via: tilde_block
+  # A typed block's declaration list rides on the fence it types.
+  typed_block:
+    keys: [typed_block]
+    model: null
+    via: typed_block
+  image:
+    keys: [image]
+    model: Image
+    via: block_image
+  table:
+    keys: [table]
+    model: Table
+    via: table
+  table_row:
+    keys: [row]
+    model: TableRow
+    via: table_row
+  table_cell:
+    keys: [cell]
+    model: TableCell
+    via: table_cell
+  list:
+    keys: [list]
+    model: List
+    via: list
+  list_item:
+    keys: [item]
+    model: ListItem
+    via: list_item
+  # The `bibliography` rule captures its entry run directly as `entries`, so
+  # the node kind IS the capture name.
+  bibliography:
+    keys: [entries]
+    model: Bibliography
+    via: bibliography
+  bibliography_entry:
+    keys: [bibliography_entry]
+    model: BibliographyEntry
+    via: bibliography_entry
+  definition:
+    keys: [definition]
+    model: Definition
+    via: definition
+
+  # ── statements and the interpretive layer ───────────────────────────────
+  assignment:
+    keys: [assignment]
+    model: Assignment
+    via: assignment
+  method_call:
+    keys: [method_call]
+    model: MethodCall
+    via: method_call
+  review_annotation:
+    keys: [review_annotation]
+    model: ReviewAnnotation
+    via: review_annotation
+  # `iso-standard.term(term = paddy, …)` — the term constructor.
+  term_constructor:
+    keys: [term]
+    model: Term
+    via: term
+  argument:
+    keys: [argument]
+    model: Argument
+    via: argument
+  # A `{ … }` body statement wraps exactly one built node.
+  statement:
+    keys: [statement]
+    model: null
+    via: statement
+  module_declaration:
+    keys: [module_declaration]
+    model: ModuleDeclaration
+    via: module_declaration
+  rule_declaration:
+    keys: [rule_declaration]
+    model: RuleDeclaration
+    via: rule_declaration
+  assert_statement:
+    keys: [assert_statement]
+    model: AssertStatement
+    via: assert_statement
+
+  # ── inline layer ────────────────────────────────────────────────────────
+  text:
+    keys: [text]
+    model: Text
+    captures:
+      text: text
+  bold:
+    keys: [bold]
+    model: Bold
+    via: nested_inline
+  italic:
+    keys: [italic]
+    model: Italic
+    via: nested_inline
+  monospace:
+    keys: [monospace]
+    model: Monospace
+    via: nested_inline
+  superscript:
+    keys: [superscript]
+    model: Superscript
+    via: nested_inline
+  subscript:
+    keys: [subscript]
+    model: Subscript
+    via: nested_inline
+  interpolation:
+    keys: [interpolation]
+    model: Interpolation
+    via: interpolation
+  insertion:
+    keys: [insertion]
+    model: Insertion
+    via: insertion
+  # `<hdk>` and `<<paddy>>`: the capture name records the spelling.
+  cross_reference_xref:
+    keys: [cross_reference_xref]
+    model: CrossReference
+    via: cross_reference_xref
+  cross_reference_angle:
+    keys: [cross_reference_angle]
+    model: CrossReference
+    via: cross_reference_angle
+  stem:
+    keys: [stem]
+    model: Stem
+    via: stem
+  footnote:
+    keys: [footnote]
+    model: Footnote
+    via: footnote
+  footnoteref:
+    keys: [footnoteref]
+    model: FootnoteReference
+    via: footnoteref
+  role_span:
+    keys: [role_span]
+    model: RoleSpan
+    via: role_span
+  link:
+    keys: [link]
+    model: Link
+    via: link
+  entity:
+    keys: [entity]
+    model: Entity
+    via: entity
+  escape:
+    keys: [escape]
+    model: Escape
+    via: escape
