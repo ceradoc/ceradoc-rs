@@ -1144,13 +1144,23 @@ fn simple_border(line: &str) -> bool {
 
 /// The text after a run of `char`, or nothing when there is no run.
 fn strip_run<'text>(text: &'text str, char: char) -> Option<&'text str> {
-    let count = text.chars().take_while(|c| *c == char).count();
-    (count > 0).then(|| &text[count..])
+    strip_while(text, |c| c == char)
 }
 
 fn strip_space(text: &str) -> Option<&str> {
-    let count = text.chars().take_while(|char| char.is_whitespace()).count();
-    (count > 0).then(|| &text[count..])
+    strip_while(text, char::is_whitespace)
+}
+
+/// The text after the leading run `keep` accepts, or nothing when the run is
+/// empty. The offset is a byte offset: a run may include multibyte
+/// whitespace.
+fn strip_while<'text>(text: &'text str, keep: impl Fn(char) -> bool) -> Option<&'text str> {
+    let offset = text
+        .char_indices()
+        .find(|(_, char)| !keep(*char))
+        .map(|(offset, _)| offset)
+        .unwrap_or(text.len());
+    (offset > 0).then(|| &text[offset..])
 }
 
 fn table_cell(text: &str, colspan: usize, hooks: &Hooks, env: &HookEnv) -> Result<Value, Error> {
