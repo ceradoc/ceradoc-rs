@@ -985,8 +985,8 @@ fn convert_core_node(node: &Value, offset: i64) -> Result<Vec<Value>, String> {
             convert_core_blocks(items_of(node, "children"), offset)
         }
         Some("ParagraphBlock") => Ok(vec![core_paragraph(node)?]),
-        Some("ListBlock") => Ok(vec![core_list(node)?]),
-        Some("DefinitionList") => Ok(vec![core_definition_list(node)?]),
+        Some("ListBlock") => Ok(vec![core_list(node, offset)?]),
+        Some("DefinitionList") => Ok(vec![core_definition_list(node, offset)?]),
         Some("QuoteBlock") => Ok(vec![rst(
             "BlockQuote",
             vec![("blocks", Value::Array(block_content(node, offset)?))],
@@ -1138,11 +1138,11 @@ fn core_paragraph(node: &Value) -> Result<Value, String> {
     ))
 }
 
-fn core_list(node: &Value) -> Result<Value, String> {
+fn core_list(node: &Value, offset: i64) -> Result<Value, String> {
     let ordered = text_of(node, "marker_type") == "ordered";
     let mut items = Vec::new();
     for item in items_of(node, "items") {
-        items.push(core_list_item(item, ordered)?);
+        items.push(core_list_item(item, ordered, offset)?);
     }
     if ordered {
         let enumerator = items
@@ -1163,7 +1163,7 @@ fn core_list(node: &Value) -> Result<Value, String> {
 
 /// A ListItem's CoreModel children mix inlines (its own text) with attached
 /// blocks; the nested_list slot carries a nested list.
-fn core_list_item(item: &Value, ordered: bool) -> Result<Value, String> {
+fn core_list_item(item: &Value, ordered: bool, offset: i64) -> Result<Value, String> {
     let mut inlines = Vec::new();
     let mut blocks = Vec::new();
     for child in items_of(item, "children") {
@@ -1182,9 +1182,9 @@ fn core_list_item(item: &Value, ordered: bool) -> Result<Value, String> {
     } else {
         convert_core_inlines(&inlines)?
     };
-    let mut item_blocks = convert_core_blocks(&blocks, 0)?;
+    let mut item_blocks = convert_core_blocks(&blocks, offset)?;
     if let Some(nested) = get(item, "nested_list").filter(|v| !v.is_null()) {
-        item_blocks.push(core_list(nested)?);
+        item_blocks.push(core_list(nested, offset)?);
     }
     let marker = {
         let recorded = text_of(item, "marker");
@@ -1240,7 +1240,7 @@ fn is_inline_subclass(node: &Value) -> bool {
     )
 }
 
-fn core_definition_list(node: &Value) -> Result<Value, String> {
+fn core_definition_list(node: &Value, offset: i64) -> Result<Value, String> {
     let mut items = Vec::new();
     for item in items_of(node, "items") {
         items.push(rst(
@@ -1248,7 +1248,7 @@ fn core_definition_list(node: &Value) -> Result<Value, String> {
             vec![
                 ("text", sv(&text_of(item, "term"))),
                 ("children", Value::Array(core_term_children(item)?)),
-                ("definitions", Value::Array(core_definition_blocks(item)?)),
+                ("definitions", Value::Array(core_definition_blocks(item, offset)?)),
             ],
         ));
     }
@@ -1272,12 +1272,12 @@ fn core_term_children(item: &Value) -> Result<Vec<Value>, String> {
     }
 }
 
-fn core_definition_blocks(item: &Value) -> Result<Vec<Value>, String> {
+fn core_definition_blocks(item: &Value, offset: i64) -> Result<Vec<Value>, String> {
     let children = items_of(item, "definition_children");
     if !children.is_empty() && children.iter().all(is_core_block) {
         return Ok(vec![rst(
             "Definition",
-            vec![("blocks", Value::Array(convert_core_blocks(children, 0)?))],
+            vec![("blocks", Value::Array(convert_core_blocks(children, offset)?))],
         )]);
     }
     let mut out = Vec::new();
