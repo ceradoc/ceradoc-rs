@@ -211,6 +211,8 @@ fn asciidoc_citation_parses_transforms_and_serializes() {
     assert_eq!(citation["prefix"], "see");
     assert_eq!(citation["suffix"], "and the corrigendum");
     assert_eq!(citation["content"], "a,b");
+    let paragraph = nodes(&core, "ParagraphBlock")[0];
+    assert_eq!(paragraph["content"], "See a,b.");
     assert_eq!(nodes(&core, "CrossReferenceElement").len(), 0);
     let edges = citation["edges"].as_array().expect("edges");
     assert_eq!(edges.len(), 1);
