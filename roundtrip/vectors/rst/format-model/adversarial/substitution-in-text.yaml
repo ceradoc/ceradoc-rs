@@ -1,0 +1,30 @@
+---
+type: Document
+title:
+  type: Title
+  text: T
+  children:
+  - type: Text
+    text: T
+  adornment: "="
+blocks:
+- type: SubstitutionDefinition
+  name: sub
+  directive: replace
+  argument: text
+  children:
+  - type: Text
+    text: text
+- type: Paragraph
+  text: 'Uses |sub| twice: |sub|.'
+  children:
+  - type: Text
+    text: 'Uses '
+  - type: SubstitutionReference
+    name: sub
+  - type: Text
+    text: " twice: "
+  - type: SubstitutionReference
+    name: sub
+  - type: Text
+    text: "."

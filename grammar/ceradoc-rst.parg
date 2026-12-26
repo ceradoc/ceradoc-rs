@@ -1,0 +1,191 @@
+# Ceradoc reStructuredText grammar — PARG single source of truth.
+#
+# This is a STRUCTURAL grammar, not a tokenizer: the rules below build the
+# block tree (sections, transitions, explicit-markup targets, directives,
+# field lists, lists, tables, literal/quoted/line/doctest blocks) that
+# Ceradoc::Rst::Parser hydrates into the typed Ceradoc::Rst::Model tree.
+#
+# Indentation-relative constructs (block quotes, definition bodies,
+# directive content, literal bodies, list-item content) capture their raw
+# body lines here; Ceradoc::Rst::Parser de-indents that text and re-enters
+# the same artifact, so nesting is recursive instead of a monolithic PEG
+# enumerating every indent level.
+#
+# Engine notes (both load-bearing for the shapes below):
+#   * repetitions and optionals COMMIT once they match — only alternation
+#     backtracks — so every repetition is bounded by an exclusion
+#     lookahead rather than by backtracking (see grid_row_line,
+#     simple_line, literal_intro_line);
+#   * the PARG front end is line-oriented: one rule per line.
+#
+# Compile with `rake grammar:compile` (ceradoc/Rakefile); `rake
+# grammar:check` fails on a stale artifact.
+
+grammar CeradocRst version "0.1.0" {
+
+  any_char = %x00-10FFFF
+  line_char = (!("\r" / "\n") any_char)
+  line_ending = ("\r\n" / "\n" / "\r" / !any_char)
+
+  # Never a capture: layout only.
+  glue blank_line line_ending any_char line_char
+
+  blank_line = ((*(" " / "\t")) line_ending)
+
+  # ---- captured raw lines (every structural rule is built from these) ----
+  blank_body_line = (((*(" " / "\t")) as ln) line_ending)
+  indented_line = ((((1*" ") (1*line_char)) as ln) line_ending)
+  paragraph_line = ((!(" " / "\t")) ((1*line_char) as ln) line_ending)
+
+  # An indented block: first line indented, then indented or blank lines.
+  # A blank line only belongs to the body when a further indented line
+  # follows it, so a body never swallows the separator that ends it (and
+  # with it the parent's repetition). Internal blanks survive; the parser
+  # trims whatever the lookahead could not cover.
+  body_blank_line = (blank_body_line [blank_body_line] &(indented_line))
+  body = ((indented_line *(indented_line / body_blank_line)) as body)
+
+  # A body optionally separated from its owner by blank lines.
+  nested_body = (*blank_line (body as body))
+
+  # ---- section titles and transitions ----
+  underline_run = (1*"=" / 1*"-" / 1*"`" / 1*":" / 1*"'" / 1*"\"" / 1*"~" / 1*"^" / 1*"_" / 1*"*" / 1*"+" / 1*"#" / 1*"<" / 1*">")
+  transition_run = (4*"=" / 4*"-" / 4*"`" / 4*":" / 4*"'" / 4*"\"" / 4*"~" / 4*"^" / 4*"_" / 4*"*" / 4*"+" / 4*"#" / 4*"<" / 4*">")
+
+  # Ordered choice puts this before `transition`: a `----` line followed by
+  # another adornment line is a title (matching docutils), and a lone `----`
+  # falls through to `transition`. The overline optional is skipped, not
+  # given back, so it is only committed when a full over/title/underline
+  # triple follows.
+  section = ([(underline_run as overline) line_ending] ((1*line_char) as title) line_ending (underline_run as underline) line_ending) as section
+  transition = ((transition_run as transition) line_ending)
+
+  # ---- explicit markup (`.. `) ----
+  directive_name_char = (ALPHA / DIGIT / "-" / "_" / ".")
+  role_name_char = (ALPHA / DIGIT / "-" / "_")
+
+  option_line = ((*" ") ":" ((1*(!(":" / "\r" / "\n") line_char)) as name) ":" [1*" " [((1*line_char) as value)]] line_ending) as option
+  options = ((1*option_line) as options)
+
+  directive = (".." " " ((1*directive_name_char) as name) "::" [1*" " [((1*line_char) as argument)]] line_ending [options] [nested_body]) as directive
+
+  footnote_label = ((1*DIGIT) / ("#" [1*(ALPHA / DIGIT / "-" / "_")]) / "*")
+  citation_label = (1*(ALPHA / DIGIT / "-" / "_" / "."))
+
+  footnote = (".." " " "[" ((footnote_label) as label) "]" [1*" " [((1*line_char) as text)]] line_ending [nested_body]) as footnote
+  citation = (".." " " "[" ((citation_label) as label) "]" [1*" " [((1*line_char) as text)]] line_ending [nested_body]) as citation
+
+  substitution = (".." " " "|" ((1*(!("|" / "\r" / "\n") line_char)) as name) "|" 1*" " ((1*directive_name_char) as directive) "::" [1*" " [((1*line_char) as argument)]] line_ending [nested_body]) as substitution
+
+  target = (".." " " "_" ["`"] [((1*(!(":" / "`" / "\r" / "\n") line_char)) as name)] ["`"] ":" [1*" " [((1*line_char) as uri)]] line_ending [nested_body]) as target
+
+  # Any other `..` line is a comment; a bare `..` line is one too.
+  comment = (".." [" " [((1*line_char) as text)] line_ending] [nested_body]) as comment
+
+  # ---- field list (document metadata) ----
+  field = (":" ((1*(!(":" / "\r" / "\n") line_char)) as name) ":" [1*" " [((1*line_char) as text)]] line_ending [nested_body]) as field
+  field_list = ((1*field) as field_list)
+
+  # ---- line block ----
+  line_block_line = (((*" ") as indent) "|" [1*" " [((1*line_char) as text)]] line_ending)
+  line_block = ((!(" " / "\t") line_block_line *(line_block_line / body_blank_line)) as line_block)
+
+  # ---- doctest block ----
+  doctest_line = (((">>>" [1*" " [(1*line_char)]]) as text) line_ending)
+  doctest_body_line = (((1*line_char) as text) line_ending)
+  doctest_block = ((doctest_line *doctest_body_line) as doctest_block)
+
+  # ---- grid table ----
+  # Every grid-table line starts at column 0 with `+` or `|`, and the table
+  # opens and closes with a `+---+` border. A `+---+` line counts as a row
+  # separator only when another row line follows it, so the closing border
+  # needs no backtracking to place.
+  grid_dash_border = ("+" 1*((1*"-" ) "+"))
+  grid_dash_line = ((grid_dash_border as ln) line_ending)
+  grid_row_line = (!grid_dash_line ((("+" / "|") (1*line_char)) as ln) line_ending)
+  grid_separator_line = (&(grid_dash_line grid_row_line) grid_dash_line)
+  grid_table = ((grid_dash_line *(grid_row_line / grid_separator_line) grid_dash_line) as grid_table)
+
+  # ---- simple table ----
+  # A simple-table border is two or more `===` runs separated by whitespace;
+  # requiring a second run is what keeps a single `====` section underline
+  # out of the table rule. The optional header split only commits when
+  # content follows its border, so a headerless table still closes.
+  simple_border = ((1*"=") 1*((1*" ") (1*"=")))
+  simple_border_line = ((simple_border as ln) line_ending)
+  simple_line = (!simple_border_line ((1*line_char) as ln) line_ending)
+  simple_table = ((simple_border_line *simple_line [simple_border_line 1*simple_line] simple_border_line) as simple_table)
+
+  # ---- literal block (a paragraph line ending in `::`) ----
+  literal_marker_line = ((*(!("::" line_ending) line_char) "::" line_ending))
+  literal_intro_line = (!literal_marker_line (!(" " / "\t")) ((1*line_char) as ln) line_ending)
+  literal_block = ((*literal_intro_line literal_marker_line *blank_line (body as content)) as literal_block)
+
+  # ---- lists ----
+  bullet_marker = ("-" / "*" / "+")
+  bullet_item = ((((bullet_marker) as marker) 1*" " ((1*line_char) as text) line_ending [nested_body]) as item)
+  bullet_list = ((bullet_item *((*blank_line bullet_item))) as bullet_list)
+
+  enum_marker = (((1*DIGIT) / (1*ALPHA) / "#") ("." / ")"))
+  enum_item = ((((enum_marker) as marker) 1*" " ((1*line_char) as text) line_ending [nested_body]) as item)
+  enumerated_list = ((enum_item *((*blank_line enum_item))) as enumerated_list)
+
+  # ---- definition list ----
+  definition_item = ((!(" " / "\t")) ((1*line_char) as term) line_ending (body as definition)) as definition_item
+  definition_list = ((1*definition_item) as definition_list)
+
+  # ---- block quote ----
+  block_quote = ((body as block_quote))
+
+  paragraph = ((1*paragraph_line) as paragraph)
+
+  block = (blank_line / section / transition / directive / footnote / citation / substitution / target / comment / field_list / line_block / doctest_block / grid_table / simple_table / literal_block / bullet_list / enumerated_list / definition_list / block_quote / paragraph)
+
+  # A bare block sequence: the entry a nested, de-indented body re-enters
+  # (Ceradoc::Rst::Parser#parse_body), where no document node is built and
+  # no document-wide transform runs.
+  block_list = (*block)
+
+  # The root: the same block sequence under one named capture, so the
+  # artifact's model_bindings table has a node to hang the Document on.
+  document = ((block_list) as document)
+
+  entry document: document
+  entry blocks: block_list
+
+  # ---- inline grammar ----
+  # Operates on one paragraph's text (the parser folds line endings to
+  # spaces first: reStructuredText has no inline hard break).
+  inline_marker = ("``" / "`" / "**" / "*" / "|" / "[" / "_`" / ":" / "\\")
+  inline_text = ((1*(!inline_marker any_char)) as text)
+  inline_raw_char = ((any_char as text))
+
+  escaped = ((("\\" any_char)) as escaped)
+
+  literal = ("``" ((1*(!"``" any_char)) as text) "``") as literal
+
+  interpreted = (":" ((1*role_name_char) as role) ":`" ((1*(!"`" any_char)) as text) "`") as interpreted
+  plain_interpreted = ("`" ((1*(!"`" any_char)) as text) "`") as interpreted
+
+  reference = ("`" ((1*(!("<" / "`") any_char)) as text) "<" ((1*(!(">" / "`") any_char)) as target) ">`_") as reference
+  phrase_reference = ("`" ((1*(!"`" any_char)) as text) "`_") as reference
+  anonymous_reference = ("`" ((1*(!"`" any_char)) as text) "`__") as anonymous_reference
+
+  footnote_reference = ("[" ((footnote_label) as label) "]_") as footnote_reference
+  citation_reference = ("[" ((1*(!("]" / "\r" / "\n") any_char)) as label) "]_") as citation_reference
+  substitution_reference = ("|" ((1*(!("|" / "\r" / "\n") any_char)) as name) "|") as substitution_reference
+  inline_target = ("_`" ((1*(!"`" any_char)) as name) "`") as inline_target
+
+  strong_text = ((1*(!("*" / "`" / "|" / "[") any_char)) as text)
+  emphasis_text = ((1*(!("*" / "`" / "|" / "[") any_char)) as text)
+
+  inline_node = (literal / interpreted / reference / anonymous_reference / phrase_reference / plain_interpreted / footnote_reference / citation_reference / substitution_reference / inline_target)
+
+  strong = ("**" 1*(strong_text / emphasis / inline_node) "**") as strong
+  emphasis = ("*" 1*(emphasis_text / strong / inline_node) "*") as emphasis
+
+  inline = (*(strong / emphasis / escaped / inline_node / inline_text / inline_raw_char))
+
+  entry document: document
+  entry inline: inline
+}

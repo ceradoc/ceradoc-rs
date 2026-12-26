@@ -1315,15 +1315,16 @@ fn document_from_ast(raw: Value) -> Value {
 
 /// Apply a named hook to the inflated attributes of one bound node.
 ///
-/// The format layer owns its hook table: a LaTeX or Selagraph rule's `via:`
-/// resolves in that layer's module, so two formats may spell a hook the
-/// same way (`document`, `section`) without shadowing each other. The
-/// AsciiDoc and Markdown tables predate the layer switch and are matched by
-/// name, in that order.
+/// The format layer owns its hook table: a LaTeX, Selagraph or
+/// reStructuredText rule's `via:` resolves in that layer's module, so two
+/// formats may spell a hook the same way (`document`, `section`) without
+/// shadowing each other. The AsciiDoc and Markdown tables predate the layer
+/// switch and are matched by name, in that order.
 pub(crate) fn apply(name: &str, attrs: Map<String, Value>, env: &HookEnv) -> HookResult {
     match env.layer {
         "latex" => crate::latex_hooks::apply(name, &attrs, env),
         "selagraph" => crate::selagraph_hooks::apply(name, &attrs, env),
+        "rst" => crate::rst_hooks::apply(name, &attrs, env),
         _ if is_asciidoc_hook(name) => apply_asciidoc(name, attrs, env),
         _ if is_markdown_hook(name) => crate::markdown_hooks::apply(name, attrs),
         _ => Err(format!("unknown binding hook {name:?}")),

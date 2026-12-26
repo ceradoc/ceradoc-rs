@@ -77,7 +77,7 @@ fn model_schema_defaults_cover_every_class() {
     let schema: Value =
         serde_json::from_str(include_str!("../schema/model_schema.json")).expect("schema json");
     let layers = schema["layers"].as_array().expect("layers");
-    assert_eq!(layers.len(), 5);
+    assert_eq!(layers.len(), 6);
     for layer in layers {
         let id = layer["id"].as_str().expect("layer id");
         let wire_key = layer["wire_key"].as_str().expect("wire key");
@@ -114,6 +114,7 @@ fn bundled_artifacts_match_shipped_grammar_files() {
         ("ceradoc-markdown.artifact.json", ceradoc::MARKDOWN_ARTIFACT),
         ("ceradoc-latex.artifact.json", ceradoc::LATEX_ARTIFACT),
         ("ceradoc-selagraph.artifact.json", ceradoc::SELAGRAPH_ARTIFACT),
+        ("ceradoc-rst.artifact.json", ceradoc::RST_ARTIFACT),
     ] {
         let on_disk = fs::read_to_string(repo_root().join("grammar").join(name))
             .unwrap_or_else(|e| panic!("{name}: {e}"));

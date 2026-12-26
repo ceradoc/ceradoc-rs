@@ -1,0 +1,133 @@
+---
+type: Document
+title:
+  type: Title
+  text: Interpreted-Text Roles
+  children:
+  - type: Text
+    text: Interpreted-Text Roles
+  adornment: "="
+blocks:
+- type: Paragraph
+  text: |-
+    Interpreted text is the generic inline construct: the parser reads
+    `plain interpreted text` with no role at all, and an explicit role
+    when the document names one.
+  children:
+  - type: Text
+    text: 'Interpreted text is the generic inline construct: the parser reads '
+  - type: InterpretedText
+    text: plain interpreted text
+    children:
+    - type: Text
+      text: plain interpreted text
+  - type: Text
+    text: " with no role at all, and an explicit role when the document names one."
+- type: Paragraph
+  text: |-
+    The standard roles carry their own semantics: :emphasis:`stressed
+    words`, :strong:`bold words`, :literal:`inline code`, :sub:`subscript`
+    and :sup:`superscript`.
+  children:
+  - type: Text
+    text: 'The standard roles carry their own semantics: '
+  - type: InterpretedText
+    role: emphasis
+    text: stressed words
+    children:
+    - type: Text
+      text: stressed words
+  - type: Text
+    text: ", "
+  - type: InterpretedText
+    role: strong
+    text: bold words
+    children:
+    - type: Text
+      text: bold words
+  - type: Text
+    text: ", "
+  - type: InterpretedText
+    role: literal
+    text: inline code
+    children:
+    - type: Text
+      text: inline code
+  - type: Text
+    text: ", "
+  - type: InterpretedText
+    role: sub
+    text: subscript
+    children:
+    - type: Text
+      text: subscript
+  - type: Text
+    text: " and "
+  - type: InterpretedText
+    role: sup
+    text: superscript
+    children:
+    - type: Text
+      text: superscript
+  - type: Text
+    text: "."
+- type: Paragraph
+  text: |-
+    A role may also carry a reference rather than a style. The :ref:`role
+    target` role points at a section by name, and the :doc:`references`
+    role points at another document by name.
+  children:
+  - type: Text
+    text: 'A role may also carry a reference rather than a style. The '
+  - type: InterpretedText
+    role: ref
+    text: role target
+    children:
+    - type: Text
+      text: role target
+  - type: Text
+    text: " role points at a section by name, and the "
+  - type: InterpretedText
+    role: doc
+    text: references
+    children:
+    - type: Text
+      text: references
+  - type: Text
+    text: " role points at another document by name."
+- type: Target
+  name: role target
+- type: Section
+  level: 1
+  title: Defining a role
+  children:
+  - type: Text
+    text: Defining a role
+  adornment: "-"
+  overline: false
+- type: Paragraph
+  text: |-
+    A document extends the role vocabulary with a directive. The class
+    argument names the role the new one inherits from.
+  children:
+  - type: Text
+    text: A document extends the role vocabulary with a directive. The class argument
+      names the role the new one inherits from.
+- type: Directive
+  name: role
+  argument: accent(emphasis)
+- type: Paragraph
+  text: |-
+    The role is then available to the rest of the document, so
+    :accent:`this text is accented` renders with the inherited emphasis.
+  children:
+  - type: Text
+    text: 'The role is then available to the rest of the document, so '
+  - type: InterpretedText
+    role: accent
+    text: this text is accented
+    children:
+    - type: Text
+      text: this text is accented
+  - type: Text
+    text: " renders with the inherited emphasis."

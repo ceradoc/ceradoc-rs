@@ -37,6 +37,7 @@ pub mod models_gen;
 pub mod needs_provides;
 mod selagraph_expression;
 mod selagraph_hooks;
+mod rst_hooks;
 pub mod wire;
 
 /// The sealed AsciiDoc grammar artifact shipped with the crate.
@@ -50,6 +51,9 @@ pub const LATEX_ARTIFACT: &str = include_str!("../grammar/ceradoc-latex.artifact
 
 /// The sealed Selagraph grammar artifact shipped with the crate.
 pub const SELAGRAPH_ARTIFACT: &str = include_str!("../grammar/ceradoc-selagraph.artifact.json");
+
+/// The sealed reStructuredText grammar artifact shipped with the crate.
+pub const RST_ARTIFACT: &str = include_str!("../grammar/ceradoc-rst.artifact.json");
 
 pub use artifact::{load_artifact, ModelBindings};
 pub use bindings::{Binding, Inflater, Via};
@@ -353,6 +357,7 @@ fn layer_of(artifact: &Value) -> &'static str {
         Some("CeradocMarkdown") => "md",
         Some("CeradocLatex") => "latex",
         Some("CeradocSelagraph") => "selagraph",
+        Some("CeradocRst") => "rst",
         _ => "adoc",
     }
 }

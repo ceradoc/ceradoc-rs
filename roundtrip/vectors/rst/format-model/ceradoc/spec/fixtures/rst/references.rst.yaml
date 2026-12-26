@@ -1,0 +1,106 @@
+---
+type: Document
+title:
+  type: Title
+  text: Reference Forms
+  children:
+  - type: Text
+    text: Reference Forms
+  adornment: "="
+blocks:
+- type: Paragraph
+  text: |-
+    reStructuredText spells an inline reference three ways, and this
+    document carries all of them.
+  children:
+  - type: Text
+    text: reStructuredText spells an inline reference three ways, and this document
+      carries all of them.
+- type: Paragraph
+  text: |-
+    An embedded-URI reference puts the target inside the markup:
+    `Python home <https://python.org>`_.
+  children:
+  - type: Text
+    text: 'An embedded-URI reference puts the target inside the markup: '
+  - type: Reference
+    text: 'Python home '
+    target: https://python.org
+    anonymous: false
+    children:
+    - type: Text
+      text: 'Python home '
+  - type: Text
+    text: "."
+- type: Paragraph
+  text: |-
+    A phrase reference names a target defined elsewhere in the document:
+    `phrase-target`_.
+  children:
+  - type: Text
+    text: 'A phrase reference names a target defined elsewhere in the document: '
+  - type: Reference
+    text: phrase-target
+    anonymous: false
+    children:
+    - type: Text
+      text: phrase-target
+  - type: Text
+    text: "."
+- type: Paragraph
+  text: |-
+    An anonymous reference has no name to reuse, so it takes the next
+    unnamed target: `anonymous-target`__.
+  children:
+  - type: Text
+    text: 'An anonymous reference has no name to reuse, so it takes the next unnamed
+      target: '
+  - type: Reference
+    text: anonymous-target
+    anonymous: true
+    children:
+    - type: Text
+      text: anonymous-target
+  - type: Text
+    text: "."
+- type: Paragraph
+  text: |-
+    The targets the two named forms above point at follow the body, as
+    docutils allows a target to be defined after its reference.
+  children:
+  - type: Text
+    text: The targets the two named forms above point at follow the body, as docutils
+      allows a target to be defined after its reference.
+- type: Target
+  name: phrase-target
+  uri: https://example.com/phrase
+- type: Paragraph
+  text: __ https://example.com/anonymous
+  children:
+  - type: Text
+    text: __ https://example.com/anonymous
+- type: Paragraph
+  text: |-
+    External targets keep their URI through a round trip; an internal
+    target instead anchors the block that follows it.
+  children:
+  - type: Text
+    text: External targets keep their URI through a round trip; an internal target
+      instead anchors the block that follows it.
+- type: Target
+  name: internal-target
+- type: Paragraph
+  text: |-
+    The paragraph above is anchored, and `internal-target`_ refers to it
+    from anywhere in the document.
+  children:
+  - type: Text
+    text: 'The paragraph above is anchored, and '
+  - type: Reference
+    text: internal-target
+    anonymous: false
+    children:
+    - type: Text
+      text: internal-target
+  - type: Text
+    text: " refers to it from anywhere in the document."

@@ -20138,6 +20138,968 @@
           "operand": null
         }
       }
+    },
+    {
+      "id": "rst",
+      "wire_key": "type",
+      "discriminator_attr": "type",
+      "prefix": "Rst",
+      "root": "Document",
+      "classes": {
+        "BlockQuote": [
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "BulletList": [
+          {
+            "name": "items",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "ListItem",
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "Citation": [
+          {
+            "name": "label",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "content",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "CitationReference": [
+          {
+            "name": "label",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Comment": [
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "Definition": [
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "DefinitionList": [
+          {
+            "name": "items",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "DefinitionTerm",
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "DefinitionTerm": [
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "definitions",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "Definition",
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "Directive": [
+          {
+            "name": "name",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "argument",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "options",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "DirectiveOption",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "content",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "DirectiveOption": [
+          {
+            "name": "name",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "value",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "DoctestBlock": [
+          {
+            "name": "content",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Document": [
+          {
+            "name": "title",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "Title",
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "Emphasis": [
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "EnumeratedList": [
+          {
+            "name": "enumerator",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "items",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "ListItem",
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "Field": [
+          {
+            "name": "name",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "value",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "FieldList": [
+          {
+            "name": "fields",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "Field",
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "Footnote": [
+          {
+            "name": "label",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "content",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "FootnoteReference": [
+          {
+            "name": "label",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "GridTable": [
+          {
+            "name": "rows",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "TableRow",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "header_rows",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "InlineTarget": [
+          {
+            "name": "name",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "InterpretedText": [
+          {
+            "name": "role",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "LineBlock": [
+          {
+            "name": "lines",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "LineBlockLine",
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "LineBlockLine": [
+          {
+            "name": "indent",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "ListItem": [
+          {
+            "name": "marker",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "Literal": [
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "LiteralBlock": [
+          {
+            "name": "content",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "language",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "directive",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Paragraph": [
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "RawBlock": [
+          {
+            "name": "content",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Reference": [
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "target",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "anonymous",
+            "kind": "scalar",
+            "scalar": "boolean",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "Section": [
+          {
+            "name": "level",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "title",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "blocks",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "adornment",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "overline",
+            "kind": "scalar",
+            "scalar": "boolean",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "SimpleTable": [
+          {
+            "name": "rows",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "TableRow",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "header_rows",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Strong": [
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "SubstitutionDefinition": [
+          {
+            "name": "name",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "directive",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "argument",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          }
+        ],
+        "SubstitutionReference": [
+          {
+            "name": "name",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Table": [
+          {
+            "name": "rows",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "TableRow",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "header_rows",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "TableCell": [
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "rowspan",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "colspan",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "TableRow": [
+          {
+            "name": "cells",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "TableCell",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "header",
+            "kind": "scalar",
+            "scalar": "boolean",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Target": [
+          {
+            "name": "name",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "uri",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "raw",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Text": [
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Title": [
+          {
+            "name": "text",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "children",
+            "kind": "passthrough",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "adornment",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
+        "Transition": [
+          {
+            "name": "adornment",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ]
+      },
+      "default_wire": {
+        "BlockQuote": {
+          "type": "BlockQuote"
+        },
+        "BulletList": {
+          "type": "BulletList"
+        },
+        "Citation": {
+          "type": "Citation"
+        },
+        "CitationReference": {
+          "type": "CitationReference"
+        },
+        "Comment": {
+          "type": "Comment"
+        },
+        "Definition": {
+          "type": "Definition"
+        },
+        "DefinitionList": {
+          "type": "DefinitionList"
+        },
+        "DefinitionTerm": {
+          "type": "DefinitionTerm"
+        },
+        "Directive": {
+          "type": "Directive"
+        },
+        "DirectiveOption": {
+          "type": "DirectiveOption"
+        },
+        "DoctestBlock": {
+          "type": "DoctestBlock"
+        },
+        "Document": {
+          "type": "Document"
+        },
+        "Emphasis": {
+          "type": "Emphasis"
+        },
+        "EnumeratedList": {
+          "type": "EnumeratedList"
+        },
+        "Field": {
+          "type": "Field"
+        },
+        "FieldList": {
+          "type": "FieldList"
+        },
+        "Footnote": {
+          "type": "Footnote"
+        },
+        "FootnoteReference": {
+          "type": "FootnoteReference"
+        },
+        "GridTable": {
+          "type": "GridTable",
+          "header_rows": 0
+        },
+        "InlineTarget": {
+          "type": "InlineTarget"
+        },
+        "InterpretedText": {
+          "type": "InterpretedText"
+        },
+        "LineBlock": {
+          "type": "LineBlock"
+        },
+        "LineBlockLine": {
+          "type": "LineBlockLine",
+          "indent": 0
+        },
+        "ListItem": {
+          "type": "ListItem"
+        },
+        "Literal": {
+          "type": "Literal"
+        },
+        "LiteralBlock": {
+          "type": "LiteralBlock"
+        },
+        "Paragraph": {
+          "type": "Paragraph"
+        },
+        "RawBlock": {
+          "type": "RawBlock"
+        },
+        "Reference": {
+          "type": "Reference",
+          "anonymous": false
+        },
+        "Section": {
+          "type": "Section",
+          "level": 1,
+          "overline": false
+        },
+        "SimpleTable": {
+          "type": "SimpleTable",
+          "header_rows": 0
+        },
+        "Strong": {
+          "type": "Strong"
+        },
+        "SubstitutionDefinition": {
+          "type": "SubstitutionDefinition"
+        },
+        "SubstitutionReference": {
+          "type": "SubstitutionReference"
+        },
+        "Table": {
+          "type": "Table",
+          "header_rows": 0
+        },
+        "TableCell": {
+          "type": "TableCell",
+          "rowspan": 1,
+          "colspan": 1
+        },
+        "TableRow": {
+          "type": "TableRow",
+          "header": false
+        },
+        "Target": {
+          "type": "Target"
+        },
+        "Text": {
+          "type": "Text"
+        },
+        "Title": {
+          "type": "Title"
+        },
+        "Transition": {
+          "type": "Transition"
+        }
+      }
     }
   ]
 }
