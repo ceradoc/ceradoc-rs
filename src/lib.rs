@@ -26,7 +26,9 @@ pub mod conformance_runner;
 #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
 pub mod html;
 pub mod hooks;
+pub mod latex_core;
 mod latex_hooks;
+pub mod latex_serialize;
 mod markdown_hooks;
 mod md_entities;
 mod md_inflate;
@@ -63,6 +65,8 @@ pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
 pub use md_serializer::serialize_md_model;
 pub use md_transform::{md_from_core, md_to_core};
 pub use selagraph_core::{selagraph_from_core, selagraph_from_core_with_engine, selagraph_to_core};
+pub use latex_core::{latex_from_core, latex_to_core};
+pub use latex_serialize::serialize_latex_model;
 pub use selagraph_serialize::serialize_selagraph_model;
 pub use needs_provides::{needs_provides, node_needs_provides};
 
@@ -355,6 +359,49 @@ impl Engine {
     #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
     pub fn convert_selagraph_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_selagraph_to_core(input)?;
+        crate::html::core_to_html(&core)
+    }
+
+    /// Parse LaTeX input from the `document` entry and transform the
+    /// resulting format-model JSON into the CoreModel hub JSON (the Rust
+    /// port of Ruby's `Ceradoc.parse(input, format: :latex)`).
+    pub fn parse_latex_to_core(&self, input: &str) -> Result<Value, Error> {
+        let format_model = self.parse("document", input)?;
+        crate::latex_core::latex_to_core(&format_model)
+    }
+
+    /// Serialize CoreModel hub JSON to LaTeX text.
+    pub fn serialize_core_to_latex(&self, core: &Value) -> Result<String, Error> {
+        let format_model = crate::latex_core::latex_from_core(core)?;
+        crate::latex_serialize::serialize_latex_model(&format_model)
+    }
+
+    /// Parse LaTeX input to the CoreModel hub JSON and serialize it back to
+    /// LaTeX text.
+    pub fn to_latex(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_latex_to_core(input)?;
+        self.serialize_core_to_latex(&core)
+    }
+
+    /// Bytes-in → bytes-out LaTeX to Markdown conversion through the shared
+    /// engine.
+    pub fn convert_latex_to_markdown(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_latex_to_core(input)?;
+        self.serialize_core_to_markdown(&core)
+    }
+
+    /// Bytes-in → bytes-out LaTeX to AsciiDoc conversion through the shared
+    /// engine.
+    pub fn convert_latex_to_asciidoc(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_latex_to_core(input)?;
+        crate::adoc_serialize::adoc_to_adoc(&core)
+    }
+
+    /// Bytes-in → bytes-out LaTeX to HTML conversion through the shared
+    /// engine and the moxml HTML serializer.
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    pub fn convert_latex_to_html(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_latex_to_core(input)?;
         crate::html::core_to_html(&core)
     }
 
