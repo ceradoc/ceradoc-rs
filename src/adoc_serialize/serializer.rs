@@ -1634,6 +1634,21 @@ fn cell_asciidoc(cell: &Value) -> bool {
         && attr_opt_string(cell, "style").as_deref() == Some("a")
 }
 
+/// Escape a table cell's active delimiter (`|`) when it is not already
+/// escaped — Ruby `Serializers::TableCell#escape_cell_delimiter`.
+fn escape_cell_delimiter(content: &str) -> String {
+    let mut escaped = String::with_capacity(content.len());
+    let mut prev: Option<char> = None;
+    for c in content.chars() {
+        if c == '|' && prev != Some('\\') {
+            escaped.push('\\');
+        }
+        escaped.push(c);
+        prev = Some(c);
+    }
+    escaped
+}
+
 fn serialize_table_cell(v: &Value, _ctx: &Ctx) -> Result<String, String> {
     let anchor = anchor_of(v).unwrap_or_default();
     let content_val = attr_value(v, "content");
@@ -1646,13 +1661,23 @@ fn serialize_table_cell(v: &Value, _ctx: &Ctx) -> Result<String, String> {
         }
         other => serialize_children(other, &Ctx::default())?,
     };
+    let style = attr_opt_string(v, "style");
+    // A literal cell delimiter in the content would split the row when the
+    // serialized table is parsed again. AsciiDoc escapes it with a
+    // backslash; AsciiDoc-style (`a`) cells hold block content whose own
+    // serializers write nested structure, so those are left untouched
+    // (Ruby `Serializers::TableCell#to_adoc`).
+    let content = if style.as_deref() == Some("a") {
+        content
+    } else {
+        escape_cell_delimiter(&content)
+    };
 
     let mut spec = String::new();
     let colspan = attr_i64(v, "colspan");
     let rowspan = attr_i64(v, "rowspan");
     let halign = attr_opt_string(v, "halign");
     let valign = attr_opt_string(v, "valign");
-    let style = attr_opt_string(v, "style");
     let repeat = attr_bool(v, "repeat");
 
     if let Some(c) = colspan {

@@ -114,3 +114,49 @@ fn verbatim_block_delimiter_emits_at_declared_length() {
          lengthened for content (shadow-lane parity with the Ruby serializer)"
     );
 }
+
+#[test]
+fn table_cell_escapes_its_delimiter() {
+    let engine = ceradoc::Engine::new(ceradoc::ADOC_ARTIFACT).expect("engine loads");
+    let input = "[cols=\"1,1\"]\n|===\n|a `x\\|y` b |c\n|===\n";
+    let core = engine.parse_to_core(input).expect("parse_to_core");
+    let serialized = engine.serialize_core_to_adoc(&core).expect("serialize");
+    assert!(
+        serialized.contains("`x\\|y`"),
+        "a table cell's escaped delimiter must stay escaped: {serialized:?}"
+    );
+    assert_eq!(
+        engine.to_adoc(input).expect("to_adoc"),
+        serialized,
+        "the to_adoc lane must escape the cell delimiter the same way"
+    );
+    assert_eq!(
+        engine
+            .serialize_core_to_adoc(&engine.parse_to_core(&serialized).expect("reparse"))
+            .expect("reserialize"),
+        serialized,
+        "the escaped cell must re-parse and serialize as a fixed point"
+    );
+
+    // An AsciiDoc-style (`a`) cell holds nested block content, which its
+    // own serializers escape; the cell delimiter stays untouched there.
+    let table = serde_json::json!({
+        "model": "Table",
+        "rows": [{
+            "model": "TableRow",
+            "columns": [
+                {"model": "TableCell", "content": ["a|b"]},
+                {"model": "TableCell", "content": ["c|d"], "style": "a"}
+            ]
+        }]
+    });
+    let rendered = ceradoc::adoc_serialize::serialize_adoc_model(&table).expect("serialize");
+    assert!(
+        rendered.contains("| a\\|b"),
+        "a plain cell escapes its delimiter: {rendered:?}"
+    );
+    assert!(
+        rendered.contains("a| c|d"),
+        "an asciidoc cell keeps its content unescaped: {rendered:?}"
+    );
+}
