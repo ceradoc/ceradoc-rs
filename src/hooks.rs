@@ -19,14 +19,16 @@ pub(crate) type HookResult = Result<Value, crate::Error>;
 /// and the loaded engine (or, for the free-function path, the sealed
 /// artifact text) for recursive entry parses (table-cell inline parsing).
 pub(crate) struct HookEnv<'a> {
-    #[allow(dead_code)]
     pub layer: &'static str,
     pub artifact_json: Option<&'a str>,
     pub engine: Option<&'a crate::Engine>,
 }
 
 impl HookEnv<'_> {
-    fn parse_entry(&self, entry: &str, input: &str) -> Result<Value, String> {
+    /// Parse + inflate `input` from the artifact's `entry` — the recursive
+    /// path a hook needs for a nested layer (a table cell's or a paragraph's
+    /// inline run).
+    pub(crate) fn parse_entry(&self, entry: &str, input: &str) -> Result<Value, String> {
         if let Some(engine) = self.engine {
             let raw = engine
                 .parse_shape(entry, input)
@@ -109,15 +111,75 @@ pub(crate) fn is_model_named(value: &Value, name: &str) -> bool {
     model_name(value) == Some(name)
 }
 
-fn truthy(value: &Value) -> bool {
+// The wire keys the format layers name their model classes by: `model` on
+// the AsciiDoc, Markdown and Selagraph wires, `type` on the LaTeX and
+// CoreModel wires.
+const WIRE_KEYS: [&str; 2] = ["model", "type"];
+
+/// The name a materialized node declares itself with, on either wire key.
+pub(crate) fn node_name(value: &Value) -> Option<&str> {
+    let map = value.as_object()?;
+    WIRE_KEYS
+        .iter()
+        .filter_map(|key| map.get(*key))
+        .find_map(Value::as_str)
+}
+
+/// Whether the value is a materialized model node (of either wire shape).
+pub(crate) fn is_node(value: &Value) -> bool {
+    node_name(value).is_some()
+}
+
+/// Whether the value is a materialized node naming `name`.
+pub(crate) fn is_node_named(value: &Value, name: &str) -> bool {
+    node_name(value) == Some(name)
+}
+
+/// The items of a captured repetition: a repeated capture arrives as an
+/// array, an optional single capture as itself (or nil).
+pub(crate) fn capture_items(value: &Value) -> Vec<&Value> {
+    match value {
+        Value::Array(list) => list.iter().collect(),
+        Value::Null => Vec::new(),
+        other => vec![other],
+    }
+}
+
+/// The text of a capture, the way the format builders read one: a terminal
+/// is itself, a raw capture map concatenates its values, and a
+/// materialized text node contributes the text it carries (`content` on the
+/// LaTeX wire, `text` on the Selagraph wire).
+pub(crate) fn capture_text(value: &Value) -> String {
+    match value {
+        Value::Null => String::new(),
+        Value::String(text) => text.clone(),
+        Value::Array(list) => list.iter().map(capture_text).collect::<Vec<_>>().join(""),
+        Value::Object(map) => {
+            if is_node(value) {
+                return map
+                    .get("content")
+                    .or_else(|| map.get("text"))
+                    .map(capture_text)
+                    .unwrap_or_default();
+            }
+            map.values()
+                .map(capture_text)
+                .collect::<Vec<_>>()
+                .join("")
+        }
+        other => ruby_to_s(other),
+    }
+}
+
+pub(crate) fn truthy(value: &Value) -> bool {
     !matches!(value, Value::Null | Value::Bool(false))
 }
 
-fn field<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
+pub(crate) fn field<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
     value.as_object()?.get(key)
 }
 
-fn field_clone(value: &Value, key: &str) -> Value {
+pub(crate) fn field_clone(value: &Value, key: &str) -> Value {
     field(value, key).cloned().unwrap_or(Value::Null)
 }
 
@@ -131,17 +193,17 @@ fn raw_hash(value: &Value) -> Option<&Map<String, Value>> {
 }
 
 /// Ruby `String#strip` (ASCII whitespace plus NUL).
-fn ruby_strip(text: &str) -> String {
+pub(crate) fn ruby_strip(text: &str) -> String {
     text.trim_matches(|c: char| c == '\0' || c.is_ascii_whitespace())
         .to_string()
 }
 
-fn ruby_lstrip(text: &str) -> String {
+pub(crate) fn ruby_lstrip(text: &str) -> String {
     text.trim_start_matches(|c: char| c == '\0' || c.is_ascii_whitespace())
         .to_string()
 }
 
-fn ruby_to_i(text: &str) -> i64 {
+pub(crate) fn ruby_to_i(text: &str) -> i64 {
     let trimmed = text.trim_start();
     let mut chars = trimmed.chars().peekable();
     let mut sign = 1i64;
@@ -1252,13 +1314,19 @@ fn document_from_ast(raw: Value) -> Value {
 // ---------------------------------------------------------------------------
 
 /// Apply a named hook to the inflated attributes of one bound node.
+///
+/// The format layer owns its hook table: a LaTeX or Selagraph rule's `via:`
+/// resolves in that layer's module, so two formats may spell a hook the
+/// same way (`document`, `section`) without shadowing each other. The
+/// AsciiDoc and Markdown tables predate the layer switch and are matched by
+/// name, in that order.
 pub(crate) fn apply(name: &str, attrs: Map<String, Value>, env: &HookEnv) -> HookResult {
-    if is_asciidoc_hook(name) {
-        apply_asciidoc(name, attrs, env)
-    } else if is_markdown_hook(name) {
-        crate::markdown_hooks::apply(name, attrs)
-    } else {
-        Err(format!("unknown binding hook {name:?}"))
+    match env.layer {
+        "latex" => crate::latex_hooks::apply(name, &attrs, env),
+        "selagraph" => crate::selagraph_hooks::apply(name, &attrs, env),
+        _ if is_asciidoc_hook(name) => apply_asciidoc(name, attrs, env),
+        _ if is_markdown_hook(name) => crate::markdown_hooks::apply(name, attrs),
+        _ => Err(format!("unknown binding hook {name:?}")),
     }
 }
 

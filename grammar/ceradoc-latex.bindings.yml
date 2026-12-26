@@ -1,0 +1,265 @@
+# Rule -> model bindings for the LaTeX grammar (ceradoc-rs#30). `rake
+# grammar:compile` embeds this table in the artifact under
+# `model_bindings`; `Ceradoc::Native::Engine` (and the ceradoc-rs crate)
+# reads it from there, so LaTeX parses through the same bindings lane as
+# AsciiDoc instead of through `Parsanol::PARG::Artifact` alone.
+#
+# Schema 1.2: `keys` is the raw-tree node's exact capture-key set, `model`
+# the name resolved through `Latex::Model::TYPE_TO_CLASS` (null = a rule
+# that builds no model of its own), `captures`/`children` feed the
+# recursive inflation, `defaults` fixes attributes. A rule's step is `via`:
+# a hook name implemented in the engine's hook table (the genuinely
+# semantic residue of `Ceradoc::Latex::Parser`), or a declarative verb —
+# `unwrap`, `flatten`, `promote`, `string` (see `Ceradoc::BindingVerbs`).
+# Rules that are pure capture-to-attribute wiring carry no `via` at all.
+#
+# A rule that declares no capture and has a `via` receives the node's sole
+# capture as `node` — the `{label => payload}` shape every LaTeX construct
+# has, read the way the Ruby builder reads it (`label, payload = node.first`).
+#
+# Captures the LaTeX model does not carry (`\label` outside a float, the
+# `\usepackage`-family skipped commands, layout blanks and comments) get no
+# rule: they stay raw capture maps and the block-list hooks drop them, which
+# is the bindings-lane spelling of Ruby's "carried by a parent construct, or
+# layout noise".
+version: '1.2'
+hooks:
+  document: Hooks#document
+  section: Hooks#section
+  paragraph: Hooks#paragraph
+  inline_run: Hooks#inline_run
+  inline_container: Hooks#inline_container
+  brace_group: Hooks#brace_group
+  inline_math: Hooks#inline_math
+  citation: Hooks#citation
+  href: Hooks#href
+  multicolumn: Hooks#multicolumn
+  list: Hooks#list
+  list_item: Hooks#list_item
+  quote: Hooks#quote
+  figure: Hooks#figure
+  verbatim: Hooks#verbatim
+  math_block: Hooks#math_block
+  math_environment: Hooks#math_environment
+  tabular: Hooks#tabular
+  table_row: Hooks#table_row
+  table_cell: Hooks#table_cell
+  alignment: Hooks#alignment
+  raw_environment: Hooks#raw_environment
+  image: Hooks#image
+rules:
+  # ── document ───────────────────────────────────────────────────────────
+  # `\begin{document}` … `\end{document}` with its preamble; the trailing
+  # source after `\end{document}` is captured and ignored (`document_tail`).
+  document:
+    keys: [document, document_tail, preamble]
+    model: Document
+    captures:
+      preamble: preamble
+      body: document
+    via: document
+  # A source with no `\begin{document}` is read as a bare body.
+  bare_document:
+    keys: [body, preamble]
+    model: Document
+    captures:
+      preamble: preamble
+      body: body
+    via: document
+
+  # ── blocks ─────────────────────────────────────────────────────────────
+  section:
+    keys: [section]
+    model: Section
+    via: section
+  paragraph:
+    keys: [paragraph]
+    model: Paragraph
+    via: paragraph
+  list:
+    keys: [list]
+    model: null
+    via: list
+  list_item:
+    keys: [item]
+    model: ListItem
+    via: list_item
+  quote:
+    keys: [quote]
+    model: QuoteBlock
+    via: quote
+  figure:
+    keys: [figure]
+    model: Figure
+    via: figure
+  verbatim:
+    keys: [verbatim]
+    model: Verbatim
+    via: verbatim
+  # `\[ … \]` and `$$ … $$`: the delimited body as written.
+  display_math:
+    keys: [display_math]
+    model: MathBlock
+    via: math_block
+  # `\begin{equation} … \end{equation}`: the environment's own body.
+  math_environment:
+    keys: [math_environment]
+    model: MathBlock
+    via: math_environment
+  tabular:
+    keys: [tabular]
+    model: Table
+    via: tabular
+  table_row:
+    keys: [cells]
+    model: TableRow
+    via: table_row
+  table_cell:
+    keys: [cell]
+    model: TableCell
+    via: table_cell
+  alignment:
+    keys: [alignment]
+    model: Environment
+    via: alignment
+  raw_environment:
+    keys: [raw_environment]
+    model: RawEnvironment
+    via: raw_environment
+  image:
+    keys: [image]
+    model: Image
+    via: image
+  # A caption is a typed caption; the block-list hooks turn one that sits
+  # outside a float back into a paragraph (Ruby `build_block(:caption)`).
+  caption:
+    keys: [caption]
+    model: Caption
+    via: inline_run
+
+  # ── inlines ────────────────────────────────────────────────────────────
+  text:
+    keys: [text]
+    model: Text
+    captures:
+      content: text
+  bold:
+    keys: [bold]
+    model: Bold
+    via: inline_container
+  italic:
+    keys: [italic]
+    model: Italic
+    via: inline_container
+  monospace:
+    keys: [monospace]
+    model: Monospace
+    via: inline_container
+  underline:
+    keys: [underline]
+    model: Underline
+    via: inline_container
+  smallcaps:
+    keys: [smallcaps]
+    model: Smallcaps
+    via: inline_container
+  strikethrough:
+    keys: [strikethrough]
+    model: Strikethrough
+    via: inline_container
+  # A balanced `{…}` that is no command argument: its braces are text.
+  brace_group:
+    keys: [braces]
+    model: null
+    via: brace_group
+  math:
+    keys: [math]
+    model: InlineMath
+    via: inline_math
+  xref:
+    keys: [xref]
+    model: CrossReference
+    children:
+      xref: xref
+    via:
+      verb: promote
+      source: xref
+      attrs:
+        target:
+          key: argument
+          as: string
+          strip: true
+  citation:
+    keys: [citation]
+    model: Citation
+    via: citation
+  url:
+    keys: [url]
+    model: Link
+    children:
+      url: url
+    via:
+      verb: promote
+      source: url
+      attrs:
+        target:
+          key: argument
+          as: string
+          strip: true
+  href:
+    keys: [href]
+    model: Link
+    via: href
+  multicolumn:
+    keys: [multicolumn]
+    model: Multicolumn
+    via: multicolumn
+  footnote:
+    keys: [footnote]
+    model: Footnote
+    via: inline_container
+  linebreak:
+    keys: [linebreak]
+    model: LineBreak
+  # `\LaTeX` and `\TeX`: the words themselves are text.
+  latex_word:
+    keys: [latex]
+    model: Text
+    defaults:
+      content: LaTeX
+  tex_word:
+    keys: [tex]
+    model: Text
+    defaults:
+      content: TeX
+  raw_inline:
+    keys: [raw]
+    model: RawInline
+    captures:
+      content: raw
+  # Layout inside a paragraph is a space; a stray delimiter is itself.
+  newline_space:
+    keys: [newline]
+    model: Text
+    defaults:
+      content: ' '
+  spacing_command:
+    keys: [space]
+    model: Text
+    defaults:
+      content: ' '
+  dollar:
+    keys: [dollar]
+    model: Text
+    defaults:
+      content: $
+  lbrace:
+    keys: [lbrace]
+    model: Text
+    defaults:
+      content: '{'
+  rbrace:
+    keys: [rbrace]
+    model: Text
+    defaults:
+      content: '}'

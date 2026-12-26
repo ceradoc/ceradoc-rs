@@ -1,0 +1,77 @@
+---
+type: Document
+metadata:
+  type: Metadata
+  title: Mathematics
+  author: Dave
+  document_class: article
+blocks:
+- type: Section
+  level: 1
+  inlines:
+  - type: Text
+    content: Displayed Mathematics
+- type: Paragraph
+  inlines:
+  - type: Text
+    content: A displayed equation is numbered by default and may carry a label that
+- type: Paragraph
+  inlines:
+  - type: Text
+    content: the text refers back to.
+- type: MathBlock
+  content: |-
+    E = mc^2
+    \label{eq:mass-energy}
+  language: latex
+- type: Paragraph
+  inlines:
+  - type: Text
+    content: An unnumbered display carries no label.
+- type: MathBlock
+  content: a^2 + b^2 = c^2
+  language: latex
+- type: Paragraph
+  inlines:
+  - type: Text
+    content: Aligned equations share one number and align on their relation signs.
+- type: MathBlock
+  content: |-
+    x &= 1 + 2 \\
+    y &= 3 + 4
+  language: latex
+- type: Paragraph
+  inlines:
+  - type: Text
+    content: A bracketed display is the same construct spelled without a
+- type: Paragraph
+  inlines:
+  - type: Text
+    content: environment.
+- type: MathBlock
+  content: |2
+
+    \int_{0}^{1} x^2 \, dx = \frac{1}{3}
+  language: latex
+- type: Paragraph
+  inlines:
+  - type: Text
+    content: 'Inline mathematics stays inside the paragraph: '
+  - type: InlineMath
+    content: E = mc^2
+  - type: Text
+    content: " and"
+- type: Paragraph
+  inlines:
+  - type: InlineMath
+    content: "\\alpha + \\beta"
+  - type: Text
+    content: "."
+- type: Paragraph
+  inlines:
+  - type: Text
+    content: Equation~
+  - type: CrossReference
+    target: eq:mass-energy
+  - type: Text
+    content: " is the only numbered display above."

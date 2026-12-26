@@ -23,6 +23,7 @@ pub mod compile;
 #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
 pub mod html;
 pub mod hooks;
+mod latex_hooks;
 mod markdown_hooks;
 mod md_entities;
 mod md_inflate;
@@ -31,6 +32,8 @@ pub mod md_serializer;
 pub mod md_transform;
 pub mod models_gen;
 pub mod needs_provides;
+mod selagraph_expression;
+mod selagraph_hooks;
 pub mod wire;
 
 /// The sealed AsciiDoc grammar artifact shipped with the crate.
@@ -38,6 +41,12 @@ pub const ADOC_ARTIFACT: &str = include_str!("../grammar/ceradoc-adoc.artifact.j
 
 /// The sealed Markdown grammar artifact shipped with the crate.
 pub const MARKDOWN_ARTIFACT: &str = include_str!("../grammar/ceradoc-markdown.artifact.json");
+
+/// The sealed LaTeX grammar artifact shipped with the crate.
+pub const LATEX_ARTIFACT: &str = include_str!("../grammar/ceradoc-latex.artifact.json");
+
+/// The sealed Selagraph grammar artifact shipped with the crate.
+pub const SELAGRAPH_ARTIFACT: &str = include_str!("../grammar/ceradoc-selagraph.artifact.json");
 
 pub use artifact::{load_artifact, ModelBindings};
 pub use bindings::{Binding, Inflater, Via};
@@ -62,11 +71,24 @@ pub fn parse_markdown(input: &str) -> Result<Value, Error> {
 /// The artifact must be its original sealed text: the engine verifies
 /// the byte checksum before executing.
 pub fn parse(artifact_json: &str, entry: &str, input: &str) -> Result<Value, Error> {
+    let artifact = load_artifact(artifact_json)?;
+    if !carries_frontmatter(&artifact) {
+        let raw = parse_shape(artifact_json, entry, input)?;
+        return inflate(artifact_json, &raw);
+    }
     let (frontmatter, body) = split_frontmatter(input);
     let raw = parse_shape(artifact_json, entry, &body)?;
     let mut value = inflate(artifact_json, &raw)?;
     attach_frontmatter(&mut value, entry, frontmatter);
     Ok(value)
+}
+
+/// Whether the artifact's format carries a `---` frontmatter block the
+/// document model holds as text. Only the AsciiDoc lane declares one: for
+/// every other format a leading `---` is ordinary content, and splitting it
+/// off would lose it.
+fn carries_frontmatter(artifact: &Value) -> bool {
+    layer_of(artifact) == "adoc"
 }
 
 /// The format-agnostic `---\n...\n---\n` frontmatter split (the
@@ -170,6 +192,7 @@ pub(crate) fn parse_entry_inflated(
 pub struct Engine {
     parg: parsanol::parg::PargArtifact,
     inflater: Inflater,
+    frontmatter: bool,
     pub layer: &'static str,
 }
 
@@ -184,6 +207,7 @@ impl Engine {
         Ok(Self {
             parg,
             inflater,
+            frontmatter: carries_frontmatter(&artifact),
             layer,
         })
     }
@@ -202,6 +226,10 @@ impl Engine {
     }
 
     pub fn parse(&self, entry: &str, input: &str) -> Result<Value, Error> {
+        if !self.frontmatter {
+            let raw = self.parse_shape(entry, input)?;
+            return self.inflate(&raw);
+        }
         let (frontmatter, body) = split_frontmatter(input);
         let raw = self.parse_shape(entry, &body)?;
         let mut value = self.inflate(&raw)?;
@@ -314,9 +342,14 @@ impl Engine {
     }
 }
 
+/// The model layer an artifact's wire speaks, read off its grammar name:
+/// the layer decides which hook table a `via:` resolves in and which model
+/// classes the inflater materializes (`schema/model_schema.json`).
 fn layer_of(artifact: &Value) -> &'static str {
     match artifact.get("grammar").and_then(Value::as_str) {
         Some("CeradocMarkdown") => "md",
+        Some("CeradocLatex") => "latex",
+        Some("CeradocSelagraph") => "selagraph",
         _ => "adoc",
     }
 }
