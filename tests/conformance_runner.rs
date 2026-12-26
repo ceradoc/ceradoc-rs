@@ -7,18 +7,25 @@ use ceradoc::conformance_runner::evaluate;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 struct Temp(PathBuf);
 
 impl Temp {
+    /// A private corpus directory. The serial keeps two tests started in
+    /// the same clock tick (the wall clock has microsecond resolution on
+    /// macOS) from sharing a directory and overwriting each other's
+    /// manifest.
     fn new() -> Self {
+        static SERIAL: AtomicUsize = AtomicUsize::new(0);
+        let serial = SERIAL.fetch_add(1, Ordering::Relaxed);
         let nonce = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let path = std::env::temp_dir().join(format!(
-            "ceradoc-conformance-test-{}-{nonce}",
+            "ceradoc-conformance-test-{}-{nonce}-{serial}",
             std::process::id()
         ));
         fs::create_dir_all(&path).expect("temp dir");
