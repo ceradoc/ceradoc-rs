@@ -70,6 +70,7 @@ fn serialize(element: &Value) -> Result<String, String> {
                     str_or_empty(get(element, "text")),
                     str_or_empty(get(element, "target"))
                 )),
+                "Citation" => Ok(crate::citation::format_from_model(element)),
                 "AttributeList" => serialize_attribute_list(element),
                 "Math" => serialize_math(element),
                 "Extension" => serialize_extension(element),

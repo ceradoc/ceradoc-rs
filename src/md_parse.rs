@@ -560,6 +560,8 @@ const CUSTOM_NAMES: &[&str] = &[
     "fence_info",
     "fence_close_marker",
     "consume_fenced_indent",
+    "list_block_ul",
+    "list_block_ol",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -595,6 +597,8 @@ enum CustomKind {
     FenceInfo,
     FenceClose,
     ConsumeFencedIndent,
+    ListBlockUl,
+    ListBlockOl,
 }
 
 fn custom_kind(name: &str) -> Option<CustomKind> {
@@ -630,6 +634,8 @@ fn custom_kind(name: &str) -> Option<CustomKind> {
         "fence_info" => CustomKind::FenceInfo,
         "fence_close_marker" => CustomKind::FenceClose,
         "consume_fenced_indent" => CustomKind::ConsumeFencedIndent,
+        "list_block_ul" => CustomKind::ListBlockUl,
+        "list_block_ol" => CustomKind::ListBlockOl,
         _ => return None,
     })
 }
@@ -1305,6 +1311,13 @@ struct Matcher<'a> {
     scope: CaptureScope,
 }
 
+#[derive(Debug, Clone, Copy)]
+struct ListLineMark {
+    indent: usize,
+    ordered: bool,
+    content_start: usize,
+}
+
 fn char_at(input: &str, pos: usize) -> Option<(char, usize)> {
     if pos >= input.len() {
         return None;
@@ -1820,7 +1833,309 @@ impl<'a> Matcher<'a> {
                     self.eval_rule(cg, "any_char_present", pos, false)
                 }
             }
+            CustomKind::ListBlockUl => self.parse_list_block(cg, pos, false),
+            CustomKind::ListBlockOl => self.parse_list_block(cg, pos, true),
         }
+    }
+
+    // -----------------------------------------------------------------------
+    // Indentation-aware list parsing (unordered_list / ordered_list)
+    // -----------------------------------------------------------------------
+
+    fn line_content_end_at(&self, pos: usize) -> (usize, usize) {
+        let bytes = self.input.as_bytes();
+        let mut i = pos;
+        while i < bytes.len() && bytes[i] != b'\n' && bytes[i] != b'\r' {
+            i += 1;
+        }
+        let content_end = i;
+        let next = if i >= bytes.len() {
+            i
+        } else if bytes[i] == b'\r' && i + 1 < bytes.len() && bytes[i + 1] == b'\n' {
+            i + 2
+        } else {
+            i + 1
+        };
+        (content_end, next)
+    }
+
+    fn parse_list_line_mark(
+        &self,
+        line_start: usize,
+        allow_tab: bool,
+        max_indent: Option<usize>,
+    ) -> Option<ListLineMark> {
+        let bytes = self.input.as_bytes();
+        let mut i = line_start;
+        let mut indent = 0usize;
+        while i < bytes.len() {
+            match bytes[i] {
+                b' ' => {
+                    indent += 1;
+                    i += 1;
+                }
+                b'\t' if allow_tab => {
+                    indent += 4;
+                    i += 1;
+                }
+                _ => break,
+            }
+        }
+        if let Some(max) = max_indent {
+            if indent > max {
+                return None;
+            }
+        }
+        if i >= bytes.len() {
+            return None;
+        }
+        let ordered = match bytes[i] {
+            b'-' | b'*' | b'+' => {
+                i += 1;
+                false
+            }
+            b'1'..=b'9' => {
+                i += 1;
+                while i < bytes.len() && bytes[i].is_ascii_digit() {
+                    i += 1;
+                }
+                if i >= bytes.len() || (bytes[i] != b'.' && bytes[i] != b')') {
+                    return None;
+                }
+                i += 1;
+                true
+            }
+            _ => return None,
+        };
+        let spaces_start = i;
+        while i < bytes.len() && bytes[i] == b' ' {
+            i += 1;
+        }
+        if i == spaces_start {
+            return None;
+        }
+        Some(ListLineMark {
+            indent,
+            ordered,
+            content_start: i,
+        })
+    }
+
+    fn advance_logical_line(&mut self, cg: &MdGrammar, after_line: usize) -> Option<usize> {
+        match self.scope.get("cont").cloned() {
+            Some(CapVal::Cont(chain)) => self.apply_cont_chain(cg, &chain, after_line),
+            _ => {
+                if after_line < self.input.len() {
+                    Some(after_line)
+                } else {
+                    None
+                }
+            }
+        }
+    }
+
+    fn rule_matches_at(&mut self, cg: &MdGrammar, rule: &str, pos: usize) -> bool {
+        let mark = self.scope.checkpoint();
+        let matched = self.eval_rule(cg, rule, pos, false).is_some();
+        self.scope.rollback(mark);
+        matched
+    }
+
+    fn parse_list_block(
+        &mut self,
+        cg: &MdGrammar,
+        pos: usize,
+        ordered: bool,
+    ) -> Option<(usize, Raw)> {
+        let first = self.parse_list_line_mark(pos, false, Some(3))?;
+        if first.ordered != ordered {
+            return None;
+        }
+        let (ce, _) = self.line_content_end_at(first.content_start);
+        if first.content_start >= ce {
+            return None;
+        }
+        self.parse_list_level(cg, first, ordered, first.indent, true)
+    }
+
+    fn parse_list_level(
+        &mut self,
+        cg: &MdGrammar,
+        first_mark: ListLineMark,
+        ordered: bool,
+        base_indent: usize,
+        top_level: bool,
+    ) -> Option<(usize, Raw)> {
+        let mut items: Vec<Raw> = Vec::new();
+        let mut mark = first_mark;
+        let mut list_end = mark.content_start;
+        loop {
+            let (content_end, next_phys) = self.line_content_end_at(mark.content_start);
+            if mark.content_start >= content_end {
+                if items.is_empty() {
+                    return None;
+                }
+                break;
+            }
+            let thematic = self.rule_matches_at(cg, "thematic_break_in_list", mark.content_start);
+            let mut p_lines: Vec<(usize, String)> = Vec::new();
+            let mut after_line = next_phys;
+            if !thematic {
+                p_lines.push((
+                    mark.content_start,
+                    self.input[mark.content_start..content_end].to_string(),
+                ));
+                loop {
+                    let Some(ls) = self.advance_logical_line(cg, after_line) else {
+                        break;
+                    };
+                    if ls >= self.input.len() {
+                        break;
+                    }
+                    let (ce, np) = self.line_content_end_at(ls);
+                    if self.input[ls..ce].bytes().all(|b| b == b' ' || b == b'\t') {
+                        break;
+                    }
+                    if self.parse_list_line_mark(ls, true, None).is_some() {
+                        break;
+                    }
+                    if self.rule_matches_at(cg, "list_interrupt", ls) {
+                        break;
+                    }
+                    let slice = &self.input[ls..ce];
+                    let (slice_start, text) = if slice.starts_with("    ") {
+                        (ls + 4, self.input[ls + 4..ce].to_string())
+                    } else if slice.starts_with('\t') {
+                        (ls + 1, self.input[ls + 1..ce].to_string())
+                    } else {
+                        (ls, slice.to_string())
+                    };
+                    p_lines.push((slice_start, text));
+                    after_line = np;
+                }
+            }
+            let mut cursor = after_line;
+            let mut cursor_after = after_line;
+            let mut sublist: Option<Raw> = None;
+            let mut next_item: Option<(usize, ListLineMark)> = None;
+            let mut blanks = 0usize;
+            loop {
+                let Some(ls) = self.advance_logical_line(cg, cursor) else {
+                    break;
+                };
+                if ls >= self.input.len() {
+                    break;
+                }
+                let (ce, np) = self.line_content_end_at(ls);
+                if self.input[ls..ce].bytes().all(|b| b == b' ' || b == b'\t') {
+                    blanks += 1;
+                    if blanks > 1 || np <= cursor {
+                        break;
+                    }
+                    cursor = np;
+                    continue;
+                }
+                if blanks == 0 && self.rule_matches_at(cg, "thematic_break", ls) {
+                    break;
+                }
+                let Some(next_mark) = self.parse_list_line_mark(ls, true, None) else {
+                    break;
+                };
+                let (mce, _) = self.line_content_end_at(next_mark.content_start);
+                if next_mark.content_start >= mce {
+                    break;
+                }
+                let same_kind = next_mark.ordered == ordered;
+                if blanks > 0 {
+                    // One blank line may separate sibling items (the
+                    // grammar's `[blank_line] unordered_list_item`); it does
+                    // not start a nested list.
+                    let sibling = same_kind
+                        && if top_level {
+                            next_mark.indent <= 3
+                        } else {
+                            next_mark.indent == base_indent
+                        };
+                    if sibling {
+                        next_item = Some((ls, next_mark));
+                    }
+                    break;
+                }
+                if next_mark.indent > base_indent {
+                    let Some((nested_end, nested_raw)) = self.parse_list_level(
+                        cg,
+                        next_mark,
+                        next_mark.ordered,
+                        next_mark.indent,
+                        false,
+                    ) else {
+                        break;
+                    };
+                    sublist = Some(nested_raw);
+                    cursor = nested_end;
+                    cursor_after = nested_end;
+                    continue;
+                }
+                let sibling = same_kind
+                    && (next_mark.indent == base_indent
+                        || (top_level && next_mark.indent < base_indent && next_mark.indent <= 3));
+                if sibling {
+                    next_item = Some((ls, next_mark));
+                }
+                break;
+            }
+            let li_value = if thematic {
+                Raw::Hash(vec![("hr".to_string(), Raw::Bool(true))])
+            } else {
+                let p_val = if p_lines.len() == 1 {
+                    Raw::Hash(vec![(
+                        "ln".to_string(),
+                        Raw::Slice {
+                            content: p_lines[0].1.clone(),
+                            offset: p_lines[0].0,
+                            has_input: true,
+                        },
+                    )])
+                } else {
+                    Raw::Array(
+                        p_lines
+                            .iter()
+                            .map(|(off, text)| {
+                                Raw::Hash(vec![(
+                                    "ln".to_string(),
+                                    Raw::Slice {
+                                        content: text.clone(),
+                                        offset: *off,
+                                        has_input: true,
+                                    },
+                                )])
+                            })
+                            .collect(),
+                    )
+                };
+                let p_node = Raw::Hash(vec![("p".to_string(), p_val)]);
+                if let Some(sub) = sublist {
+                    Raw::Array(vec![p_node, sub])
+                } else {
+                    p_node
+                }
+            };
+            items.push(Raw::Hash(vec![("li".to_string(), li_value)]));
+            list_end = cursor_after;
+            if let Some((_next_line, next_mark)) = next_item {
+                mark = next_mark;
+            } else {
+                break;
+            }
+        }
+        if items.is_empty() {
+            return None;
+        }
+        let key = if ordered { "ol" } else { "ul" };
+        Some((
+            list_end,
+            Raw::Hash(vec![(key.to_string(), Raw::Array(items))]),
+        ))
     }
 
     fn match_literal_ignored(&self, literal: &str, pos: usize) -> Option<(usize, Raw)> {
@@ -2482,3 +2797,4 @@ pub(crate) fn postprocess_inline(tree: Value) -> Value {
         other => other,
     }
 }
+

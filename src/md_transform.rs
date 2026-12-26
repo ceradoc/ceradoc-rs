@@ -465,6 +465,12 @@ fn navigation_options() -> Value {
     Value::Object(map)
 }
 
+fn citation_options() -> Value {
+    let mut map = Map::new();
+    map.insert("type".to_string(), sv("CitationOptions"));
+    Value::Object(map)
+}
+
 fn image_ref_options(alt: Option<&str>) -> Value {
     let mut map = Map::new();
     map.insert("type".to_string(), sv("ImageRefOptions"));
@@ -550,6 +556,30 @@ fn derive_xref_edges(target: &str, content: &str) -> Vec<Value> {
     )]
 }
 
+fn derive_citation_edges(keys: &[String], locator: Option<&str>) -> Vec<Value> {
+    let Some(key) = keys.first() else {
+        return Vec::new();
+    };
+    if key.is_empty() {
+        return Vec::new();
+    }
+    let Some(mut address) = parse_address(key, Some(SchemeHint::Anchor)) else {
+        return Vec::new();
+    };
+    if let Some(locator) = locator {
+        if !locator.is_empty() {
+            address.fragment = Some(locator.to_string());
+        }
+    }
+    vec![build_edge(
+        "citation",
+        address_to_value(&address),
+        None,
+        Some(key.as_str()),
+        citation_options(),
+    )]
+}
+
 fn derive_image_edges(src: Option<&Value>, alt: &str) -> Vec<Value> {
     let Some(src) = src else {
         return Vec::new();
@@ -597,6 +627,7 @@ fn is_inline_core_type(t: &str) -> bool {
             | "HighlightElement"
             | "LinkElement"
             | "CrossReferenceElement"
+            | "CitationElement"
             | "StemElement"
             | "FootnoteElement"
             | "HardLineBreakElement"
@@ -686,6 +717,28 @@ fn core_extract_child_text(child: &Value) -> String {
     }
 }
 
+fn flatten_child_list(items: &[Value]) -> String {
+    items
+        .iter()
+        .map(core_extract_child_text)
+        .collect::<Vec<_>>()
+        .join("")
+}
+
+/// Flat text of a CoreModel inline: the canonical `content` field when
+/// set, else the flattened `children` / `nested_elements` subtree.
+fn inline_element_text(v: &Value) -> String {
+    let content = str_or_empty(get(v, "content"));
+    if !content.is_empty() {
+        return content;
+    }
+    let children = as_array_or_empty(get(v, "children"));
+    if !children.is_empty() {
+        return flatten_child_list(children);
+    }
+    flatten_child_list(as_array_or_empty(get(v, "nested_elements")))
+}
+
 fn core_flat_text(v: &Value) -> String {
     let Some(t) = ctype(v) else {
         return String::new();
@@ -702,15 +755,12 @@ fn core_flat_text(v: &Value) -> String {
             str_or_empty(get(v, "alt")),
             str_or_empty(get(v, "src"))
         ),
+        _ if is_inline_core_type(t) => inline_element_text(v),
         _ => {
             if is_core_children_content_type(t) {
                 match core_renderable_content(v) {
                     RenderableContent::Content => str_or_empty(get(v, "content")),
-                    RenderableContent::Children(children) => children
-                        .iter()
-                        .map(core_extract_child_text)
-                        .collect::<Vec<_>>()
-                        .join(""),
+                    RenderableContent::Children(children) => flatten_child_list(&children),
                 }
             } else {
                 String::new()
@@ -1263,6 +1313,7 @@ impl ToCore {
             "AttributeList" => None,
             "Comment" => Some(self.transform_comment_block(v)),
             "CrossReference" => Some(self.transform_cross_reference(v)),
+            "Citation" => Some(self.transform_citation(v)),
             "Include" => Some(self.transform_directive_core(v, "Include")),
             "Embed" => Some(self.transform_directive_core(v, "Embed")),
             "HardLineBreak" => Some(core("HardLineBreakElement", vec![])),
@@ -1490,6 +1541,32 @@ impl ToCore {
             pairs.push(("edges", Value::Array(edges)));
         }
         core("CrossReferenceElement", pairs)
+    }
+
+    fn transform_citation(&self, v: &Value) -> Value {
+        let keys = crate::citation::string_list(get(v, "keys"));
+        let locator = crate::citation::string_field(get(v, "locator"));
+        let prefix = crate::citation::string_field(get(v, "prefix"));
+        let suffix = crate::citation::string_field(get(v, "suffix"));
+        let content = keys.join(",");
+        let mut pairs: Vec<(&str, Value)> = vec![
+            ("content", sv(&content)),
+            ("keys", Value::Array(keys.iter().map(|key| sv(key)).collect())),
+        ];
+        if let Some(locator) = &locator {
+            pairs.push(("locator", sv(locator)));
+        }
+        if let Some(prefix) = &prefix {
+            pairs.push(("prefix", sv(prefix)));
+        }
+        if let Some(suffix) = &suffix {
+            pairs.push(("suffix", sv(suffix)));
+        }
+        let edges = derive_citation_edges(&keys, locator.as_deref());
+        if !edges.is_empty() {
+            pairs.push(("edges", Value::Array(edges)));
+        }
+        core("CitationElement", pairs)
     }
 
     fn transform_footnote(&self, v: &Value) -> Value {
@@ -2109,7 +2186,7 @@ impl FromCore {
 
     fn transform_inline(&self, element: &Value) -> Result<Res, String> {
         let format_type = resolve_format_type(element);
-        let content = str_or_empty(get(element, "content"));
+        let content = inline_element_text(element);
         match format_type.as_deref() {
             Some("bold") => Ok(Res::Model(md("Strong", vec![("text", sv(&content))]))),
             Some("italic") => Ok(Res::Model(md("Emphasis", vec![("text", sv(&content))]))),
@@ -2148,6 +2225,21 @@ impl FromCore {
                     "CrossReference",
                     vec![("text", sv(&text)), ("target", sv(&target))],
                 )))
+            }
+            Some("citation") => {
+                let keys = crate::citation::string_list(get(element, "keys"));
+                let mut pairs: Vec<(&str, Value)> =
+                    vec![("keys", Value::Array(keys.iter().map(|k| sv(k)).collect()))];
+                if let Some(locator) = crate::citation::string_field(get(element, "locator")) {
+                    pairs.push(("locator", sv(&locator)));
+                }
+                if let Some(prefix) = crate::citation::string_field(get(element, "prefix")) {
+                    pairs.push(("prefix", sv(&prefix)));
+                }
+                if let Some(suffix) = crate::citation::string_field(get(element, "suffix")) {
+                    pairs.push(("suffix", sv(&suffix)));
+                }
+                Ok(Res::Model(md("Citation", pairs)))
             }
             Some("raw_inline") => Ok(Res::Text(cgi_escape_html(&content))),
             _ => Ok(Res::Text(content)),
@@ -2765,6 +2857,7 @@ fn resolve_format_type(element: &Value) -> Option<String> {
         "HighlightElement" => Some("highlight".to_string()),
         "LinkElement" => Some("link".to_string()),
         "CrossReferenceElement" => Some("xref".to_string()),
+        "CitationElement" => Some("citation".to_string()),
         "StemElement" => Some("stem".to_string()),
         "FootnoteElement" => Some("footnote".to_string()),
         "HardLineBreakElement" => Some("hard_line_break".to_string()),

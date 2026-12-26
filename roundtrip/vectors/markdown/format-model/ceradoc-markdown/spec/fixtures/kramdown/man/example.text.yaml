@@ -80,13 +80,6 @@ blocks:
   - model: ListItem
     attributes: []
     text: with multiple
-    children:
-    - model: Text
-      attributes: []
-      content: with multiple
-  - model: ListItem
-    attributes: []
-    text: items and
     sublist:
       model: List
       attributes: []
@@ -94,13 +87,29 @@ blocks:
       items:
       - model: ListItem
         attributes: []
-        text: nested
-        children: []
+        text: items and
+        sublist:
+          model: List
+          attributes: []
+          ordered: false
+          items:
+          - model: ListItem
+            attributes: []
+            text: nested
+            children:
+            - model: Text
+              attributes: []
+              content: nested
+          start_number: 1
+        children:
+        - model: Text
+          attributes: []
+          content: items and
       start_number: 1
     children:
     - model: Text
       attributes: []
-      content: items and
+      content: with multiple
   - model: ListItem
     attributes: []
     text: |-
@@ -123,12 +132,10 @@ blocks:
     blockquotes are fine
 
     1. numbered lists
-
     1. work too
-    1. and they
-    1. can be
-          1. nested
-
+        1. and they
+        1. can be
+            1. nested
     1. again
 - model: CodeBlock
   attributes: []

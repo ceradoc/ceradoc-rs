@@ -221,6 +221,7 @@ fn is_core_inline_element_type(t: &str) -> bool {
             | "HighlightElement"
             | "LinkElement"
             | "CrossReferenceElement"
+            | "CitationElement"
             | "StemElement"
             | "FootnoteElement"
             | "TextElement"
@@ -1618,6 +1619,7 @@ impl<'a> Xf<'a> {
             "Inline::Underline" => Ok(Some(self.transform_inline_text(value, "underline")?)),
             "Inline::Link" => Ok(Some(self.transform_link(value)?)),
             "Inline::CrossReference" => Ok(Some(self.transform_cross_reference(value)?)),
+            "Inline::Citation" => Ok(Some(self.transform_citation(value)?)),
             "Inline::Footnote" => Ok(Some(self.transform_inline_footnote(value)?)),
             "Inline::Stem" => Ok(Some(self.transform_stem(value)?)),
             "Inline::AttributeReference" => Ok(Some(self.transform_attribute_reference(value)?)),
@@ -2661,6 +2663,37 @@ impl<'a> Xf<'a> {
         Ok(value)
     }
 
+    fn transform_citation(&self, citation: &Value) -> Result<Value, String> {
+        let keys = crate::citation::string_list(get(citation, "keys"));
+        let locator = crate::citation::string_field(get(citation, "locator"));
+        let prefix = crate::citation::string_field(get(citation, "prefix"));
+        let suffix = crate::citation::string_field(get(citation, "suffix"));
+        let content = keys.join(",");
+        let mut attrs: Vec<(&str, Value)> = vec![
+            ("content", sv(&content)),
+            ("source_line", field_or_null(citation, "source_line")),
+            (
+                "keys",
+                Value::Array(keys.iter().map(|key| sv(key)).collect()),
+            ),
+        ];
+        if let Some(locator) = &locator {
+            attrs.push(("locator", sv(locator)));
+        }
+        if let Some(prefix) = &prefix {
+            attrs.push(("prefix", sv(prefix)));
+        }
+        if let Some(suffix) = &suffix {
+            attrs.push(("suffix", sv(suffix)));
+        }
+        let id = opt_string_field(citation, "id");
+        let edges = derive_citation_edges(&keys, locator.as_deref(), id.as_deref());
+        if !edges.is_empty() {
+            attrs.push(("edges", Value::Array(edges)));
+        }
+        Ok(core("CitationElement", attrs))
+    }
+
     fn transform_stem(&self, stem: &Value) -> Result<Value, String> {
         let content = match get(stem, "content") {
             Some(Value::Null) | None => None,
@@ -3124,6 +3157,7 @@ fn core_inline_type_for(format_type: &str) -> &'static str {
         "highlight" => "HighlightElement",
         "link" => "LinkElement",
         "xref" => "CrossReferenceElement",
+        "citation" => "CitationElement",
         "stem" => "StemElement",
         "footnote" => "FootnoteElement",
         "hard_line_break" => "HardLineBreakElement",
@@ -3406,6 +3440,7 @@ fn adoc_model_to_adoc(value: &Value) -> String {
         "Inline::HardLineBreak" => " +\n".to_string(),
         "Inline::Span" => adoc_span_to_adoc(value),
         "Inline::CrossReference" => adoc_cross_reference_to_adoc(value),
+        "Inline::Citation" => crate::citation::format_from_model(value),
         "Inline::Link" => adoc_link_to_adoc(value),
         "Inline::Footnote" => adoc_footnote_to_adoc(value),
         _ => String::new(),
@@ -4003,6 +4038,34 @@ fn build_edge(
     }
     map.insert("options".to_string(), options);
     Value::Object(map)
+}
+
+fn derive_citation_edges(
+    keys: &[String],
+    locator: Option<&str>,
+    id: Option<&str>,
+) -> Vec<Value> {
+    let Some(key) = keys.first() else {
+        return vec![];
+    };
+    if key.is_empty() {
+        return vec![];
+    }
+    let Some(mut address) = parse_address(key, Some(SchemeHint::Anchor)) else {
+        return vec![];
+    };
+    if let Some(locator) = locator {
+        if !locator.is_empty() {
+            address.fragment = Some(locator.to_string());
+        }
+    }
+    vec![build_edge(
+        "citation",
+        address_to_value(&address),
+        id,
+        Some(key.as_str()),
+        citation_options(),
+    )]
 }
 
 fn footnote_edges(target: Option<&str>, id: Option<&str>) -> Vec<Value> {

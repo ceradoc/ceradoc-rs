@@ -1218,6 +1218,7 @@ impl MdCtx {
             "emphasis" => self.hook_emphasis(&attrs),
             "link" => self.hook_link(&attrs),
             "image" => self.hook_image(&attrs),
+            "citation" => self.hook_citation(&attrs),
             other => Err(format!("unknown markdown hook {other:?}")),
         }
     }
@@ -1597,6 +1598,26 @@ impl MdCtx {
                 Ok(Value::Object(out))
             }
         }
+    }
+
+    fn hook_citation(&mut self, attrs: &Map<String, Value>) -> Result<Value, String> {
+        let raw = value_to_s(attrs.get("citation").unwrap_or(&Value::Null));
+        let parts = crate::citation::parse(&raw);
+        let mut out = Map::new();
+        out.insert(
+            "keys".to_string(),
+            Value::Array(parts.keys.into_iter().map(Value::String).collect()),
+        );
+        if let Some(locator) = parts.locator {
+            out.insert("locator".to_string(), Value::String(locator));
+        }
+        if let Some(prefix) = parts.prefix {
+            out.insert("prefix".to_string(), Value::String(prefix));
+        }
+        if let Some(suffix) = parts.suffix {
+            out.insert("suffix".to_string(), Value::String(suffix));
+        }
+        Ok(Value::Object(out))
     }
 
     fn hook_image(&mut self, attrs: &Map<String, Value>) -> Result<Value, String> {

@@ -720,6 +720,23 @@ pub struct AdocInlineBold {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "Inline::Citation")]
+pub struct AdocInlineCitation {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub keys: Option<Vec<String>>,
+    #[serde(default)]
+    pub locator: Option<String>,
+    #[serde(default)]
+    pub prefix: Option<String>,
+    #[serde(default)]
+    pub suffix: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "Inline::CrossReference")]
 pub struct AdocInlineCrossReference {
     #[serde(default)]
@@ -1465,6 +1482,8 @@ pub enum AdocModel {
     AdocInlineBase(Box<AdocInlineBase>),
     #[serde(rename = "Inline::Bold")]
     AdocInlineBold(Box<AdocInlineBold>),
+    #[serde(rename = "Inline::Citation")]
+    AdocInlineCitation(Box<AdocInlineCitation>),
     #[serde(rename = "Inline::CrossReference")]
     AdocInlineCrossReference(Box<AdocInlineCrossReference>),
     #[serde(rename = "Inline::CrossReferenceArg")]

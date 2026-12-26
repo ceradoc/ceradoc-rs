@@ -87,6 +87,11 @@ grammar CeradocMarkdown version "0.1.0" {
   custom fence_info = "Ceradoc::Markdown::Parser::Nesting::FenceInfo"
   custom fence_close_marker = "Ceradoc::Markdown::Parser::Nesting::FenceClose"
   custom consume_fenced_indent = "Ceradoc::Markdown::Parser::Nesting::ConsumeFencedIndent"
+  # Indentation-aware list blocks: the grammar's literal-indent list rules
+  # cannot recurse to arbitrary depth or align to the parent item's content
+  # column, so a custom atom parses the whole (optionally nested) list.
+  custom list_block_ul = "Ceradoc::Markdown::Parser::Nesting::ListBlockUl"
+  custom list_block_ol = "Ceradoc::Markdown::Parser::Nesting::ListBlockOl"
   code_fence_open = ((set fence_indent = (non_indent_space)) (set fence = ((3*"`") / (3*"~"))) fence_info line_ending_or_eof)
   code_fence_close = (non_indent_space fence_close_marker line_ending_or_eof)
   fenced_code_block = (code_fence_open ((*(continuation !code_fence_close consume_fenced_indent (line_verbatim / (ign_blank_line_verbatim const_ln_empty)))) as code_block) ((continuation code_fence_close) / !(continuation any_char)))
@@ -165,8 +170,8 @@ grammar CeradocMarkdown version "0.1.0" {
   nested_ordered_list_item = (ordered_list_marker (line_text as li))
   list_item_paragraph = ((line_verbatim *(continuation !list_interrupt !nested_list_marker list_continuation_line)) as p)
   ordered_list_item = (ordered_list_marker (list_item_content as li))
-  unordered_list = ((unordered_list_item *(continuation !thematic_break [blank_line] unordered_list_item)) as ul)
-  ordered_list = ((ordered_list_item *(continuation !thematic_break [blank_line] ordered_list_item)) as ol)
+  unordered_list = list_block_ul
+  ordered_list = list_block_ol
 
   # ---- kramdown definition lists ----
   definition_marker = (non_indent_space ":" 1*" ")
@@ -198,6 +203,8 @@ grammar CeradocMarkdown version "0.1.0" {
   link_body = ("[" ((1*(!"]" any_char)) as link_text) "]" "(" ((1*(!")" any_char)) as link_url) ")")
   link = (link_body as link)
   image = (("!" link_body) as image)
+  # Inline citation macro: `cite:[keys,locator=?,prefix=?,suffix=?]`.
+  citation = ("cite:[" ((*((!("]" / "\n") any_char))) as citation) "]")
   both_flanking_delimiter_run = (lb_any lb_ws_neg ( (lb_punct ((delimiter_run) as bfdr) &unicode_punctuation) / (lb_punct_neg ((delimiter_run) as bfdr) !unicode_punctuation) ) !unicode_whitespace)
   left_flanking_delimiter_run = ( ( ((delimiter_run) as lfdr !unicode_punctuation) / ((lb_wspunct / lb_any_neg) ((delimiter_run) as lfdr)) ) !unicode_whitespace)
   right_flanking_delimiter_run = (lb_any lb_ws_neg ( (lb_punct ((delimiter_run) as rfdr) (&unicode_whitespace / &unicode_punctuation)) / (lb_punct_neg ((delimiter_run) as rfdr)) ))
@@ -207,7 +214,7 @@ grammar CeradocMarkdown version "0.1.0" {
   run_preceded_by_punctuation = ((lb_punct flanking_delimiter_run) as rpp)
   run_followed_by_punctuation = ((flanking_delimiter_run &unicode_punctuation) as rfp)
   checked_delimiter_run = (run_surrounded_by_punctuation / run_preceded_by_punctuation / run_followed_by_punctuation / flanking_delimiter_run)
-  element = (code_span / image / link / checked_delimiter_run)
+  element = (code_span / citation / image / link / checked_delimiter_run)
   inline = (*(text / element))
 
   # ---- metanorma inline grammar (MetanormaInlineParser) ----
@@ -215,7 +222,7 @@ grammar CeradocMarkdown version "0.1.0" {
   semantic_destination = 1*(!(space_char / "(" / ")") any_char)
   semantic_image = ("![" (semantic_label as semantic_alt) "](" (semantic_destination as semantic_src) ")")
   semantic_link = ("[" (semantic_label as semantic_label) "](" (semantic_destination as semantic_target) ")")
-  metanorma_element = (semantic_image / semantic_link / code_span / checked_delimiter_run)
+  metanorma_element = (semantic_image / semantic_link / code_span / citation / checked_delimiter_run)
   metanorma_text = ((1*(special_char / (!metanorma_element any_char))) as text)
   metanorma_inline = (*(metanorma_text / metanorma_element))
 
