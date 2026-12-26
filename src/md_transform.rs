@@ -755,7 +755,6 @@ fn core_flat_text(v: &Value) -> String {
             str_or_empty(get(v, "alt")),
             str_or_empty(get(v, "src"))
         ),
-        _ if is_inline_core_type(t) => inline_element_text(v),
         _ => {
             if is_core_children_content_type(t) {
                 match core_renderable_content(v) {
