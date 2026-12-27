@@ -2,6 +2,13 @@
 //! fast path (#542): `Engine::convert_asciidoc_to_markdown` must equal
 //! Ruby `Ceradoc.convert(input, from: :asciidoc, to: :markdown)` for
 //! every sealed AsciiDoc hub vector.
+//!
+//! Excluded from the fixture, because both lanes refuse them with the
+//! `MDTBL001` policy error (ceradoc/ceradoc-ruby#704 — a cell holding a
+//! bullet list cannot be represented by a GFM cell):
+//! `roundtrip/corpus/iso/rice2023/{body/body-fr,
+//! sections-en/04-specifications, sections-fr/04-specifications}.adoc`.
+//! Their refusal is covered by `tests/markdown_table_cell_policy.rs`.
 
 use serde_json::Value;
 use std::fs;
@@ -23,7 +30,7 @@ fn asciidoc_to_markdown_matches_ruby_for_every_hub_vector() {
     .expect("conversion fixture");
     let expected: Value = serde_json::from_str(&fixture_text).expect("fixture json");
     let expected = expected.as_object().expect("fixture mapping");
-    assert_eq!(expected.len(), 113, "expected 113 conversion vectors");
+    assert_eq!(expected.len(), 110, "expected 110 conversion vectors");
 
     let root = repo_root().join("roundtrip/vectors/asciidoc/hub");
     let mut failures = Vec::new();
@@ -71,5 +78,5 @@ fn asciidoc_to_markdown_matches_ruby_for_every_hub_vector() {
             .collect::<Vec<_>>()
             .join("\n")
     );
-    assert_eq!(checked, 113);
+    assert_eq!(checked, 110);
 }
