@@ -11,12 +11,23 @@
 //! unmodelled class is an `Err`, never a silently accepted untyped node.
 
 use serde_json::{Map, Value};
+use std::sync::OnceLock;
 
 use crate::wire;
 
 // ---------------------------------------------------------------------------
 // Public entry points
 // ---------------------------------------------------------------------------
+
+/// The embedded reStructuredText artifact's engine, loaded once (the batch
+/// lane's RST engine).
+pub(crate) fn embedded_engine() -> Result<&'static crate::Engine, String> {
+    static EMBEDDED: OnceLock<Result<crate::Engine, String>> = OnceLock::new();
+    match EMBEDDED.get_or_init(|| crate::Engine::new(crate::RST_ARTIFACT)) {
+        Ok(engine) => Ok(engine),
+        Err(err) => Err(err.clone()),
+    }
+}
 
 /// Transform an RST format-model `Document` into the CoreModel hub JSON.
 pub fn rst_to_core(format_model: &Value) -> Result<Value, String> {

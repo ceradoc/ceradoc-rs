@@ -11,12 +11,23 @@
 //! an untyped node — it is an `Err`.
 
 use serde_json::{Map, Value};
+use std::sync::OnceLock;
 
 use crate::wire;
 
 // ---------------------------------------------------------------------------
 // Public entry points
 // ---------------------------------------------------------------------------
+
+/// The embedded LaTeX artifact's engine, loaded once (the batch lane's
+/// LaTeX engine).
+pub(crate) fn embedded_engine() -> Result<&'static crate::Engine, String> {
+    static EMBEDDED: OnceLock<Result<crate::Engine, String>> = OnceLock::new();
+    match EMBEDDED.get_or_init(|| crate::Engine::new(crate::LATEX_ARTIFACT)) {
+        Ok(engine) => Ok(engine),
+        Err(err) => Err(err.clone()),
+    }
+}
 
 /// Transform a LaTeX format-model `Document` into the CoreModel hub JSON.
 pub fn latex_to_core(format_model: &Value) -> Result<Value, String> {

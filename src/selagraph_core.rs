@@ -77,7 +77,9 @@ pub fn selagraph_from_core_with_engine(
 
 static EMBEDDED_ENGINE: OnceLock<Result<crate::Engine, String>> = OnceLock::new();
 
-fn embedded_engine() -> Result<&'static crate::Engine, String> {
+/// The embedded Selagraph artifact's engine, loaded once (the batch lane's
+/// Selagraph engine).
+pub(crate) fn embedded_engine() -> Result<&'static crate::Engine, String> {
     match EMBEDDED_ENGINE.get_or_init(|| crate::Engine::new(crate::SELAGRAPH_ARTIFACT)) {
         Ok(engine) => Ok(engine),
         Err(err) => Err(err.clone()),

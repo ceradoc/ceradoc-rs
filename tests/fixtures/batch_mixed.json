@@ -1,0 +1,55 @@
+{
+  "description": "Mixed batch fixture (ceradoc-rs#47): good items across the format lanes plus an unknown target format. Replayed by the Rust, Python and TypeScript runtimes; the per-item results must match exactly, in request order.",
+  "requests": [
+    {
+      "input": "= Title\n\nHello *world*.\n",
+      "from": "asciidoc",
+      "to": "markdown"
+    },
+    {
+      "input": "# Title\n\nHello **world**.\n",
+      "from": "markdown",
+      "to": "asciidoc"
+    },
+    {
+      "input": "= T\n\nSome *bold*, _italic_, `mono`.\n",
+      "from": "selagraph",
+      "to": "asciidoc"
+    },
+    {
+      "input": "quoted\n",
+      "from": "rst",
+      "to": "asciidoc"
+    },
+    {
+      "input": "= Title\n\nHello *world*.\n",
+      "from": "asciidoc",
+      "to": "docx"
+    }
+  ],
+  "results": [
+    {
+      "ok": true,
+      "output": "# Title\n\n\n\nHello **world**."
+    },
+    {
+      "ok": true,
+      "output": "= Title\n\n== Title\n\nHello *world*."
+    },
+    {
+      "ok": true,
+      "output": "= T\nSome *bold*, _italic_, `mono`."
+    },
+    {
+      "ok": true,
+      "output": "quoted"
+    },
+    {
+      "ok": false,
+      "error": {
+        "code": "unsupported_conversion",
+        "message": "unknown target format \"docx\" (accepted: asciidoc, markdown, selagraph, latex, rst)"
+      }
+    }
+  ]
+}

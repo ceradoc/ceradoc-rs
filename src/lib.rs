@@ -13,6 +13,7 @@
 pub mod adoc_core;
 pub mod adoc_serialize;
 pub mod artifact;
+pub mod batch;
 pub mod bindings;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod capi;
@@ -62,6 +63,10 @@ pub const SELAGRAPH_ARTIFACT: &str = include_str!("../grammar/ceradoc-selagraph.
 pub const RST_ARTIFACT: &str = include_str!("../grammar/ceradoc-rst.artifact.json");
 
 pub use artifact::{load_artifact, ModelBindings};
+pub use batch::{
+    convert_many, convert_many_with_artifact, ConvertError, ConvertRequest, ConvertResult,
+    CONVERSION_FAILED, UNSUPPORTED_CONVERSION,
+};
 pub use bindings::{Binding, Inflater, Via};
 pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
 pub use latex_core::{latex_from_core, latex_to_core};

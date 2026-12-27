@@ -66,7 +66,9 @@ pub fn transform_with_engine_rich(
 
 static EMBEDDED_ENGINE: OnceLock<Result<Engine, String>> = OnceLock::new();
 
-fn embedded_engine() -> Result<&'static Engine, String> {
+/// The embedded AsciiDoc artifact's engine, loaded once (the batch lane's
+/// default AsciiDoc engine).
+pub(crate) fn embedded_engine() -> Result<&'static Engine, String> {
     match EMBEDDED_ENGINE.get_or_init(|| {
         let artifact = include_str!("../grammar/ceradoc-adoc.artifact.json");
         Engine::new(artifact)
