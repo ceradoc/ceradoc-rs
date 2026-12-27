@@ -4,22 +4,58 @@
 //! (`manifest.yml`) plus one sealed vector per `<case>@<layer>`: the input
 //! text and the JSON/YAML serialization of the model the Ruby lane
 //! materialized from it. A runtime conforms when, for every vector whose
-//! format has a native lane (`native_lane_formats` in the manifest), its
+//! (format, layer) has a native lane (`native_reach` in the manifest), its
 //! own parse materializes the same model as the sealed JSON and its
 //! serialization reproduces the sealed bytes.
 //!
+//! Reach is per layer, not per format: a format whose artifact carries a
+//! `model_bindings` table has a native `parse` (format-model) lane long
+//! before its `hub` (CoreModel transform + serializer) lane, so the
+//! manifest states both flags per format and a `parse`-only format's hub
+//! vectors are reported as not covered, never as a pass.
+//!
 //! This module is the part every runtime shares: reading the manifest —
-//! so the coverage statement is generated from `native_lane_formats`,
-//! never hand-written — and locating the first diverging node between
-//! two materialized models. It is pure string processing so the wasm
+//! so the coverage statement is generated from `native_reach`, never
+//! hand-written — and locating the first diverging node between two
+//! materialized models. It is pure string processing so the wasm
 //! projection can expose it unchanged; the per-runtime runners add only
 //! file I/O and their own parse/serialize entry points.
 
 use serde::Serialize;
 use serde_json::Value;
+use std::collections::BTreeMap;
 
 /// The layer names a vector may pin (`Ceradoc::Roundtrip::Vector::Capabilities`).
 pub const LAYERS: [&str; 2] = ["hub", "format-model"];
+
+/// The reach key that names each layer of `native_reach`, in the order the
+/// coverage statement lists them: `parse` is the format-model lane, `hub`
+/// the CoreModel lane it feeds.
+pub const REACH_LAYERS: [(&str, &str); 2] = [("parse", "format-model"), ("hub", "hub")];
+
+/// One format's native reach: whether the engine reaches each layer.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct LayerReach {
+    pub parse: bool,
+    pub hub: bool,
+}
+
+impl LayerReach {
+    /// The reach of one layer by its layer name (`hub`, `format-model`).
+    pub fn layer(&self, layer: &str) -> bool {
+        match layer {
+            "hub" => self.hub,
+            "format-model" => self.parse,
+            _ => false,
+        }
+    }
+
+    /// Whether every layer has a native lane (the derived
+    /// `native_lane_formats` view of the reach).
+    pub fn full(&self) -> bool {
+        self.parse && self.hub
+    }
+}
 
 /// Sealed serialization paths of one vector, relative to the vectors root.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -47,27 +83,37 @@ pub struct VectorEntry {
     pub sha256: Checksums,
 }
 
-/// Per-format coverage, derived from the manifest's `native_lane_formats`.
+/// Coverage of one (format, layer) lane, derived from the manifest's
+/// `native_reach`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct FormatCoverage {
+pub struct LaneCoverage {
     pub format: String,
+    pub layer: String,
     pub covered: bool,
     pub vectors: usize,
 }
 
-/// Which formats the native engine covers and which vectors exist for
-/// each; the reach statement is generated from this, never typed by hand.
-impl FormatCoverage {
+/// Which (format, layer) lanes the native engine covers and which vectors
+/// exist for each; the reach statement is generated from this, never typed
+/// by hand.
+impl LaneCoverage {
+    /// `format/layer`, the id every runner's report names a lane by.
+    pub fn key(&self) -> String {
+        format!("{}/{}", self.format, self.layer)
+    }
+
     pub fn line(&self) -> String {
         if self.covered {
             format!(
                 "{}: covered (native lane; {} vectors)",
-                self.format, self.vectors
+                self.key(),
+                self.vectors
             )
         } else {
             format!(
                 "{}: not covered (no native lane; {} vectors)",
-                self.format, self.vectors
+                self.key(),
+                self.vectors
             )
         }
     }
@@ -77,32 +123,37 @@ impl FormatCoverage {
 #[derive(Debug, Clone, Serialize)]
 pub struct Manifest {
     pub schema: u64,
+    /// Native reach per format, in manifest order.
+    pub native_reach: BTreeMap<String, LayerReach>,
+    /// The derived one-release view for runners that predate the
+    /// per-layer statement: the formats whose every layer is native.
     pub native_lane_formats: Vec<String>,
-    /// One entry per format in the corpus: the covered formats from
-    /// `native_lane_formats` in manifest order, then the uncovered ones
-    /// sorted.
-    pub formats: Vec<FormatCoverage>,
-    /// The reach statement: one line per format, generated from the
-    /// manifest (`FormatCoverage::line`).
+    /// One entry per (format, layer) lane in the corpus: each declared
+    /// format with its `parse` then its `hub` lane, in manifest order,
+    /// then the lanes of formats the reach does not mention, sorted.
+    pub lanes: Vec<LaneCoverage>,
+    /// The reach statement: one line per lane (`LaneCoverage::line`).
     pub coverage: Vec<String>,
     pub entries: Vec<VectorEntry>,
 }
 
 impl Manifest {
-    /// Whether `format` has a native parity lane in this corpus.
-    pub fn covers(&self, format: &str) -> bool {
-        self.native_lane_formats.iter().any(|f| f == format)
+    /// Whether the native engine reaches `layer` for `format`.
+    pub fn covers(&self, format: &str, layer: &str) -> bool {
+        self.native_reach
+            .get(format)
+            .is_some_and(|reach| reach.layer(layer))
     }
 
-    /// Vectors whose format is in `native_lane_formats`.
+    /// Vectors whose (format, layer) has a native lane.
     pub fn native_vectors(&self) -> usize {
         self.entries
             .iter()
-            .filter(|e| self.covers(&e.format))
+            .filter(|e| self.covers(&e.format, &e.layer))
             .count()
     }
 
-    /// Vectors for formats that have no native lane — reported as
+    /// Vectors for lanes that have no native lane — reported as
     /// "not covered", never as a pass.
     pub fn uncovered_vectors(&self) -> usize {
         self.entries.len() - self.native_vectors()
@@ -117,6 +168,10 @@ impl Manifest {
 /// reads that shape without a YAML dependency so the same code runs in
 /// the wasm projection. Unknown fields (e.g. `expected_downgrade`, whose
 /// long value Psych wraps onto continuation lines) are skipped.
+///
+/// A manifest sealed before the per-layer statement carries only
+/// `native_lane_formats`; its reach is derived (every layer of a listed
+/// format is native), so a runner reads either shape.
 pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
     #[derive(Default)]
     struct Pending {
@@ -135,12 +190,15 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
     enum Section {
         Other,
         NativeFormats,
+        NativeReach,
         Entries,
     }
 
     let mut schema: Option<u64> = None;
     let mut native_lane_formats: Vec<String> = Vec::new();
-    let mut saw_native_lane_formats = false;
+    let mut native_reach: BTreeMap<String, LayerReach> = BTreeMap::new();
+    let mut saw_native_reach = false;
+    let mut reach_format: Option<String> = None;
     let mut entries: Vec<VectorEntry> = Vec::new();
     let mut section = Section::Other;
     let mut pending: Option<Pending> = None;
@@ -191,13 +249,23 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
                 }
                 finish(pending.take(), &mut entries)?;
                 sub = None;
+                reach_format = None;
                 if let Some(rest) = trimmed.strip_prefix("native_lane_formats:") {
                     section = Section::NativeFormats;
-                    saw_native_lane_formats = true;
                     let rest = rest.trim();
                     if rest.starts_with('[') && rest.ends_with(']') {
-                        native_lane_formats
-                            .extend(rest[1..rest.len() - 1].split(',').map(scalar));
+                        let inner = rest[1..rest.len() - 1].trim();
+                        if !inner.is_empty() {
+                            native_lane_formats.extend(inner.split(',').map(scalar));
+                        }
+                    }
+                } else if let Some(rest) = trimmed.strip_prefix("native_reach:") {
+                    section = Section::NativeReach;
+                    saw_native_reach = true;
+                    // Psych writes the map over indented lines; anything
+                    // inline is a shape this reader does not know.
+                    if !rest.trim().is_empty() {
+                        return Err(error("native_reach: expected an indented map".to_string()));
                     }
                 } else if trimmed == "entries:" {
                     section = Section::Entries;
@@ -210,8 +278,14 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
                     }
                 }
             }
-            2 => {
-                if section == Section::Entries && trimmed.ends_with(':') {
+            2 => match section {
+                Section::NativeReach => {
+                    let name = trimmed.strip_suffix(':').map(scalar).ok_or_else(|| {
+                        error(format!("native_reach: expected `<format>:`, got `{trimmed}`"))
+                    })?;
+                    reach_format = Some(name);
+                }
+                Section::Entries if trimmed.ends_with(':') => {
                     let id = scalar(&trimmed[..trimmed.len() - 1]);
                     finish(pending.take(), &mut entries)?;
                     pending = Some(Pending {
@@ -219,6 +293,28 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
                         ..Pending::default()
                     });
                     sub = None;
+                }
+                _ => {}
+            },
+            4 if section == Section::NativeReach => {
+                let (key, value) = split_key_value(trimmed);
+                let format = reach_format.as_deref().ok_or_else(|| {
+                    error(format!("native_reach: `{key}` outside a format block"))
+                })?;
+                let native = match value {
+                    "true" => true,
+                    "false" => false,
+                    other => {
+                        return Err(error(format!(
+                            "native_reach.{format}.{key} is not a boolean: {other}"
+                        )))
+                    }
+                };
+                let reach = native_reach.entry(format.to_string()).or_default();
+                match key {
+                    "parse" => reach.parse = native,
+                    "hub" => reach.hub = native,
+                    _ => return Err(error(format!("native_reach.{format}: unknown layer `{key}`"))),
                 }
             }
             4 => {
@@ -260,10 +356,28 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
     if schema != 1 {
         return Err(format!("manifest: unsupported schema {schema}"));
     }
-    if !saw_native_lane_formats || native_lane_formats.is_empty() {
-        // Without the declaration no format could be claimed covered; a
-        // missing field must fail, never silently report zero coverage.
-        return Err("manifest: missing or empty `native_lane_formats`".to_string());
+    if !saw_native_reach {
+        // A manifest sealed before the per-layer statement: a listed
+        // format had a native lane at every layer, so its reach is full.
+        if native_lane_formats.is_empty() {
+            // Without either declaration no lane could be claimed covered;
+            // a missing field must fail, never silently report zero coverage.
+            return Err(
+                "manifest: missing or empty `native_reach` and `native_lane_formats`".to_string(),
+            );
+        }
+        for format in &native_lane_formats {
+            native_reach.insert(
+                format.clone(),
+                LayerReach {
+                    parse: true,
+                    hub: true,
+                },
+            );
+        }
+    }
+    if native_reach.is_empty() {
+        return Err("manifest: missing or empty `native_reach`".to_string());
     }
     for (index, entry) in entries.iter().enumerate() {
         if entries[index + 1..].iter().any(|other| other.id == entry.id) {
@@ -271,35 +385,79 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
         }
     }
 
-    let mut formats: Vec<FormatCoverage> = native_lane_formats
+    // The derived one-release view: when the sealer states both, they agree.
+    let derived: Vec<String> = native_reach
         .iter()
-        .map(|format| FormatCoverage {
-            format: format.clone(),
-            covered: true,
-            vectors: entries.iter().filter(|e| &e.format == format).count(),
+        .filter(|(_, reach)| reach.full())
+        .map(|(format, _)| format.clone())
+        .collect();
+    if saw_native_reach && !native_lane_formats.is_empty() && native_lane_formats != derived {
+        return Err(format!(
+            "manifest: native_lane_formats {native_lane_formats:?} disagrees with native_reach {derived:?}"
+        ));
+    }
+    let native_lane_formats = if native_lane_formats.is_empty() {
+        derived
+    } else {
+        native_lane_formats
+    };
+
+    let lanes = lane_coverage(&native_reach, &entries);
+    let coverage = lanes.iter().map(LaneCoverage::line).collect();
+
+    Ok(Manifest {
+        schema,
+        native_reach,
+        native_lane_formats,
+        lanes,
+        coverage,
+        entries,
+    })
+}
+
+/// The coverage of every (format, layer) lane the corpus seals a vector
+/// for: each declared format with its `parse` then its `hub` lane, in
+/// manifest order, then the lanes of formats the reach does not mention.
+fn lane_coverage(
+    native_reach: &BTreeMap<String, LayerReach>,
+    entries: &[VectorEntry],
+) -> Vec<LaneCoverage> {
+    let vectors = |format: &str, layer: &str| {
+        entries
+            .iter()
+            .filter(|e| e.format == format && e.layer == layer)
+            .count()
+    };
+    let mut lanes: Vec<LaneCoverage> = native_reach
+        .iter()
+        .flat_map(|(format, reach)| {
+            REACH_LAYERS.iter().map(move |(key, layer)| LaneCoverage {
+                format: format.clone(),
+                layer: layer.to_string(),
+                covered: match *key {
+                    "parse" => reach.parse,
+                    _ => reach.hub,
+                },
+                vectors: vectors(format, layer),
+            })
         })
         .collect();
     let mut others: Vec<String> = Vec::new();
-    for entry in &entries {
-        if !native_lane_formats.contains(&entry.format) && !others.contains(&entry.format) {
+    for entry in entries {
+        if !native_reach.contains_key(&entry.format) && !others.contains(&entry.format) {
             others.push(entry.format.clone());
         }
     }
     others.sort();
-    formats.extend(others.into_iter().map(|format| FormatCoverage {
-        vectors: entries.iter().filter(|e| e.format == format).count(),
-        format,
-        covered: false,
+    lanes.extend(others.into_iter().flat_map(|format| {
+        REACH_LAYERS.iter().map(move |(_, layer)| LaneCoverage {
+            vectors: vectors(&format, layer),
+            format: format.clone(),
+            layer: layer.to_string(),
+            covered: false,
+        })
     }));
-    let coverage = formats.iter().map(FormatCoverage::line).collect();
-
-    Ok(Manifest {
-        schema,
-        native_lane_formats,
-        formats,
-        coverage,
-        entries,
-    })
+    lanes
 }
 
 /// Parse the manifest and render the runtime-neutral plan as JSON: the
@@ -507,6 +665,16 @@ mod tests {
     const MANIFEST: &str = r#"---
 generated_by: rake roundtrip:vectors:seal
 schema: 1
+native_reach:
+  asciidoc:
+    parse: true
+    hub: true
+  latex:
+    parse: true
+    hub: false
+  markdown:
+    parse: true
+    hub: true
 native_lane_formats:
 - asciidoc
 - markdown
@@ -543,21 +711,55 @@ entries:
 "#;
 
     #[test]
-    fn parses_manifest_and_generates_coverage() {
+    fn parses_manifest_and_generates_per_layer_coverage() {
         let manifest = parse_manifest(MANIFEST).expect("manifest parses");
         assert_eq!(manifest.schema, 1);
         assert_eq!(manifest.native_lane_formats, ["asciidoc", "markdown"]);
         assert_eq!(manifest.entries.len(), 2);
-        assert!(manifest.covers("asciidoc"));
-        assert!(!manifest.covers("latex"));
+        assert_eq!(
+            manifest.native_reach,
+            [
+                (
+                    "asciidoc".to_string(),
+                    LayerReach {
+                        parse: true,
+                        hub: true
+                    }
+                ),
+                (
+                    "latex".to_string(),
+                    LayerReach {
+                        parse: true,
+                        hub: false
+                    }
+                ),
+                (
+                    "markdown".to_string(),
+                    LayerReach {
+                        parse: true,
+                        hub: true
+                    }
+                ),
+            ]
+            .into_iter()
+            .collect()
+        );
+        // Reach is per layer: LaTeX parses natively but its hub lane is not
+        // declared, so the hub vectors are not covered.
+        assert!(manifest.covers("latex", "format-model"));
+        assert!(!manifest.covers("latex", "hub"));
+        assert!(!manifest.covers("rst", "parse-only-format-not-declared"));
         assert_eq!(manifest.native_vectors(), 1);
         assert_eq!(manifest.uncovered_vectors(), 1);
         assert_eq!(
             manifest.coverage,
             [
-                "asciidoc: covered (native lane; 1 vectors)",
-                "markdown: covered (native lane; 0 vectors)",
-                "latex: not covered (no native lane; 1 vectors)",
+                "asciidoc/format-model: covered (native lane; 1 vectors)",
+                "asciidoc/hub: covered (native lane; 0 vectors)",
+                "latex/format-model: covered (native lane; 0 vectors)",
+                "latex/hub: not covered (no native lane; 1 vectors)",
+                "markdown/format-model: covered (native lane; 0 vectors)",
+                "markdown/hub: covered (native lane; 0 vectors)",
             ]
         );
         let entry = &manifest.entries[0];
@@ -568,6 +770,30 @@ entries:
             entry.sha256.json,
             "061fde8fca18dfbeb093a6ed20619e2160b0c3498252bc6695700f56332f4137"
         );
+
+        // The binding projections read the same statement as JSON.
+        let json: Value = serde_json::from_str(&manifest_json(MANIFEST).unwrap()).unwrap();
+        assert_eq!(json["native_reach"]["latex"], serde_json::json!({"parse": true, "hub": false}));
+        assert_eq!(json["lanes"][3]["format"], "latex");
+        assert_eq!(json["lanes"][3]["layer"], "hub");
+        assert_eq!(json["lanes"][3]["covered"], false);
+    }
+
+    #[test]
+    fn derives_reach_from_a_legacy_per_format_manifest() {
+        // A corpus sealed before the per-layer statement: every layer of a
+        // listed format was native, so the reach is derived, not guessed.
+        let legacy = MANIFEST
+            .replace(
+                "native_reach:\n  asciidoc:\n    parse: true\n    hub: true\n  latex:\n    parse: true\n    hub: false\n  markdown:\n    parse: true\n    hub: true\n",
+                "",
+            )
+            .replace("- markdown\n", "- markdown\n- latex\n");
+        let manifest = parse_manifest(&legacy).expect("legacy manifest parses");
+        assert!(manifest.covers("latex", "hub"));
+        assert!(manifest.covers("latex", "format-model"));
+        assert_eq!(manifest.native_vectors(), 2);
+        assert_eq!(manifest.uncovered_vectors(), 0);
     }
 
     #[test]
@@ -581,9 +807,33 @@ entries:
         );
         let error = parse_manifest(&missing).unwrap_err();
         assert!(error.contains("sealed.json"), "{error}");
-        let no_formats = MANIFEST.replace("native_lane_formats:\n- asciidoc\n- markdown\n", "");
-        let error = parse_manifest(&no_formats).unwrap_err();
-        assert!(error.contains("native_lane_formats"), "{error}");
+        // Without `native_reach` the legacy per-format list still names
+        // the reach (derived, every layer native) ...
+        let no_reach = MANIFEST.replace(
+            "native_reach:\n  asciidoc:\n    parse: true\n    hub: true\n  latex:\n    parse: true\n    hub: false\n  markdown:\n    parse: true\n    hub: true\n",
+            "",
+        );
+        assert!(parse_manifest(&no_reach)
+            .expect("legacy reach")
+            .covers("markdown", "hub"));
+        // ... but without either declaration no lane can be claimed covered.
+        let no_reach_no_formats = no_reach
+            .replace("native_lane_formats:\n- asciidoc\n- markdown\n", "");
+        let error = parse_manifest(&no_reach_no_formats).unwrap_err();
+        assert!(error.contains("native_reach"), "{error}");
+        let not_boolean = MANIFEST.replace("    hub: false", "    hub: maybe");
+        let error = parse_manifest(&not_boolean).unwrap_err();
+        assert!(error.contains("not a boolean"), "{error}");
+        let unknown_layer_key = MANIFEST.replace("    hub: false", "    middle: false");
+        let error = parse_manifest(&unknown_layer_key).unwrap_err();
+        assert!(error.contains("unknown layer"), "{error}");
+    }
+
+    #[test]
+    fn rejects_a_derived_view_that_disagrees_with_the_reach() {
+        let disagreeing = MANIFEST.replace("- markdown\n", "- markdown\n- latex\n");
+        let error = parse_manifest(&disagreeing).unwrap_err();
+        assert!(error.contains("disagrees with native_reach"), "{error}");
     }
 
     #[test]

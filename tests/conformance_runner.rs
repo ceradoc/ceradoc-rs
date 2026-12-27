@@ -1,7 +1,8 @@
 //! The conformance runner over a miniature sealed corpus: a materialized
 //! model that matches the sealed `.json` passes; a doctored sealed vector
-//! fails naming the vector id and the diverging node path; formats without
-//! a native lane are reported as not covered, never as a pass.
+//! fails naming the vector id and the diverging node path; a lane the
+//! manifest does not cover (here LaTeX's hub lane, whose parse lane IS
+//! covered) is reported as not covered, never as a pass.
 
 use ceradoc::conformance_runner::evaluate;
 use sha2::{Digest, Sha256};
@@ -102,6 +103,13 @@ fn write_corpus(
         "---\n\
          generated_by: conformance runner test\n\
          schema: 1\n\
+         native_reach:\n\
+         \x20 asciidoc:\n\
+         \x20   parse: true\n\
+         \x20   hub: true\n\
+         \x20 latex:\n\
+         \x20   parse: true\n\
+         \x20   hub: false\n\
          native_lane_formats:\n\
          - asciidoc\n\
          counts:\n\
@@ -142,7 +150,7 @@ fn write_corpus(
 }
 
 #[test]
-fn matching_models_pass_and_uncovered_formats_are_reported_not_passed() {
+fn matching_models_pass_and_uncovered_lanes_are_reported_not_passed() {
     let temp = Temp::new();
     write_corpus(temp.path(), None, None);
     let report = evaluate("test-runtime", temp.path()).expect("evaluate");
@@ -155,16 +163,37 @@ fn matching_models_pass_and_uncovered_formats_are_reported_not_passed() {
     assert_eq!(
         report.coverage,
         [
-            "asciidoc: covered (native lane; 1 vectors)",
-            "latex: not covered (no native lane; 1 vectors)",
+            "asciidoc/format-model: covered (native lane; 1 vectors)",
+            "asciidoc/hub: covered (native lane; 0 vectors)",
+            "latex/format-model: covered (native lane; 0 vectors)",
+            "latex/hub: not covered (no native lane; 1 vectors)",
         ]
     );
-    let asciidoc = report.formats.iter().find(|f| f.format == "asciidoc").unwrap();
+    let asciidoc = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "asciidoc/format-model")
+        .unwrap();
     assert!(asciidoc.covered);
     assert_eq!((asciidoc.passed, asciidoc.failed), (1, 0));
-    let latex = report.formats.iter().find(|f| f.format == "latex").unwrap();
-    assert!(!latex.covered);
-    assert_eq!((latex.vectors, latex.passed, latex.failed), (1, 0, 0));
+    // LaTeX parses natively but its hub lane is not declared native: the
+    // one LaTeX vector is uncovered, and uncovered is not a pass.
+    let latex_parse = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "latex/format-model")
+        .unwrap();
+    assert!(latex_parse.covered);
+    assert_eq!((latex_parse.vectors, latex_parse.passed), (0, 0));
+    let latex_hub = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "latex/hub")
+        .unwrap();
+    assert!(!latex_hub.covered);
+    assert_eq!((latex_hub.vectors, latex_hub.passed, latex_hub.failed), (1, 0, 0));
+    assert_eq!(report.native_reach["latex"].parse, true);
+    assert_eq!(report.native_reach["latex"].hub, false);
 }
 
 #[test]
@@ -236,4 +265,105 @@ fn doctored_sealed_vector_with_matching_checksum_fails_on_model_parity() {
         .find(|m| m.starts_with("model diverges at "))
         .expect("model divergence message");
     assert!(divergence.contains("$.sections[0].title"), "{divergence}");
+}
+
+const PARSE_ONLY_VECTOR: &str = "latex:edge/blank-lines-only@format-model";
+
+/// A corpus for a parse-only format: a genuine sealed LaTeX format-model
+/// vector, plus a LaTeX hub vector whose sealed json is doctored to `{}` —
+/// it must never be compared, because the manifest does not cover the
+/// hub lane.
+fn write_parse_only_corpus(root: &Path) {
+    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("roundtrip/vectors/latex/format-model/edge/blank-lines-only");
+    let input = fs::read(source.with_extension("input")).expect("fixture input");
+    let json = fs::read(source.with_extension("json")).expect("fixture json");
+    let yaml = fs::read(source.with_extension("yaml")).expect("fixture yaml");
+    let input_rel = "latex/format-model/edge/blank-lines-only.input";
+    let json_rel = "latex/format-model/edge/blank-lines-only.json";
+    let yaml_rel = "latex/format-model/edge/blank-lines-only.yaml";
+    write_file(root, input_rel, &input);
+    write_file(root, json_rel, &json);
+    write_file(root, yaml_rel, &yaml);
+
+    let hub_input = b"x\n";
+    let hub_json = b"{}";
+    let hub_yaml = b"---\n{}\n";
+    write_file(root, "latex/hub/edge/blank.input", hub_input);
+    write_file(root, "latex/hub/edge/blank.json", hub_json);
+    write_file(root, "latex/hub/edge/blank.yaml", hub_yaml);
+
+    let manifest = format!(
+        "---\n\
+         generated_by: conformance runner test\n\
+         schema: 1\n\
+         native_reach:\n\
+         \x20 latex:\n\
+         \x20   parse: true\n\
+         \x20   hub: false\n\
+         native_lane_formats: []\n\
+         counts:\n\
+         \x20 format-model/latex: 1\n\
+         \x20 hub/latex: 1\n\
+         entry_total: 2\n\
+         entries:\n\
+         \x20 {PARSE_ONLY_VECTOR}:\n\
+         \x20   layer: format-model\n\
+         \x20   format: latex\n\
+         \x20   input: {input_rel}\n\
+         \x20   sealed:\n\
+         \x20     json: {json_rel}\n\
+         \x20     yaml: {yaml_rel}\n\
+         \x20   sha256:\n\
+         \x20     input: {}\n\
+         \x20     json: {}\n\
+         \x20     yaml: {}\n\
+         \x20 {UNCOVERED_ID}:\n\
+         \x20   layer: hub\n\
+         \x20   format: latex\n\
+         \x20   input: latex/hub/edge/blank.input\n\
+         \x20   sealed:\n\
+         \x20     json: latex/hub/edge/blank.json\n\
+         \x20     yaml: latex/hub/edge/blank.yaml\n\
+         \x20   sha256:\n\
+         \x20     input: {}\n\
+         \x20     json: {}\n\
+         \x20     yaml: {}\n",
+        sha256_hex(&input),
+        sha256_hex(&json),
+        sha256_hex(&yaml),
+        sha256_hex(hub_input),
+        sha256_hex(hub_json),
+        sha256_hex(hub_yaml),
+    );
+    write_file(root, "manifest.yml", manifest.as_bytes());
+}
+
+#[test]
+fn a_parse_only_format_runs_its_format_model_vectors_and_reports_the_hub_not_covered() {
+    let temp = Temp::new();
+    write_parse_only_corpus(temp.path());
+    let report = evaluate("test-runtime", temp.path()).expect("evaluate");
+
+    // The format-model vector went through the engine's LaTeX parse lane.
+    assert_eq!(report.result, "pass", "{report:?}");
+    assert_eq!((report.covered, report.uncovered), (1, 1));
+    assert_eq!((report.passed, report.failed), (1, 0));
+    let parse_lane = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "latex/format-model")
+        .unwrap();
+    assert_eq!((parse_lane.covered, parse_lane.vectors, parse_lane.passed), (true, 1, 1));
+    // The doctored hub vector was never compared: not covered, not passed.
+    let hub_lane = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "latex/hub")
+        .unwrap();
+    assert_eq!(
+        (hub_lane.covered, hub_lane.vectors, hub_lane.passed, hub_lane.failed),
+        (false, 1, 0, 0)
+    );
+    assert!(report.native_lane_formats.is_empty());
 }
