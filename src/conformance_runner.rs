@@ -335,8 +335,9 @@ impl Engines {
     fn for_format(&mut self, format: &str) -> Result<&Engine, String> {
         if !self.engines.contains_key(format) {
             let artifact = match format {
+                // Markdown never reaches here: parse_model runs the crate's
+                // dedicated parser for it on both layers.
                 "asciidoc" => crate::ADOC_ARTIFACT,
-                "markdown" => crate::MARKDOWN_ARTIFACT,
                 "latex" => crate::LATEX_ARTIFACT,
                 "selagraph" => crate::SELAGRAPH_ARTIFACT,
                 "rst" => crate::RST_ARTIFACT,
@@ -410,17 +411,23 @@ fn parse_model(
     entry: &VectorEntry,
     input: &str,
 ) -> Result<Value, String> {
+    // Markdown runs the crate's dedicated parser on both layers; no
+    // artifact engine is built for it.
+    match (entry.layer.as_str(), entry.format.as_str()) {
+        ("format-model", "markdown") => return crate::parse_markdown(input),
+        ("hub", "markdown") => {
+            return crate::parse_markdown(input).and_then(|model| crate::md_transform::md_to_core(&model))
+        }
+        _ => {}
+    }
     let engine = engines.for_format(&entry.format)?;
     match (entry.layer.as_str(), entry.format.as_str()) {
         ("hub", "asciidoc") => engine.parse_to_core(input),
-        ("hub", "markdown") => engine.parse_markdown_to_core(input),
         ("hub", "latex") => engine.parse_latex_to_core(input),
         ("hub", "selagraph") => engine.parse_selagraph_to_core(input),
         ("hub", "rst") => engine.parse_rst_to_core(input),
         // The format-model lane: the artifact's bindings table inflates
-        // the parse tree into the format's typed model nodes. Markdown
-        // runs the crate's dedicated parser.
-        ("format-model", "markdown") => engine.parse_markdown(input),
+        // the parse tree into the format's typed model nodes.
         ("format-model", _) => engine.parse("document", input),
         (layer, format) => Err(format!("no native lane parse for {layer}/{format}")),
     }

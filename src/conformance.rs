@@ -254,8 +254,10 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
                     section = Section::NativeFormats;
                     let rest = rest.trim();
                     if rest.starts_with('[') && rest.ends_with(']') {
-                        native_lane_formats
-                            .extend(rest[1..rest.len() - 1].split(',').map(scalar));
+                        let inner = rest[1..rest.len() - 1].trim();
+                        if !inner.is_empty() {
+                            native_lane_formats.extend(inner.split(',').map(scalar));
+                        }
                     }
                 } else if let Some(rest) = trimmed.strip_prefix("native_reach:") {
                     section = Section::NativeReach;
