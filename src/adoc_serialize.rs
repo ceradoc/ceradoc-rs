@@ -213,16 +213,74 @@ fn is_unicode_space_separator(c: char) -> bool {
     )
 }
 
-/// Ruby `Ceradoc.strip_unicode(string, only:)` — strips `\p{Zs}` edges.
+/// Ruby `Ceradoc.strip_unicode(string, only:)` — `sub(/^\p{Zs}+/, '')`
+/// followed by `sub(/\p{Zs}+$/, '')`.
+///
+/// `^` and `$` are LINE anchors in Ruby: they match at every line boundary,
+/// not only at the string's edges, so each `sub` removes the space-separator
+/// run of the FIRST line that carries one — and, being a `sub`, only that
+/// one. For a wrapped table-cell paragraph the first such line is the first
+/// continuation line, which is where the leading indentation is lost
+/// (`"…exercise\n  non-canonical…"` → `"…exercise\nnon-canonical…"`). Trimming
+/// the string's own edges instead keeps that indentation and diverges from
+/// the Ruby serializer (ceradoc/ceradoc-rs#44).
 pub(crate) fn strip_unicode(s: &str, only_begin: bool, only_end: bool) -> String {
-    let mut out = s;
-    if only_begin || !only_begin && !only_end {
-        out = out.trim_start_matches(is_unicode_space_separator);
+    let begin = only_begin || !only_begin && !only_end;
+    let end = only_end || !only_begin && !only_end;
+    let stripped = if begin {
+        strip_first_line_leading_space_separators(s)
+    } else {
+        s.to_string()
+    };
+    if end {
+        strip_first_line_trailing_space_separators(&stripped)
+    } else {
+        stripped
     }
-    if only_end || !only_begin && !only_end {
-        out = out.trim_end_matches(is_unicode_space_separator);
+}
+
+/// Ruby `sub(/^\p{Zs}+/, '')`: drop the leading `\p{Zs}` run of the first
+/// line that opens with one.
+fn strip_first_line_leading_space_separators(s: &str) -> String {
+    let mut line_start = true;
+    let mut run_start = None;
+    for (index, c) in s.char_indices() {
+        if line_start && is_unicode_space_separator(c) {
+            run_start = run_start.or(Some(index));
+            continue;
+        }
+        if let Some(start) = run_start {
+            return format!("{}{}", &s[..start], &s[index..]);
+        }
+        line_start = c == '\n';
     }
-    out.to_string()
+    match run_start {
+        Some(start) => s[..start].to_string(),
+        None => s.to_string(),
+    }
+}
+
+/// Ruby `sub(/\p{Zs}+$/, '')`: drop the trailing `\p{Zs}` run of the first
+/// line that ends with one.
+fn strip_first_line_trailing_space_separators(s: &str) -> String {
+    let mut run = None;
+    for (index, c) in s.char_indices() {
+        if is_unicode_space_separator(c) {
+            let (_, end) = run.get_or_insert((index, index));
+            *end = index + c.len_utf8();
+            continue;
+        }
+        if c == '\n' {
+            if let Some((start, end)) = run {
+                return format!("{}{}", &s[..start], &s[end..]);
+            }
+        }
+        run = None;
+    }
+    match run {
+        Some((start, _)) => s[..start].to_string(),
+        None => s.to_string(),
+    }
 }
 
 /// Ruby `Ceradoc::Util::AsciiDoc.escape_characters` for a set of chars.
@@ -346,5 +404,59 @@ pub(crate) fn empty_value(v: &Value) -> bool {
             _ => false,
         },
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod strip_unicode_tests {
+    use super::strip_unicode;
+
+    // Every row is `Ceradoc.strip_unicode(input, only:)` evaluated by Ruby:
+    // the expected strings are the Ruby results, not an interpretation of
+    // them. `^`/`$` are line anchors there, so the run removed belongs to the
+    // first line that carries one — for a wrapped table-cell paragraph that is
+    // the first continuation line (ceradoc/ceradoc-rs#44).
+    #[test]
+    fn matches_ruby_line_anchored_space_separator_subs() {
+        let cases = [
+            // A wrapped table-cell paragraph: only the first continuation
+            // line loses its indentation.
+            (
+                "abc exercise\n  non-canonical def\n  already",
+                false,
+                false,
+                "abc exercise\nnon-canonical def\n  already",
+            ),
+            // The string's own opening line still leads, as before.
+            ("  leading\n  next", true, false, "leading\n  next"),
+            // One `sub` per edge: the trailing run of the FIRST line ending
+            // in one goes, later ones stay.
+            ("abc  \nrest  ", false, false, "abc\nrest  "),
+            ("trail \n", false, true, "trail\n"),
+            // A run that reaches the end of the string is an edge run.
+            ("   ", false, false, ""),
+            // A line holding only space separators empties, and the next
+            // line's indentation is a different run.
+            ("a\n  \n  b", false, false, "a\n\n  b"),
+            // Only one line is rewritten per edge.
+            ("one\n two\n three", false, false, "one\ntwo\n three"),
+            // Tab is not a `\p{Zs}` space separator.
+            (
+                "tab\tkept\n\ttab line",
+                false,
+                false,
+                "tab\tkept\n\ttab line",
+            ),
+            ("no edges at all", false, false, "no edges at all"),
+            ("", false, false, ""),
+        ];
+
+        for (input, only_begin, only_end, expected) in cases {
+            assert_eq!(
+                strip_unicode(input, only_begin, only_end),
+                expected,
+                "strip_unicode({input:?}, {only_begin}, {only_end})"
+            );
+        }
     }
 }
