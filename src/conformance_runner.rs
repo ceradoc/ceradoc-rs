@@ -1,9 +1,9 @@
 //! Command-line cross-runtime conformance runner over the sealed parity
 //! vector corpus (#670).
 //!
-//! Replays every vector whose format has a native lane
-//! (`native_lane_formats` in the corpus manifest) through this crate's
-//! public parse/serialize entry points, at both model layers:
+//! Replays every vector whose (format, layer) has a native lane
+//! (`native_reach` in the corpus manifest) through this crate's public
+//! parse/serialize entry points:
 //!
 //! - `model`       the materialized model equals the sealed `.json`
 //!                 (a failure names the vector id and the diverging node path);
@@ -11,11 +11,13 @@
 //!                 equals the sealed canonical output;
 //! - `integrity`   the input and sealed files match the manifest checksums.
 //!
-//! Formats without a native lane are reported as "not covered", never as
-//! a pass. The coverage statement is generated from the manifest.
+//! Reach is decided per layer, so a format whose parse lane is native but
+//! whose hub lane is not runs its format-model vectors and has its hub
+//! vectors reported as "not covered", never as a pass. The coverage
+//! statement is generated from the manifest.
 //!
 //! The same runner is exposed by the Python and TypeScript bindings; both
-//! call the shared manifest/diff helpers in [`crate::conformance`].
+//! call the shared manifest/diff helpers in [`crate::conformance].
 //!
 //! Usage:
 //!
@@ -24,7 +26,7 @@
 //! cargo run -p conformance -- --ref main --report conformance-report.json
 //! ```
 
-use crate::conformance::{canonical_json, first_difference, parse_manifest, VectorEntry};
+use crate::conformance::{canonical_json, first_difference, parse_manifest, LayerReach, VectorEntry};
 use crate::Engine;
 use serde::Serialize;
 use serde_json::Value;
@@ -45,14 +47,24 @@ pub struct Failure {
     pub messages: Vec<String>,
 }
 
-/// Per-format outcome, generated from the manifest and the run.
+/// Per-(format, layer) outcome, generated from the manifest and the run.
+/// A lane that is not covered carries zero passed and zero failed: its
+/// vectors are counted as uncovered, never as a pass.
 #[derive(Debug, Clone, Serialize)]
-pub struct FormatResult {
+pub struct LaneResult {
     pub format: String,
+    pub layer: String,
     pub covered: bool,
     pub vectors: usize,
     pub passed: usize,
     pub failed: usize,
+}
+
+impl LaneResult {
+    /// `format/layer`, the id the report names a lane by.
+    pub fn key(&self) -> String {
+        format!("{}/{}", self.format, self.layer)
+    }
 }
 
 /// The machine-readable conformance report (the nightly drift artifact).
@@ -61,9 +73,13 @@ pub struct RunReport {
     pub runtime: String,
     pub vectors: String,
     pub schema: u64,
+    /// Native reach per format, as the manifest states it.
+    pub native_reach: BTreeMap<String, LayerReach>,
+    /// The derived per-format view (`native_lane_formats`).
     pub native_lane_formats: Vec<String>,
+    /// The reach statement, one line per (format, layer).
     pub coverage: Vec<String>,
-    pub formats: Vec<FormatResult>,
+    pub lanes: Vec<LaneResult>,
     pub entries: usize,
     pub covered: usize,
     pub uncovered: usize,
@@ -81,7 +97,8 @@ fn usage() -> String {
      --ref <ref>      fetch ceradoc-ruby's roundtrip/vectors at <ref> (commit, tag or branch)\n\
      --report <path>  write the JSON report (drift artifact) to <path>\n\
      \n\
-     Formats without a native lane are reported as not covered, never as a pass."
+     Coverage is decided per (format, layer) from the manifest's native_reach;\n\
+     a lane without a native lane is reported as not covered, never as a pass."
         .to_string()
 }
 
@@ -166,7 +183,8 @@ pub fn main() -> ExitCode {
 }
 
 /// Replay every vector under `dir` (`manifest.yml` + sealed vectors) and
-/// return the report. Uncovered formats are counted, never passed.
+/// return the report. Vectors of a lane the manifest does not cover are
+/// counted as uncovered, never passed.
 pub fn evaluate(runtime: &str, dir: &Path) -> Result<RunReport, String> {
     let manifest_path = dir.join("manifest.yml");
     let manifest_text = fs::read_to_string(&manifest_path)
@@ -175,13 +193,19 @@ pub fn evaluate(runtime: &str, dir: &Path) -> Result<RunReport, String> {
         .map_err(|e| format!("{}: {e}", manifest_path.display()))?;
     if manifest.native_vectors() == 0 {
         return Err(format!(
-            "manifest lists no vectors for native_lane_formats ({})",
-            manifest.native_lane_formats.join(", ")
+            "manifest lists no vectors for a native lane ({})",
+            manifest
+                .coverage
+                .iter()
+                .filter(|line| line.contains(": covered"))
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(", ")
         ));
     }
-    let engine = Engine::new(crate::ADOC_ARTIFACT)?;
+    let mut engines = Engines::default();
 
-    let mut per_format: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut per_lane: BTreeMap<(String, String), (usize, usize)> = BTreeMap::new();
     let mut failures: Vec<Failure> = Vec::new();
     let mut checked = 0usize;
     let mut passed = 0usize;
@@ -232,12 +256,15 @@ pub fn evaluate(runtime: &str, dir: &Path) -> Result<RunReport, String> {
             )),
         }
 
-        if manifest.covers(&entry.format) {
+        // Coverage is decided per (format, layer), from the manifest.
+        if manifest.covers(&entry.format, &entry.layer) {
             checked += 1;
             if let (Ok(input), Ok(sealed_text)) = (&input, &sealed_json) {
-                check_model(&engine, entry, input, sealed_text, &mut messages);
+                check_model(&mut engines, entry, input, sealed_text, &mut messages);
             }
-            let counts = per_format.entry(entry.format.clone()).or_insert((0, 0));
+            let counts = per_lane
+                .entry((entry.format.clone(), entry.layer.clone()))
+                .or_insert((0, 0));
             if messages.is_empty() {
                 passed += 1;
                 counts.0 += 1;
@@ -254,36 +281,42 @@ pub fn evaluate(runtime: &str, dir: &Path) -> Result<RunReport, String> {
         }
     }
 
-    let formats: Vec<FormatResult> = manifest
-        .formats
+    let lanes: Vec<LaneResult> = manifest
+        .lanes
         .iter()
         .map(|coverage| {
-            let (format_passed, format_failed) = if coverage.covered {
-                per_format.get(&coverage.format).copied().unwrap_or((0, 0))
+            let (lane_passed, lane_failed) = if coverage.covered {
+                per_lane
+                    .get(&(coverage.format.clone(), coverage.layer.clone()))
+                    .copied()
+                    .unwrap_or((0, 0))
             } else {
                 (0, 0)
             };
-            FormatResult {
+            LaneResult {
                 format: coverage.format.clone(),
+                layer: coverage.layer.clone(),
                 covered: coverage.covered,
                 vectors: coverage.vectors,
-                passed: format_passed,
-                failed: format_failed,
+                passed: lane_passed,
+                failed: lane_failed,
             }
         })
         .collect();
 
     let result = if failures.is_empty() { "pass" } else { "fail" };
+    let uncovered = manifest.uncovered_vectors();
     Ok(RunReport {
         runtime: runtime.to_string(),
         vectors: dir.display().to_string(),
         schema: manifest.schema,
-        native_lane_formats: manifest.native_lane_formats.clone(),
-        coverage: manifest.coverage.clone(),
-        formats,
+        native_reach: manifest.native_reach,
+        native_lane_formats: manifest.native_lane_formats,
+        coverage: manifest.coverage,
+        lanes,
         entries: manifest.entries.len(),
         covered: checked,
-        uncovered: manifest.uncovered_vectors(),
+        uncovered,
         passed,
         failed,
         failures,
@@ -291,16 +324,42 @@ pub fn evaluate(runtime: &str, dir: &Path) -> Result<RunReport, String> {
     })
 }
 
+/// An engine per bundled artifact, built on first use: compiling an
+/// artifact is not free, and a corpus may not touch every format.
+#[derive(Default)]
+struct Engines {
+    engines: BTreeMap<String, Engine>,
+}
+
+impl Engines {
+    fn for_format(&mut self, format: &str) -> Result<&Engine, String> {
+        if !self.engines.contains_key(format) {
+            let artifact = match format {
+                "asciidoc" => crate::ADOC_ARTIFACT,
+                "markdown" => crate::MARKDOWN_ARTIFACT,
+                "latex" => crate::LATEX_ARTIFACT,
+                "selagraph" => crate::SELAGRAPH_ARTIFACT,
+                "rst" => crate::RST_ARTIFACT,
+                other => return Err(format!("no bundled artifact for format `{other}`")),
+            };
+            let engine = Engine::new(artifact)
+                .map_err(|e| format!("cannot build the {format} engine: {e}"))?;
+            self.engines.insert(format.to_string(), engine);
+        }
+        Ok(&self.engines[format])
+    }
+}
+
 /// Compare the runtime's materialized model with the sealed vector: deep
 /// model parity (first diverging node path) and canonical bytes.
 fn check_model(
-    engine: &Engine,
+    engines: &mut Engines,
     entry: &VectorEntry,
     input: &str,
     sealed_text: &str,
     messages: &mut Vec<String>,
 ) {
-    let model = match parse_model(engine, entry, input) {
+    let model = match parse_model(engines, entry, input) {
         Ok(model) => model,
         Err(error) => {
             messages.push(format!("parse failed: {error}"));
@@ -343,12 +402,26 @@ fn check_model(
     }
 }
 
-fn parse_model(engine: &Engine, entry: &VectorEntry, input: &str) -> Result<Value, String> {
+/// The lane's parse for one (layer, format): every lane the manifest may
+/// declare native has an arm here, so declaring a lane is what turns its
+/// vectors into a cross-runtime check.
+fn parse_model(
+    engines: &mut Engines,
+    entry: &VectorEntry,
+    input: &str,
+) -> Result<Value, String> {
+    let engine = engines.for_format(&entry.format)?;
     match (entry.layer.as_str(), entry.format.as_str()) {
         ("hub", "asciidoc") => engine.parse_to_core(input),
-        ("format-model", "asciidoc") => engine.parse("document", input),
         ("hub", "markdown") => engine.parse_markdown_to_core(input),
+        ("hub", "latex") => engine.parse_latex_to_core(input),
+        ("hub", "selagraph") => engine.parse_selagraph_to_core(input),
+        ("hub", "rst") => engine.parse_rst_to_core(input),
+        // The format-model lane: the artifact's bindings table inflates
+        // the parse tree into the format's typed model nodes. Markdown
+        // runs the crate's dedicated parser.
         ("format-model", "markdown") => engine.parse_markdown(input),
+        ("format-model", _) => engine.parse("document", input),
         (layer, format) => Err(format!("no native lane parse for {layer}/{format}")),
     }
 }
@@ -389,17 +462,22 @@ fn first_byte_difference(actual: &str, sealed: &str) -> usize {
     common
 }
 
-/// Print the human-readable report (the coverage statement is generated
-/// from the manifest's `native_lane_formats`).
+/// Print the human-readable report: the reach as the manifest states it,
+/// the per-lane coverage statement, then each lane's outcome. A lane that
+/// is not covered is printed as such, never as a pass.
 pub fn print_report(report: &RunReport) {
     println!(
         "conformance: runtime={} vectors={} schema={} entries={}",
         report.runtime, report.vectors, report.schema, report.entries
     );
-    println!(
-        "native_lane_formats: {}",
-        report.native_lane_formats.join(", ")
-    );
+    println!("native_reach ({}):", report.native_lane_formats.join(", "));
+    for (format, reach) in &report.native_reach {
+        println!(
+            "  {format}: parse={} hub={}",
+            yes_no(reach.parse),
+            yes_no(reach.hub)
+        );
+    }
     println!("coverage:");
     for line in &report.coverage {
         println!("  {line}");
@@ -409,35 +487,46 @@ pub fn print_report(report: &RunReport) {
             println!("FAIL {}: {message}", failure.vector);
         }
     }
-    for format in &report.formats {
-        if format.covered {
+    for lane in &report.lanes {
+        if lane.covered {
             println!(
-                "format {}: {} passed, {} failed",
-                format.format, format.passed, format.failed
+                "lane {}: {} passed, {} failed",
+                lane.key(),
+                lane.passed,
+                lane.failed
             );
         } else {
             println!(
-                "format {}: not covered ({} vectors)",
-                format.format, format.vectors
+                "lane {}: not covered ({} vectors)",
+                lane.key(),
+                lane.vectors
             );
         }
     }
+    let uncovered = format!("{} not covered: no native lane", report.uncovered);
     if report.result == "pass" {
         println!(
-            "result: PASS — {}/{} native-lane vectors conform ({} not covered: no native lane)",
-            report.passed, report.covered, report.uncovered
+            "result: PASS — {}/{} native-lane vectors conform ({uncovered})",
+            report.passed, report.covered
         );
     } else if report.failed == 0 {
         println!(
-            "result: FAIL — {} vector(s) failed integrity checks ({} not covered: no native lane)",
+            "result: FAIL — {} vector(s) failed integrity checks ({uncovered})",
             report.failures.len(),
-            report.uncovered
         );
     } else {
         println!(
-            "result: FAIL — {}/{} native-lane vectors failed ({} not covered: no native lane)",
-            report.failed, report.covered, report.uncovered
+            "result: FAIL — {}/{} native-lane vectors failed ({uncovered})",
+            report.failed, report.covered
         );
+    }
+}
+
+fn yes_no(flag: bool) -> &'static str {
+    if flag {
+        "yes"
+    } else {
+        "no"
     }
 }
 

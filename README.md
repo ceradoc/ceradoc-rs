@@ -88,16 +88,20 @@ functions.
 The sealed parity vector corpus lives in `ceradoc-ruby`
 (`roundtrip/vectors/`: `manifest.yml` plus `.input`/`.json`/`.yaml` per
 vector). The `conformance` workspace package replays every vector whose
-format has a native lane (`native_lane_formats` in the manifest) through the
-Rust engine at both layers (`hub` and `format-model`):
+(format, layer) has a native lane (`native_reach` in the manifest: `parse`
+names the format-model layer, `hub` the CoreModel layer) through the Rust
+engine:
 
 - the materialized model must equal the sealed `.json` — a failure names the
   vector id and the first diverging node path;
 - its canonical serialization must equal the sealed canonical output;
 - every manifest checksum must match.
 
-Formats without a native lane are reported as "not covered", never as a
-pass; the coverage statement is generated from the manifest. The Python and
+A lane without a native lane is reported as "not covered", never as a pass
+(a parse-only format runs its format-model vectors and has its hub vectors
+reported as not covered); the per-layer coverage statement is generated from
+the manifest, which still carries `native_lane_formats` as a derived view for
+runners that predate the per-layer statement. The Python and
 TypeScript bindings expose the same runner through the shared
 `conformance_manifest` / `conformance_compare` / `conformance_canonical`
 helpers in `ceradoc::conformance`.

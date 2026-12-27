@@ -1,8 +1,10 @@
 name: conformance-nightly
 
 # Nightly cross-runtime conformance (#670): pulls the latest sealed parity
-# vector corpus from ceradoc-ruby via `--ref` and replays the native-lane
-# vectors through the Rust engine, uploading the drift report as an artifact.
+# vector corpus from ceradoc-ruby via `--ref` and replays the vectors of
+# every (format, layer) the manifest's `native_reach` covers, uploading the
+# drift report as an artifact. A lane it does not cover is reported as not
+# covered, never as a pass.
 
 on:
   schedule:
