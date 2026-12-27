@@ -22,6 +22,7 @@ pub mod compile;
 pub mod conformance;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod conformance_runner;
+pub mod diff;
 pub mod hooks;
 #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
 pub mod html;
@@ -69,6 +70,7 @@ pub use batch::{
 };
 pub use bindings::{Binding, Inflater, Via};
 pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
+pub use diff::{compare_core, diff_core, diff_core_report, Change, Report, KINDS};
 pub use latex_core::{latex_from_core, latex_to_core};
 pub use latex_serialize::serialize_latex_model;
 pub use md_serializer::serialize_md_model;
@@ -500,6 +502,15 @@ impl Engine {
     /// Needs/provides view over a single CoreModel node subtree.
     pub fn node_needs_provides(&self, node: &Value) -> Result<Value, Error> {
         Ok(crate::needs_provides::node_needs_provides(node))
+    }
+
+    /// Semantic diff of two CoreModel hub JSON documents (ceradoc-rs#50):
+    /// the `{"changes": [...]}` report, the same changes at the same
+    /// paths as Ruby's `Ceradoc::Diff.compare(a, b)`.
+    pub fn diff_core(&self, a_core: &Value, b_core: &Value) -> Result<Value, Error> {
+        Ok(crate::diff::report_value(&crate::diff::compare_core(
+            a_core, b_core,
+        )))
     }
 }
 

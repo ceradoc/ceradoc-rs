@@ -80,6 +80,7 @@ cargo run --example quickstart
 | `Engine::convert_markdown_to_asciidoc(input)` | bytes-in/bytes-out Markdown → AsciiDoc |
 | `convert_many(requests)` | batch conversion: one result per request, in request order |
 | `convert_many_with_artifact(requests, artifact)` | batch conversion with an AsciiDoc artifact override |
+| `diff_core(a_core, b_core)` / `Engine::diff_core(a, b)` | semantic diff of two CoreModel documents, the Ruby `Ceradoc::Diff` report |
 
 The engine is pure Rust over JSON `Value`s and `String`s; the C ABI is exposed
 in `capi` for the Ruby FFI fallback, and the WASM/Python crates wrap the same
@@ -112,6 +113,35 @@ is an `unsupported_conversion` item error; a failed conversion — a document
 the target lane cannot model — is `conversion_failed`. Native builds convert
 the items over `std::thread::scope` and the WASM build runs the same loop
 sequentially — the results are identical either way.
+
+### Semantic diff
+
+`diff_core(a_core_json, b_core_json)` compares two CoreModel hub JSON documents
+by meaning and returns the ordered changes — the Rust port of Ruby's
+`Ceradoc::Diff` (ceradoc-ruby#707), reproducing `ceradoc diff --format json`:
+
+```rust
+use ceradoc::{Engine, ADOC_ARTIFACT};
+
+let engine = Engine::new(ADOC_ARTIFACT)?;
+let a = engine.parse_to_core("= Doc\n\n* one\n* two\n")?;
+let b = engine.parse_to_core("= Doc\n\n* two\n* one\n* three\n")?;
+let report = engine.diff_core(&a, &b)?; // {"changes": [...]}
+```
+
+Each change is `{path, kind, element_class, before?, after?, from_path?}` with
+`kind` one of `added`, `removed`, `changed` or `moved`. The children of every
+container (blocks, list items, table rows, table cells) are aligned with an
+LCS over a cheap key — element class, summary text and container-child count;
+the remaining same-class pairs, in order, are `changed`, and identical keys left
+out of order are `moved` with their old path as `from_path`. `changed` compares
+the element's own declared attributes (the `core` layer of the shared schema)
+with the volatile `source_line` excluded, so a reformatted document has no
+changes. Paths are `/`-separated `name[n]` segments in the query selector
+spelling (`section[1]/paragraph[2]`, `table[1]/table_row[2]/table_cell[1]`),
+indexing the new document (`removed` indexes the old one). The shared fixture
+`tests/fixtures/diff_semantic.json` carries two Ruby-parsed documents and
+Ruby's report; every runtime replays it.
 
 ## Cross-runtime conformance
 

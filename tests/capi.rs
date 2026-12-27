@@ -7,9 +7,9 @@ use std::fs;
 use std::path::PathBuf;
 
 use ceradoc::capi::{
-    ceradoc_compile_artifact, ceradoc_engine_count, ceradoc_engine_free,
+    ceradoc_compile_artifact, ceradoc_diff_core, ceradoc_engine_count, ceradoc_engine_free,
     ceradoc_engine_new, ceradoc_engine_parse_document, ceradoc_engine_parse_shape,
-    ceradoc_last_error, ceradoc_string_free,
+    ceradoc_engine_parse_to_core, ceradoc_last_error, ceradoc_string_free,
 };
 
 fn repo_root() -> PathBuf {
@@ -30,9 +30,8 @@ fn last_error() -> String {
 
 #[test]
 fn c_abi_engine_parse_and_error_paths() {
-    let artifact =
-        fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.artifact.json"))
-            .expect("artifact");
+    let artifact = fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.artifact.json"))
+        .expect("artifact");
     let handle = ceradoc_engine_new(artifact.as_ptr(), artifact.len());
     assert_ne!(handle, 0, "engine load: {}", last_error());
     assert!(ceradoc_engine_count() >= 1);
@@ -69,8 +68,8 @@ fn c_abi_engine_parse_and_error_paths() {
 
 #[test]
 fn c_abi_compile_artifact() {
-    let source = fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.parg"))
-        .expect("parg source");
+    let source =
+        fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.parg")).expect("parg source");
     let mut out_len = 0usize;
     let ptr = ceradoc_compile_artifact(
         source.as_ptr(),
@@ -84,4 +83,59 @@ fn c_abi_compile_artifact() {
     assert!(text.contains("\"checksum\""));
     assert!(text.contains("\"semantics_hash\""));
     assert!(text.contains("\"byte_checksum\""));
+}
+
+#[test]
+fn c_abi_diff_core_reports_the_ruby_change_list() {
+    // ceradoc-rs#50: two CoreModel JSON texts in, the report out.
+    let artifact = fs::read_to_string(repo_root().join("grammar/ceradoc-adoc.artifact.json"))
+        .expect("artifact");
+    let handle = ceradoc_engine_new(artifact.as_ptr(), artifact.len());
+    assert_ne!(handle, 0, "engine load: {}", last_error());
+
+    let old = b"= Doc\n\n* one\n* two\n";
+    let new = b"= Doc\n\n* two\n* one\n* three\n";
+    let mut old_len = 0usize;
+    let old_ptr = ceradoc_engine_parse_to_core(handle, old.as_ptr(), old.len(), &mut old_len);
+    assert!(!old_ptr.is_null(), "parse old: {}", last_error());
+    let old_core = unsafe { take_buffer(old_ptr, old_len) };
+    let mut new_len = 0usize;
+    let new_ptr = ceradoc_engine_parse_to_core(handle, new.as_ptr(), new.len(), &mut new_len);
+    assert!(!new_ptr.is_null(), "parse new: {}", last_error());
+    let new_core = unsafe { take_buffer(new_ptr, new_len) };
+    assert_eq!(ceradoc_engine_free(handle), 1);
+
+    let mut out_len = 0usize;
+    let ptr = ceradoc_diff_core(
+        old_core.as_ptr(),
+        old_core.len(),
+        new_core.as_ptr(),
+        new_core.len(),
+        &mut out_len,
+    );
+    assert!(!ptr.is_null(), "diff: {}", last_error());
+    let report = unsafe { take_buffer(ptr, out_len) };
+    let report: serde_json::Value = serde_json::from_str(&report).expect("report json");
+    assert_eq!(
+        report,
+        serde_json::json!({ "changes": [
+            { "path": "list_block[1]/list_item[2]", "kind": "moved",
+              "element_class": "ListItem", "before": "one", "after": "one",
+              "from_path": "list_block[1]/list_item[1]" },
+            { "path": "list_block[1]/list_item[3]", "kind": "added",
+              "element_class": "ListItem", "after": "three" }
+        ]})
+    );
+
+    let bad = b"not json";
+    let ptr = ceradoc_diff_core(
+        bad.as_ptr(),
+        bad.len(),
+        new_core.as_ptr(),
+        new_core.len(),
+        &mut out_len,
+    );
+    assert!(ptr.is_null());
+    assert_eq!(out_len, 0);
+    assert!(last_error().contains("a core json"), "{}", last_error());
 }
