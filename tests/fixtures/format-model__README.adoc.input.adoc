@@ -26,18 +26,88 @@ RubyGems.org are frozen and will not receive further releases. Module namespace:
 
 == Purpose
 
-Ceradoc is a hub-and-spoke document transformation library for Ruby.
-It provides a canonical CoreModel that serves as the transformation hub,
-enabling seamless conversions between AsciiDoc, HTML, Markdown, DOCX, and other formats.
+Ceradoc is a hub-and-spoke document transformation library. A canonical
+CoreModel serves as the transformation hub, enabling conversions between
+AsciiDoc, HTML, Markdown, DOCX, LaTeX, reStructuredText, Selagraph and the
+other supported formats. This repository is the Ruby package; the engine is
+shared with the Rust, Python and TypeScript packages.
 
 The parsing, inflation, CoreModel transformation, and serialization engine is
 implemented once in Rust (`ceradoc-rs`) and bound from each runtime under the
 same contract and parity gates:
 
-* Ruby — `ceradoc` gem (this repository)
-* Rust — https://github.com/ceradoc/ceradoc-rs[`ceradoc-rs`] crate `ceradoc`
-* Python — https://github.com/ceradoc/ceradoc-py[`ceradoc-py`] package `ceradoc`
-* TypeScript/WASM — https://github.com/ceradoc/ceradoc-ts[`ceradoc-ts`] package `ceradoc`
+[%header,cols="1,2,1,2,2"]
+|===
+|Runtime |Package |Version |Engine or binding |Install from
+
+|Ruby
+|`ceradoc` on RubyGems
+|3.0.26
+|Binding, plus this library and the `ceradoc` CLI
+|`gem install ceradoc`
+
+|Rust
+|https://github.com/ceradoc/ceradoc-rs[`ceradoc`] on crates.io
+|0.1.3
+|The engine itself: sealed-PARG engine, typed IR, CoreModel transforms and serializers
+|`cargo add ceradoc`
+
+|Python
+|https://github.com/ceradoc/ceradoc-py[`ceradoc`] on PyPI
+|0.1.3
+|pyo3 binding of the Rust crate
+|`pip install ceradoc`
+
+|TypeScript and JavaScript
+|https://github.com/ceradoc/ceradoc-ts[`ceradoc`] on npm
+|0.1.2
+|wasm-bindgen binding of the Rust crate
+|`npm install ceradoc`
+|===
+
+All four runtimes run the same `.parg` grammars and the same CoreModel.
+
+== Supported Formats
+
+A default load registers twelve formats. Extensions are what the CLI and
+`Ceradoc.parse_file` use to detect a format.
+
+[%header,cols="2,^1,^1,2"]
+|===
+|Format |Parse |Serialize |Extensions
+
+|AsciiDoc |✓ |✓ |`.adoc`, `.asciidoc`
+|Markdown |✓ |✓ |`.md`, `.markdown`, `.mdown`, `.mkd`
+|HTML |✓ |✓ |`.html`, `.htm`
+|DOCX |✓ |✓ |`.docx`
+|CHAM |✓ |✓ |`.cham`, `.cham.md`, `.cham.adoc`
+|LaTeX |✓ |✓ |`.tex`, `.latex`
+|reStructuredText |✓ |✓ |`.rst`
+|Selagraph |✓ |✓ |`.sel`
+|ODT |✓ |- |`.odt`
+|OSCAL (YAML/JSON/XML) |- |✓ |`.oscal`, `.oscal.yaml`, `.oscal.yml`, `.oscal.json`, `.oscal.xml`
+|Mirror JSON |- |✓ |`.mirror.json`
+|Mirror YAML |- |✓ |`.mirror.yaml`, `.mirror.yml`
+|===
+
+Round-trip fidelity differs per format: LaTeX, reStructuredText and Selagraph
+round-trip partially, and ODT and OSCAL are one-way. The full per-feature
+matrix, the parse lane each format runs on, and the known limitations are in
+link:https://www.ceradoc.org/ceradoc-ruby/references/feature-matrix[the feature
+support matrix]. Every parsing format also has a sealed round-trip vector
+corpus, which is what turns a serialization drift into a failure:
+link:https://www.ceradoc.org/ceradoc-ruby/references/parity-vectors[the parity
+vectors reference]. The syntax semantics of each format are specified at
+https://www.ceradoc.org/docs/[www.ceradoc.org/docs].
+
+Selagraph also has an interpretive mode: a document that declares
+`mode: interpretive` authors its own vocabulary (`module` / `type` / `meta` /
+`fn`), evaluates `{ … }` expressions against an explicit context stack,
+derives content with `rule` blocks, and states executable conformance with
+`assert`. `Ceradoc::Selagraph.evaluate` runs it — a pure function of
+`(document, modules, options)` that returns the derived document, its
+diagnostics and the assertion outcomes. Documents without the directive stay
+in the default `markup` mode and evaluate nothing.
 
 The Ruby gem loads the native Rust engine by default. Set `CERADOC_NATIVE=0` to
 force the pure-Ruby fallback lane; `CERADOC_NATIVE_FFI_LIB` selects an explicit
@@ -217,6 +287,15 @@ adoc = Ceradoc.convert("document.docx", from: :docx, to: :asciidoc)
 
 # DOCX to Markdown
 md = Ceradoc.convert("document.docx", from: :docx, to: :markdown)
+
+# LaTeX to AsciiDoc
+adoc = Ceradoc.convert(tex_text, from: :latex, to: :asciidoc)
+
+# reStructuredText to Markdown
+md = Ceradoc.convert(rst_text, from: :rst, to: :markdown)
+
+# Selagraph to HTML
+html = Ceradoc.convert(sel_text, from: :selagraph, to: :html)
 ----
 
 [[parsing]]
@@ -272,58 +351,6 @@ core = Ceradoc.to_core(md_doc)
 md_doc2 = Ceradoc::Markdown.from_core_model(core)
 ----
 
-=== Metanorma semantic output (optional)
-
-The optional Metanorma integration builds a native
-`Metanorma::Standoc::Document::Root` directly from the shared CoreModel.
-It accepts AsciiDoc and Markdown through their normal frontends:
-
-[source,ruby]
-----
-require 'ceradoc/metanorma'
-
-root = Ceradoc::Metanorma::Builder.parse(source, format: :asciidoc)
-root = Ceradoc::Metanorma::Builder.parse(markdown, format: :markdown)
-root = Ceradoc::Metanorma::Builder.build(core_document)
-
-# Explicit ISO output uses actual ISO root, metadata and section classes.
-require 'metanorma/iso/document'
-iso_root = Ceradoc::Metanorma::Builder.parse(source,
-  root_class: Metanorma::Iso::Document::Root)
-xml = root.to_xml
-----
-
-ISO output classifies a top-level heading named `Scope` as the native scope
-clause. A nested heading with that name remains an ordinary clause.
-
-In Markdown, an authored block ID uses a following Kramdown IAL such as
-`{: #method}`. Internal links such as `[label](#method)` produce semantic cross
-references; `[](#method)` leaves the display label to the downstream presenter.
-Other block attributes fail explicitly when the native model cannot represent them.
-
-Install the optional SDK dependencies through
-`gemfiles/metanorma.gemfile`. This separate bundle pins the accepted SDK
-revision until its model changes are released; generic Ceradoc users do not
-load or install the SDK.
-
-The builder supports sections, mixed inline content, cross references,
-lists, tables, figures, source code, notes, formulas and bibliography entries.
-It preserves authored IDs and assigns deterministic generated IDs without
-mutating the input CoreModel. Document metadata must be supplied by the source;
-the builder does not invent publication defaults. This is a bounded semantic
-producer, rather than full Standoc converter parity: unsupported nodes,
-raw passthrough, includes, custom attributes and unknown metadata raise
-`Ceradoc::Metanorma::UnsupportedNode`. Schema validation and rendering remain
-separate steps.
-
-Run the explicit integration checks with:
-
-[source,sh]
-----
-BUNDLE_GEMFILE=gemfiles/metanorma.gemfile bundle install
-CERADOC_METANORMA_TEST=1 BUNDLE_GEMFILE=gemfiles/metanorma.gemfile bundle exec rspec --options /dev/null ceradoc/spec/ceradoc/metanorma/builder_spec.rb
-----
-
 == CLI
 
 The `ceradoc` command-line tool provides quick conversions:
@@ -336,7 +363,7 @@ ceradoc convert input.md -o output.html
 # Specify formats explicitly
 ceradoc convert input.md --from markdown --to html
 
-# Convert DOCX to AsciiDoc (requires ceradoc-docx gem)
+# Convert DOCX to AsciiDoc
 ceradoc convert document.docx -o output.adoc
 
 # Convert DOCX to Markdown

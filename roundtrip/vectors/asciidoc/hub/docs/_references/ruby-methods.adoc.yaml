@@ -290,30 +290,18 @@ children:
       - Ceradoc.serialize(model, to:, **options) -> String
       language: ruby
       callouts: []
-    - type: ParagraphBlock
-      source_line: 95
-      children:
-      - type: MonospaceElement
-        source_line: 97
-        children: []
-        content: model
-        constraint: constrained
-      - type: TextContent
-        text: ":: "
-      - type: MonospaceElement
-        source_line: 97
-        children: []
-        content: CoreModel::Base
-        constraint: constrained
-      - type: TextContent
-        text: " - Document model"
-      content: 'model:: CoreModel::Base - Document model'
-      lines:
-      - 'model:: CoreModel::Base - Document model'
-      callouts: []
     - type: DefinitionList
-      source_line: 98
+      title: Parameters
+      source_line: 95
       items:
+      - type: DefinitionItem
+        source_line: 97
+        term: model
+        terms:
+        - model
+        definitions:
+        - CoreModel::Base - Document model
+        attached_children: []
       - type: DefinitionItem
         source_line: 98
         term: to
@@ -524,20 +512,200 @@ children:
       - 'html = Ceradoc::Html.serialize_spa(core_model, theme: :modern)'
       language: ruby
       callouts: []
+  - type: SectionElement
+    id: _format_module_methods_ceradocselagraphparse
+    title: Ceradoc::Selagraph.parse
+    source_line: 192
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 194
+      children:
+      - type: TextContent
+        text: Parse Selagraph to the Selagraph format model.
+      content: Parse Selagraph to the Selagraph format model.
+      lines:
+      - Parse Selagraph to the Selagraph format model.
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 196
+      children: []
+      content: Ceradoc::Selagraph.parse(input, **options) -> Selagraph::Model::Document
+      lines:
+      - Ceradoc::Selagraph.parse(input, **options) -> Selagraph::Model::Document
+      language: ruby
+      callouts: []
+  - type: SectionElement
+    id: _format_module_methods_ceradocselagraphevaluate
+    title: Ceradoc::Selagraph.evaluate
+    source_line: 202
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 204
+      children:
+      - type: TextContent
+        text: 'Evaluate an interpretive Selagraph document. A document that declares '
+      - type: MonospaceElement
+        source_line: 205
+        children: []
+        content: 'mode: interpretive'
+        constraint: constrained
+      - type: TextContent
+        text: " is also a program: its "
+      - type: MonospaceElement
+        source_line: 205
+        children: []
+        content: rule
+        constraint: constrained
+      - type: TextContent
+        text: " blocks derive content, its "
+      - type: MonospaceElement
+        source_line: 206
+        children: []
+        content: "{ … }"
+        constraint: constrained
+      - type: TextContent
+        text: " expressions evaluate against the document, and its "
+      - type: MonospaceElement
+        source_line: 206
+        children: []
+        content: assert
+        constraint: constrained
+      - type: TextContent
+        text: " statements are checked. Evaluation is a pure function of "
+      - type: MonospaceElement
+        source_line: 208
+        children: []
+        content: "(document, modules, options)"
+        constraint: constrained
+      - type: TextContent
+        text: " — the input model is never mutated and the derived document comes
+          back in the result. A "
+      - type: MonospaceElement
+        source_line: 209
+        children: []
+        content: markup
+        constraint: constrained
+      - type: TextContent
+        text: " document (the default mode) comes back untouched: nothing evaluates."
+      content: 'Evaluate an interpretive Selagraph document. A document that declares
+        mode: interpretive is also a program: its rule blocks derive content, its
+        { … } expressions evaluate against the document, and its assert statements
+        are checked. Evaluation is a pure function of (document, modules, options)
+        — the input model is never mutated and the derived document comes back in
+        the result. A markup document (the default mode) comes back untouched: nothing
+        evaluates.'
+      lines:
+      - 'Evaluate an interpretive Selagraph document. A document that declares mode:
+        interpretive is also a program: its rule blocks derive content, its { … }
+        expressions evaluate against the document, and its assert statements are checked.
+        Evaluation is a pure function of (document, modules, options) — the input
+        model is never mutated and the derived document comes back in the result.
+        A markup document (the default mode) comes back untouched: nothing evaluates.'
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 212
+      children: []
+      content: 'Ceradoc::Selagraph.evaluate(document_or_text, modules: [], options:
+        {}) -> Selagraph::EvaluationResult'
+      lines:
+      - 'Ceradoc::Selagraph.evaluate(document_or_text, modules: [], options: {}) ->
+        Selagraph::EvaluationResult'
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 218
+      children:
+      - type: MonospaceElement
+        source_line: 218
+        children: []
+        content: modules
+        constraint: constrained
+      - type: TextContent
+        text: " may hold "
+      - type: MonospaceElement
+        source_line: 218
+        children: []
+        content: Selagraph::Model::ModuleDeclaration
+        constraint: constrained
+      - type: TextContent
+        text: " instances, parsed documents, or Selagraph source text; each contributes
+          the vocabularies it declares. "
+      - type: MonospaceElement
+        source_line: 220
+        children: []
+        content: options[:max_depth]
+        constraint: constrained
+      - type: TextContent
+        text: " bounds rule recursion for the whole evaluation (default "
+      - type: MonospaceElement
+        source_line: 221
+        children: []
+        content: '8'
+        constraint: constrained
+      - type: TextContent
+        text: "); a rule's own "
+      - type: MonospaceElement
+        source_line: 221
+        children: []
+        content: 'depth:'
+        constraint: constrained
+      - type: TextContent
+        text: " slot may state a tighter one."
+      content: 'modules may hold Selagraph::Model::ModuleDeclaration instances, parsed
+        documents, or Selagraph source text; each contributes the vocabularies it
+        declares. options[:max_depth] bounds rule recursion for the whole evaluation
+        (default 8); a rule''s own depth: slot may state a tighter one.'
+      lines:
+      - 'modules may hold Selagraph::Model::ModuleDeclaration instances, parsed documents,
+        or Selagraph source text; each contributes the vocabularies it declares. options[:max_depth]
+        bounds rule recursion for the whole evaluation (default 8); a rule''s own
+        depth: slot may state a tighter one.'
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 223
+      children: []
+      content: |-
+        result = Ceradoc::Selagraph.evaluate(source, modules: [vocabulary_source])
+        result.mode                    # => "interpretive"
+        result.document                # the derived Selagraph document
+        result.diagnostics             # [Selagraph::Diagnostic] — unresolved paths, unknown
+                                       #   modules, a rule that hit its depth bound
+        result.assertions              # [Selagraph::Assertion] — one per `assert`
+        result.assertions_passed?      # false when one failed
+        result.failed_assertion_messages # names each failed assertion
+        result.ok?                     # no diagnostics and no failed assertion
+      lines:
+      - 'result = Ceradoc::Selagraph.evaluate(source, modules: [vocabulary_source])'
+      - 'result.mode                    # => "interpretive"'
+      - 'result.document                # the derived Selagraph document'
+      - 'result.diagnostics             # [Selagraph::Diagnostic] — unresolved paths,
+        unknown'
+      - "                               #   modules, a rule that hit its depth bound"
+      - 'result.assertions              # [Selagraph::Assertion] — one per `assert`'
+      - 'result.assertions_passed?      # false when one failed'
+      - 'result.failed_assertion_messages # names each failed assertion'
+      - 'result.ok?                     # no diagnostics and no failed assertion'
+      language: ruby
+      callouts: []
 - type: SectionElement
   id: _coremodel_methods
   title: CoreModel Methods
-  source_line: 192
+  source_line: 238
   level: 1
   children:
   - type: SectionElement
     id: _coremodel_methods_structuralelement
     title: StructuralElement
-    source_line: 194
+    source_line: 240
     level: 2
     children:
     - type: SourceBlock
-      source_line: 196
+      source_line: 242
       children: []
       content: |-
         # Create a document
@@ -584,11 +752,11 @@ children:
   - type: SectionElement
     id: _coremodel_methods_block
     title: Block
-    source_line: 221
+    source_line: 267
     level: 2
     children:
     - type: SourceBlock
-      source_line: 223
+      source_line: 269
       children: []
       content: |-
         # Paragraph
@@ -633,11 +801,11 @@ children:
   - type: SectionElement
     id: _coremodel_methods_listblock_and_listitem
     title: ListBlock and ListItem
-    source_line: 247
+    source_line: 293
     level: 2
     children:
     - type: SourceBlock
-      source_line: 249
+      source_line: 295
       children: []
       content: |-
         # Unordered list
@@ -678,11 +846,11 @@ children:
   - type: SectionElement
     id: _coremodel_methods_table_tablerow_tablecell
     title: Table, TableRow, TableCell
-    source_line: 270
+    source_line: 316
     level: 2
     children:
     - type: SourceBlock
-      source_line: 272
+      source_line: 318
       children: []
       content: |-
         # Create a table
@@ -743,11 +911,11 @@ children:
   - type: SectionElement
     id: _coremodel_methods_inlineelement
     title: InlineElement
-    source_line: 303
+    source_line: 349
     level: 2
     children:
     - type: SourceBlock
-      source_line: 305
+      source_line: 351
       children: []
       content: |-
         # Bold
@@ -786,19 +954,399 @@ children:
       language: ruby
       callouts: []
 - type: SectionElement
+  id: _batch_conversion
+  title: Batch Conversion
+  source_line: 373
+  level: 1
+  children:
+  - type: SectionElement
+    id: _batch_conversion_ceradocbatch
+    title: Ceradoc::Batch
+    source_line: 375
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 377
+      children:
+      - type: TextContent
+        text: 'Convert a corpus through one '
+      - type: MonospaceElement
+        source_line: 377
+        children: []
+        content: from
+        constraint: constrained
+      - type: TextContent
+        text: "/"
+      - type: MonospaceElement
+        source_line: 377
+        children: []
+        content: to
+        constraint: constrained
+      - type: TextContent
+        text: " lane in parallel across Ractors, with one "
+      - type: MonospaceElement
+        source_line: 378
+        children: []
+        content: Ceradoc::Batch::Result
+        constraint: constrained
+      - type: TextContent
+        text: " per input, in input order (#674)."
+      content: Convert a corpus through one from/to lane in parallel across Ractors,
+        with one Ceradoc::Batch::Result per input, in input order (#674).
+      lines:
+      - Convert a corpus through one from/to lane in parallel across Ractors, with
+        one Ceradoc::Batch::Result per input, in input order (#674).
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 380
+      children:
+      - type: TextContent
+        text: 'Every worker Ractor builds its own '
+      - type: MonospaceElement
+        source_line: 380
+        children: []
+        content: Ceradoc::Context
+        constraint: constrained
+      - type: TextContent
+        text: " from a frozen snapshot of the caller's Context, so no operating state
+          crosses a Ractor boundary. A failing input becomes a "
+      - type: MonospaceElement
+        source_line: 382
+        children: []
+        content: Result
+        constraint: constrained
+      - type: TextContent
+        text: " carrying "
+      - type: MonospaceElement
+        source_line: 382
+        children: []
+        content: error
+        constraint: constrained
+      - type: TextContent
+        text: "; a batch never raises out of one input."
+      content: Every worker Ractor builds its own Ceradoc::Context from a frozen snapshot
+        of the caller's Context, so no operating state crosses a Ractor boundary.
+        A failing input becomes a Result carrying error; a batch never raises out
+        of one input.
+      lines:
+      - Every worker Ractor builds its own Ceradoc::Context from a frozen snapshot
+        of the caller's Context, so no operating state crosses a Ractor boundary.
+        A failing input becomes a Result carrying error; a batch never raises out
+        of one input.
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 385
+      children: []
+      content: |-
+        Ceradoc::Batch.new(context: Ceradoc.context, workers: nil) -> Batch
+        batch.convert_all(inputs, from:, to:, main_ractor_only: [:html, :htm], **options) -> Array<Ceradoc::Batch::Result>
+      lines:
+      - 'Ceradoc::Batch.new(context: Ceradoc.context, workers: nil) -> Batch'
+      - 'batch.convert_all(inputs, from:, to:, main_ractor_only: [:html, :htm], **options)
+        -> Array<Ceradoc::Batch::Result>'
+      language: ruby
+      callouts: []
+    - type: DefinitionList
+      title: Parameters
+      source_line: 392
+      items:
+      - type: DefinitionItem
+        source_line: 394
+        term: inputs
+        terms:
+        - inputs
+        definitions:
+        - Array<Batch::Input, String, Hash> - inputs in result order; a String is
+          a path, a Hash carries Batch::Input keywords (path/text, format, options)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 395
+        term: from
+        terms:
+        - from
+        definitions:
+        - Symbol, nil - source format; an input's format overrides it, nil detects
+          from each path
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 396
+        term: to
+        terms:
+        - to
+        definitions:
+        - Symbol - target format
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 397
+        term: main_ractor_only
+        terms:
+        - main_ractor_only
+        definitions:
+        - 'Array<Symbol, Proc> - inputs converted on the caller Ractor: a format name
+          matches the batch source format, an input''s format, the format detected
+          from its path or the target format; a Proc receives (input, to). Defaults
+          to [:html, :htm] because HTML rendering needs Liquid, which cannot run in
+          a non-main Ractor'
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 398
+        term: workers
+        terms:
+        - workers
+        definitions:
+        - 'Integer - worker Ractors (constructor, default: the processor count); the
+          batch runs min(workers, parallel inputs)'
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 399
+        term: options
+        terms:
+        - options
+        definitions:
+        - batch-wide conversion options; an input's own options override them
+        attached_children: []
+    - type: ParagraphBlock
+      source_line: 401
+      children:
+      - type: MonospaceElement
+        source_line: 402
+        children: []
+        content: Array<Ceradoc::Batch::Result>
+        constraint: constrained
+      - type: TextContent
+        text: " - one per input, in input order, whatever order the conversions completed
+          in. A "
+      - type: MonospaceElement
+        source_line: 403
+        children: []
+        content: Result
+        constraint: constrained
+      - type: TextContent
+        text: " carries "
+      - type: MonospaceElement
+        source_line: 403
+        children: []
+        content: input
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 403
+        children: []
+        content: output
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 404
+        children: []
+        content: diagnostics
+        constraint: constrained
+      - type: TextContent
+        text: " ("
+      - type: MonospaceElement
+        source_line: 404
+        children: []
+        content: Ceradoc::Lint::Diagnostic
+        constraint: constrained
+      - type: TextContent
+        text: ", code "
+      - type: MonospaceElement
+        source_line: 404
+        children: []
+        content: BATCH001
+        constraint: constrained
+      - type: TextContent
+        text: " on failure), "
+      - type: MonospaceElement
+        source_line: 405
+        children: []
+        content: duration
+        constraint: constrained
+      - type: TextContent
+        text: " (seconds), "
+      - type: MonospaceElement
+        source_line: 405
+        children: []
+        content: error
+        constraint: constrained
+      - type: TextContent
+        text: " and "
+      - type: MonospaceElement
+        source_line: 405
+        children: []
+        content: ok?
+        constraint: constrained
+      - type: TextContent
+        text: "."
+      content: Array<Ceradoc::Batch::Result> - one per input, in input order, whatever
+        order the conversions completed in. A Result carries input, output, diagnostics
+        (Ceradoc::Lint::Diagnostic, code BATCH001 on failure), duration (seconds),
+        error and ok?.
+      lines:
+      - Array<Ceradoc::Batch::Result> - one per input, in input order, whatever order
+        the conversions completed in. A Result carries input, output, diagnostics
+        (Ceradoc::Lint::Diagnostic, code BATCH001 on failure), duration (seconds),
+        error and ok?.
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 407
+      children:
+      - type: TextContent
+        text: 'A batch runs on worker Ractors only when they can produce the caller''s
+          results: Ractor available, the caller on the main Ractor, two or more parallel
+          inputs, and a Context a worker can replicate - no hooks (hook Procs are
+          bound to the caller Ractor) and no format outside the built-in catalog.
+          Otherwise the same inputs run sequentially on the caller''s Context; '
+      - type: MonospaceElement
+        source_line: 412
+        children: []
+        content: batch.execution
+        constraint: constrained
+      - type: TextContent
+        text: " reports "
+      - type: MonospaceElement
+        source_line: 413
+        children: []
+        content: ":sequential"
+        constraint: constrained
+      - type: TextContent
+        text: " instead of "
+      - type: MonospaceElement
+        source_line: 413
+        children: []
+        content: ":parallel"
+        constraint: constrained
+      - type: TextContent
+        text: "."
+      content: 'A batch runs on worker Ractors only when they can produce the caller''s
+        results: Ractor available, the caller on the main Ractor, two or more parallel
+        inputs, and a Context a worker can replicate - no hooks (hook Procs are bound
+        to the caller Ractor) and no format outside the built-in catalog. Otherwise
+        the same inputs run sequentially on the caller''s Context; batch.execution
+        reports :sequential instead of :parallel.'
+      lines:
+      - 'A batch runs on worker Ractors only when they can produce the caller''s results:
+        Ractor available, the caller on the main Ractor, two or more parallel inputs,
+        and a Context a worker can replicate - no hooks (hook Procs are bound to the
+        caller Ractor) and no format outside the built-in catalog. Otherwise the same
+        inputs run sequentially on the caller''s Context; batch.execution reports
+        :sequential instead of :parallel.'
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 415
+      children:
+      - type: MonospaceElement
+        source_line: 417
+        children: []
+        content: 'Batch::Input.new(path: nil, text: nil, format: nil, options: {})'
+        constraint: constrained
+      - type: TextContent
+        text: ":: A frozen, shareable value object: exactly one of "
+      - type: MonospaceElement
+        source_line: 417
+        children: []
+        content: path
+        constraint: constrained
+      - type: TextContent
+        text: "/"
+      - type: MonospaceElement
+        source_line: 417
+        children: []
+        content: text
+        constraint: constrained
+      - type: TextContent
+        text: ", an optional source-format override, and per-input conversion options
+          (deep-frozen). An input a Ractor cannot receive (options holding a Proc
+          or an IO) is converted on the caller Ractor. "
+      - type: MonospaceElement
+        source_line: 418
+        children: []
+        content: Batch::Input.coerce(value)
+        constraint: constrained
+      - type: TextContent
+        text: ":: An "
+      - type: MonospaceElement
+        source_line: 418
+        children: []
+        content: Input
+        constraint: constrained
+      - type: TextContent
+        text: ", a path String, or a Hash of constructor keywords (as in a manifest)"
+      content: 'Batch::Input.new(path: nil, text: nil, format: nil, options: {})::
+        A frozen, shareable value object: exactly one of path/text, an optional source-format
+        override, and per-input conversion options (deep-frozen). An input a Ractor
+        cannot receive (options holding a Proc or an IO) is converted on the caller
+        Ractor. Batch::Input.coerce(value):: An Input, a path String, or a Hash of
+        constructor keywords (as in a manifest)'
+      lines:
+      - 'Batch::Input.new(path: nil, text: nil, format: nil, options: {}):: A frozen,
+        shareable value object: exactly one of path/text, an optional source-format
+        override, and per-input conversion options (deep-frozen). An input a Ractor
+        cannot receive (options holding a Proc or an IO) is converted on the caller
+        Ractor. Batch::Input.coerce(value):: An Input, a path String, or a Hash of
+        constructor keywords (as in a manifest)'
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 420
+      children: []
+      content: |-
+        # A corpus of files, AsciiDoc to Markdown, on 4 worker Ractors
+        inputs = Dir['docs/*.adoc'].sort.map { |path| Ceradoc::Batch::Input.new(path: path) }
+        batch = Ceradoc::Batch.new(workers: 4)
+        results = batch.convert_all(inputs, from: :asciidoc, to: :markdown)
+        results.each { |result| warn "#{result.input.path}: #{result.error}" unless result.ok? }
+        # Per-input format and options
+        inputs = [
+          Ceradoc::Batch::Input.new(text: "# Title\n\nHello.\n", format: :markdown, options: { toc: true }),
+          Ceradoc::Batch::Input.new(path: 'notes.adoc')
+        ]
+        results = Ceradoc::Batch.new.convert_all(inputs, from: :asciidoc, to: :markdown)
+        # Inputs that need the main Ractor stay on the caller: DOCX save-to-file
+        results = Ceradoc::Batch.new.convert_all(inputs, from: :markdown, to: :docx,
+                                                 main_ractor_only: [:docx])
+        # Failures are data
+        failed = results.reject(&:ok?)
+        failed.each { |result| puts "#{result.input.anchor}: #{result.error}" }
+      lines:
+      - "# A corpus of files, AsciiDoc to Markdown, on 4 worker Ractors"
+      - 'inputs = Dir[''docs/*.adoc''].sort.map { |path| Ceradoc::Batch::Input.new(path:
+        path) }'
+      - 'batch = Ceradoc::Batch.new(workers: 4)'
+      - 'results = batch.convert_all(inputs, from: :asciidoc, to: :markdown)'
+      - 'results.each { |result| warn "#{result.input.path}: #{result.error}" unless
+        result.ok? }'
+      - "# Per-input format and options"
+      - inputs = [
+      - '  Ceradoc::Batch::Input.new(text: "# Title\n\nHello.\n", format: :markdown,
+        options: { toc: true }),'
+      - "  Ceradoc::Batch::Input.new(path: 'notes.adoc')"
+      - "]"
+      - 'results = Ceradoc::Batch.new.convert_all(inputs, from: :asciidoc, to: :markdown)'
+      - "# Inputs that need the main Ractor stay on the caller: DOCX save-to-file"
+      - 'results = Ceradoc::Batch.new.convert_all(inputs, from: :markdown, to: :docx,'
+      - "                                         main_ractor_only: [:docx])"
+      - "# Failures are data"
+      - failed = results.reject(&:ok?)
+      - 'failed.each { |result| puts "#{result.input.anchor}: #{result.error}" }'
+      language: ruby
+      callouts: []
+- type: SectionElement
   id: _document_manipulator
   title: Document Manipulator
-  source_line: 327
+  source_line: 445
   level: 1
   children:
   - type: SectionElement
     id: _document_manipulator_documentmanipulator
     title: DocumentManipulator
-    source_line: 329
+    source_line: 447
     level: 2
     children:
     - type: SourceBlock
-      source_line: 331
+      source_line: 449
       children: []
       content: |-
         require 'ceradoc/document_manipulator'
@@ -847,17 +1395,17 @@ children:
 - type: SectionElement
   id: _query_api
   title: Query API
-  source_line: 358
+  source_line: 476
   level: 1
   children:
   - type: SectionElement
     id: _query_api_query_methods
     title: Query Methods
-    source_line: 360
+    source_line: 478
     level: 2
     children:
     - type: SourceBlock
-      source_line: 362
+      source_line: 480
       children: []
       content: |-
         # Parse document
@@ -904,14 +1452,14 @@ children:
   - type: SectionElement
     id: _query_api_selector_syntax
     title: Selector Syntax
-    source_line: 391
+    source_line: 509
     level: 2
     children:
     - type: DefinitionList
-      source_line: 393
+      source_line: 511
       items:
       - type: DefinitionItem
-        source_line: 394
+        source_line: 512
         term: element
         terms:
         - element
@@ -919,7 +1467,7 @@ children:
         - Element type (section, paragraph, table)
         attached_children: []
       - type: DefinitionItem
-        source_line: 395
+        source_line: 513
         term: "#id"
         terms:
         - "#id"
@@ -927,7 +1475,7 @@ children:
         - ID selector
         attached_children: []
       - type: DefinitionItem
-        source_line: 396
+        source_line: 514
         term: ".class"
         terms:
         - ".class"
@@ -935,7 +1483,7 @@ children:
         - Class/role selector
         attached_children: []
       - type: DefinitionItem
-        source_line: 397
+        source_line: 515
         term: "[attr=value]"
         terms:
         - "[attr=value]"
@@ -943,7 +1491,7 @@ children:
         - Attribute selector
         attached_children: []
       - type: DefinitionItem
-        source_line: 398
+        source_line: 516
         term: ":first-child"
         terms:
         - ":first-child"
@@ -951,7 +1499,7 @@ children:
         - Pseudo-class selectors
         attached_children: []
       - type: DefinitionItem
-        source_line: 399
+        source_line: 517
         term: ">"
         terms:
         - ">"
@@ -959,7 +1507,7 @@ children:
         - Child combinator
         attached_children: []
       - type: DefinitionItem
-        source_line: 400
+        source_line: 518
         term: "(space)"
         terms:
         - "(space)"
@@ -969,17 +1517,17 @@ children:
 - type: SectionElement
   id: _streaming_api
   title: Streaming API
-  source_line: 402
+  source_line: 520
   level: 1
   children:
   - type: SectionElement
     id: _streaming_api_streaming_methods
     title: Streaming Methods
-    source_line: 404
+    source_line: 522
     level: 2
     children:
     - type: SourceBlock
-      source_line: 406
+      source_line: 524
       children: []
       content: |-
         require 'ceradoc/streaming'
@@ -1035,17 +1583,17 @@ children:
 - type: SectionElement
   id: _validation_api
   title: Validation API
-  source_line: 437
+  source_line: 555
   level: 1
   children:
   - type: SectionElement
     id: _validation_api_validation_methods
     title: Validation Methods
-    source_line: 439
+    source_line: 557
     level: 2
     children:
     - type: SourceBlock
-      source_line: 441
+      source_line: 559
       children: []
       content: |-
         require 'ceradoc/validation'
@@ -1092,14 +1640,14 @@ children:
   - type: SectionElement
     id: _validation_api_builtin_validation_rules
     title: Built-in Validation Rules
-    source_line: 468
+    source_line: 586
     level: 2
     children:
     - type: DefinitionList
-      source_line: 470
+      source_line: 588
       items:
       - type: DefinitionItem
-        source_line: 471
+        source_line: 589
         term: required
         terms:
         - required
@@ -1107,7 +1655,7 @@ children:
         - Field must be present
         attached_children: []
       - type: DefinitionItem
-        source_line: 472
+        source_line: 590
         term: type
         terms:
         - type
@@ -1115,7 +1663,7 @@ children:
         - Field must be specific type
         attached_children: []
       - type: DefinitionItem
-        source_line: 473
+        source_line: 591
         term: min_length/max_length
         terms:
         - min_length/max_length
@@ -1123,7 +1671,7 @@ children:
         - String/collection length bounds
         attached_children: []
       - type: DefinitionItem
-        source_line: 474
+        source_line: 592
         term: min_count/max_count
         terms:
         - min_count/max_count
@@ -1131,7 +1679,7 @@ children:
         - Collection count bounds
         attached_children: []
       - type: DefinitionItem
-        source_line: 475
+        source_line: 593
         term: format
         terms:
         - format
@@ -1139,7 +1687,7 @@ children:
         - Match against regex pattern
         attached_children: []
       - type: DefinitionItem
-        source_line: 476
+        source_line: 594
         term: rule
         terms:
         - rule
@@ -1149,17 +1697,17 @@ children:
 - type: SectionElement
   id: _lazy_evaluation_api
   title: Lazy Evaluation API
-  source_line: 478
+  source_line: 596
   level: 1
   children:
   - type: SectionElement
     id: _lazy_evaluation_api_lazy_methods
     title: Lazy Methods
-    source_line: 480
+    source_line: 598
     level: 2
     children:
     - type: SourceBlock
-      source_line: 482
+      source_line: 600
       children: []
       content: |-
         require 'ceradoc/lazy'
@@ -1210,17 +1758,17 @@ children:
 - type: SectionElement
   id: _error_handling
   title: Error Handling
-  source_line: 511
+  source_line: 629
   level: 1
   children:
   - type: SectionElement
     id: _error_handling_error_classes
     title: Error Classes
-    source_line: 513
+    source_line: 631
     level: 2
     children:
     - type: SourceBlock
-      source_line: 515
+      source_line: 633
       children: []
       content: |-
         # Error hierarchy
@@ -1265,17 +1813,17 @@ children:
 - type: SectionElement
   id: _configuration
   title: Configuration
-  source_line: 538
+  source_line: 656
   level: 1
   children:
   - type: SectionElement
     id: _configuration_global_configuration
     title: Global Configuration
-    source_line: 540
+    source_line: 658
     level: 2
     children:
     - type: SourceBlock
-      source_line: 542
+      source_line: 660
       children: []
       content: |-
         # Configure globally

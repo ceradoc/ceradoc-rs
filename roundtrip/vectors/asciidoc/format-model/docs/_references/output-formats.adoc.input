@@ -53,7 +53,7 @@ output = doc.to_adoc(sort_attributes: true)
 
 === HTML (:html)
 
-Convert Document Model to HTML (experimental).
+Convert Document Model to HTML.
 
 [source,ruby]
 ----
@@ -84,25 +84,27 @@ html = Ceradoc.convert(doc, to: :html,
 
 **HTML Mapping:**
 
-| AsciiDoc Element | HTML Element |
-|-----------------|--------------|
-| Document | `<html><body>...</body></html>` |
-| Section (level 1) | `<h1>` |
-| Section (level 2) | `<h2>` |
-| Paragraph | `<p>` |
-| Bold | `<strong>` |
-| Italic | `<em>` |
-| Monospace | `<code>` |
-| Link | `<a>` |
-| Unordered List | `<ul><li>` |
-| Ordered List | `<ol><li>` |
-| Table | `<table>` |
+[%header,cols="1,1"]
+|===
+|AsciiDoc Element |HTML Element
+
+|Document |`<html><body>...</body></html>`
+|Section (level 1) |`<h1>`
+|Section (level 2) |`<h2>`
+|Paragraph |`<p>`
+|Bold |`<strong>`
+|Italic |`<em>`
+|Monospace |`<code>`
+|Link |`<a>`
+|Unordered List |`<ul><li>`
+|Ordered List |`<ol><li>`
+|Table |`<table>`
+|===
 
 === DOCX (:docx)
 
-Parse Microsoft Word DOCX files to CoreModel (parse only, no serialization).
-
-Requires the `ceradoc-docx` and `uniword` gems.
+Parse Microsoft Word DOCX files to CoreModel, and serialize CoreModel back to
+a Uniword document. DOCX support ships inside the `ceradoc` gem.
 
 [source,ruby]
 ----
@@ -116,6 +118,9 @@ adoc = Ceradoc.convert("input.docx", from: :docx, to: :asciidoc)
 
 # Convert DOCX to Markdown
 md = Ceradoc.convert("input.docx", from: :docx, to: :markdown)
+
+# Serialize CoreModel to a .docx file (save from the main Ractor)
+Ceradoc::Docx.serialize(core, output_path: "output.docx")
 ----
 
 **Supported input types:**
@@ -126,26 +131,107 @@ md = Ceradoc.convert("input.docx", from: :docx, to: :markdown)
 
 **DOCX Element Mapping:**
 
-| OOXML Element | CoreModel Target |
-|---------------|------------------|
-| Heading styles | StructuralElement (section) |
-| Numbered paragraphs | ListBlock + ListItem |
-| Quote style | Block (quote) |
-| Code style | Block (source/listing) |
-| Plain paragraphs | Block (paragraph) |
-| Bold runs | InlineElement (bold) |
-| Italic runs | InlineElement (italic) |
-| Hyperlinks | InlineElement (link) |
-| Tables | Table |
-| Drawings | Image |
-| Math (OMML) | Block/InlineElement (stem) |
-| Footnotes | FootnoteReference |
+[%header,cols="2,2"]
+|===
+|OOXML Element |CoreModel Target
+
+|Heading styles |StructuralElement (section)
+|Numbered paragraphs |ListBlock + ListItem
+|Quote style |Block (quote)
+|Code style |Block (source/listing)
+|Plain paragraphs |Block (paragraph)
+|Bold runs |InlineElement (bold)
+|Italic runs |InlineElement (italic)
+|Hyperlinks |InlineElement (link)
+|Tables |Table
+|Drawings |Image
+|Math (OMML) |Block/InlineElement (stem)
+|Footnotes |FootnoteReference
+|===
 
 **Limitations:**
 
-* Parse only — DOCX serialization is not yet implemented
+* Saving to a `.docx` file needs the main Ractor; serializing to the document
+  model works in any Ractor
 * Print-layout properties (page size, margins, frame styles) are discarded
-* Headers/footers text content is not yet extracted
+
+=== LaTeX (:latex)
+
+Parse and serialize LaTeX. The grammar owns the preamble/body split, the
+sectioning commands with their optional arguments and trailing `\label`, the
+environments (lists, quotes, verbatim, math, floats, the tabular grid), the
+display math delimiters, and the inline constructs that carry an argument.
+
+[source,ruby]
+----
+# Parse LaTeX to CoreModel
+core = Ceradoc.parse(tex_text, format: :latex)
+
+# Serialize CoreModel to LaTeX
+tex = Ceradoc.serialize(core, to: :latex)
+
+# Convert LaTeX to another format
+adoc = Ceradoc.convert(tex_text, from: :latex, to: :asciidoc)
+----
+
+**Limitations:**
+
+* An environment the grammar has no rule for is carried verbatim
+* Table rules, `\multirow` spans and header rows are not modelled;
+  `\multicolumn` is carried as a cell's `colspan`
+* `\includegraphics` keeps only its path — no sizing, no alt text, no inline images
+
+=== reStructuredText (:rst)
+
+Parse and serialize reStructuredText: sections, transitions, explicit markup
+(footnotes, citations, substitution definitions, targets), directives
+(including the admonition directives and `image`/`figure`), field lists, line
+blocks, doctest blocks, block quotes, lists, definition lists, and grid and
+simple tables.
+
+[source,ruby]
+----
+core = Ceradoc.parse(rst_text, format: :rst)
+rst  = Ceradoc.serialize(core, to: :rst)
+html = Ceradoc.convert(rst_text, from: :rst, to: :html)
+----
+
+**Limitations:**
+
+* A simple table comes back as a grid table
+* A non-docinfo field list becomes a definition list
+* An external target and a substitution definition come back verbatim
+* Interpreted-text roles travel as an element attribute, so `:sub:` and `:sup:`
+  are not a typed subscript or superscript
+
+=== Selagraph (:selagraph)
+
+Parse and serialize Selagraph: the document frame (shebang, preamble, `use`
+imports, named metadata and configuration blocks), `~~` sections, typed
+sections, terms, tables, lists, bibliography, admonitions, delimited blocks,
+and the inline layer including interpolation, cross-references, stems and
+footnotes.
+
+[source,ruby]
+----
+core = Ceradoc.parse(sel_text, format: :selagraph)
+sel  = Ceradoc.serialize(core, to: :selagraph)
+html = Ceradoc.convert(sel_text, from: :selagraph, to: :html)
+----
+
+**Limitations:**
+
+* Metadata nesting is normalized: entries flatten into dotted metadata keys and
+  are written back in the nested-key form
+* A constructor-form term is written back in the equivalent field form
+* The `cols=` table attribute and the per-cell format specifiers are read but
+  not written back
+
+The per-feature detail for these three formats is in the feature support
+matrix:
+https://www.ceradoc.org/ceradoc-ruby/references/feature-matrix
+
+Their syntax is specified at https://www.ceradoc.org/docs/
 
 == Conversion API
 
@@ -161,7 +247,7 @@ signature: convert(document, to:, **options) -> String
 *Parameters:*
 
 * `document` (Model::Base, String) - Document or file path to convert
-* `to` (Symbol) - Target format (`:adoc`, `:html`, `:markdown`, `:asciidoc`)
+* `to` (Symbol) - Target format (`:adoc`, `:asciidoc`, `:markdown`, `:html`, `:latex`, `:rst`, `:selagraph`, `:cham`, `:docx`, `:oscal`, `:mirror_json`, `:mirror_yaml`)
 * `format_options` (Hash) - Format-specific options
 
 *Returns:* String in target format
@@ -359,14 +445,20 @@ Paragraph with *bold* text.
 
 ## Format Selection Guide
 
-| Use Case | Recommended Format |
-|----------|-------------------|
-| Store for later editing | AsciiDoc (:adoc) |
-| Display in web browser | HTML (:html) |
-| Version control | AsciiDoc (:adoc) |
-| Email/Markdown systems | AsciiDoc (:adoc) + external converter |
-| Print/PDF | AsciiDoc (:adoc) + AsciiDoctor PDF |
-| Convert Word documents | DOCX (:docx) → AsciiDoc or Markdown |
+[%header,cols="2,2"]
+|===
+|Use Case |Recommended Format
+
+|Store for later editing |AsciiDoc (`:adoc`)
+|Display in web browser |HTML (`:html`)
+|Version control |AsciiDoc (`:adoc`)
+|Email/Markdown systems |AsciiDoc (`:adoc`) + external converter
+|Print/PDF |AsciiDoc (`:adoc`) + AsciiDoctor PDF
+|Convert Word documents |DOCX (`:docx`) → AsciiDoc or Markdown
+|Convert LaTeX sources |LaTeX (`:latex`) → AsciiDoc or HTML
+|Convert reStructuredText sources |reStructuredText (`:rst`) → AsciiDoc or HTML
+|Convert Selagraph sources |Selagraph (`:selagraph`) → AsciiDoc or HTML
+|===
 
 ## Related Documentation
 

@@ -195,6 +195,52 @@ require 'ceradoc/html'
 html = Ceradoc::Html.serialize_spa(core_model, theme: :modern)
 ----
 
+=== Ceradoc::Selagraph.parse
+
+Parse Selagraph to the Selagraph format model.
+
+.Syntax
+[source,ruby]
+----
+Ceradoc::Selagraph.parse(input, **options) -> Selagraph::Model::Document
+----
+
+=== Ceradoc::Selagraph.evaluate
+
+Evaluate an interpretive Selagraph document. A document that declares
+`mode: interpretive` is also a program: its `rule` blocks derive content,
+its `{ … }` expressions evaluate against the document, and its `assert`
+statements are checked. Evaluation is a pure function of
+`(document, modules, options)` — the input model is never mutated and the
+derived document comes back in the result. A `markup` document (the default
+mode) comes back untouched: nothing evaluates.
+
+.Syntax
+[source,ruby]
+----
+Ceradoc::Selagraph.evaluate(document_or_text, modules: [], options: {}) -> Selagraph::EvaluationResult
+----
+
+`modules` may hold `Selagraph::Model::ModuleDeclaration` instances, parsed
+documents, or Selagraph source text; each contributes the vocabularies it
+declares. `options[:max_depth]` bounds rule recursion for the whole
+evaluation (default `8`); a rule's own `depth:` slot may state a tighter one.
+
+.Examples
+[source,ruby]
+----
+result = Ceradoc::Selagraph.evaluate(source, modules: [vocabulary_source])
+
+result.mode                    # => "interpretive"
+result.document                # the derived Selagraph document
+result.diagnostics             # [Selagraph::Diagnostic] — unresolved paths, unknown
+                               #   modules, a rule that hit its depth bound
+result.assertions              # [Selagraph::Assertion] — one per `assert`
+result.assertions_passed?      # false when one failed
+result.failed_assertion_messages # names each failed assertion
+result.ok?                     # no diagnostics and no failed assertion
+----
+
 == CoreModel Methods
 
 === StructuralElement
@@ -328,6 +374,78 @@ italic = Ceradoc::CoreModel::InlineElement.new(
   format_type: "italic",
   content: "Emphasized text"
 )
+----
+
+== Batch Conversion
+
+=== Ceradoc::Batch
+
+Convert a corpus through one `from`/`to` lane in parallel across Ractors,
+with one `Ceradoc::Batch::Result` per input, in input order (#674).
+
+Every worker Ractor builds its own `Ceradoc::Context` from a frozen snapshot
+of the caller's Context, so no operating state crosses a Ractor boundary. A
+failing input becomes a `Result` carrying `error`; a batch never raises out of
+one input.
+
+.Syntax
+[source,ruby]
+----
+Ceradoc::Batch.new(context: Ceradoc.context, workers: nil) -> Batch
+batch.convert_all(inputs, from:, to:, main_ractor_only: [:html, :htm], **options) -> Array<Ceradoc::Batch::Result>
+----
+
+.Parameters
+[horizontal]
+`inputs`:: `Array<Batch::Input, String, Hash>` - inputs in result order; a String is a path, a Hash carries `Batch::Input` keywords (`path`/`text`, `format`, `options`)
+`from`:: `Symbol, nil` - source format; an input's `format` overrides it, `nil` detects from each path
+`to`:: `Symbol` - target format
+`main_ractor_only`:: `Array<Symbol, Proc>` - inputs converted on the caller Ractor: a format name matches the batch source format, an input's format, the format detected from its path or the target format; a Proc receives `(input, to)`. Defaults to `[:html, :htm]` because HTML rendering needs Liquid, which cannot run in a non-main Ractor
+`workers`:: `Integer` - worker Ractors (constructor, default: the processor count); the batch runs `min(workers, parallel inputs)`
+`options`:: batch-wide conversion options; an input's own options override them
+
+.Returns
+`Array<Ceradoc::Batch::Result>` - one per input, in input order, whatever
+order the conversions completed in. A `Result` carries `input`, `output`,
+`diagnostics` (`Ceradoc::Lint::Diagnostic`, code `BATCH001` on failure),
+`duration` (seconds), `error` and `ok?`.
+
+.Parallelism
+A batch runs on worker Ractors only when they can produce the caller's
+results: Ractor available, the caller on the main Ractor, two or more parallel
+inputs, and a Context a worker can replicate - no hooks (hook Procs are bound
+to the caller Ractor) and no format outside the built-in catalog. Otherwise
+the same inputs run sequentially on the caller's Context; `batch.execution`
+reports `:sequential` instead of `:parallel`.
+
+.Inputs
+[horizontal]
+`Batch::Input.new(path: nil, text: nil, format: nil, options: {})`:: A frozen, shareable value object: exactly one of `path`/`text`, an optional source-format override, and per-input conversion options (deep-frozen). An input a Ractor cannot receive (options holding a Proc or an IO) is converted on the caller Ractor.
+`Batch::Input.coerce(value)`:: An `Input`, a path String, or a Hash of constructor keywords (as in a manifest)
+
+.Examples
+[source,ruby]
+----
+# A corpus of files, AsciiDoc to Markdown, on 4 worker Ractors
+inputs = Dir['docs/*.adoc'].sort.map { |path| Ceradoc::Batch::Input.new(path: path) }
+batch = Ceradoc::Batch.new(workers: 4)
+results = batch.convert_all(inputs, from: :asciidoc, to: :markdown)
+results.each { |result| warn "#{result.input.path}: #{result.error}" unless result.ok? }
+
+# Per-input format and options
+inputs = [
+  Ceradoc::Batch::Input.new(text: "# Title\n\nHello.\n", format: :markdown, options: { toc: true }),
+  Ceradoc::Batch::Input.new(path: 'notes.adoc')
+]
+results = Ceradoc::Batch.new.convert_all(inputs, from: :asciidoc, to: :markdown)
+
+# Inputs that need the main Ractor stay on the caller: DOCX save-to-file
+results = Ceradoc::Batch.new.convert_all(inputs, from: :markdown, to: :docx,
+                                         main_ractor_only: [:docx])
+
+# Failures are data
+failed = results.reject(&:ok?)
+failed.each { |result| puts "#{result.input.anchor}: #{result.error}" }
 ----
 
 == Document Manipulator

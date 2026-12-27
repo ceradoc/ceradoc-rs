@@ -384,8 +384,13 @@ Inline formatting element.
 .Attributes
 [horizontal]
 `format_type`:: `String` - Format type
-`content`:: `String` - Element content
+`content`:: `String` - The canonical flat text of the inline run (every lane's renderer reads this field)
+`nested_elements`:: `Array<InlineElement>, nil` - Structured nested inline subtree (format lanes may also carry it in `children`)
 `target`:: `String, nil` - Link target (for links)
+`keys`:: `Array<String>, nil` - Cited bibliography keys (`CitationElement` only)
+`locator`:: `String, nil` - Citation locator, e.g. `p.~3` (`CitationElement` only)
+`prefix`:: `String, nil` - Author text before the citation (`CitationElement` only)
+`suffix`:: `String, nil` - Author text after the citation (`CitationElement` only)
 `attributes`:: `Hash, nil` - Additional attributes
 
 .Format Types
@@ -395,6 +400,7 @@ Inline formatting element.
 `"monospace"`:: Monospace/code text
 `"link"`:: Hyperlink
 `"xref"`:: Cross-reference
+`"citation"`:: Bibliographic citation (`keys`, optional `locator`/`prefix`/`suffix`)
 `"highlight"`:: Highlighted text
 `"subscript"`:: Subscript text
 `"superscript"`:: Superscript text

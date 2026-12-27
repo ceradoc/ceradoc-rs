@@ -345,7 +345,27 @@
                           "lines": {
                             "text": [
                               {
-                                "text": "Input file path (required)"
+                                "text": "Input file path (required unless "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--batch"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " is given, see the "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "convert --batch"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " section below)"
                               }
                             ],
                             "line_break": "\n"
@@ -423,6 +443,99 @@
                             "text": [
                               {
                                 "text": "Target format (required unless output extension specified)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--batch GLOB|MANIFEST`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Convert many documents in parallel (see "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "convert --batch"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--workers N`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Worker Ractors for "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--batch"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (default: the processor count)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--output-dir DIR`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Where "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--batch"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " writes its outputs"
                               }
                             ],
                             "line_break": "\n"
@@ -534,6 +647,95 @@
                           },
                           "attached": []
                         }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--report`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Print a fidelity report of the conversion on stderr — what the target format dropped, downgraded or added (see "
+                              },
+                              {
+                                "link": {
+                                  "path": "/ceradoc/references/fidelity-report/",
+                                  "text": "Fidelity Report"
+                                }
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--report-format FORMAT`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Fidelity report channel: "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "text"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (default) or "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "json"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--require-lossless`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Exit 1 when the conversion dropped or downgraded anything (or its losslessness is unknown)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
                       }
                     ]
                   }
@@ -562,7 +764,27 @@
                           "lines": {
                             "text": [
                               {
-                                "text": "AsciiDoc format"
+                                "text": "AsciiDoc format ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".adoc"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".asciidoc"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
                               }
                             ],
                             "line_break": "\n"
@@ -583,7 +805,47 @@
                           "lines": {
                             "text": [
                               {
-                                "text": "CommonMark Markdown"
+                                "text": "CommonMark Markdown ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".md"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".markdown"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".mdown"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".mkd"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
                               }
                             ],
                             "line_break": "\n"
@@ -604,7 +866,27 @@
                           "lines": {
                             "text": [
                               {
-                                "text": "HTML5"
+                                "text": "HTML ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".html"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".htm"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
                               }
                             ],
                             "line_break": "\n"
@@ -625,13 +907,338 @@
                           "lines": {
                             "text": [
                               {
-                                "text": "Microsoft Word DOCX (requires ceradoc-docx gem)"
+                                "text": "Microsoft Word DOCX ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".docx"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
                               }
                             ],
                             "line_break": "\n"
                           },
                           "attached": []
                         }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`cham`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "CHAM ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".cham"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".cham.md"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".cham.adoc"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`latex`, `tex`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "LaTeX ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".tex"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".latex"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`rst`, `restructuredtext`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "reStructuredText ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".rst"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`selagraph`, `sel`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Selagraph ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".sel"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`odt`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "ODT ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".odt"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ") — parse only"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`oscal`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "OSCAL catalog output ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".oscal"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".oscal.yaml"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".oscal.yml"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".oscal.json"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": ".oscal.xml"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ") — output only"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`mirror_json`, `mirror_yaml`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Mirror JSON and YAML output — output only"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Run "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc formats"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " for the list a given install reports; the per-feature"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "detail is in the feature support matrix:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "link": {
+                              "path": "https://www.ceradoc.org/ceradoc-ruby/references/feature-matrix"
+                            }
+                          }
+                        ],
+                        "line_break": "\n"
                       }
                     ]
                   }
@@ -675,7 +1282,7 @@
                         "line_break": "\n"
                       },
                       {
-                        "text": "# Convert DOCX to AsciiDoc (requires ceradoc-docx gem)",
+                        "text": "# Convert DOCX to AsciiDoc",
                         "line_break": "\n"
                       },
                       {
@@ -736,6 +1343,39 @@
                       {
                         "text": "ceradoc convert document.md -o output.html --verbose",
                         "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Print what the conversion loses (report on stderr, output on stdout)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc convert input.adoc --to markdown --report",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Machine-readable fidelity report",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc convert input.adoc --to markdown --report --report-format json",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# CI gate: fail when the conversion dropped or downgraded anything",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc convert input.adoc --to markdown --require-lossless -o output.md",
+                        "line_break": "\n"
                       }
                     ]
                   }
@@ -764,7 +1404,17 @@
                           "lines": {
                             "text": [
                               {
-                                "text": "Success"
+                                "text": "Success (with "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--require-lossless"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ": the conversion was verified lossless)"
                               }
                             ],
                             "line_break": "\n"
@@ -785,7 +1435,27 @@
                           "lines": {
                             "text": [
                               {
-                                "text": "General error (file not found, parse error, etc.)"
+                                "text": "General error (file not found, parse error, etc.), a "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--batch"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " input failed, or "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--require-lossless"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " saw a loss or unknown losslessness"
                               }
                             ],
                             "line_break": "\n"
@@ -834,6 +1504,406 @@
                           },
                           "attached": []
                         }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "---",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "convert --batch",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Convert many documents in parallel across Ractors (#674).",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "ceradoc convert --batch GLOB|MANIFEST --to FORMAT [--from FORMAT] [--workers N] [--output-dir DIR]",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Options",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--batch GLOB|MANIFEST`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Documents to convert: a file glob, or a YAML manifest ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "from"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "to"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "inputs"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--from`, `-f FORMAT`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Source format (auto-detected from each path when omitted; a manifest entry's "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "format"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " overrides it)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--to`, `-t FORMAT`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Target format (required; a manifest's "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "to"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " is the fallback)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--workers N`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Worker Ractors (default: the processor count)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--output-dir DIR`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Write each output here under its source name with the target extension"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--verbose`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Log the worker pool and written paths"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The batch converts through "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Batch"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ": one result per input in input"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "order, worker Ractors where the runtime allows them (a Context with hooks, or",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "a non-builtin format, falls back to the caller Ractor), and a summary —",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "converted, failed, diagnostics by severity — on stdout. A failing input is a",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "data row in the summary, never a lost batch; the exit code is "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "1"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " when any"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "input failed. Inputs that need the main Ractor (HTML rendering via Liquid;",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "DOCX save-to-file — see the limitations reference) are converted on the",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "caller Ractor.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Manifest",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "yaml"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "from: markdown        # fallback for --from",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "to: asciidoc          # fallback for --to",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "inputs:",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - path: docs/readme.md",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - path: docs/notes.adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    format: asciidoc  # per-entry source format",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    options:          # per-entry conversion options",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      toc: true",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  - text: \"# Title\\n\\nInline.\\n\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    output: inline.adoc",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Examples",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Markdown to HTML across Ractors, outputs written to build/",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc convert --batch 'docs/*.md' --from markdown --to html --output-dir build",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# AsciiDoc to Markdown on 4 worker Ractors",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc convert --batch 'spec/fixtures/**/*.adoc' --from asciidoc --to markdown --workers 4 --output-dir out",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# A manifest with per-entry formats, options and output names",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc convert --batch manifest.yml --output-dir build",
+                        "line_break": "\n"
                       }
                     ]
                   }
@@ -1250,61 +2320,993 @@
                     "delimiter": "----",
                     "lines": [
                       {
-                        "text": "Supported Formats:",
-                        "line_break": "\n"
-                      },
-                      {
-                        "text": "  asciidoc (.adoc, .asciidoc)",
-                        "line_break": "\n"
-                      },
-                      {
-                        "text": "    - Parse: ✓",
-                        "line_break": "\n"
-                      },
-                      {
-                        "text": "    - Serialize: ✓",
-                        "line_break": "\n"
-                      },
-                      {
-                        "text": "    - Features: tables, lists, blocks, continuation",
+                        "text": "Supported formats:",
                         "line_break": "\n"
                       },
                       {
                         "line_break": "\n"
                       },
                       {
-                        "text": "  markdown (.md, .markdown)",
+                        "text": "  Source formats (can read):",
                         "line_break": "\n"
                       },
                       {
-                        "text": "    - Parse: ✓",
+                        "text": "    - asciidoc",
                         "line_break": "\n"
                       },
                       {
-                        "text": "    - Serialize: ✓",
+                        "text": "    - markdown",
                         "line_break": "\n"
                       },
                       {
-                        "text": "    - Features: tables, lists, code blocks",
+                        "text": "    - cham",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - selagraph",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - latex",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - rst",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - odt",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - html",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - docx",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - oscal",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - mirror_json",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    - mirror_yaml",
                         "line_break": "\n"
                       },
                       {
                         "line_break": "\n"
                       },
                       {
-                        "text": "  html (.html, .htm)",
+                        "text": "  Target formats (can write):",
                         "line_break": "\n"
                       },
                       {
-                        "text": "    - Parse: ✓",
+                        "text": "    - asciidoc",
                         "line_break": "\n"
                       },
                       {
-                        "text": "    - Serialize: ✓",
+                        "text": "    - ...",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "admonition_type": "NOTE",
+                  "content": [
+                    {
+                      "text": "The read list reports every format whose module defines a parse entry",
+                      "line_break": "\n"
+                    },
+                    {
+                      "text": "point, so OSCAL and Mirror JSON/YAML appear there even though they are",
+                      "line_break": "\n"
+                    },
+                    {
+                      "text": [
+                        {
+                          "text": "output-only — parsing them raises "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "Ceradoc::UnsupportedFormatError"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "."
+                        }
+                      ],
+                      "line_break": "\n"
+                    }
+                  ]
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "---",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "fmt",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Canonical-format files with the format's own formatter — AsciiDoc, Markdown,",
                         "line_break": "\n"
                       },
                       {
-                        "text": "    - Features: semantic HTML, tables",
+                        "text": "LaTeX, reStructuredText and Selagraph. The format model is serialized",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "canonically and a stable layout policy is applied on top: blank-line runs",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "collapse to one blank line and the file ends with exactly one newline. Blank",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "lines inside a verbatim region (a code fence, a "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "verbatim"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " environment, an"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "indented block, a delimited block) are content and are never touched.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Formatting is a fixed point — "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "fmt(fmt(x)) == fmt(x)"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " — and it is"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "deliberately not "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "fmt(x) == x"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ": source text has many spellings of one"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "construct, and canonicalization is allowed to normalize them. See",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "link": {
+                              "path": "/ceradoc/references/formatting-linting/",
+                              "text": "Formatting and Linting"
+                            }
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "ceradoc fmt [FILES...] [OPTIONS]",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Arguments",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`FILES...`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Files to format; the format is detected from each extension."
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Options",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--format`, `-f FORMAT`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Force the format instead of detecting it (required for stdin)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--check`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Exit 1 when a file is not canonically formatted; never rewrites"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--write`, `-w`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Rewrite the files in place"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "With no files, or with "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "-"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", the text is read from stdin and the canonical text"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "written to stdout.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Examples",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Canonical text of a file, to stdout",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc fmt document.md",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Several files of several formats in one run",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc fmt README.adoc notes.md paper.tex index.rst module.sel",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Rewrite in place",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc fmt --write docs/notes.md",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# CI: never rewrite, exit 1 on anything that is not canonical",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc fmt --check $(git ls-files '*.md' '*.tex' '*.rst' '*.sel')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# A shell filter",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "cat notes.md | ceradoc fmt --format markdown",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "--check"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "--write"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " are mutually exclusive."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "---",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "lint",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Report model-driven findings without changing the document. Each rule reads",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "the format model tree, never the source text, and emits a "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Diagnostic"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " whose"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "identity is a stable namespaced code ("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ADOC001"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "MD024"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "LATEX003"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ","
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "RST002"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "SEL001"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "). The rule catalogue is in"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "link": {
+                              "path": "/ceradoc/references/formatting-linting/",
+                              "text": "Formatting and Linting"
+                            }
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "ceradoc lint FILE... [OPTIONS]",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Arguments",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`FILE...`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Files to lint; the source format is detected from the first file."
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Options",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--format`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Output channel: "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "text"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (default), "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "json"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "sarif"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "lsp"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--source_format`, `-f FORMAT`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Force the source format instead of detecting it"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--fail_on SEVERITY`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": [
+                            {
+                              "text": [
+                                {
+                                  "text": "Lowest severity that fails the run: "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "error"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": ", "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "warning"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": ","
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "info"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": ", "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "hint"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " or "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "any"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " (default "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "any"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": ")"
+                                }
+                              ],
+                              "line_break": "\n"
+                            }
+                          ],
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--only CODE...`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Run only these rule codes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--except CODE...`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Skip these rule codes"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--policy_layers FILE...`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Policy layer YAML files, later files win"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "admonition_type": "NOTE",
+                  "content": [
+                    {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "--format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " names the OUTPUT channel; the source format is"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "--source_format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". A run takes a single source format, detected from the first"
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    {
+                      "text": "file.",
+                      "line_break": "\n"
+                    }
+                  ]
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "block": {
+                    "title": "Examples",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Findings of every rule set, by extension",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc lint document.adoc document.md paper.tex index.rst module.sel",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Gate on errors only, while a corpus still carries warnings",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc lint --fail_on error docs/",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Restrict or skip rules",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc lint --only ADOC001 MD001 document.adoc document.md",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Machine-readable output (the document alone is stdout; the summary rides",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# on stderr so the exit code stays the machine signal)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc lint --format json document.md",
                         "line_break": "\n"
                       }
                     ]
@@ -2041,6 +4043,1454 @@
           "line_break": "\n\n"
         },
         "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "diff",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Compare two documents by meaning, not bytes. Both sides are parsed to the",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "canonical CoreModel, so reformatting or converting a document is not by",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "itself a change, and the two documents may be in different formats. Each",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "change is reported at a structural path (for example",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "section[1]/paragraph[2]"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ") with a kind: "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "added"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "removed"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "changed"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " or"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "moved"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ". The path grammar, the matching rule and the cross-format caveat"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "are in "
+                          },
+                          {
+                            "link": {
+                              "path": "/ceradoc/references/semantic-diff/",
+                              "text": "Semantic Diff"
+                            }
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "ceradoc diff OLD NEW [OPTIONS]",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Arguments",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`OLD`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "The old document (a file path)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`NEW`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "The new document (a file path)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Options",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--from-a`, `-a FORMAT`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Format of OLD (auto-detected from extension)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--from-b`, `-b FORMAT`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Format of NEW (auto-detected from extension)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--format`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Output channel: "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "text"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (default) or "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "json"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--exit-code`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Exit 1 when the documents differ semantically; 0 when they are equal"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Examples",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Semantic diff of two AsciiDoc files",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc diff docs/old.adoc docs/new.adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Compare an AsciiDoc source against its Markdown conversion",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc diff manual.adoc manual.md",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Machine-readable typed report",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc diff --format json old.adoc new.adoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# CI gate: fail the build when meaning changed",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc diff --exit-code --from-a asciidoc --from-b markdown manual.adoc manual.md",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Exit Codes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`0`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Semantically equal, or differences found without "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--exit-code"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`1`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Differences found with "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--exit-code"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", or an error"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "---",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "mcp",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Run the Model Context Protocol server on stdio.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "ceradoc mcp",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The server reads newline-delimited JSON-RPC 2.0 from stdin and writes one",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "reply per line to stdout, so an MCP client (Claude Code, a desktop client, an",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "IDE agent) can list and call the document operations as tools: "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "convert"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ","
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "parse"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lint"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "fmt"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "validate"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "query"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "info"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "formats"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ". Each tool"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "takes the document text instead of a file path, and every argument is a",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "required string.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Example",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Handshake, then the tool catalogue",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}' \\",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}' | ceradoc mcp",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The tools, their arguments and the error envelopes are in",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "link": {
+                              "path": "/ceradoc/references/mcp/",
+                              "text": "MCP Server"
+                            }
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "---",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "lsp",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Run a Language Server Protocol 3.17 server on stdio: Content-Length-framed",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "JSON-RPC 2.0 that gives an editor live lint diagnostics (the "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc lint"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "rule sets through the lint LSP channel), canonical formatting (the `ceradoc",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "fmt` semantics) and the section outline, for every supported syntax. See",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "link": {
+                              "path": "/ceradoc/references/lsp/",
+                              "text": "Language Server"
+                            }
+                          },
+                          {
+                            "text": " for the editor setup."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "ceradoc lsp",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Examples",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Start the server (what an editor's LSP client runs)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc lsp",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The other "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " subcommands are separate processes and never share this"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "stdio stream: the server exits on the "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "exit"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " notification, with status 1 when"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "shutdown"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " was not requested first."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "---",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "watch",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Watch the files "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "GLOB..."
+                              }
+                            ]
+                          },
+                          {
+                            "text": " matches and rebuild, on each save, only what the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "save invalidated: the edited files plus every document that includes them,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "transitively — the reparse set "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Incremental.plan"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " computes over the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "SourceGraph include graph. Changes are detected by polling mtimes (stdlib",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "only, no filesystem events), and a burst of saves is debounced into one pass.",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "Each pass converts the reparse set with the "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "convert"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " code path, writes the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "outputs under "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "--output-dir"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " and prints one line per rebuilt file. See"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "link": {
+                              "path": "/ceradoc/references/watch-mode/",
+                              "text": "Watch Mode"
+                            }
+                          },
+                          {
+                            "text": " for the incremental set, the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "poll and the caveats.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "ceradoc watch GLOB... --to FORMAT [OPTIONS]",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Arguments",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`GLOB...`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Files to watch, as one or more globs"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Options",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--to`, `-t FORMAT`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Target format (required)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--from`, `-f FORMAT`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Source format (auto-detected from each extension)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--output-dir DIR`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Write each rebuilt file here, mirroring its source path relative to the watched set's root"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--lint`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Lint each rebuilt file and print its diagnostics"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--fmt-check`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Name rebuilt files that are not canonically formatted (never rewrites)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--interval SECONDS`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Seconds between mtime sweeps (default 0.5)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--debounce SECONDS`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Quiet window that ends a burst of saves (default 0.1)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--once`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Run a single cold pass and exit (CI / pre-commit)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--fail-on SEVERITY`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Lowest severity that fails "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--once"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ": "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "error"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (default for watch), "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "warning"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "info"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "hint"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " or "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "any"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--resolve-includes`, `--no-resolve-includes`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Resolve include directives inline (default: on)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--missing_include POLICY`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Policy for missing includes: "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "error"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (default), "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "warn"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "silent"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "passthrough"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`--verbose`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Enable verbose output"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Examples",
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# Rebuild the docs tree into build/ as pages are saved",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc watch 'docs/**/*.adoc' --to html --output-dir build",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Lint and report non-canonical pages without rewriting them",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --lint --fmt-check",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# CI / pre-commit: one cold pass, exit non-zero on a conversion failure,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# a non-canonical file, or a lint finding at or above --fail-on",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint --fail-on error",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Exit Codes",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`0`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "Success, or Ctrl-C (SIGINT)"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`1`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "A conversion failed, a file is not canonically formatted under "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--fmt-check"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", a lint diagnostic is at or above "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--fail-on"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " under "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "--once"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", or an error"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "---",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
           {
             "section": {
               "title": {

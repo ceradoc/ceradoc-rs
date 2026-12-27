@@ -126,6 +126,8 @@ $ bundle exec parsanol parg bindings grammar/ceradoc-adoc.artifact.json
 * Artifacts are checksum-sealed; the table is embedded at compile time and the checksum is re-sealed over it. Never edit an artifact by hand.
 * The hooks remain Ruby (stage 2 of the migration): the table references them by name and each gem supplies the registry, so the artifact carries no executable content.
 * The bound-vs-unbound differential suites (`ceradoc-adoc/spec/ceradoc/asciidoc/binding_differential_spec.rb`, `ceradoc-markdown/spec/ceradoc/markdown/binding_differential_spec.rb`) guard every table change against the frozen legacy transformer.
+* Only the AsciiDoc and Markdown artifacts carry a `model_bindings` table today. CHAM, LaTeX, reStructuredText and Selagraph parse through `Parsanol::PARG::Artifact` instead — the `via:` hooks the declarative lane needs are not yet available to them — so this table does not apply to those four formats. See the feature support matrix for the lane each format runs on:
+https://www.ceradoc.org/ceradoc-ruby/references/feature-matrix
 
 == When to Use
 

@@ -686,51 +686,44 @@
                   }
                 },
                 {
-                  "paragraph": {
-                    "title": "Parameters",
-                    "attribute_list": [
-                      {
-                        "attribute_list": {
-                          "attribute_array": [
-                            {
-                              "positional": "horizontal"
-                            }
-                          ]
-                        }
-                      }
-                    ],
-                    "lines": [
-                      {
-                        "text": [
-                          {
-                            "monospace_constrained": [
-                              {
-                                "text": "model"
-                              }
-                            ]
-                          },
-                          {
-                            "text": ":: "
-                          },
-                          {
-                            "monospace_constrained": [
-                              {
-                                "text": "CoreModel::Base"
-                              }
-                            ]
-                          },
-                          {
-                            "text": " - Document model"
-                          }
-                        ],
-                        "line_break": "\n"
-                      }
-                    ]
-                  }
-                },
-                {
                   "list": {
+                    "title": "Parameters",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
                     "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`model`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "CoreModel::Base"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - Document model"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
                       {
                         "definition_list_item": {
                           "terms": [
@@ -1223,6 +1216,335 @@
                       },
                       {
                         "text": "html = Ceradoc::Html.serialize_spa(core_model, theme: :modern)",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Selagraph.parse",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Parse Selagraph to the Selagraph format model.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc::Selagraph.parse(input, **options) -> Selagraph::Model::Document",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Selagraph.evaluate",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Evaluate an interpretive Selagraph document. A document that declares",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "mode: interpretive"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " is also a program: its "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "rule"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " blocks derive content,"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "its "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "{ … }"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " expressions evaluate against the document, and its "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "assert"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "statements are checked. Evaluation is a pure function of",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "(document, modules, options)"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " — the input model is never mutated and the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "derived document comes back in the result. A "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "markup"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " document (the default"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "mode) comes back untouched: nothing evaluates.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc::Selagraph.evaluate(document_or_text, modules: [], options: {}) -> Selagraph::EvaluationResult",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "modules"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " may hold "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Selagraph::Model::ModuleDeclaration"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " instances, parsed"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "documents, or Selagraph source text; each contributes the vocabularies it",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "declares. "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "options[:max_depth]"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " bounds rule recursion for the whole"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "evaluation (default "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "8"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "); a rule's own "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "depth:"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " slot may state a tighter one."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Examples",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "result = Ceradoc::Selagraph.evaluate(source, modules: [vocabulary_source])",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result.mode                    # => \"interpretive\"",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result.document                # the derived Selagraph document",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result.diagnostics             # [Selagraph::Diagnostic] — unresolved paths, unknown",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "                               #   modules, a rule that hit its depth bound",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result.assertions              # [Selagraph::Assertion] — one per `assert`",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result.assertions_passed?      # false when one failed",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result.failed_assertion_messages # names each failed assertion",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "result.ok?                     # no diagnostics and no failed assertion",
                         "line_break": "\n"
                       }
                     ]
@@ -1803,6 +2125,816 @@
                       },
                       {
                         "text": ")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Batch Conversion",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Ceradoc::Batch",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Convert a corpus through one "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "from"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "/"
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "to"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " lane in parallel across Ractors,"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "with one "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Batch::Result"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " per input, in input order (#674)."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Every worker Ractor builds its own "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Context"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " from a frozen snapshot"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "of the caller's Context, so no operating state crosses a Ractor boundary. A",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "failing input becomes a "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Result"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " carrying "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "error"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "; a batch never raises out of"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "one input.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Syntax",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "Ceradoc::Batch.new(context: Ceradoc.context, workers: nil) -> Batch",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "batch.convert_all(inputs, from:, to:, main_ractor_only: [:html, :htm], **options) -> Array<Ceradoc::Batch::Result>",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "title": "Parameters",
+                    "attribute_list": {
+                      "attribute_array": [
+                        {
+                          "positional": "horizontal"
+                        }
+                      ]
+                    },
+                    "definition_list": [
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`inputs`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<Batch::Input, String, Hash>"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - inputs in result order; a String is a path, a Hash carries "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Batch::Input"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " keywords ("
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "path"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": "/"
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "text"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "format"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ", "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "options"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ")"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`from`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Symbol, nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - source format; an input's "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "format"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " overrides it, "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "nil"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " detects from each path"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`to`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Symbol"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - target format"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`main_ractor_only`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Array<Symbol, Proc>"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - inputs converted on the caller Ractor: a format name matches the batch source format, an input's format, the format detected from its path or the target format; a Proc receives "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "(input, to)"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": ". Defaults to "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "[:html, :htm]"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " because HTML rendering needs Liquid, which cannot run in a non-main Ractor"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`workers`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "Integer"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " - worker Ractors (constructor, default: the processor count); the batch runs "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "min(workers, parallel inputs)"
+                                  }
+                                ]
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      },
+                      {
+                        "definition_list_item": {
+                          "terms": [
+                            {
+                              "dlist_term": {
+                                "text": "`options`"
+                              },
+                              "delimiter": "::"
+                            }
+                          ],
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "batch-wide conversion options; an input's own options override them"
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "title": "Returns",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Array<Ceradoc::Batch::Result>"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " - one per input, in input order, whatever"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "order the conversions completed in. A "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Result"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " carries "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "input"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "output"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ","
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "diagnostics"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " ("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Lint::Diagnostic"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", code "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "BATCH001"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " on failure),"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "duration"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (seconds), "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "error"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ok?"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "title": "Parallelism",
+                    "lines": [
+                      {
+                        "text": "A batch runs on worker Ractors only when they can produce the caller's",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "results: Ractor available, the caller on the main Ractor, two or more parallel",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "inputs, and a Context a worker can replicate - no hooks (hook Procs are bound",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "to the caller Ractor) and no format outside the built-in catalog. Otherwise",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "the same inputs run sequentially on the caller's Context; "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "batch.execution"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "reports "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": ":sequential"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " instead of "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": ":parallel"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "title": "Inputs",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "horizontal"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Batch::Input.new(path: nil, text: nil, format: nil, options: {})"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ":: A frozen, shareable value object: exactly one of "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "path"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "/"
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "text"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", an optional source-format override, and per-input conversion options (deep-frozen). An input a Ractor cannot receive (options holding a Proc or an IO) is converted on the caller Ractor."
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Batch::Input.coerce(value)"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ":: An "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Input"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", a path String, or a Hash of constructor keywords (as in a manifest)"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "title": "Examples",
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "ruby"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "# A corpus of files, AsciiDoc to Markdown, on 4 worker Ractors",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "inputs = Dir['docs/*.adoc'].sort.map { |path| Ceradoc::Batch::Input.new(path: path) }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "batch = Ceradoc::Batch.new(workers: 4)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "results = batch.convert_all(inputs, from: :asciidoc, to: :markdown)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "results.each { |result| warn \"#{result.input.path}: #{result.error}\" unless result.ok? }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Per-input format and options",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "inputs = [",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Batch::Input.new(text: \"# Title\\n\\nHello.\\n\", format: :markdown, options: { toc: true }),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  Ceradoc::Batch::Input.new(path: 'notes.adoc')",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "results = Ceradoc::Batch.new.convert_all(inputs, from: :asciidoc, to: :markdown)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Inputs that need the main Ractor stay on the caller: DOCX save-to-file",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "results = Ceradoc::Batch.new.convert_all(inputs, from: :markdown, to: :docx,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "                                         main_ractor_only: [:docx])",
+                        "line_break": "\n"
+                      },
+                      {
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "# Failures are data",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "failed = results.reject(&:ok?)",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "failed.each { |result| puts \"#{result.input.anchor}: #{result.error}\" }",
                         "line_break": "\n"
                       }
                     ]

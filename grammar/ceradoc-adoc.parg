@@ -75,7 +75,7 @@ grammar CeradocAdoc version "0.2.0" {
 
   include_directive = (("include::" file_path as path attribute_list [newline] as line_break)) as include
 
-  # embed:: (metanorma flavor, #397): a whole document adopted at the
+  # embed:: (#397): a whole document adopted at the
   # directive position — the document-grain sibling of include::.
   embed_directive = (("embed::" file_path as path attribute_list [newline] as line_break)) as embed
 
@@ -201,6 +201,11 @@ grammar CeradocAdoc version "0.2.0" {
   # (`** b` under `* a`) attaches as `nested`, not continuation.
   line_not_text = (!(ulist_head_1 / olist_head_1 / dlist_exact) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !((attribute_list newline)) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
   line_not_text_h = (!(ulist_head_1 / olist_head_1 / dlist_head) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !((attribute_list newline)) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
+  # line_not_text with no definition-list detection at all. Only a
+  # definition-list item's own first body line uses it: the text after a
+  # term's delimiter is that item's definition and is never re-scanned for
+  # terms (#703), so a `::` in it must not read as a new list head.
+  line_not_text_nd = (!(ulist_head_1 / olist_head_1) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !((attribute_list newline)) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
   asciidoc_char = ("*" / "_" / ":" / "+" / "=" / "-")
   asciidoc_char_with_id = (asciidoc_char / ("[" "#") / ("[" "["))
   element_id_inline = (("[" "[" (keyword) as id "]" "]") / ("[" "#" (keyword) as id "]"))
@@ -285,9 +290,24 @@ grammar CeradocAdoc version "0.2.0" {
   ordered_list_5 = ([(block_title)] [(attribute_list line_ending)] ((1*(list_item_separator olist_item_5)) as ordered))
   list_5 = ((unordered_list_5 / ordered_list_5 / definition_list)) as list
   dlist_delimiter = (((":::::" !(":")) / ("::::" !(":")) / (":::" !(":")) / ("::" !(":")) / ";;") as delimiter)
+  # AsciiDoctor scans a definition-list line for the FIRST delimiter only
+  # (`^(.*?)(::|:;;:)(?:\s|$)`); everything after it is the definition and is
+  # never re-scanned for terms (#703). So an item carries at most one term per
+  # source line — `1*1` keeps the single-element `terms` capture list the item
+  # hook reads — and `foo:: bar:: baz` is term `foo` with definition
+  # `bar:: baz`. A `::` inside a code span is not special either: `` `a:: b`:: c ``
+  # splits inside the span, exactly as AsciiDoctor does. Terms that share one
+  # definition are written one per line (`term1::` / `term2::` / definition)
+  # and merged into one item by the hook.
   dlist_term = ((([element_id_inline] ((1*(1*(%x01-09 / %x0B-39 / %x3C-10FFFF) / (!(dlist_delimiter) !("\n") any_char))) as text)) as dlist_term) dlist_delimiter)
   dlist_definition = ((line_not_text *((" " / "\t")) ((list_body_text_line list_item_continuation_lines) as lines)) (*empty_line))
-  dlist_item = ((((((1*dlist_term) as terms) line_ending (*empty_line) [dlist_definition]) / (((1*dlist_term) as terms) space dlist_definition)) [list_item_attached] (*(list_continuation &(dlist_item)))) as definition_list_item)
+  # The same-line definition's first body line takes line_not_text_nd: with
+  # line_not_text (whose `!(dlist_exact)` sees `bar::` as a new list head)
+  # `foo:: bar:: baz` degraded to a ParagraphBlock instead of keeping its
+  # definition. The lines after the first stay ordinary continuation lines,
+  # so the next `term::` line still starts the next item.
+  dlist_definition_inline = (line_not_text_nd *((" " / "\t")) ((list_body_text_line list_item_continuation_lines) as lines) (*empty_line))
+  dlist_item = ((((((1*1(dlist_term)) as terms) line_ending (*empty_line) [dlist_definition]) / (((1*1(dlist_term)) as terms) space dlist_definition_inline)) [list_item_attached] (*(list_continuation &(dlist_item)))) as definition_list_item)
   definition_list = ([(block_title)] [(attribute_list line_ending)] ((1*(list_item_separator dlist_item)) as definition_list) !(dlist_item))
 
   # Success-only heads of the list rules, for line_not_text. A list rule
@@ -320,11 +340,12 @@ grammar CeradocAdoc version "0.2.0" {
   olist_head_4 = ([(attribute_list line_ending)] list_item_separator olist_item_head_4)
   ulist_head_5 = ([(attribute_list line_ending)] list_item_separator ulist_item_head_5)
   olist_head_5 = ([(attribute_list line_ending)] list_item_separator olist_item_head_5)
-  dlist_item_head = (((1*dlist_term) line_ending) / ((1*dlist_term) space line_not_text_h *((" " / "\t")) list_body_text_line))
+  dlist_item_head = (((1*1(dlist_term)) line_ending) / ((1*1(dlist_term)) space *((" " / "\t")) list_body_text_line))
   dlist_head = ([(attribute_list line_ending)] list_item_separator dlist_item_head)
   list_item_continuation_lines_h = (*(line_not_text_h list_body_text_line))
   dlist_definition_h = (line_not_text_h *((" " / "\t")) (list_body_text_line list_item_continuation_lines_h) (*empty_line))
-  dlist_item_w = ((((1*dlist_term) line_ending (*empty_line) [dlist_definition_h]) / ((1*dlist_term) space dlist_definition_h)) [list_item_attached] (*(list_continuation &(dlist_item_w))))
+  dlist_definition_h_inline = (line_not_text_nd *((" " / "\t")) (list_body_text_line list_item_continuation_lines_h) (*empty_line))
+  dlist_item_w = ((((1*1(dlist_term)) line_ending (*empty_line) [dlist_definition_h]) / ((1*1(dlist_term)) space dlist_definition_h_inline)) [list_item_attached] (*(list_continuation &(dlist_item_w))))
   dlist_exact = ([(attribute_list line_ending)] (1*(list_item_separator dlist_item_w)) !(dlist_item_head))
 
   # ---- header.rb ----
