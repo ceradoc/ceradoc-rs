@@ -1,0 +1,445 @@
+{
+  "description": "Semantic diff fixture (ceradoc-rs#50): two AsciiDoc revisions of one document whose diff exercises all four change kinds (changed paragraph and table cell, moved and added list item, removed table row, added nested section) while the blank-line run before the second section shifts only its source_line. The CoreModel documents and the report were produced by Ruby (ceradoc-ruby#711, `Ceradoc.parse` and `ceradoc diff --format json`); the Rust, Python and TypeScript runtimes replay the diff lane over the two CoreModel documents and must reproduce the report exactly.",
+  "a": {
+    "format": "asciidoc",
+    "input": "= Diff Fixture\n\n== Overview\n\nThe original paragraph.\n\n* one\n* two\n\n|===\n| Name | Value\n| a | 1\n| b | 2\n|===\n\n== Details\n\nOld details.\n",
+    "core": {
+      "type": "DocumentElement",
+      "title": "Diff Fixture",
+      "children": [
+        {
+          "type": "HeaderElement",
+          "id": "_diff_fixture",
+          "title": "Diff Fixture",
+          "level": 0,
+          "content": "Diff Fixture"
+        },
+        {
+          "type": "SectionElement",
+          "id": "_overview",
+          "title": "Overview",
+          "source_line": 3,
+          "level": 1,
+          "children": [
+            {
+              "type": "ParagraphBlock",
+              "source_line": 5,
+              "children": [
+                {
+                  "type": "TextContent",
+                  "text": "The original paragraph."
+                }
+              ],
+              "content": "The original paragraph.",
+              "lines": [
+                "The original paragraph."
+              ],
+              "callouts": []
+            },
+            {
+              "type": "ListBlock",
+              "source_line": 7,
+              "marker_type": "unordered",
+              "marker_level": 1,
+              "items": [
+                {
+                  "type": "ListItem",
+                  "source_line": 7,
+                  "children": [
+                    {
+                      "type": "TextContent",
+                      "text": "one"
+                    }
+                  ],
+                  "marker": "*",
+                  "content": "one"
+                },
+                {
+                  "type": "ListItem",
+                  "source_line": 8,
+                  "children": [
+                    {
+                      "type": "TextContent",
+                      "text": "two"
+                    }
+                  ],
+                  "marker": "*",
+                  "content": "two"
+                }
+              ]
+            },
+            {
+              "type": "Table",
+              "source_line": 10,
+              "rows": [
+                {
+                  "type": "TableRow",
+                  "cells": [
+                    {
+                      "type": "TableCell",
+                      "source_line": 11,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "Name"
+                        }
+                      ],
+                      "content": "Name",
+                      "header": false
+                    },
+                    {
+                      "type": "TableCell",
+                      "source_line": 11,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "Value"
+                        }
+                      ],
+                      "content": "Value",
+                      "header": false
+                    }
+                  ],
+                  "header": true
+                },
+                {
+                  "type": "TableRow",
+                  "cells": [
+                    {
+                      "type": "TableCell",
+                      "source_line": 12,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "a"
+                        }
+                      ],
+                      "content": "a",
+                      "header": false
+                    },
+                    {
+                      "type": "TableCell",
+                      "source_line": 12,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "1"
+                        }
+                      ],
+                      "content": "1",
+                      "header": false
+                    }
+                  ],
+                  "header": false
+                },
+                {
+                  "type": "TableRow",
+                  "cells": [
+                    {
+                      "type": "TableCell",
+                      "source_line": 13,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "b"
+                        }
+                      ],
+                      "content": "b",
+                      "header": false
+                    },
+                    {
+                      "type": "TableCell",
+                      "source_line": 13,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "2"
+                        }
+                      ],
+                      "content": "2",
+                      "header": false
+                    }
+                  ],
+                  "header": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SectionElement",
+          "id": "_details",
+          "title": "Details",
+          "source_line": 16,
+          "level": 1,
+          "children": [
+            {
+              "type": "ParagraphBlock",
+              "source_line": 18,
+              "children": [
+                {
+                  "type": "TextContent",
+                  "text": "Old details."
+                }
+              ],
+              "content": "Old details.",
+              "lines": [
+                "Old details."
+              ],
+              "callouts": []
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "type": "Metadata"
+      }
+    }
+  },
+  "b": {
+    "format": "asciidoc",
+    "input": "= Diff Fixture\n\n== Overview\n\nThe revised paragraph.\n\n* two\n* one\n* three\n\n|===\n| Name | Value\n| a | 9\n|===\n\n\n== Details\n\nOld details.\n\n=== Notes\n\nAdded notes.\n",
+    "core": {
+      "type": "DocumentElement",
+      "title": "Diff Fixture",
+      "children": [
+        {
+          "type": "HeaderElement",
+          "id": "_diff_fixture",
+          "title": "Diff Fixture",
+          "level": 0,
+          "content": "Diff Fixture"
+        },
+        {
+          "type": "SectionElement",
+          "id": "_overview",
+          "title": "Overview",
+          "source_line": 3,
+          "level": 1,
+          "children": [
+            {
+              "type": "ParagraphBlock",
+              "source_line": 5,
+              "children": [
+                {
+                  "type": "TextContent",
+                  "text": "The revised paragraph."
+                }
+              ],
+              "content": "The revised paragraph.",
+              "lines": [
+                "The revised paragraph."
+              ],
+              "callouts": []
+            },
+            {
+              "type": "ListBlock",
+              "source_line": 7,
+              "marker_type": "unordered",
+              "marker_level": 1,
+              "items": [
+                {
+                  "type": "ListItem",
+                  "source_line": 7,
+                  "children": [
+                    {
+                      "type": "TextContent",
+                      "text": "two"
+                    }
+                  ],
+                  "marker": "*",
+                  "content": "two"
+                },
+                {
+                  "type": "ListItem",
+                  "source_line": 8,
+                  "children": [
+                    {
+                      "type": "TextContent",
+                      "text": "one"
+                    }
+                  ],
+                  "marker": "*",
+                  "content": "one"
+                },
+                {
+                  "type": "ListItem",
+                  "source_line": 9,
+                  "children": [
+                    {
+                      "type": "TextContent",
+                      "text": "three"
+                    }
+                  ],
+                  "marker": "*",
+                  "content": "three"
+                }
+              ]
+            },
+            {
+              "type": "Table",
+              "source_line": 11,
+              "rows": [
+                {
+                  "type": "TableRow",
+                  "cells": [
+                    {
+                      "type": "TableCell",
+                      "source_line": 12,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "Name"
+                        }
+                      ],
+                      "content": "Name",
+                      "header": false
+                    },
+                    {
+                      "type": "TableCell",
+                      "source_line": 12,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "Value"
+                        }
+                      ],
+                      "content": "Value",
+                      "header": false
+                    }
+                  ],
+                  "header": true
+                },
+                {
+                  "type": "TableRow",
+                  "cells": [
+                    {
+                      "type": "TableCell",
+                      "source_line": 13,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "a"
+                        }
+                      ],
+                      "content": "a",
+                      "header": false
+                    },
+                    {
+                      "type": "TableCell",
+                      "source_line": 13,
+                      "children": [
+                        {
+                          "type": "TextContent",
+                          "text": "9"
+                        }
+                      ],
+                      "content": "9",
+                      "header": false
+                    }
+                  ],
+                  "header": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SectionElement",
+          "id": "_details",
+          "title": "Details",
+          "source_line": 17,
+          "level": 1,
+          "children": [
+            {
+              "type": "ParagraphBlock",
+              "source_line": 19,
+              "children": [
+                {
+                  "type": "TextContent",
+                  "text": "Old details."
+                }
+              ],
+              "content": "Old details.",
+              "lines": [
+                "Old details."
+              ],
+              "callouts": []
+            },
+            {
+              "type": "SectionElement",
+              "id": "_details_notes",
+              "title": "Notes",
+              "source_line": 21,
+              "level": 2,
+              "children": [
+                {
+                  "type": "ParagraphBlock",
+                  "source_line": 23,
+                  "children": [
+                    {
+                      "type": "TextContent",
+                      "text": "Added notes."
+                    }
+                  ],
+                  "content": "Added notes.",
+                  "lines": [
+                    "Added notes."
+                  ],
+                  "callouts": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attributes": {
+        "type": "Metadata"
+      }
+    }
+  },
+  "report": {
+    "changes": [
+      {
+        "path": "section[1]/paragraph[1]",
+        "kind": "changed",
+        "element_class": "ParagraphBlock",
+        "before": "The original paragraph.",
+        "after": "The revised paragraph."
+      },
+      {
+        "path": "section[1]/list_block[1]/list_item[2]",
+        "kind": "moved",
+        "element_class": "ListItem",
+        "before": "one",
+        "after": "one",
+        "from_path": "section[1]/list_block[1]/list_item[1]"
+      },
+      {
+        "path": "section[1]/list_block[1]/list_item[3]",
+        "kind": "added",
+        "element_class": "ListItem",
+        "after": "three"
+      },
+      {
+        "path": "section[1]/table[1]/table_row[2]/table_cell[2]",
+        "kind": "changed",
+        "element_class": "TableCell",
+        "before": "1",
+        "after": "9"
+      },
+      {
+        "path": "section[1]/table[1]/table_row[3]",
+        "kind": "removed",
+        "element_class": "TableRow",
+        "before": "b | 2"
+      },
+      {
+        "path": "section[2]/section[1]",
+        "kind": "added",
+        "element_class": "SectionElement",
+        "after": "Notes"
+      }
+    ]
+  }
+}

@@ -826,6 +826,28 @@ pub extern "C" fn ceradoc_node_needs_provides(
     })
 }
 
+/// Semantic diff of two CoreModel hub JSON texts (JSON documents): the
+/// `{"changes": [...]}` report of Ruby's `Ceradoc::Diff.compare(a, b)`
+/// (ceradoc-rs#50).
+#[no_mangle]
+pub extern "C" fn ceradoc_diff_core(
+    a_ptr: *const u8,
+    a_len: usize,
+    b_ptr: *const u8,
+    b_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let a_text = parse_input(a_ptr, a_len)?;
+        let b_text = parse_input(b_ptr, b_len)?;
+        let a: Value = serde_json::from_str(&a_text).map_err(|e| format!("a core json: {e}"))?;
+        let b: Value = serde_json::from_str(&b_text).map_err(|e| format!("b core json: {e}"))?;
+        json_text(&crate::diff::report_value(&crate::diff::compare_core(
+            &a, &b,
+        )))
+    })
+}
+
 /// Release a result buffer returned by any FFI function.
 #[no_mangle]
 pub extern "C" fn ceradoc_string_free(ptr: *mut u8, len: usize) {
