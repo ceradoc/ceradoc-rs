@@ -78,10 +78,40 @@ cargo run --example quickstart
 | `Engine::parse_markdown_to_core(input)` | Markdown → CoreModel hub |
 | `Engine::serialize_core_to_markdown(core)` | CoreModel hub → Markdown text |
 | `Engine::convert_markdown_to_asciidoc(input)` | bytes-in/bytes-out Markdown → AsciiDoc |
+| `convert_many(requests)` | batch conversion: one result per request, in request order |
+| `convert_many_with_artifact(requests, artifact)` | batch conversion with an AsciiDoc artifact override |
 
 The engine is pure Rust over JSON `Value`s and `String`s; the C ABI is exposed
 in `capi` for the Ruby FFI fallback, and the WASM/Python crates wrap the same
 functions.
+
+### Batch conversion
+
+`convert_many(&requests)` converts many documents in one call and returns one
+result per request, in request order. A failing item is that item's result,
+never the batch's:
+
+```rust
+use ceradoc::batch::{convert_many, ConvertRequest};
+
+let results = convert_many(&[
+    ConvertRequest::new("= Title\n\ntext\n", "asciidoc", "markdown"),
+    ConvertRequest::new("= Title\n\n", "asciidoc", "docx"),
+]);
+assert!(results[0].output().unwrap().starts_with("# Title"));
+assert_eq!(results[1].error_code(), Some("unsupported_conversion"));
+```
+
+Each result is `{"ok": true, "output": "..."}` or
+`{"ok": false, "error": {"code": "...", "message": "..."}}`. Accepted `from`
+and `to` formats are the engine's five format lanes — `asciidoc`, `markdown`,
+`selagraph`, `latex`, `rst` — matched case-insensitively with the Ruby format
+catalog's aliases (`adoc`, `md`/`mdown`/`mkd`, `sel`, `tex`, `restructuredtext`);
+every pair of the five is routed through the CoreModel hub. An unknown format
+is an `unsupported_conversion` item error; a failed conversion — a document
+the target lane cannot model — is `conversion_failed`. Native builds convert
+the items over `std::thread::scope` and the WASM build runs the same loop
+sequentially — the results are identical either way.
 
 ## Cross-runtime conformance
 
