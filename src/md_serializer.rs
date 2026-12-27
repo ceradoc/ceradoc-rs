@@ -218,19 +218,33 @@ fn escape_boundary_stars(text: &str, escape_leading: bool, escape_trailing: bool
     out
 }
 
+/// A paragraph text run: a `Text` model, or the bare string the
+/// from_core wire carries for a plain text run. Ruby materializes that
+/// string as a `Ceradoc::Markdown::Text` node, so both shapes are the
+/// same run and take the same boundary escaping.
+fn markdown_text_run(child: &Value) -> Option<String> {
+    match child {
+        Value::String(text) => Some(text.clone()),
+        Value::Object(_) if model_of(child) == Some("Text") => {
+            Some(str_or_empty(get(child, "content")))
+        }
+        _ => None,
+    }
+}
+
 fn serialize_paragraph(element: &Value) -> Result<String, String> {
     let children = as_array_or_empty(get(element, "children"));
     if !children.is_empty() {
         let mut out = String::new();
         for (idx, child) in children.iter().enumerate() {
-            if model_of(child) == Some("Text") {
+            if let Some(text) = markdown_text_run(child) {
                 let escape_leading = idx > 0 && is_markdown_emphasis(&children[idx - 1]);
                 let escape_trailing = children
                     .get(idx + 1)
                     .map(is_markdown_emphasis)
                     .unwrap_or(false);
                 out.push_str(&escape_boundary_stars(
-                    &str_or_empty(get(child, "content")),
+                    &text,
                     escape_leading,
                     escape_trailing,
                 ));

@@ -40,8 +40,11 @@ pub fn md_to_core(format_model: &Value) -> Result<Value, String> {
 }
 
 /// Transform a CoreModel hub JSON value into the Markdown format-model JSON
-/// value (Ruby `FromCoreModel`).
+/// value (Ruby `FromCoreModel`). Refuses a document whose table cells hold
+/// nested block content with `MDTBL001`, the Ruby
+/// `Ceradoc::Markdown.guard_nested_table_cell_content!` policy.
 pub fn md_from_core(core: &Value) -> Result<Value, String> {
+    guard_nested_table_cell_content(core)?;
     FromCore.transform_value(core).map(Res::into_value)
 }
 
@@ -774,6 +777,67 @@ fn is_block_or_structural(v: &Value) -> bool {
     match ctype(v) {
         Some(t) => is_block_like_type(t) || is_structural_type(t),
         None => false,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// GFM table-cell policy (Ruby `Ceradoc::Markdown.guard_nested_table_cell_content!`)
+// ---------------------------------------------------------------------------
+
+/// The `MDTBL001` diagnostic, worded exactly as the Ruby policy error.
+pub const MDTBL001: &str = "MDTBL001: Markdown table cells cannot represent nested block content";
+
+/// A CoreModel cell child a GFM table cell cannot carry: a structural
+/// element, a `Block` subclass, `ListBlock`, `Table` or `Image` (Ruby
+/// `Ceradoc::Markdown.block_cell_child?`).
+fn is_block_cell_child(child: &Value) -> bool {
+    match ctype(child) {
+        Some(t) => {
+            is_block_like_type(t)
+                || is_structural_type(t)
+                || matches!(t, "ListBlock" | "Table" | "Image")
+        }
+        None => false,
+    }
+}
+
+/// Whether any cell of this CoreModel `Table` carries nested block
+/// content (Ruby `Ceradoc::Markdown.nested_table_cell_content?`, which
+/// reports the same cells for the table it is walking).
+fn nested_table_cell_content(table: &Value) -> bool {
+    as_array_or_empty(get(table, "rows")).iter().any(|row| {
+        as_array_or_empty(get(row, "cells")).iter().any(|cell| {
+            as_array_or_empty(get(cell, "children"))
+                .iter()
+                .any(is_block_cell_child)
+        })
+    })
+}
+
+/// Refuse a CoreModel document whose table cells hold nested block
+/// content (`MDTBL001`), mirroring Ruby
+/// `Ceradoc::Markdown.guard_nested_table_cell_content!`, which guards the
+/// whole document before serializing. Walking the tree here (rather than
+/// only where a table is transformed) also catches a table nested inside
+/// a block whose children are flattened by the transform.
+fn guard_nested_table_cell_content(value: &Value) -> Result<(), String> {
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                guard_nested_table_cell_content(item)?;
+            }
+            Ok(())
+        }
+        Value::Object(map) => {
+            if ctype(value) == Some("Table") && nested_table_cell_content(value) {
+                return Err(MDTBL001.to_string());
+            }
+            for child in map.values() {
+                guard_nested_table_cell_content(child)?;
+            }
+            Ok(())
+        }
+        _ => Ok(()),
     }
 }
 
@@ -2641,6 +2705,9 @@ impl FromCore {
         )
     }
 
+    /// GFM table cells carry inline content only: a cell holding nested
+    /// block content was refused by `guard_nested_table_cell_content`
+    /// before this transform runs.
     fn transform_table(&self, table: &Value) -> Value {
         let mut headers: Vec<String> = Vec::new();
         let mut rows: Vec<String> = Vec::new();
