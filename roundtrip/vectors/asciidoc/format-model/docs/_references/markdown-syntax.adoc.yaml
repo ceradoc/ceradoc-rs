@@ -2491,7 +2491,7 @@ sections:
     title:
       model: Title
       source_line: 460
-      content: Abbreviations
+      content: Citations
       level_int: 2
       line_break: "\n\n"
     attrs: []
@@ -2502,17 +2502,86 @@ sections:
       - model: TextElement
         source_line: 462
         content:
-        - 'Define abbreviations:'
+        - model: TextElement
+          source_line: 462
+          content:
+          - 'Inline bibliographic citations use the '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 462
+          content:
+          - model: TextElement
+            source_line: 462
+            content:
+            - 'cite:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 462
+          content:
+          - " macro. The attribute list holds"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 463
+        content:
+        - model: TextElement
+          source_line: 463
+          content:
+          - 'the cited keys; the optional named entries '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 463
+          content:
+          - model: TextElement
+            source_line: 463
+            content:
+            - locator
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 463
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 463
+          content:
+          - model: TextElement
+            source_line: 463
+            content:
+            - prefix
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 463
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 463
+          content:
+          - model: TextElement
+            source_line: 463
+            content:
+            - suffix
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 464
+        content:
+        - 'carry the rest of the citation:'
         line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 464
+      source_line: 466
       title:
       attributes:
         model: AttributeList
-        source_line: 464
+        source_line: 466
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2523,20 +2592,75 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 466
+        source_line: 468
+        content:
+        - cite:[key]
+        line_break: "\n"
+      - model: TextElement
+        source_line: 469
+        content:
+        - cite:[a,b]
+        line_break: "\n"
+      - model: TextElement
+        source_line: 470
+        content:
+        - cite:[a,b,locator=p.~3,prefix=see,suffix=and the corrigendum]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 473
+    title:
+      model: Title
+      source_line: 473
+      content: Abbreviations
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 475
+      content:
+      - model: TextElement
+        source_line: 475
+        content:
+        - 'Define abbreviations:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 477
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 477
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: markdown
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 479
         content:
         - The HTML specification is maintained by the W3C.
         line_break: "\n"
       - model: LineBreak
-        source_line: 467
+        source_line: 480
         line_break: "\n"
       - model: TextElement
-        source_line: 468
+        source_line: 481
         content:
         - "*[HTML]: Hyper Text Markup Language"
         line_break: "\n"
       - model: TextElement
-        source_line: 469
+        source_line: 482
         content:
         - "*[W3C]: World Wide Web Consortium"
         line_break: "\n"
@@ -2545,20 +2669,20 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 472
+    source_line: 485
     title:
       model: Title
-      source_line: 472
+      source_line: 485
       content: Footnotes
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 474
+      source_line: 487
       content:
       - model: TextElement
-        source_line: 474
+        source_line: 487
         content:
         - 'Create footnotes:'
         line_break: "\n"
@@ -2566,11 +2690,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 476
+      source_line: 489
       title:
       attributes:
         model: AttributeList
-        source_line: 476
+        source_line: 489
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2581,36 +2705,36 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 478
+        source_line: 491
         content:
         - Here is some text with a footnote[^1].
         line_break: "\n"
       - model: LineBreak
-        source_line: 479
+        source_line: 492
         line_break: "\n"
       - model: TextElement
-        source_line: 480
+        source_line: 493
         content:
         - "[^1]: This is the footnote content."
         line_break: "\n"
       - model: LineBreak
-        source_line: 481
+        source_line: 494
         line_break: "\n"
       - model: TextElement
-        source_line: 482
+        source_line: 495
         content:
         - Another footnote[^2] here.
         line_break: "\n"
       - model: LineBreak
-        source_line: 483
+        source_line: 496
         line_break: "\n"
       - model: TextElement
-        source_line: 484
+        source_line: 497
         content:
         - "[^2]: Second footnote."
         line_break: "\n"
       - model: TextElement
-        source_line: 485
+        source_line: 498
         content:
         - "    Can span multiple lines."
         line_break: "\n"
@@ -2619,20 +2743,20 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 488
+    source_line: 501
     title:
       model: Title
-      source_line: 488
+      source_line: 501
       content: Table of Contents
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 490
+      source_line: 503
       content:
       - model: TextElement
-        source_line: 490
+        source_line: 503
         content:
         - 'Generate a table of contents:'
         line_break: "\n"
@@ -2640,11 +2764,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 492
+      source_line: 505
       title:
       attributes:
         model: AttributeList
-        source_line: 492
+        source_line: 505
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2655,12 +2779,12 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 494
+        source_line: 507
         content:
         - "* TOC"
         line_break: "\n"
       - model: TextElement
-        source_line: 495
+        source_line: 508
         content:
         - "{:toc}"
         line_break: "\n"
@@ -2669,20 +2793,20 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 498
+    source_line: 511
     title:
       model: Title
-      source_line: 498
+      source_line: 511
       content: Custom IDs
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 500
+      source_line: 513
       content:
       - model: TextElement
-        source_line: 500
+        source_line: 513
         content:
         - 'Add custom IDs to headings:'
         line_break: "\n"
@@ -2690,11 +2814,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 502
+      source_line: 515
       title:
       attributes:
         model: AttributeList
-        source_line: 502
+        source_line: 515
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2705,15 +2829,15 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 504
+        source_line: 517
         content:
         - "## Heading {#custom-id}"
         line_break: "\n"
       - model: LineBreak
-        source_line: 505
+        source_line: 518
         line_break: "\n"
       - model: TextElement
-        source_line: 506
+        source_line: 519
         content:
         - "## Another Heading {: #another-id}"
         line_break: "\n"
@@ -2722,20 +2846,20 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 509
+    source_line: 522
     title:
       model: Title
-      source_line: 509
+      source_line: 522
       content: Attribute Lists
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 511
+      source_line: 524
       content:
       - model: TextElement
-        source_line: 511
+        source_line: 524
         content:
         - 'Add attributes to elements:'
         line_break: "\n"
@@ -2743,11 +2867,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 513
+      source_line: 526
       title:
       attributes:
         model: AttributeList
-        source_line: 513
+        source_line: 526
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2758,33 +2882,33 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 515
+        source_line: 528
         content:
         - "# Heading {: #my-id .my-class}"
         line_break: "\n"
       - model: LineBreak
-        source_line: 516
+        source_line: 529
         line_break: "\n"
       - model: TextElement
-        source_line: 517
+        source_line: 530
         content:
         - Paragraph with attributes.
         line_break: "\n"
       - model: TextElement
-        source_line: 518
+        source_line: 531
         content:
         - "{: #para-id .highlight .important}"
         line_break: "\n"
       - model: LineBreak
-        source_line: 519
+        source_line: 532
         line_break: "\n"
       - model: TextElement
-        source_line: 520
+        source_line: 533
         content:
         - "* List item"
         line_break: "\n"
       - model: TextElement
-        source_line: 521
+        source_line: 534
         content:
         - "  {: .list-item-class}"
         line_break: "\n"
@@ -2794,10 +2918,10 @@ sections:
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 524
+  source_line: 537
   title:
     model: Title
-    source_line: 524
+    source_line: 537
     content: Ceradoc-Specific Features
     level_int: 1
     line_break: "\n\n"
@@ -2805,20 +2929,20 @@ sections:
   contents: []
   sections:
   - model: Section
-    source_line: 526
+    source_line: 539
     title:
       model: Title
-      source_line: 526
+      source_line: 539
       content: Supported Extensions
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 528
+      source_line: 541
       content:
       - model: TextElement
-        source_line: 528
+        source_line: 541
         content:
         - 'Ceradoc extends CommonMark with:'
         line_break: "\n"
@@ -2826,324 +2950,9 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: List::Ordered
-      source_line: 530
+      source_line: 543
       prefix: "."
       items:
-      - model: List::Item
-        source_line: 530
-        content:
-        - model: TextElement
-          source_line: 530
-          content:
-          - model: Inline::Bold
-            source_line: 530
-            content:
-            - model: TextElement
-              source_line: 530
-              content:
-              - Definition lists
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 530
-            content:
-            - " - Using "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 530
-            content:
-            - model: TextElement
-              source_line: 530
-              content:
-              - 'Term: Definition'
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 530
-            content:
-            - " syntax"
-            line_break: ''
-          line_break: "\n"
-        marker: '1.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 531
-        content:
-        - model: TextElement
-          source_line: 531
-          content:
-          - model: Inline::Bold
-            source_line: 531
-            content:
-            - model: TextElement
-              source_line: 531
-              content:
-              - Abbreviations
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 531
-            content:
-            - " - Using "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 531
-            content:
-            - model: TextElement
-              source_line: 531
-              content:
-              - "*[ABBR]: Definition"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 531
-            content:
-            - " syntax"
-            line_break: ''
-          line_break: "\n"
-        marker: '2.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 532
-        content:
-        - model: TextElement
-          source_line: 532
-          content:
-          - model: Inline::Bold
-            source_line: 532
-            content:
-            - model: TextElement
-              source_line: 532
-              content:
-              - Footnotes
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 532
-            content:
-            - " - Using "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 532
-            content:
-            - model: TextElement
-              source_line: 532
-              content:
-              - "[^n]: Definition"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 532
-            content:
-            - " syntax"
-            line_break: ''
-          line_break: "\n"
-        marker: '3.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 533
-        content:
-        - model: TextElement
-          source_line: 533
-          content:
-          - model: Inline::Bold
-            source_line: 533
-            content:
-            - model: TextElement
-              source_line: 533
-              content:
-              - Attribute lists
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 533
-            content:
-            - " - Using "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 533
-            content:
-            - model: TextElement
-              source_line: 533
-              content:
-              - "{: attributes }"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 533
-            content:
-            - " syntax"
-            line_break: ''
-          line_break: "\n"
-        marker: '4.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 534
-        content:
-        - model: TextElement
-          source_line: 534
-          content:
-          - model: Inline::Bold
-            source_line: 534
-            content:
-            - model: TextElement
-              source_line: 534
-              content:
-              - Custom IDs
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 534
-            content:
-            - " - Using "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 534
-            content:
-            - model: TextElement
-              source_line: 534
-              content:
-              - "{#id}"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 534
-            content:
-            - " syntax"
-            line_break: ''
-          line_break: "\n"
-        marker: '5.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 535
-        content:
-        - model: TextElement
-          source_line: 535
-          content:
-          - model: Inline::Bold
-            source_line: 535
-            content:
-            - model: TextElement
-              source_line: 535
-              content:
-              - Task lists
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 535
-            content:
-            - " - Using "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 535
-            content:
-            - model: TextElement
-              source_line: 535
-              content:
-              - "- [ ]"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 535
-            content:
-            - " syntax"
-            line_break: ''
-          line_break: "\n"
-        marker: '6.'
-        line_break:
-        attached: []
-        nested:
-      ol_count: 1
-    - model: LineBreak
-      source_line: 536
-      line_break: "\n"
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 537
-    title:
-      model: Title
-      source_line: 537
-      content: Limitations
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: Paragraph
-      source_line: 539
-      content:
-      - model: TextElement
-        source_line: 539
-        content:
-        - 'The following features have limited support:'
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: List::Ordered
-      source_line: 541
-      prefix: "."
-      items:
-      - model: List::Item
-        source_line: 541
-        content:
-        - model: TextElement
-          source_line: 541
-          content:
-          - model: Inline::Bold
-            source_line: 541
-            content:
-            - model: TextElement
-              source_line: 541
-              content:
-              - Complex HTML blocks
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 541
-            content:
-            - " - Some HTML structures may not round-trip"
-            line_break: ''
-          line_break: "\n"
-        marker: '1.'
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 542
-        content:
-        - model: TextElement
-          source_line: 542
-          content:
-          - model: Inline::Bold
-            source_line: 542
-            content:
-            - model: TextElement
-              source_line: 542
-              content:
-              - Definition list nesting
-              line_break: ''
-            unconstrained: true
-          - model: TextElement
-            source_line: 542
-            content:
-            - " - Limited nesting support"
-            line_break: ''
-          line_break: "\n"
-        marker: '2.'
-        line_break:
-        attached: []
-        nested:
       - model: List::Item
         source_line: 543
         content:
@@ -3156,16 +2965,30 @@ sections:
             - model: TextElement
               source_line: 543
               content:
-              - Complex footnotes
+              - Definition lists
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 543
             content:
-            - " - Inline footnotes not supported"
+            - " - Using "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 543
+            content:
+            - model: TextElement
+              source_line: 543
+              content:
+              - 'Term: Definition'
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 543
+            content:
+            - " syntax"
             line_break: ''
           line_break: "\n"
-        marker: '3.'
+        marker: '1.'
         line_break:
         attached: []
         nested:
@@ -3181,11 +3004,312 @@ sections:
             - model: TextElement
               source_line: 544
               content:
-              - Math blocks
+              - Abbreviations
               line_break: ''
             unconstrained: true
           - model: TextElement
             source_line: 544
+            content:
+            - " - Using "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 544
+            content:
+            - model: TextElement
+              source_line: 544
+              content:
+              - "*[ABBR]: Definition"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 544
+            content:
+            - " syntax"
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 545
+        content:
+        - model: TextElement
+          source_line: 545
+          content:
+          - model: Inline::Bold
+            source_line: 545
+            content:
+            - model: TextElement
+              source_line: 545
+              content:
+              - Footnotes
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 545
+            content:
+            - " - Using "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 545
+            content:
+            - model: TextElement
+              source_line: 545
+              content:
+              - "[^n]: Definition"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 545
+            content:
+            - " syntax"
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 546
+        content:
+        - model: TextElement
+          source_line: 546
+          content:
+          - model: Inline::Bold
+            source_line: 546
+            content:
+            - model: TextElement
+              source_line: 546
+              content:
+              - Attribute lists
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 546
+            content:
+            - " - Using "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 546
+            content:
+            - model: TextElement
+              source_line: 546
+              content:
+              - "{: attributes }"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 546
+            content:
+            - " syntax"
+            line_break: ''
+          line_break: "\n"
+        marker: '4.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 547
+        content:
+        - model: TextElement
+          source_line: 547
+          content:
+          - model: Inline::Bold
+            source_line: 547
+            content:
+            - model: TextElement
+              source_line: 547
+              content:
+              - Custom IDs
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 547
+            content:
+            - " - Using "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 547
+            content:
+            - model: TextElement
+              source_line: 547
+              content:
+              - "{#id}"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 547
+            content:
+            - " syntax"
+            line_break: ''
+          line_break: "\n"
+        marker: '5.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 548
+        content:
+        - model: TextElement
+          source_line: 548
+          content:
+          - model: Inline::Bold
+            source_line: 548
+            content:
+            - model: TextElement
+              source_line: 548
+              content:
+              - Task lists
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 548
+            content:
+            - " - Using "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 548
+            content:
+            - model: TextElement
+              source_line: 548
+              content:
+              - "- [ ]"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 548
+            content:
+            - " syntax"
+            line_break: ''
+          line_break: "\n"
+        marker: '6.'
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 549
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 550
+    title:
+      model: Title
+      source_line: 550
+      content: Limitations
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 552
+      content:
+      - model: TextElement
+        source_line: 552
+        content:
+        - 'The following features have limited support:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Ordered
+      source_line: 554
+      prefix: "."
+      items:
+      - model: List::Item
+        source_line: 554
+        content:
+        - model: TextElement
+          source_line: 554
+          content:
+          - model: Inline::Bold
+            source_line: 554
+            content:
+            - model: TextElement
+              source_line: 554
+              content:
+              - Complex HTML blocks
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 554
+            content:
+            - " - Some HTML structures may not round-trip"
+            line_break: ''
+          line_break: "\n"
+        marker: '1.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 555
+        content:
+        - model: TextElement
+          source_line: 555
+          content:
+          - model: Inline::Bold
+            source_line: 555
+            content:
+            - model: TextElement
+              source_line: 555
+              content:
+              - Definition list nesting
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 555
+            content:
+            - " - Limited nesting support"
+            line_break: ''
+          line_break: "\n"
+        marker: '2.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 556
+        content:
+        - model: TextElement
+          source_line: 556
+          content:
+          - model: Inline::Bold
+            source_line: 556
+            content:
+            - model: TextElement
+              source_line: 556
+              content:
+              - Complex footnotes
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 556
+            content:
+            - " - Inline footnotes not supported"
+            line_break: ''
+          line_break: "\n"
+        marker: '3.'
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 557
+        content:
+        - model: TextElement
+          source_line: 557
+          content:
+          - model: Inline::Bold
+            source_line: 557
+            content:
+            - model: TextElement
+              source_line: 557
+              content:
+              - Math blocks
+              line_break: ''
+            unconstrained: true
+          - model: TextElement
+            source_line: 557
             content:
             - " - LaTeX math not natively supported"
             line_break: ''
@@ -3196,16 +3320,16 @@ sections:
         nested:
       ol_count: 1
     - model: LineBreak
-      source_line: 545
+      source_line: 558
       line_break: "\n"
     sections: []
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 546
+  source_line: 559
   title:
     model: Title
-    source_line: 546
+    source_line: 559
     content: Best Practices
     level_int: 1
     line_break: "\n\n"
@@ -3213,171 +3337,19 @@ sections:
   contents: []
   sections:
   - model: Section
-    source_line: 548
+    source_line: 561
     title:
       model: Title
-      source_line: 548
+      source_line: 561
       content: Readability
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: List::Unordered
-      source_line: 550
+      source_line: 563
       prefix: "*"
       items:
-      - model: List::Item
-        source_line: 550
-        content:
-        - model: TextElement
-          source_line: 550
-          content:
-          - model: TextElement
-            source_line: 550
-            content:
-            - Use consistent list markers
-            line_break: ''
-          line_break: "\n"
-        marker: "*"
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 551
-        content:
-        - model: TextElement
-          source_line: 551
-          content:
-          - model: TextElement
-            source_line: 551
-            content:
-            - Add blank lines between elements
-            line_break: ''
-          line_break: "\n"
-        marker: "*"
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 552
-        content:
-        - model: TextElement
-          source_line: 552
-          content:
-          - model: TextElement
-            source_line: 552
-            content:
-            - Use reference links for repeated URLs
-            line_break: ''
-          line_break: "\n"
-        marker: "*"
-        line_break:
-        attached: []
-        nested:
-      ol_count: 1
-    - model: LineBreak
-      source_line: 553
-      line_break: "\n"
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 554
-    title:
-      model: Title
-      source_line: 554
-      content: Portability
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: List::Unordered
-      source_line: 556
-      prefix: "*"
-      items:
-      - model: List::Item
-        source_line: 556
-        content:
-        - model: TextElement
-          source_line: 556
-          content:
-          - model: TextElement
-            source_line: 556
-            content:
-            - Prefer standard CommonMark syntax
-            line_break: ''
-          line_break: "\n"
-        marker: "*"
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 557
-        content:
-        - model: TextElement
-          source_line: 557
-          content:
-          - model: TextElement
-            source_line: 557
-            content:
-            - Avoid HTML where possible
-            line_break: ''
-          line_break: "\n"
-        marker: "*"
-        line_break:
-        attached: []
-        nested:
-      - model: List::Item
-        source_line: 558
-        content:
-        - model: TextElement
-          source_line: 558
-          content:
-          - model: TextElement
-            source_line: 558
-            content:
-            - Test round-trip conversions
-            line_break: ''
-          line_break: "\n"
-        marker: "*"
-        line_break:
-        attached: []
-        nested:
-      ol_count: 1
-    - model: LineBreak
-      source_line: 559
-      line_break: "\n"
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 560
-    title:
-      model: Title
-      source_line: 560
-      content: Performance
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: List::Unordered
-      source_line: 562
-      prefix: "*"
-      items:
-      - model: List::Item
-        source_line: 562
-        content:
-        - model: TextElement
-          source_line: 562
-          content:
-          - model: TextElement
-            source_line: 562
-            content:
-            - Minimize deeply nested structures
-            line_break: ''
-          line_break: "\n"
-        marker: "*"
-        line_break:
-        attached: []
-        nested:
       - model: List::Item
         source_line: 563
         content:
@@ -3387,7 +3359,7 @@ sections:
           - model: TextElement
             source_line: 563
             content:
-            - Use fenced code blocks over indented
+            - Use consistent list markers
             line_break: ''
           line_break: "\n"
         marker: "*"
@@ -3403,6 +3375,158 @@ sections:
           - model: TextElement
             source_line: 564
             content:
+            - Add blank lines between elements
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 565
+        content:
+        - model: TextElement
+          source_line: 565
+          content:
+          - model: TextElement
+            source_line: 565
+            content:
+            - Use reference links for repeated URLs
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 566
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 567
+    title:
+      model: Title
+      source_line: 567
+      content: Portability
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: List::Unordered
+      source_line: 569
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 569
+        content:
+        - model: TextElement
+          source_line: 569
+          content:
+          - model: TextElement
+            source_line: 569
+            content:
+            - Prefer standard CommonMark syntax
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 570
+        content:
+        - model: TextElement
+          source_line: 570
+          content:
+          - model: TextElement
+            source_line: 570
+            content:
+            - Avoid HTML where possible
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 571
+        content:
+        - model: TextElement
+          source_line: 571
+          content:
+          - model: TextElement
+            source_line: 571
+            content:
+            - Test round-trip conversions
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      ol_count: 1
+    - model: LineBreak
+      source_line: 572
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 573
+    title:
+      model: Title
+      source_line: 573
+      content: Performance
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: List::Unordered
+      source_line: 575
+      prefix: "*"
+      items:
+      - model: List::Item
+        source_line: 575
+        content:
+        - model: TextElement
+          source_line: 575
+          content:
+          - model: TextElement
+            source_line: 575
+            content:
+            - Minimize deeply nested structures
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 576
+        content:
+        - model: TextElement
+          source_line: 576
+          content:
+          - model: TextElement
+            source_line: 576
+            content:
+            - Use fenced code blocks over indented
+            line_break: ''
+          line_break: "\n"
+        marker: "*"
+        line_break:
+        attached: []
+        nested:
+      - model: List::Item
+        source_line: 577
+        content:
+        - model: TextElement
+          source_line: 577
+          content:
+          - model: TextElement
+            source_line: 577
+            content:
             - Consider document size for large files
             line_break: ''
           line_break: "\n"
@@ -3412,26 +3536,26 @@ sections:
         nested:
       ol_count: 1
     - model: LineBreak
-      source_line: 565
+      source_line: 578
       line_break: "\n"
     sections: []
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 566
+  source_line: 579
   title:
     model: Title
-    source_line: 566
+    source_line: 579
     content: CommonMark Compliance
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 568
+    source_line: 581
     content:
     - model: TextElement
-      source_line: 568
+      source_line: 581
       content:
       - 'Ceradoc aims for CommonMark compliance with these notes:'
       line_break: "\n"
@@ -3439,90 +3563,90 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Paragraph
-    source_line: 570
+    source_line: 583
     content:
     - model: TextElement
-      source_line: 570
+      source_line: 583
       content:
       - "| Feature | Status |"
       line_break: "\n"
     - model: TextElement
-      source_line: 571
+      source_line: 584
       content:
       - "|---------|--------|"
       line_break: "\n"
     - model: TextElement
-      source_line: 572
+      source_line: 585
       content:
       - "| ATX Headings | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 573
+      source_line: 586
       content:
       - "| Setext Headings | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 574
+      source_line: 587
       content:
       - "| Indented code blocks | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 575
+      source_line: 588
       content:
       - "| Fenced code blocks | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 576
+      source_line: 589
       content:
       - "| Blockquotes | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 577
+      source_line: 590
       content:
       - "| Lists | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 578
+      source_line: 591
       content:
       - "| Thematic breaks | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 579
+      source_line: 592
       content:
       - "| Links | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 580
+      source_line: 593
       content:
       - "| Images | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 581
+      source_line: 594
       content:
       - "| Emphasis | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 582
+      source_line: 595
       content:
       - "| Code spans | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 583
+      source_line: 596
       content:
       - "| HTML blocks | Partial support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 584
+      source_line: 597
       content:
       - "| HTML inline | Partial support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 585
+      source_line: 598
       content:
       - "| Hard line breaks | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 586
+      source_line: 599
       content:
       - "| Soft line breaks | ✓ Full support |"
       line_break: "\n"
@@ -3532,20 +3656,20 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 588
+  source_line: 601
   title:
     model: Title
-    source_line: 588
+    source_line: 601
     content: GFM Compliance
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 590
+    source_line: 603
     content:
     - model: TextElement
-      source_line: 590
+      source_line: 603
       content:
       - 'GitHub Flavored Markdown extensions:'
       line_break: "\n"
@@ -3553,40 +3677,40 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Paragraph
-    source_line: 592
+    source_line: 605
     content:
     - model: TextElement
-      source_line: 592
+      source_line: 605
       content:
       - "| Feature | Status |"
       line_break: "\n"
     - model: TextElement
-      source_line: 593
+      source_line: 606
       content:
       - "|---------|--------|"
       line_break: "\n"
     - model: TextElement
-      source_line: 594
+      source_line: 607
       content:
       - "| Tables | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 595
+      source_line: 608
       content:
       - "| Task lists | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 596
+      source_line: 609
       content:
       - "| Strikethrough | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 597
+      source_line: 610
       content:
       - "| Autolinks | ✓ Full support |"
       line_break: "\n"
     - model: TextElement
-      source_line: 598
+      source_line: 611
       content:
       - "| Fenced code with language | ✓ Full support |"
       line_break: "\n"

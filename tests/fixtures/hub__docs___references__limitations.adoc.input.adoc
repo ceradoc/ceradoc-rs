@@ -46,18 +46,31 @@ Markdown serialization from CoreModel is now supported!
 
 All conversion paths now work:
 
-| From | To | Status |
-|------|----|--------|
-| AsciiDoc | HTML | Works |
-| Markdown | HTML | Works |
-| HTML | AsciiDoc | Works |
-| HTML | Markdown | Works |
-| AsciiDoc | Markdown | Works |
-| Markdown | AsciiDoc | Works |
-| DOCX | AsciiDoc | Works |
-| DOCX | Markdown | Works |
+[%header,cols="1,1,1"]
+|===
+|From |To |Status
+
+|AsciiDoc |HTML |Works
+|Markdown |HTML |Works
+|HTML |AsciiDoc |Works
+|HTML |Markdown |Works
+|AsciiDoc |Markdown |Works
+|Markdown |AsciiDoc |Works
+|DOCX |AsciiDoc |Works
+|DOCX |Markdown |Works
+|LaTeX |HTML, reStructuredText, Selagraph |Works
+|reStructuredText |HTML, LaTeX, Selagraph |Works
+|Selagraph |HTML, LaTeX, reStructuredText |Works
+|===
 
 NOTE: Heading levels are mapped correctly between formats. AsciiDoc level 0 (`=`) maps to Markdown level 1 (`#`), and so on.
+
+LaTeX, reStructuredText and Selagraph reach AsciiDoc and Markdown through the
+same hub path as every other source format. They are newer, though, and what
+survives is bounded by what the target format can express: a LaTeX `\cite`
+degrades to a cross-reference in AsciiDoc and Markdown. Their per-format limits
+are in the feature support matrix:
+https://www.ceradoc.org/ceradoc-ruby/references/feature-matrix
 
 == Feature Limitations
 
@@ -109,8 +122,9 @@ Ceradoc does NOT support:
 
 === DOCX Input
 
-Ceradoc supports parsing DOCX (Word) files into CoreModel via the
-`ceradoc-docx` gem and Uniword. The DOCX pipeline supports:
+Ceradoc supports parsing DOCX (Word) files into CoreModel via Uniword.
+`require 'ceradoc/docx'` is enough — DOCX support ships inside the `ceradoc`
+gem. The DOCX pipeline supports:
 
 * Headings (via style detection including custom heading styles)
 * Paragraphs with inline formatting (bold, italic, underline, monospace, etc.)
@@ -122,13 +136,137 @@ Ceradoc supports parsing DOCX (Word) files into CoreModel via the
 * Math formulas (OMML via Plurimath/LaTeX)
 * Code blocks (via style detection)
 
+CoreModel → DOCX is also supported: it produces a Uniword
+`DocumentRoot`, and `output_path:` writes a `.docx` file.
+
 DOCX limitations:
 
-* **Parse only** -- CoreModel to DOCX is not yet implemented
+* **Ractor** -- Building the document model works in any Ractor, but saving to
+  a file needs Lutaml import state only the main Ractor can read
 * **Print layout** -- Page size, margins, headers/footers as page regions are discarded
 * **Complex fields** -- Field characters (TOC, PAGE) are partially handled
 * **Tracked changes** -- Deleted text is currently skipped
 * **VML shapes** -- Only inline drawings are extracted
+
+=== Canonical Formatting of the Committed Corpus
+
+`ceradoc fmt --check` gates on the canonical corpus only
+(`ceradoc/spec/fixtures/canonical/`, one file per format, written by the
+formatters themselves). The rest of the committed corpus is deliberately NOT
+canonical, and no check over it is silenced — the gap is recorded here so it
+can be closed file by file.
+
+[cols="2,3"]
+|===
+| Corpus | Status
+
+| `ceradoc/spec/fixtures/{markdown,latex,rst,selagraph}/`
+| Not canonical, by design: these are parser inputs that exercise
+  non-canonical spellings. For reStructuredText and Selagraph the formatter
+  already agrees with the serializer's canonical output exactly
+  (`fmt(x) == serialize(parse(x))`); for Markdown and LaTeX it adds the
+  documented layout policy on top.
+
+| `docs/**/*.md`
+| Not canonical: hand-written prose, and the Markdown serializer re-spells
+  table delimiter rows (`|---|---|` becomes `| --- | --- |`). Converting it
+  is a content decision, not a formatter one.
+
+| `roundtrip/vectors/`
+| Sealed round-trip vectors, not a formatting corpus. Their contract is the
+  canonical form of `roundtrip/CANONICAL_FORM.md`, which is model identity
+  rather than byte identity with the committed text.
+|===
+
+=== Lint Rules the Format Models Cannot Observe
+
+A rule that would have to scan text is not written. Each of these is a
+model gap, closed by fixing the model, not by adding a rule:
+
+[cols="2,3"]
+|===
+| Gap | Why no rule exists
+
+| Markdown list indentation (markdownlint MD007)
+| The parser canonicalizes indentation into nested `List` nodes, so the
+  source indentation is gone by the time a rule reads the tree.
+
+| Markdown link reference definitions (markdownlint MD051)
+| The Markdown model does not carry reference definitions at all: a
+  `[text][ref]` arrives as literal text, and a `[ref]: url` line as a
+  paragraph. There is nothing for a rule to read.
+
+| LaTeX float placement arguments (`[htbp]`)
+| `ceradoc-latex.parg` does not capture a float's optional placement
+  argument, so a rule about `[h]` versus `[t]` would have nothing to read.
+  `LATEX003` checks the nesting, which the model does carry.
+
+| LaTeX citations from an external `.bib`
+| `LATEX002` checks only a document that carries its own `thebibliography`
+  environment, because that is the one whose keys the model knows. An
+  external `.bib` keeps its keys outside the file.
+
+| RST section levels that skip
+| The parser assigns every section its level from the order its adornment
+  style first appears, so a level can never skip. `RST003` checks the
+  observable half instead: an adornment reused for the document title, or
+  two adornments on one level.
+
+| RST title underline length
+| Not a finding: the canonical serializer re-derives every underline from
+  the title it sits under, so `ceradoc fmt` fixes it.
+
+| Selagraph modules a document only `use`s
+| Opaque to the linter — a module may be authored in another file. No rule
+  guesses at its types, meta groups or fields.
+|===
+
+=== Serializer Fidelity Gaps Found While Building the Formatters
+
+Recorded, not papered over — the formatter's own contract is stated so these
+stay outside it:
+
+[cols="2,3"]
+|===
+| Gap | Effect
+
+| RST table header rows
+| `ceradoc/spec/fixtures/rst/document.rst` loses its `header_rows` on
+  serialize-parse, so a formatted table comes back with no header row. A
+  serializer fidelity gap, independent of formatting.
+
+| Selagraph term field order
+| `ceradoc/spec/fixtures/selagraph/rice.sel` re-orders its term fields on
+  serialize-parse. A serializer fidelity gap, independent of formatting.
+
+| Selagraph blank lines inside a delimited block
+| The serializer drops them, so a `--` block's body loses its internal blank
+  lines. The formatter cannot preserve what the serializer does not emit.
+|===
+
+== Ractor Limitations
+
+Conversion runs in any Ractor except these three operations, which need
+state only the main Ractor can read and raise a clear contract error in a
+worker instead of an isolation error:
+
+* **HTML serialization (classic renderer)** -- rendering goes through
+  Liquid, which cannot run in a non-main Ractor; `Ceradoc::Html.serialize`
+  reports "serialize to HTML from the main Ractor"
+* **DOCX save-to-file** -- building the document model works in any Ractor,
+  but writing the package (`output_path:`, `to_io:`) needs Lutaml import
+  state only the main Ractor can read (lutaml/lutaml#1927)
+* **Markdown schema generation** -- `Ceradoc::Markdown::Schema` compiles
+  Lutaml classes from schema templates the main Ractor owns
+  (lutaml/lutaml#1927); ordinary Markdown parsing and serialization do not
+  come here
+
+`Ceradoc::Batch` runs inputs that need the main Ractor on the caller Ractor:
+those matching its `main_ractor_only:` rules (by format, or a Proc rule), and
+any input whose options a Ractor cannot receive. HTML and HTM targets are
+excluded by default; pass `main_ractor_only: [:docx]` for DOCX
+save-to-file. A batch whose Context carries hooks or a non-builtin format
+also runs on the caller Ractor, because a worker cannot replicate it.
 
 == Working Patterns
 
@@ -175,7 +313,7 @@ md = Ceradoc.convert(adoc, from: :asciidoc, to: :markdown)
 md = "# Title\n\n## Section\n\nContent."
 adoc = Ceradoc.convert(md, from: :markdown, to: :asciidoc)
 
-# Convert DOCX to AsciiDoc (requires ceradoc-docx gem)
+# Convert DOCX to AsciiDoc
 require 'ceradoc/docx'
 adoc = Ceradoc.convert("input.docx", from: :docx, to: :asciidoc)
 

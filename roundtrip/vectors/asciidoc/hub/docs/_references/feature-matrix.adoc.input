@@ -6,101 +6,291 @@ nav_order: 40
 
 = Feature Support Matrix
 
-This document shows feature support across Ceradoc's supported formats.
+This document shows feature support across Ceradoc's supported formats. A
+default load registers twelve formats: AsciiDoc, Markdown, HTML, DOCX, CHAM,
+LaTeX, reStructuredText, Selagraph, ODT, OSCAL, Mirror JSON and Mirror YAML.
+
+The syntax semantics of each format are specified at
+https://www.ceradoc.org/docs/ — seven specifications:
+the generic document model, the superset principle, and one superset
+specification each for AsciiDoc, Markdown, LaTeX, reStructuredText and
+Selagraph. This matrix records only what the implementation supports.
+
+== Runtimes
+
+The engine — parsing, inflation, CoreModel transformation and serialization —
+is implemented once in Rust and bound from each runtime under the same
+contract. All four runtimes share the same `.parg` grammars and the same
+CoreModel.
+
+[%header,cols="1,2,1,2,2"]
+|===
+|Runtime |Package |Version |Engine or binding |Installed from
+
+|Ruby
+|`ceradoc` on RubyGems
+|3.0.26
+|Binding, plus the library and CLI
+|`gem install ceradoc`
+
+|Rust
+|`ceradoc` on crates.io
+|0.1.3
+|The engine itself: sealed-PARG engine, typed IR, CoreModel transforms and serializers
+|`cargo add ceradoc`
+
+|Python
+|`ceradoc` on PyPI
+|0.1.3
+|pyo3 binding of the Rust crate
+|`pip install ceradoc`
+
+|TypeScript and JavaScript
+|`ceradoc` on npm
+|0.1.2
+|wasm-bindgen binding of the Rust crate
+|`npm install ceradoc`
+|===
+
+The Ruby gem loads the native Rust engine by default; `CERADOC_NATIVE=0`
+selects the pure-Ruby fallback lane.
 
 == Format Support Overview
 
-| Format | Parse | Serialize | Round-trip |
-|--------|:-----:|:---------:|:----------:|
-| AsciiDoc | ✓ | ✓ | ✓ |
-| Markdown | ✓ | ✓ | ✓ |
-| HTML | ✓ | ✓ | Partial |
-| DOCX | ✓ | - | - |
+[%header,cols="3,^1,^1,^1"]
+|===
+|Format |Parse |Serialize |Round-trip
+
+|AsciiDoc (`.adoc`, `.asciidoc`) |✓ |✓ |✓
+|Markdown (`.md`, `.markdown`, `.mdown`, `.mkd`) |✓ |✓ |✓
+|HTML (`.html`, `.htm`) |✓ |✓ |Partial
+|DOCX (`.docx`) |✓ |✓ |Partial
+|CHAM (`.cham`, `.cham.md`, `.cham.adoc`) |✓ |✓ |✓
+|LaTeX (`.tex`, `.latex`) |✓ |✓ |Partial
+|reStructuredText (`.rst`) |✓ |✓ |Partial
+|Selagraph (`.sel`) |✓ |✓ |Partial
+|ODT (`.odt`) |✓ |- |-
+|OSCAL (YAML/JSON/XML) |- |✓ |-
+|Mirror JSON (`.mirror.json`) |- |✓ |-
+|Mirror YAML (`.mirror.yaml`, `.mirror.yml`) |- |✓ |-
+|===
+
+NOTE: Mirror JSON/YAML are output formats; read a Mirror document with
+`Ceradoc::Mirror.from_hash` directly. ODT is input-only. HTML rendering uses
+Liquid and runs on the main Ractor only; HTML parsing and every text-format
+conversion work in any Ractor.
+
+== Parse Lanes
+
+Every text format is defined by one `.parg` grammar in `ceradoc/grammar/`,
+compiled into a checksum-sealed artifact, plus a typed per-element model.
+What differs between formats is the lane that runs the artifact.
+
+[%header,cols="2,2,3"]
+|===
+|Lane |Formats |What runs
+
+|Native engine with declarative bindings
+|AsciiDoc, Markdown
+|`Ceradoc::Native::Engine` loads the artifact, and the `model_bindings` table embedded in it inflates raw-tree nodes straight into model classes. Each format declares a `NATIVE_LAYER_REGISTRATION` beside its `FORMAT_REGISTRATION`, so the native materializer is format-agnostic: adding a layer is adding a declaration, not editing the materializer.
+
+|Native engine, hub transform and serializer
+|LaTeX, Selagraph, reStructuredText
+|Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph` and `rst`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.
+
+|Native engine, parse and bindings only
+|CHAM
+|This parses through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate; the CoreModel transform and serializer are engine work still to land.
+|===
+
+CHAM therefore keeps the shape LaTeX, reStructuredText and Selagraph had
+before their hub lanes landed — a structural grammar, a typed model, one
+`ToCoreModel` and one `FromCoreModel` — and conversion to any other format is
+generic through CoreModel.
+
+== Native-language Markup
+
+Ceradoc accepts native-language markup through input normalization profiles.
+Pass `markup_profile: :cjk` to parse/convert CHAM, AsciiDoc, or Markdown input
+written with CJK punctuation, emphasis, quotation, and layout conventions; the
+normalizer maps them to Ceradoc's canonical markup before parsing. Output stays
+in Ceradoc's canonical form.
+
+The profile is implemented per format: CHAM, AsciiDoc and Markdown take a
+`markup_profile`, and the other text formats do not.
+
+== Selagraph Modes
+
+Selagraph is a model-authoring language with two modes. A document states the
+mode in a preamble directive; absent the directive the document is `markup`,
+so every existing document stays valid and inert.
+
+[%header,cols="1,3"]
+|===
+|Mode |What the document is
+
+|`markup` (default)
+|A declarative document syntax. `{`, `(` and the tilde sigils are literal text; nothing evaluates and the document round-trips unchanged.
+
+|`interpretive`
+|Also a program: a vocabulary can be authored in the document, `{ … }` is an expression, `rule` blocks derive content and `assert` statements check the document against itself.
+|===
+
+`Ceradoc::Selagraph.evaluate(document_or_text, modules:, options:)` runs an
+interpretive document and returns a result with the derived document, the
+diagnostics raised on the way, and the outcome of every `assert`. A `markup`
+document is returned untouched. Evaluation is a pure function of
+`(document, modules, options)` — no clock, no filesystem, no randomness — so
+it is repeatable and runs in any Ractor.
+
+=== Interpretive mode, implemented
+
+* *Authored vocabulary* — `module <name> { type … extends … { requires: …,
+  allows: […], title: … }  meta … { field: primitive }  fn …(params) ->
+  result }`. A declared module is imported with the existing `use`, its types
+  qualify as `<module>.<type>`, and a declared type is the schema a typed
+  section is checked against (title, required slots, allowed content, along
+  the inheritance chain). Diagnostics report the violation.
+* *Evaluation* — `{ … }` is an expression over a node | list | scalar result
+  algebra: path steps, the axes `this`, `parent`, `root`, `doc`, `types` and
+  `modules`, predicates (`sections[type ~= "*.clause"]`, with `*` and `?`
+  globs), comparisons, `and`/`or`/`not`, `for … in … where … { … }`
+  comprehensions and the built-ins `count`, `join`, `text`, `entry`,
+  `section` and `model.describe`. An unresolved path yields an empty value
+  plus a diagnostic, never silent data loss.
+* *Contexts* — an explicit immutable stack, document → module → section →
+  block → annotation. `this` is the innermost frame, `parent` the node
+  outside it, and name resolution is lexical, innermost frame outward.
+* *Introspection* — `types.available`, `modules.loaded`, `this.path`,
+  `this.type` and `model.describe(<type>)`.
+* *Rules* — `rule name { for s in … where … { … } }` splices its product
+  after the rule as if authored, in declaration order, re-derived to a
+  fixpoint. Recursion is bounded: a rule's `depth: <n>` slot states its own
+  bound, the `max_depth` option (default `8`) bounds the whole evaluation,
+  and a bound that stopped further derivation is reported as a diagnostic.
+* *Conformance* — `assert <expression>` is evaluated; a failure names the
+  assertion (`assertion failed: <expression>`).
+* *Round trip* — the program is the document: a mode directive, a module,
+  a rule and an assert all serialize back to the source spelling and survive
+  CoreModel.
+
+=== Interpretive mode, not implemented
+
+* *LML import* — importing an LML vocabulary into Selagraph is engine work
+  and is tracked in `ceradoc/ceradoc-rs#33`.
+* *`rice.sel` modernization* — the corpus document still uses the
+  pre-module form and is tracked in `ceradoc-ruby#635`.
+* *Function bodies* — `fn` declares a signature only; a call to a declared
+  function reports an unknown function rather than invoking a body.
+* *Call arguments* — an argument on a method call (`from: this.foreword`) is
+  carried as written and is not evaluated; an interpolation `{ … }` is.
+* *Driving `Validation` and `Lint` from a declared module* — the declared
+  type check runs in `Selagraph.evaluate`; the generic `Validation` and
+  `Lint` subsystems are not yet driven from a module.
 
 == Document Structure Features
 
-| Feature | AsciiDoc | Markdown | HTML | DOCX | Notes |
-|---------|:--------:|:--------:|:----:|:----:|-------|
-| Document title | ✓ | ✓ | ✓ | ✓ | DOCX: first H1 extracted |
-| Sections (1-5) | ✓ | ✓ | ✓ | ✓ | DOCX: heading styles |
-| Author metadata | ✓ | Partial | ✓ | - | AsciiDoc has full author support |
-| Revision info | ✓ | - | - | - | AsciiDoc only |
-| Document attributes | ✓ | Partial | - | - | AsciiDoc native |
-| Custom IDs | ✓ | ✓ | ✓ | ✓ | DOCX: bookmarks |
-| Roles/classes | ✓ | Partial | ✓ | - | CSS class support |
+[%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+|===
+|Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+|Document title |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: first H1 extracted; LaTeX: `\title`; RST: the title is a section adornment used once
+|Sections (1-5) |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `chapter` to `paragraph`; RST: adornment levels; Selagraph: `~~` runs
+|Author metadata |✓ |Partial |✓ |- |✓ |✓ |✓ |LaTeX: `\author`; RST: docinfo field list; Selagraph: metadata block
+|Revision info |✓ |- |- |- |- |- |- |AsciiDoc only; `\date` and docinfo fields travel as metadata, not as a revision
+|Document attributes |✓ |Partial |- |- |✓ |✓ |✓ |LaTeX: `\documentclass`, `\author`, `\date` as metadata entries
+|Custom IDs |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `\label`; RST: an internal target anchors the block after it; Selagraph: `[[id]]`
+|Roles/classes |✓ |Partial |✓ |- |- |✓ |✓ |RST: an interpreted-text role travels as an element attribute; Selagraph: role spans and block attributes
+|===
 
 == Block Elements
 
-| Feature | AsciiDoc | Markdown | HTML | DOCX | Notes |
-|---------|:--------:|:--------:|:----:|:----:|-------|
-| Paragraphs | ✓ | ✓ | ✓ | ✓ | |
-| Code blocks (fenced) | ✓ | ✓ | ✓ | ✓ | DOCX: style detection |
-| Code blocks (indented) | ✓ | ✓ | ✓ | - | Markdown style |
-| Quote blocks | ✓ | ✓ | ✓ | ✓ | DOCX: quote style |
-| Example blocks | ✓ | - | - | - | AsciiDoc only |
-| Sidebar blocks | ✓ | - | - | - | AsciiDoc only |
-| Pass blocks | ✓ | - | - | - | Raw HTML pass-through |
-| Literal blocks | ✓ | ✓ | ✓ | ✓ | Preformatted |
-| Open blocks | ✓ | - | - | - | Generic container |
-| Admonitions | ✓ | Partial | ✓ | - | NOTE, TIP, WARNING, etc. |
-| Thematic breaks | ✓ | ✓ | ✓ | ✓ | DOCX: section breaks |
-| Math (OMML) | - | - | - | ✓ | Via Plurimath/LaTeX |
+[%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+|===
+|Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+|Paragraphs |✓ |✓ |✓ |✓ |✓ |✓ |✓ |
+|Code blocks (fenced) |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: style detection; LaTeX: `verbatim`, `lstlisting`; RST: literal block; Selagraph: `[source]` with a fence
+|Code blocks (indented) |✓ |✓ |✓ |- |- |- |- |An indented RST body is a block quote, not code
+|Quote blocks |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `quote`, `quotation`; Selagraph: `[quote]` with a fence
+|Example blocks |✓ |- |- |- |- |- |- |AsciiDoc only
+|Sidebar blocks |✓ |- |- |- |- |- |- |AsciiDoc only
+|Pass blocks |✓ |- |- |- |✓ |✓ |✓ |LaTeX: an unmodelled environment is carried verbatim; RST: a raw directive, an external target, a substitution definition; Selagraph: an insertion or a frame statement
+|Literal blocks |✓ |✓ |✓ |✓ |✓ |✓ |✓ |Preformatted
+|Open blocks |✓ |- |- |- |- |✓ |✓ |RST: an unmodelled directive; Selagraph: a fence with a body
+|Admonitions |✓ |Partial |✓ |- |- |✓ |✓ |NOTE, TIP, WARNING, etc.; RST admonition directives map onto the annotation block
+|Thematic breaks |✓ |✓ |✓ |✓ |- |✓ |- |DOCX: section breaks; RST: transition
+|Math (OMML) |- |- |- |✓ |✓ |- |✓ |DOCX reads OMML via Plurimath; LaTeX and Selagraph carry math natively as a stem block
+|===
 
 == List Features
 
-| Feature | AsciiDoc | Markdown | HTML | DOCX | Notes |
-|---------|:--------:|:--------:|:----:|:----:|-------|
-| Unordered lists | ✓ | ✓ | ✓ | ✓ | DOCX: bullet numbering |
-| Ordered lists | ✓ | ✓ | ✓ | ✓ | DOCX: decimal numbering |
-| Definition lists | ✓ | ✓ | ✓ | - | Term/definition pairs |
-| Nested lists | ✓ | ✓ | ✓ | ✓ | Multiple levels |
-| List continuation | ✓ | - | - | - | Attach blocks to items |
-| Checklists | - | ✓ | ✓ | - | Task lists (GFM) |
-| Custom markers | ✓ | - | - | - | AsciiDoc marker styles |
+[%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+|===
+|Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+|Unordered lists |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: bullet numbering
+|Ordered lists |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: decimal numbering
+|Definition lists |✓ |✓ |✓ |- |✓ |✓ |✓ |LaTeX: a `description` environment
+|Nested lists |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: a list nested inside an item is read into the canonical nested-list slot and written back as its own environment
+|List continuation |✓ |- |- |- |- |- |- |Attach blocks to items
+|Checklists |- |✓ |✓ |- |- |- |- |Task lists (GFM)
+|Custom markers |✓ |- |- |- |✓ |✓ |✓ |LaTeX: the `\item` label becomes the item marker; RST: bullet and enumerated markers
+|===
 
 == Table Features
 
-| Feature | AsciiDoc | Markdown | HTML | DOCX | Notes |
-|---------|:--------:|:--------:|:----:|:----:|-------|
-| Basic tables | ✓ | ✓ | ✓ | ✓ | Rows and cells |
-| Header rows | ✓ | ✓ | ✓ | ✓ | |
-| Cell alignment | ✓ | Partial | ✓ | ✓ | Left/center/right |
-| Colspan | ✓ | - | ✓ | ✓ | Cell spanning columns |
-| Rowspan | ✓ | - | ✓ | ✓ | Cell spanning rows |
-| Cell styles | ✓ | - | - | - | Strong, emphasis, monospace |
-| Cell colors | ✓ | - | ✓ | - | Bgcolor, text color |
-| Variable delimiters | ✓ | - | - | - | `|===`, `!===`, etc. |
-| Nested tables | Partial | - | ✓ | - | Limited support |
-| Column specifications | ✓ | - | - | - | Widths, alignment per column |
+[%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+|===
+|Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+|Basic tables |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `tabular`, `longtable`; RST: grid and simple tables; Selagraph: PSV
+|Header rows |✓ |✓ |✓ |✓ |- |✓ |✓ |Selagraph: the `h` cell style
+|Cell alignment |✓ |Partial |✓ |✓ |Partial |- |✓ |LaTeX: the `tabular` preamble is kept as `cols`; Selagraph: the `^`, `<`, `>` cell specifiers
+|Colspan |✓ |- |✓ |✓ |- |✓ |✓ |Selagraph: the `+` span
+|Rowspan |✓ |- |✓ |✓ |- |- |✓ |Selagraph: the `.` span
+|Cell styles |✓ |- |- |- |- |- |- |Strong, emphasis, monospace; a Selagraph cell format string is kept verbatim but not mapped
+|Cell colors |✓ |- |✓ |- |- |- |- |Bgcolor, text color
+|Variable delimiters |✓ |- |- |- |- |Partial |Partial |AsciiDoc: `\|===`, `!===`; RST reads both table syntaxes; Selagraph reads any `=` run
+|Nested tables |Partial |- |✓ |- |- |- |- |Limited support
+|Column specifications |✓ |- |- |- |✓ |- |Partial |Selagraph reads `cols=` but does not write it back
+|===
 
 == Inline Formatting
 
-| Feature | AsciiDoc | Markdown | HTML | DOCX | Notes |
-|---------|:--------:|:--------:|:----:|:----:|-------|
-| Bold | ✓ | ✓ | ✓ | ✓ | Strong text |
-| Italic | ✓ | ✓ | ✓ | ✓ | Emphasis |
-| Monospace | ✓ | ✓ | ✓ | ✓ | DOCX: code style |
-| Underline | ✓ | - | ✓ | ✓ | |
-| Strikethrough | - | ✓ | ✓ | ✓ | GFM extension |
-| Highlight | ✓ | - | - | ✓ | Mark/highlight |
-| Subscript | ✓ | - | ✓ | ✓ | |
-| Superscript | ✓ | - | ✓ | ✓ | |
-| Inline images | ✓ | - | ✓ | ✓ | DOCX: drawings |
-| Links | ✓ | ✓ | ✓ | ✓ | External URLs |
-| Cross-references | ✓ | - | - | ✓ | DOCX: bookmark anchors |
-| Footnotes | ✓ | ✓ | - | ✓ | Reference notes |
+[%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+|===
+|Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+|Bold |✓ |✓ |✓ |✓ |✓ |✓ |✓ |Strong text
+|Italic |✓ |✓ |✓ |✓ |✓ |✓ |✓ |Emphasis
+|Monospace |✓ |✓ |✓ |✓ |✓ |✓ |✓ |DOCX: code style
+|Underline |✓ |- |✓ |✓ |✓ |- |- |LaTeX: `\underline`
+|Strikethrough |- |✓ |✓ |✓ |✓ |- |- |GFM extension; LaTeX: `\sout`
+|Highlight |✓ |- |- |✓ |- |- |- |Mark/highlight
+|Subscript |✓ |- |✓ |✓ |- |Partial |✓ |RST: a `:sub:` role travels as an attribute, not a typed subscript
+|Superscript |✓ |- |✓ |✓ |- |Partial |✓ |RST: a `:sup:` role travels as an attribute, not a typed superscript
+|Inline images |✓ |- |✓ |✓ |- |- |- |DOCX: drawings
+|Links |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: `\url`, `\href`; RST: a hyperlink reference
+|Cross-references |✓ |- |- |✓ |✓ |✓ |✓ |DOCX: bookmark anchors; LaTeX: `\ref`; Selagraph: `<<target>>`
+|Footnotes |✓ |✓ |- |✓ |✓ |✓ |✓ |Reference notes
+|Citations |✓ |✓ |- |- |✓ |Partial |Partial |CoreModel has a typed inline citation node. LaTeX `\cite` and the AsciiDoc/Markdown `cite:[keys]` macro round-trip with keys, locator, prefix and suffix; RST and Selagraph carry a citation as a cross-reference with a citation argument
+|===
 
 == Image Features
 
-| Feature | AsciiDoc | Markdown | HTML | DOCX | Notes |
-|---------|:--------:|:--------:|:----:|:----:|-------|
-| Block images | ✓ | ✓ | ✓ | ✓ | |
-| Inline images | ✓ | ✓ | ✓ | ✓ | |
-| Alt text | ✓ | ✓ | ✓ | - | |
-| Image sizing | ✓ | - | ✓ | ✓ | Width/height |
-| Image links | ✓ | - | ✓ | - | Clickable images |
-| Image captions | ✓ | - | ✓ | - | Title attribute |
-| Data URIs | ✓ | ✓ | ✓ | - | Embedded images |
+[%header,cols="2,^1,^1,^1,^1,^1,^1,^1,4"]
+|===
+|Feature |AsciiDoc |Markdown |HTML |DOCX |LaTeX |RST |Selagraph |Notes
+
+|Block images |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: a `figure` float; RST: the `image` and `figure` directives
+|Inline images |✓ |✓ |✓ |✓ |- |- |- |
+|Alt text |✓ |✓ |✓ |- |- |Partial |✓ |RST reads `:alt:` but does not write it back; Selagraph: the first positional attribute
+|Image sizing |✓ |- |✓ |✓ |- |✓ |- |Width/height; RST: the `:width:` and `:height:` options
+|Image links |✓ |- |✓ |- |- |- |- |Clickable images
+|Image captions |✓ |- |✓ |- |✓ |✓ |✓ |LaTeX: `\caption` inside a float; Selagraph: a block title
+|Data URIs |✓ |✓ |✓ |- |- |- |- |Embedded images
+|===
 
 == DOCX-Specific Pipeline
 
@@ -118,46 +308,74 @@ DOCX file
 
 === Supported OOXML Elements
 
-| OOXML Element | Style/Condition | CoreModel Target |
-|---------------|-----------------|------------------|
-| `w:p` (Heading style) | pStyle=HeadingN | StructuralElement (section) |
-| `w:p` (numPr) | numbering reference | ListBlock + ListItem |
-| `w:p` (Quote style) | style detection | Block (quote) |
-| `w:p` (Code style) | style detection | Block (source/listing) |
-| `w:p` (default) | - | Block (paragraph) |
-| `w:r` (bold) | rPr/bold | InlineElement (bold) |
-| `w:r` (italic) | rPr/italic | InlineElement (italic) |
-| `w:r` (underline) | rPr/underline | InlineElement (underline) |
-| `w:r` (strike) | rPr/strike | InlineElement (strikethrough) |
-| `w:r` (sub/sup) | rPr/vertAlign | InlineElement (subscript/superscript) |
-| `w:hyperlink` | r:id or w:anchor | InlineElement (link) |
-| `w:tbl` | - | Table |
-| `w:drawing` / `w:pict` | inline or anchor | Image |
-| `m:oMathPara` / `m:oMath` | - | Block or InlineElement (stem) |
-| `w:footnoteReference` | - | FootnoteReference |
+[%header,cols="2,2,3"]
+|===
+|OOXML Element |Style/Condition |CoreModel Target
+
+|`w:p` (Heading style) |pStyle=HeadingN |StructuralElement (section)
+|`w:p` (numPr) |numbering reference |ListBlock + ListItem
+|`w:p` (Quote style) |style detection |Block (quote)
+|`w:p` (Code style) |style detection |Block (source/listing)
+|`w:p` (default) |- |Block (paragraph)
+|`w:r` (bold) |rPr/bold |InlineElement (bold)
+|`w:r` (italic) |rPr/italic |InlineElement (italic)
+|`w:r` (underline) |rPr/underline |InlineElement (underline)
+|`w:r` (strike) |rPr/strike |InlineElement (strikethrough)
+|`w:r` (sub/sup) |rPr/vertAlign |InlineElement (subscript/superscript)
+|`w:hyperlink` |r:id or w:anchor |InlineElement (link)
+|`w:tbl` |- |Table
+|`w:drawing` / `w:pict` |inline or anchor |Image
+|`m:oMathPara` / `m:oMath` |- |Block or InlineElement (stem)
+|`w:footnoteReference` |- |FootnoteReference
+|===
 
 == Cross-Format Conversion
 
-| From → To | Fidelity | Notes |
-|-----------|:--------:|-------|
-| AsciiDoc → HTML | ✓ High | Full semantic conversion |
-| HTML → AsciiDoc | ✓ High | Preserves structure |
-| Markdown → HTML | ✓ High | Full conversion |
-| HTML → Markdown | ✓ Medium | Some loss of semantics |
-| AsciiDoc → Markdown | ✓ Medium | Loss of AsciiDoc-specific features |
-| Markdown → AsciiDoc | ✓ High | Clean conversion |
-| DOCX → AsciiDoc | ✓ High | Preserves structure and formatting |
-| DOCX → Markdown | ✓ High | Preserves structure and formatting |
+[%header,cols="2,1,3"]
+|===
+|From → To |Fidelity |Notes
+
+|AsciiDoc → HTML |✓ High |Full semantic conversion
+|HTML → AsciiDoc |✓ High |Preserves structure
+|Markdown → HTML |✓ High |Full conversion
+|HTML → Markdown |✓ Medium |Some loss of semantics
+|AsciiDoc → Markdown |✓ Medium |Loss of AsciiDoc-specific features
+|Markdown → AsciiDoc |✓ High |Clean conversion
+|DOCX → AsciiDoc |✓ High |Preserves structure and formatting
+|DOCX → Markdown |✓ High |Preserves structure and formatting
+|===
+
+NOTE: Every format that both parses and serializes converts through CoreModel,
+so LaTeX, reStructuredText and Selagraph take the same paths as the rows
+above (LaTeX → AsciiDoc, Selagraph → HTML, reStructuredText → Markdown, and
+the reverse). What survives is bounded by what the target format can express:
+a LaTeX `\cite` becomes a cross-reference in AsciiDoc and Markdown, and a
+Selagraph `type:` attribute becomes a plain element attribute anywhere else.
+
+Every format in the matrix has a sealed round-trip vector corpus
+(link:/ceradoc/references/parity-vectors/[Parity Vectors]): the same input is
+pinned to the bytes its generated serialization produced at seal time, so a
+drift is a failure rather than a silent change. Native parity is recorded per
+*layer*: all five carrier syntaxes have a native *parse* (format-model) leg —
+a ceradoc-rs engine parse to compare the Ruby parse against — and all five
+also have a native *hub* leg (the engine's CoreModel transform and
+serializer). A layer without a native leg would seal the Ruby lane against
+itself — a regression net, not a cross-runtime claim. The generated table
+lives in link:/ceradoc/references/parity-vectors/[Parity Vectors], written
+from the sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
 
 == Known Limitations
 
 === DOCX Limitations
 
-1. **Parse only** - DOCX → CoreModel is supported; CoreModel → DOCX is not yet implemented
-2. **Print layout** - Page size, margins, headers/footers as page regions are discarded (CoreModel is semantic, not print layout)
-3. **Complex fields** - Field characters (TOC, PAGE) are partially handled
-4. **Tracked changes** - Deleted text is currently skipped
-5. **VML shapes** - Only inline drawings are extracted
+1. **Serialization target** - CoreModel → DOCX produces a Uniword
+   `DocumentRoot`; writing a `.docx` file is supported through `output_path:`.
+2. **Ractor** - Building the document model works in any Ractor, but
+   saving to a file needs Lutaml import state only the main Ractor can read
+3. **Print layout** - Page size, margins, headers/footers as page regions are discarded (CoreModel is semantic, not print layout)
+4. **Complex fields** - Field characters (TOC, PAGE) are partially handled
+5. **Tracked changes** - Deleted text is currently skipped
+6. **VML shapes** - Only inline drawings are extracted
 
 === AsciiDoc Limitations
 
@@ -180,25 +398,167 @@ DOCX file
 3. **Custom elements** - Web components not supported
 4. **SVG content** - Limited SVG support
 
+=== LaTeX Limitations
+
+1. **Unmodelled environments** - An environment the grammar has no rule for is carried verbatim, so a `tabular` inside a `table` float round-trips as raw source
+2. **Tables** - `\hline`, booktabs rules, `\multirow` spans and header rows are not modelled; `\multicolumn` is carried as a cell's `colspan`, and the `tabular` preamble survives as the table's `cols`
+3. **Images** - Only the path of `\includegraphics` is read: the optional argument (width, height) and alt text are not modelled, and there are no inline images
+4. **Skipped commands** - `\maketitle`, `\tableofcontents`, `\usepackage`, `\newcommand` and the other layout and preamble commands are skipped
+
+The bindings lane is no longer a limitation: the LaTeX artifact carries a
+`model_bindings` table and the engine carries the LaTeX CoreModel transform
+and serializer (ceradoc-rs#41), so both layers are pinned natively against
+the sealed vectors.
+
+=== reStructuredText Limitations
+
+1. **Table flavours** - Both grid and simple tables are read, but CoreModel has one table node, so a simple table comes back as a grid table
+2. **Field lists** - A leading docinfo field list becomes document metadata; any other field list becomes a definition list and comes back as one
+3. **Verbatim passthrough** - An external target and a substitution definition travel through CoreModel as verbatim source and come back unchanged
+4. **Roles** - An interpreted-text role travels as an element attribute, so `:sub:` and `:sup:` are not a typed subscript or superscript
+5. **Citations** - A citation reference is a cross-reference with a citation argument, not the typed citation node
+6. **Images** - Only the `image` and `figure` directives are read; `:alt:` is read but not written back, and there are no inline images
+7. **Internal targets** - An internal target becomes the id of the block it anchors and is written back before that block
+8. **Section adornments** - Adornments are regenerated, so a `---` underline can come back as `-`
+
+The corpus manifest now records reStructuredText at both layers
+(`native_reach`), so the cross-runtime conformance runners replay its
+vectors like the other four carrier syntaxes.
+
+=== Selagraph Limitations
+
+1. **Metadata nesting** - A metadata block's entries flatten into dotted CoreModel metadata keys and are written back in the nested-key form, whatever nesting the source used
+2. **Constructor-form terms** - A `module.term(...)` constructor is written back in the equivalent field form
+3. **Document title attributes** - An attribute line written directly under a `= Title` line is not carried: the title becomes the document element's own title and the blocks under it become the body
+4. **Tables** - The `cols=` attribute and the per-cell format specifiers are read but not written back
+5. **Delimiters** - Fences are normalized: a `----` listing comes back as `--`, and a `____` quote as `_____`
+6. **Interpretive mode** - Authored modules, evaluation, contexts, introspection, rules and assertions are implemented; LML import, function bodies and call-argument evaluation are not — see the Selagraph Modes section
+7. **Corpus** - The `rice.sel` corpus document still uses the pre-module form (`ceradoc-ruby#635`)
+
+The bindings lane is no longer a limitation: the Selagraph artifact carries
+a `model_bindings` table and the engine carries the Selagraph CoreModel
+transform and serializer (ceradoc-rs#41), so both layers are pinned natively
+against the sealed vectors.
+
 == Performance Characteristics
 
-| Operation | Complexity | Notes |
-|-----------|------------|-------|
-| Parse AsciiDoc | O(n) | Linear with document size |
-| Parse Markdown | O(n) | Linear with document size |
-| Parse HTML | O(n) | Linear with document size |
-| Parse DOCX | O(n) | Linear with document size |
-| Serialize | O(n) | Linear with model size |
-| Round-trip | O(2n) | Parse + serialize |
-| Query | O(n) | Depends on query complexity |
-| Transform | O(n) | Linear with content size |
+[%header,cols="2,1,3"]
+|===
+|Operation |Complexity |Notes
+
+|Parse AsciiDoc |O(n) |Linear with document size
+|Parse Markdown |O(n) |Linear with document size
+|Parse HTML |O(n) |Linear with document size
+|Parse DOCX |O(n) |Linear with document size
+|Serialize |O(n) |Linear with model size
+|Round-trip |O(2n) |Parse + serialize
+|Query |O(n) |Depends on query complexity
+|Transform |O(n) |Linear with content size
+|===
 
 == Ruby Version Support
 
-| Ruby | Support | Notes |
-|------|:-------:|-------|
-| 3.3 | ✓ Full | Primary target |
-| 3.2 | ✓ Full | |
-| 3.1 | ✓ Full | |
-| 3.0 | ✓ Full | |
-| 2.7 | ✗ EOL | Not supported |
+[%header,cols="1,^1,2"]
+|===
+|Ruby |Support |Notes
+
+|3.3 |✓ Full |Primary target
+|3.4 |✓ Full |
+|4.0 |✓ Full |Ractor conformance lane
+|4.1 |✓ Full |Linux, macOS and Windows load the shipped 4.1 native binary; the release smokes prove the Linux x86_64 and macOS ARM64 ones on stable 4.1.0. Windows 4.1 is excluded from CI until a Windows 4.1 build exists in ruby/setup-ruby
+|3.2 and older |✗ |Not supported
+|===
+
+Platform gems ship one prebuilt native extension per Ruby ABI —
+`lib/ceradoc/3.3`, `3.4`, `4.0` and `4.1` — so each supported Ruby loads the
+binary built for it. The source gem compiles the extension on install, and
+either lane falls back to the pure-Ruby engine when no native backend loads.
+
+=== Ruby 4.1 in CI
+
+`ruby/setup-ruby` v1.350.0 (2026-12-25, ruby/setup-ruby#996) published its
+stable `4.1.0` build. Before that its `ruby-builder-versions.json` listed only
+`4.1.0-preview1` and `4.1.0-preview2` for MRI, so a `4.1` lane — and a `4.1.0`
+lane, which resolves the same way — installed `ruby 4.1.0preview2`. Any 4.1
+result from before that date is a preview result, including the lanes that made
+#637 green. The Windows build is separate: `windows-versions.json` lists no
+4.1 yet, which is what keeps the Windows 4.1 exclusions in place.
+
+`.github/workflows/ruby-41-readiness.yml` re-checks the remaining upstream
+facts daily (rake-compiler/rake-compiler-dock#222 for the cross-build image and
+`windows-versions.json` for Windows) and opens an issue the day a workaround
+can be dropped.
+
+`smoke-linux-ruby41` and `smoke-macos-ruby41` (in `gem-build.yml` and
+`release.yml`) run unconditionally on `ruby-version: "4.1"` and assert the
+per-ABI `lib/ceradoc/4.1/` binary loads. The prerelease guard is gone: it
+retired once `ruby/setup-ruby` shipped stable 4.1.0, so the assertions now run
+on every leg. The 3.0.31 release was the first through it — `ruby 4.1.0
+(2026-12-25 revision 149c31e378)`, `backend: magnus (CeradocNative)`,
+`lib/ceradoc/4.1/ceradoc_native.so`, `PASS: per-ABI 4.1 extension loaded`, then
+parse, serialize and Markdown parity.
+
+Stable 4.1.0 is also verified locally: the full suite runs green (ceradoc 2019,
+ceradoc-adoc 728, ceradoc-markdown 466, ceradoc-html 860, ceradoc-mirror 260
+examples).
+
+=== Ruby 4.1 on macOS
+
+The darwin platform gems ship a working 4.1 binary on the magnus lane
+(`::CeradocNative`). rb-sys 0.9.130 has no Rust implementation of the Ruby 4.1
+"stable API" (`src/stable_api/ruby_4_1.rs`), so its build compiles the C shim
+`src/stable_api/compiled.c` into a static archive defining `impl_rstring_len`,
+`impl_rstring_ptr` and the other `impl_*` helpers and links it into the rb-sys
+rlib. rb-sys also passes `-Wl,-undefined,dynamic_lookup` on macOS, so a shim
+symbol the link does not pull from that rlib stays undefined; released Ruby
+4.1.0 exports none of them, and `dyld` aborted the whole VM at the first call
+that reads a Ruby String:
+
+----
+dyld[...]: missing symbol called
+<call site>: [BUG] Aborted at 0x...
+----
+
+An abort is not a `LoadError`, so it cannot be rescued. #677 named the shim
+symbols with `-Wl,-u,_impl_*` and `-Wl,-exported_symbol`, which fixes the local
+macOS build (the rlib member is a mach-o arm64 object and resolves) but not
+the rake-compiler-dock cross build: the dock image exposes its osxcross C
+compiler only as shebang-less driver scripts
+(`CC_aarch64_apple_darwin=aarch64-apple-darwin-cc`), rb-sys-build's compiler
+probe fell back to the host `cc`, and the rb-sys archive carried an x86_64
+ELF object that ld64 ignores. The cross-built bundle therefore shipped with
+`impl_*` still undefined and failed `dlopen` with
+
+----
+dlopen(.../lib/ceradoc/4.1/ceradoc_native.bundle, 0x0009): re-export ordinal -2
+in .../lib/ceradoc/4.1/ceradoc_native.bundle out of range for _impl_rstring_len
+----
+
+— ld64 records a malformed indirect export for a `-exported_symbol` symbol that
+stays undefined.
+
+#679 fixes this in `ceradoc/ext/ceradoc_native/build.rs`: on macOS for Ruby
+4.1 and later it compiles rb-sys's own `compiled.c` with the target Ruby's C
+compiler (through a `/bin/sh` wrapper script, so the dock's shebang-less
+driver script still runs) into `libceradoc_stable_api_shim.a` and links it
+beside the rb-sys rlib. Static-archive semantics keep the local build
+unchanged (the rlib member already defines the symbols, so the archive is
+never read) while the cross build pulls the member in. The
+`-u`/`-exported_symbol` flags are gone, `nm -u` lists no `impl_*` symbol, and
+a Ruby 4.1.0 parse runs without abort. Every platform now loads its own 4.1
+binary, and `smoke-macos-ruby41` — the leg that catches a broken cross-built
+bundle — gates `release.yml`'s publish job.
+`Ceradoc::Native::UNSAFE_VERSIONED_EXTENSIONS` stays as an empty map so a
+future (host, ABI) binary that loads and then aborts the VM can still be
+blocked by name.
+
+`lutaml` 0.12.49 ships the matching fixed darwin 4.1 binary; the gem floor
+(`~> 0.12.48`) resolves it. On an older lutaml, route its KV lane to the
+pure-Ruby implementation before any conversion:
+
+[source,ruby]
+----
+require 'lutaml'
+Lutaml::Model::Config.native_kv_lane = :ruby
+----
+

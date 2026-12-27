@@ -1514,7 +1514,6 @@ sections:
         source_line: 173
         terms:
         - '`"definition"`'
-        - " Definition list (`term"
         contents:
         - model: TextElement
           source_line: 173
@@ -1522,7 +1521,21 @@ sections:
           - model: TextElement
             source_line: 173
             content:
-            - definition`)
+            - Definition list (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 173
+            content:
+            - model: TextElement
+              source_line: 173
+              content:
+              - 'term:: definition'
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 173
+            content:
+            - ")"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -3319,7 +3332,8 @@ sections:
           - model: TextElement
             source_line: 381
             content:
-            - " - Element content"
+            - " - The canonical flat text of the inline run (every lane's renderer
+              reads this field)"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -3328,7 +3342,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 382
         terms:
-        - "`target`"
+        - "`nested_elements`"
         contents:
         - model: TextElement
           source_line: 382
@@ -3339,13 +3353,28 @@ sections:
             - model: TextElement
               source_line: 382
               content:
-              - String, nil
+              - Array<InlineElement>, nil
               line_break: ''
             unconstrained: false
           - model: TextElement
             source_line: 382
             content:
-            - " - Link target (for links)"
+            - " - Structured nested inline subtree (format lanes may also carry it
+              in "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 382
+            content:
+            - model: TextElement
+              source_line: 382
+              content:
+              - children
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 382
+            content:
+            - ")"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -3354,7 +3383,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 383
         terms:
-        - "`attributes`"
+        - "`target`"
         contents:
         - model: TextElement
           source_line: 383
@@ -3365,11 +3394,211 @@ sections:
             - model: TextElement
               source_line: 383
               content:
-              - Hash, nil
+              - String, nil
               line_break: ''
             unconstrained: false
           - model: TextElement
             source_line: 383
+            content:
+            - " - Link target (for links)"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 384
+        terms:
+        - "`keys`"
+        contents:
+        - model: TextElement
+          source_line: 384
+          content:
+          - model: Inline::Monospace
+            source_line: 384
+            content:
+            - model: TextElement
+              source_line: 384
+              content:
+              - Array<String>, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 384
+            content:
+            - " - Cited bibliography keys ("
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 384
+            content:
+            - model: TextElement
+              source_line: 384
+              content:
+              - CitationElement
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 384
+            content:
+            - " only)"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 385
+        terms:
+        - "`locator`"
+        contents:
+        - model: TextElement
+          source_line: 385
+          content:
+          - model: Inline::Monospace
+            source_line: 385
+            content:
+            - model: TextElement
+              source_line: 385
+              content:
+              - String, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 385
+            content:
+            - " - Citation locator, e.g. "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 385
+            content:
+            - model: TextElement
+              source_line: 385
+              content:
+              - p.~3
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 385
+            content:
+            - " ("
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 385
+            content:
+            - model: TextElement
+              source_line: 385
+              content:
+              - CitationElement
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 385
+            content:
+            - " only)"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 386
+        terms:
+        - "`prefix`"
+        contents:
+        - model: TextElement
+          source_line: 386
+          content:
+          - model: Inline::Monospace
+            source_line: 386
+            content:
+            - model: TextElement
+              source_line: 386
+              content:
+              - String, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 386
+            content:
+            - " - Author text before the citation ("
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 386
+            content:
+            - model: TextElement
+              source_line: 386
+              content:
+              - CitationElement
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 386
+            content:
+            - " only)"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 387
+        terms:
+        - "`suffix`"
+        contents:
+        - model: TextElement
+          source_line: 387
+          content:
+          - model: Inline::Monospace
+            source_line: 387
+            content:
+            - model: TextElement
+              source_line: 387
+              content:
+              - String, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 387
+            content:
+            - " - Author text after the citation ("
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 387
+            content:
+            - model: TextElement
+              source_line: 387
+              content:
+              - CitationElement
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 387
+            content:
+            - " only)"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 388
+        terms:
+        - "`attributes`"
+        contents:
+        - model: TextElement
+          source_line: 388
+          content:
+          - model: Inline::Monospace
+            source_line: 388
+            content:
+            - model: TextElement
+              source_line: 388
+              content:
+              - Hash, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 388
             content:
             - " - Additional attributes"
             line_break: ''
@@ -3379,11 +3608,11 @@ sections:
         nested: []
       delimiter: "::"
     - model: List::Definition
-      source_line: 385
+      source_line: 390
       title: Format Types
       attrs:
         model: AttributeList
-        source_line: 386
+        source_line: 391
         positional:
         - model: AttributeListAttribute
           value: horizontal
@@ -3392,15 +3621,15 @@ sections:
         rejected_named: []
       items:
       - model: List::DefinitionItem
-        source_line: 387
+        source_line: 392
         terms:
         - '`"bold"`'
         contents:
         - model: TextElement
-          source_line: 387
+          source_line: 392
           content:
           - model: TextElement
-            source_line: 387
+            source_line: 392
             content:
             - Bold text
             line_break: ''
@@ -3409,15 +3638,15 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 388
+        source_line: 393
         terms:
         - '`"italic"`'
         contents:
         - model: TextElement
-          source_line: 388
+          source_line: 393
           content:
           - model: TextElement
-            source_line: 388
+            source_line: 393
             content:
             - Italic text
             line_break: ''
@@ -3426,15 +3655,15 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 389
+        source_line: 394
         terms:
         - '`"monospace"`'
         contents:
         - model: TextElement
-          source_line: 389
+          source_line: 394
           content:
           - model: TextElement
-            source_line: 389
+            source_line: 394
             content:
             - Monospace/code text
             line_break: ''
@@ -3443,15 +3672,15 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 390
+        source_line: 395
         terms:
         - '`"link"`'
         contents:
         - model: TextElement
-          source_line: 390
+          source_line: 395
           content:
           - model: TextElement
-            source_line: 390
+            source_line: 395
             content:
             - Hyperlink
             line_break: ''
@@ -3460,15 +3689,15 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 391
+        source_line: 396
         terms:
         - '`"xref"`'
         contents:
         - model: TextElement
-          source_line: 391
+          source_line: 396
           content:
           - model: TextElement
-            source_line: 391
+            source_line: 396
             content:
             - Cross-reference
             line_break: ''
@@ -3477,15 +3706,88 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 392
+        source_line: 397
+        terms:
+        - '`"citation"`'
+        contents:
+        - model: TextElement
+          source_line: 397
+          content:
+          - model: TextElement
+            source_line: 397
+            content:
+            - Bibliographic citation (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 397
+            content:
+            - model: TextElement
+              source_line: 397
+              content:
+              - keys
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 397
+            content:
+            - ", optional "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 397
+            content:
+            - model: TextElement
+              source_line: 397
+              content:
+              - locator
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 397
+            content:
+            - "/"
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 397
+            content:
+            - model: TextElement
+              source_line: 397
+              content:
+              - prefix
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 397
+            content:
+            - "/"
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 397
+            content:
+            - model: TextElement
+              source_line: 397
+              content:
+              - suffix
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 397
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 398
         terms:
         - '`"highlight"`'
         contents:
         - model: TextElement
-          source_line: 392
+          source_line: 398
           content:
           - model: TextElement
-            source_line: 392
+            source_line: 398
             content:
             - Highlighted text
             line_break: ''
@@ -3494,15 +3796,15 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 393
+        source_line: 399
         terms:
         - '`"subscript"`'
         contents:
         - model: TextElement
-          source_line: 393
+          source_line: 399
           content:
           - model: TextElement
-            source_line: 393
+            source_line: 399
             content:
             - Subscript text
             line_break: ''
@@ -3511,15 +3813,15 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 394
+        source_line: 400
         terms:
         - '`"superscript"`'
         contents:
         - model: TextElement
-          source_line: 394
+          source_line: 400
           content:
           - model: TextElement
-            source_line: 394
+            source_line: 400
             content:
             - Superscript text
             line_break: ''
@@ -3529,11 +3831,11 @@ sections:
         nested: []
       delimiter: "::"
     - model: Block::SourceCode
-      source_line: 396
+      source_line: 402
       title: Example
       attributes:
         model: AttributeList
-        source_line: 397
+        source_line: 403
         positional:
         - model: AttributeListAttribute
           value: source
@@ -3544,93 +3846,93 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 399
+        source_line: 405
         content:
         - "# Bold text"
         line_break: "\n"
       - model: TextElement
-        source_line: 400
+        source_line: 406
         content:
         - bold = Ceradoc::CoreModel::InlineElement.new(
         line_break: "\n"
       - model: TextElement
-        source_line: 401
+        source_line: 407
         content:
         - '  format_type: "bold",'
         line_break: "\n"
       - model: TextElement
-        source_line: 402
+        source_line: 408
         content:
         - '  content: "Important text"'
         line_break: "\n"
       - model: TextElement
-        source_line: 403
+        source_line: 409
         content:
         - ")"
         line_break: "\n"
       - model: LineBreak
-        source_line: 404
+        source_line: 410
         line_break: "\n"
       - model: TextElement
-        source_line: 405
+        source_line: 411
         content:
         - "# Link"
         line_break: "\n"
       - model: TextElement
-        source_line: 406
+        source_line: 412
         content:
         - link = Ceradoc::CoreModel::InlineElement.new(
         line_break: "\n"
       - model: TextElement
-        source_line: 407
+        source_line: 413
         content:
         - '  format_type: "link",'
         line_break: "\n"
       - model: TextElement
-        source_line: 408
+        source_line: 414
         content:
         - '  content: "Click here",'
         line_break: "\n"
       - model: TextElement
-        source_line: 409
+        source_line: 415
         content:
         - '  target: "https://example.com"'
         line_break: "\n"
       - model: TextElement
-        source_line: 410
+        source_line: 416
         content:
         - ")"
         line_break: "\n"
       - model: LineBreak
-        source_line: 411
+        source_line: 417
         line_break: "\n"
       - model: TextElement
-        source_line: 412
+        source_line: 418
         content:
         - "# Cross-reference"
         line_break: "\n"
       - model: TextElement
-        source_line: 413
+        source_line: 419
         content:
         - xref = Ceradoc::CoreModel::InlineElement.new(
         line_break: "\n"
       - model: TextElement
-        source_line: 414
+        source_line: 420
         content:
         - '  format_type: "xref",'
         line_break: "\n"
       - model: TextElement
-        source_line: 415
+        source_line: 421
         content:
         - '  content: "See Section 1",'
         line_break: "\n"
       - model: TextElement
-        source_line: 416
+        source_line: 422
         content:
         - '  target: "section-1"'
         line_break: "\n"
       - model: TextElement
-        source_line: 417
+        source_line: 423
         content:
         - ")"
         line_break: "\n"
@@ -3640,10 +3942,10 @@ sections:
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 420
+  source_line: 426
   title:
     model: Title
-    source_line: 420
+    source_line: 426
     content: Image Elements
     level_int: 1
     line_break: "\n\n"
@@ -3651,20 +3953,20 @@ sections:
   contents: []
   sections:
   - model: Section
-    source_line: 422
+    source_line: 428
     title:
       model: Title
-      source_line: 422
+      source_line: 428
       content: Ceradoc::CoreModel::Image
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 424
+      source_line: 430
       content:
       - model: TextElement
-        source_line: 424
+        source_line: 430
         content:
         - Block image.
         line_break: "\n"
@@ -3672,11 +3974,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: List::Definition
-      source_line: 426
+      source_line: 432
       title: Attributes
       attrs:
         model: AttributeList
-        source_line: 427
+        source_line: 433
         positional:
         - model: AttributeListAttribute
           value: horizontal
@@ -3685,165 +3987,9 @@ sections:
         rejected_named: []
       items:
       - model: List::DefinitionItem
-        source_line: 428
-        terms:
-        - "`src`"
-        contents:
-        - model: TextElement
-          source_line: 428
-          content:
-          - model: Inline::Monospace
-            source_line: 428
-            content:
-            - model: TextElement
-              source_line: 428
-              content:
-              - String
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 428
-            content:
-            - " - Image source path or URL"
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 429
-        terms:
-        - "`alt`"
-        contents:
-        - model: TextElement
-          source_line: 429
-          content:
-          - model: Inline::Monospace
-            source_line: 429
-            content:
-            - model: TextElement
-              source_line: 429
-              content:
-              - String, nil
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 429
-            content:
-            - " - Alt text"
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 430
-        terms:
-        - "`title`"
-        contents:
-        - model: TextElement
-          source_line: 430
-          content:
-          - model: Inline::Monospace
-            source_line: 430
-            content:
-            - model: TextElement
-              source_line: 430
-              content:
-              - String, nil
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 430
-            content:
-            - " - Image title/caption"
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 431
-        terms:
-        - "`width`"
-        contents:
-        - model: TextElement
-          source_line: 431
-          content:
-          - model: Inline::Monospace
-            source_line: 431
-            content:
-            - model: TextElement
-              source_line: 431
-              content:
-              - String, nil
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 431
-            content:
-            - " - Image width"
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 432
-        terms:
-        - "`height`"
-        contents:
-        - model: TextElement
-          source_line: 432
-          content:
-          - model: Inline::Monospace
-            source_line: 432
-            content:
-            - model: TextElement
-              source_line: 432
-              content:
-              - String, nil
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 432
-            content:
-            - " - Image height"
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 433
-        terms:
-        - "`id`"
-        contents:
-        - model: TextElement
-          source_line: 433
-          content:
-          - model: Inline::Monospace
-            source_line: 433
-            content:
-            - model: TextElement
-              source_line: 433
-              content:
-              - String, nil
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 433
-            content:
-            - " - Image identifier"
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
         source_line: 434
         terms:
-        - "`link`"
+        - "`src`"
         contents:
         - model: TextElement
           source_line: 434
@@ -3854,11 +4000,167 @@ sections:
             - model: TextElement
               source_line: 434
               content:
-              - String, nil
+              - String
               line_break: ''
             unconstrained: false
           - model: TextElement
             source_line: 434
+            content:
+            - " - Image source path or URL"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 435
+        terms:
+        - "`alt`"
+        contents:
+        - model: TextElement
+          source_line: 435
+          content:
+          - model: Inline::Monospace
+            source_line: 435
+            content:
+            - model: TextElement
+              source_line: 435
+              content:
+              - String, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 435
+            content:
+            - " - Alt text"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 436
+        terms:
+        - "`title`"
+        contents:
+        - model: TextElement
+          source_line: 436
+          content:
+          - model: Inline::Monospace
+            source_line: 436
+            content:
+            - model: TextElement
+              source_line: 436
+              content:
+              - String, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 436
+            content:
+            - " - Image title/caption"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 437
+        terms:
+        - "`width`"
+        contents:
+        - model: TextElement
+          source_line: 437
+          content:
+          - model: Inline::Monospace
+            source_line: 437
+            content:
+            - model: TextElement
+              source_line: 437
+              content:
+              - String, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 437
+            content:
+            - " - Image width"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 438
+        terms:
+        - "`height`"
+        contents:
+        - model: TextElement
+          source_line: 438
+          content:
+          - model: Inline::Monospace
+            source_line: 438
+            content:
+            - model: TextElement
+              source_line: 438
+              content:
+              - String, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 438
+            content:
+            - " - Image height"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 439
+        terms:
+        - "`id`"
+        contents:
+        - model: TextElement
+          source_line: 439
+          content:
+          - model: Inline::Monospace
+            source_line: 439
+            content:
+            - model: TextElement
+              source_line: 439
+              content:
+              - String, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 439
+            content:
+            - " - Image identifier"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 440
+        terms:
+        - "`link`"
+        contents:
+        - model: TextElement
+          source_line: 440
+          content:
+          - model: Inline::Monospace
+            source_line: 440
+            content:
+            - model: TextElement
+              source_line: 440
+              content:
+              - String, nil
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 440
             content:
             - " - Link target (clickable image)"
             line_break: ''
@@ -3868,11 +4170,11 @@ sections:
         nested: []
       delimiter: "::"
     - model: Block::SourceCode
-      source_line: 436
+      source_line: 442
       title: Example
       attributes:
         model: AttributeList
-        source_line: 437
+        source_line: 443
         positional:
         - model: AttributeListAttribute
           value: source
@@ -3883,32 +4185,32 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 439
+        source_line: 445
         content:
         - image = Ceradoc::CoreModel::Image.new(
         line_break: "\n"
       - model: TextElement
-        source_line: 440
+        source_line: 446
         content:
         - '  src: "images/diagram.png",'
         line_break: "\n"
       - model: TextElement
-        source_line: 441
+        source_line: 447
         content:
         - '  alt: "System Architecture",'
         line_break: "\n"
       - model: TextElement
-        source_line: 442
+        source_line: 448
         content:
         - '  title: "Figure 1: System Architecture",'
         line_break: "\n"
       - model: TextElement
-        source_line: 443
+        source_line: 449
         content:
         - '  width: "800"'
         line_break: "\n"
       - model: TextElement
-        source_line: 444
+        source_line: 450
         content:
         - ")"
         line_break: "\n"
@@ -3918,10 +4220,10 @@ sections:
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 447
+  source_line: 453
   title:
     model: Title
-    source_line: 447
+    source_line: 453
     content: Working with CoreModel
     level_int: 1
     line_break: "\n\n"
@@ -3929,21 +4231,21 @@ sections:
   contents: []
   sections:
   - model: Section
-    source_line: 449
+    source_line: 455
     title:
       model: Title
-      source_line: 449
+      source_line: 455
       content: Creating Documents
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::SourceCode
-      source_line: 451
+      source_line: 457
       title:
       attributes:
         model: AttributeList
-        source_line: 451
+        source_line: 457
         positional:
         - model: AttributeListAttribute
           value: source
@@ -3954,92 +4256,92 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 453
+        source_line: 459
         content:
         - "# Build a document programmatically"
         line_break: "\n"
       - model: TextElement
-        source_line: 454
+        source_line: 460
         content:
         - doc = Ceradoc::CoreModel::StructuralElement.new(
         line_break: "\n"
       - model: TextElement
-        source_line: 455
+        source_line: 461
         content:
         - '  element_type: "document",'
         line_break: "\n"
       - model: TextElement
-        source_line: 456
+        source_line: 462
         content:
         - '  title: "Generated Document",'
         line_break: "\n"
       - model: TextElement
-        source_line: 457
+        source_line: 463
         content:
         - "  children: ["
         line_break: "\n"
       - model: TextElement
-        source_line: 458
+        source_line: 464
         content:
         - "    Ceradoc::CoreModel::StructuralElement.new("
         line_break: "\n"
       - model: TextElement
-        source_line: 459
+        source_line: 465
         content:
         - '      element_type: "section",'
         line_break: "\n"
       - model: TextElement
-        source_line: 460
+        source_line: 466
         content:
         - "      level: 1,"
         line_break: "\n"
       - model: TextElement
-        source_line: 461
+        source_line: 467
         content:
         - '      title: "Introduction",'
         line_break: "\n"
       - model: TextElement
-        source_line: 462
+        source_line: 468
         content:
         - "      children: ["
         line_break: "\n"
       - model: TextElement
-        source_line: 463
+        source_line: 469
         content:
         - "        Ceradoc::CoreModel::Block.new("
         line_break: "\n"
       - model: TextElement
-        source_line: 464
+        source_line: 470
         content:
         - '          element_type: "paragraph",'
         line_break: "\n"
       - model: TextElement
-        source_line: 465
+        source_line: 471
         content:
         - '          content: "This is the introduction."'
         line_break: "\n"
       - model: TextElement
-        source_line: 466
+        source_line: 472
         content:
         - "        )"
         line_break: "\n"
       - model: TextElement
-        source_line: 467
+        source_line: 473
         content:
         - "      ]"
         line_break: "\n"
       - model: TextElement
-        source_line: 468
+        source_line: 474
         content:
         - "    )"
         line_break: "\n"
       - model: TextElement
-        source_line: 469
+        source_line: 475
         content:
         - "  ]"
         line_break: "\n"
       - model: TextElement
-        source_line: 470
+        source_line: 476
         content:
         - ")"
         line_break: "\n"
@@ -4048,21 +4350,21 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 473
+    source_line: 479
     title:
       model: Title
-      source_line: 473
+      source_line: 479
       content: Modifying Documents
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::SourceCode
-      source_line: 475
+      source_line: 481
       title:
       attributes:
         model: AttributeList
-        source_line: 475
+        source_line: 481
         positional:
         - model: AttributeListAttribute
           value: source
@@ -4073,63 +4375,63 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 477
+        source_line: 483
         content:
         - "# Parse existing document"
         line_break: "\n"
       - model: TextElement
-        source_line: 478
+        source_line: 484
         content:
         - 'doc = Ceradoc.parse(input, format: :asciidoc)'
         line_break: "\n"
       - model: LineBreak
-        source_line: 479
-        line_break: "\n"
-      - model: TextElement
-        source_line: 480
-        content:
-        - "# Modify structure"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 481
-        content:
-        - doc.title = "Updated Title"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 482
-        content:
-        - doc.children.each do |child|
-        line_break: "\n"
-      - model: TextElement
-        source_line: 483
-        content:
-        - "  if child.is_a?(Ceradoc::CoreModel::Block)"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 484
-        content:
-        - "    child.content = child.content.upcase"
-        line_break: "\n"
-      - model: TextElement
         source_line: 485
-        content:
-        - "  end"
         line_break: "\n"
       - model: TextElement
         source_line: 486
         content:
-        - end
+        - "# Modify structure"
         line_break: "\n"
-      - model: LineBreak
+      - model: TextElement
         source_line: 487
+        content:
+        - doc.title = "Updated Title"
         line_break: "\n"
       - model: TextElement
         source_line: 488
         content:
-        - "# Serialize to another format"
+        - doc.children.each do |child|
         line_break: "\n"
       - model: TextElement
         source_line: 489
+        content:
+        - "  if child.is_a?(Ceradoc::CoreModel::Block)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 490
+        content:
+        - "    child.content = child.content.upcase"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 491
+        content:
+        - "  end"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 492
+        content:
+        - end
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 493
+        line_break: "\n"
+      - model: TextElement
+        source_line: 494
+        content:
+        - "# Serialize to another format"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 495
         content:
         - 'html = Ceradoc.serialize(doc, to: :html)'
         line_break: "\n"
@@ -4138,21 +4440,21 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 492
+    source_line: 498
     title:
       model: Title
-      source_line: 492
+      source_line: 498
       content: Querying Documents
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::SourceCode
-      source_line: 494
+      source_line: 500
       title:
       attributes:
         model: AttributeList
-        source_line: 494
+        source_line: 500
         positional:
         - model: AttributeListAttribute
           value: source
@@ -4163,40 +4465,14 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 496
+        source_line: 502
         content:
         - "# Find all sections"
         line_break: "\n"
       - model: TextElement
-        source_line: 497
-        content:
-        - sections = doc.query('section')
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 498
-        line_break: "\n"
-      - model: TextElement
-        source_line: 499
-        content:
-        - "# Find paragraphs"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 500
-        content:
-        - paragraphs = doc.query('paragraph')
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 501
-        line_break: "\n"
-      - model: TextElement
-        source_line: 502
-        content:
-        - "# Find by ID"
-        line_break: "\n"
-      - model: TextElement
         source_line: 503
         content:
-        - intro = doc.query('#intro').first
+        - sections = doc.query('section')
         line_break: "\n"
       - model: LineBreak
         source_line: 504
@@ -4204,12 +4480,12 @@ sections:
       - model: TextElement
         source_line: 505
         content:
-        - "# Find by class"
+        - "# Find paragraphs"
         line_break: "\n"
       - model: TextElement
         source_line: 506
         content:
-        - examples = doc.query('.example')
+        - paragraphs = doc.query('paragraph')
         line_break: "\n"
       - model: LineBreak
         source_line: 507
@@ -4217,10 +4493,36 @@ sections:
       - model: TextElement
         source_line: 508
         content:
-        - "# Complex query"
+        - "# Find by ID"
         line_break: "\n"
       - model: TextElement
         source_line: 509
+        content:
+        - intro = doc.query('#intro').first
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 510
+        line_break: "\n"
+      - model: TextElement
+        source_line: 511
+        content:
+        - "# Find by class"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 512
+        content:
+        - examples = doc.query('.example')
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 513
+        line_break: "\n"
+      - model: TextElement
+        source_line: 514
+        content:
+        - "# Complex query"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 515
         content:
         - results = doc.query('section > paragraph:first-child')
         line_break: "\n"
@@ -4229,21 +4531,21 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 512
+    source_line: 518
     title:
       model: Title
-      source_line: 512
+      source_line: 518
       content: Validation
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::SourceCode
-      source_line: 514
+      source_line: 520
       title:
       attributes:
         model: AttributeList
-        source_line: 514
+        source_line: 520
         positional:
         - model: AttributeListAttribute
           value: source
@@ -4254,60 +4556,60 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 516
+        source_line: 522
         content:
         - "# Validate document structure"
         line_break: "\n"
       - model: TextElement
-        source_line: 517
+        source_line: 523
         content:
         - schema = Ceradoc::Validation::Schema.define do
         line_break: "\n"
       - model: TextElement
-        source_line: 518
+        source_line: 524
         content:
         - "  required :title, type: String, min_length: 1"
         line_break: "\n"
       - model: TextElement
-        source_line: 519
+        source_line: 525
         content:
         - "  required :children, type: Array"
         line_break: "\n"
       - model: TextElement
-        source_line: 520
+        source_line: 526
         content:
         - end
         line_break: "\n"
       - model: LineBreak
-        source_line: 521
+        source_line: 527
         line_break: "\n"
       - model: TextElement
-        source_line: 522
+        source_line: 528
         content:
         - result = schema.validate(doc)
         line_break: "\n"
       - model: TextElement
-        source_line: 523
+        source_line: 529
         content:
         - if result.valid?
         line_break: "\n"
       - model: TextElement
-        source_line: 524
+        source_line: 530
         content:
         - '  puts "Document is valid"'
         line_break: "\n"
       - model: TextElement
-        source_line: 525
+        source_line: 531
         content:
         - else
         line_break: "\n"
       - model: TextElement
-        source_line: 526
+        source_line: 532
         content:
         - '  result.errors.each { |e| puts "#{e.path}: #{e.message}" }'
         line_break: "\n"
       - model: TextElement
-        source_line: 527
+        source_line: 533
         content:
         - end
         line_break: "\n"
@@ -4317,21 +4619,21 @@ sections:
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 530
+  source_line: 536
   title:
     model: Title
-    source_line: 530
+    source_line: 536
     content: Type Reference
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: List::Definition
-    source_line: 532
+    source_line: 538
     title: Attribute Types
     attrs:
       model: AttributeList
-      source_line: 533
+      source_line: 539
       positional:
       - model: AttributeListAttribute
         value: horizontal
@@ -4340,15 +4642,15 @@ sections:
       rejected_named: []
     items:
     - model: List::DefinitionItem
-      source_line: 534
+      source_line: 540
       terms:
       - "`:string`"
       contents:
       - model: TextElement
-        source_line: 534
+        source_line: 540
         content:
         - model: TextElement
-          source_line: 534
+          source_line: 540
           content:
           - String value
           line_break: ''
@@ -4357,15 +4659,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 535
+      source_line: 541
       terms:
       - "`:integer`"
       contents:
       - model: TextElement
-        source_line: 535
+        source_line: 541
         content:
         - model: TextElement
-          source_line: 535
+          source_line: 541
           content:
           - Integer value
           line_break: ''
@@ -4374,15 +4676,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 536
+      source_line: 542
       terms:
       - "`:boolean`"
       contents:
       - model: TextElement
-        source_line: 536
+        source_line: 542
         content:
         - model: TextElement
-          source_line: 536
+          source_line: 542
           content:
           - True/false value
           line_break: ''
@@ -4391,15 +4693,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 537
+      source_line: 543
       terms:
       - "`:float`"
       contents:
       - model: TextElement
-        source_line: 537
+        source_line: 543
         content:
         - model: TextElement
-          source_line: 537
+          source_line: 543
           content:
           - Floating-point number
           line_break: ''
@@ -4408,15 +4710,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 538
+      source_line: 544
       terms:
       - "`:date`"
       contents:
       - model: TextElement
-        source_line: 538
+        source_line: 544
         content:
         - model: TextElement
-          source_line: 538
+          source_line: 544
           content:
           - Date value
           line_break: ''
@@ -4425,15 +4727,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 539
+      source_line: 545
       terms:
       - "`:time`"
       contents:
       - model: TextElement
-        source_line: 539
+        source_line: 545
         content:
         - model: TextElement
-          source_line: 539
+          source_line: 545
           content:
           - Time value
           line_break: ''
@@ -4442,29 +4744,29 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 540
+      source_line: 546
       terms:
       - "`ClassName`"
       contents:
       - model: TextElement
-        source_line: 540
+        source_line: 546
         content:
         - model: TextElement
-          source_line: 540
+          source_line: 546
           content:
           - 'Nested model (e.g., '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 540
+          source_line: 546
           content:
           - model: TextElement
-            source_line: 540
+            source_line: 546
             content:
             - TableRow
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 540
+          source_line: 546
           content:
           - ")"
           line_break: ''
@@ -4473,15 +4775,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 541
+      source_line: 547
       terms:
       - "`Array<ClassName>`"
       contents:
       - model: TextElement
-        source_line: 541
+        source_line: 547
         content:
         - model: TextElement
-          source_line: 541
+          source_line: 547
           content:
           - Collection of models
           line_break: ''
@@ -4491,11 +4793,11 @@ sections:
       nested: []
     delimiter: "::"
   - model: Block::SourceCode
-    source_line: 543
+    source_line: 549
     title: Collection Syntax
     attributes:
       model: AttributeList
-      source_line: 544
+      source_line: 550
       positional:
       - model: AttributeListAttribute
         value: source
@@ -4506,40 +4808,14 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 546
+      source_line: 552
       content:
       - "# Single nested model"
       line_break: "\n"
     - model: TextElement
-      source_line: 547
-      content:
-      - attribute :image, Image
-      line_break: "\n"
-    - model: LineBreak
-      source_line: 548
-      line_break: "\n"
-    - model: TextElement
-      source_line: 549
-      content:
-      - "# Collection of models"
-      line_break: "\n"
-    - model: TextElement
-      source_line: 550
-      content:
-      - 'attribute :rows, TableRow, collection: true'
-      line_break: "\n"
-    - model: LineBreak
-      source_line: 551
-      line_break: "\n"
-    - model: TextElement
-      source_line: 552
-      content:
-      - "# Optional attribute"
-      line_break: "\n"
-    - model: TextElement
       source_line: 553
       content:
-      - 'attribute :title, :string, default: nil'
+      - attribute :image, Image
       line_break: "\n"
     - model: LineBreak
       source_line: 554
@@ -4547,10 +4823,36 @@ sections:
     - model: TextElement
       source_line: 555
       content:
-      - "# With default value"
+      - "# Collection of models"
       line_break: "\n"
     - model: TextElement
       source_line: 556
+      content:
+      - 'attribute :rows, TableRow, collection: true'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 557
+      line_break: "\n"
+    - model: TextElement
+      source_line: 558
+      content:
+      - "# Optional attribute"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 559
+      content:
+      - 'attribute :title, :string, default: nil'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 560
+      line_break: "\n"
+    - model: TextElement
+      source_line: 561
+      content:
+      - "# With default value"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 562
       content:
       - 'attribute :level, :integer, default: -> { 1 }'
       line_break: "\n"

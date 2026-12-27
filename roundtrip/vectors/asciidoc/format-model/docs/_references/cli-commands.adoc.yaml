@@ -320,7 +320,35 @@ sections:
           - model: TextElement
             source_line: 44
             content:
-            - Input file path (required)
+            - 'Input file path (required unless '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 44
+            content:
+            - model: TextElement
+              source_line: 44
+              content:
+              - "--batch"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 44
+            content:
+            - " is given, see the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 44
+            content:
+            - model: TextElement
+              source_line: 44
+              content:
+              - convert --batch
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 44
+            content:
+            - " section below)"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -394,7 +422,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 51
         terms:
-        - "`--theme THEME`"
+        - "`--batch GLOB|MANIFEST`"
         contents:
         - model: TextElement
           source_line: 51
@@ -402,7 +430,21 @@ sections:
           - model: TextElement
             source_line: 51
             content:
-            - HTML theme (classic, modern, minimal)
+            - 'Convert many documents in parallel (see '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 51
+            content:
+            - model: TextElement
+              source_line: 51
+              content:
+              - convert --batch
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 51
+            content:
+            - ")"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -411,7 +453,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 52
         terms:
-        - "`--validate`"
+        - "`--workers N`"
         contents:
         - model: TextElement
           source_line: 52
@@ -419,7 +461,21 @@ sections:
           - model: TextElement
             source_line: 52
             content:
-            - Validate document before conversion
+            - 'Worker Ractors for '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 52
+            content:
+            - model: TextElement
+              source_line: 52
+              content:
+              - "--batch"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 52
+            content:
+            - " (default: the processor count)"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -428,7 +484,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 53
         terms:
-        - "`--strip-comments`"
+        - "`--output-dir DIR`"
         contents:
         - model: TextElement
           source_line: 53
@@ -436,7 +492,21 @@ sections:
           - model: TextElement
             source_line: 53
             content:
-            - Remove comments from output
+            - 'Where '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 53
+            content:
+            - model: TextElement
+              source_line: 53
+              content:
+              - "--batch"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 53
+            content:
+            - " writes its outputs"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -445,7 +515,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 54
         terms:
-        - "`--preserve-ids`"
+        - "`--theme THEME`"
         contents:
         - model: TextElement
           source_line: 54
@@ -453,7 +523,7 @@ sections:
           - model: TextElement
             source_line: 54
             content:
-            - Preserve element IDs during conversion
+            - HTML theme (classic, modern, minimal)
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -462,7 +532,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 55
         terms:
-        - "`--base-dir DIR`"
+        - "`--validate`"
         contents:
         - model: TextElement
           source_line: 55
@@ -470,30 +540,67 @@ sections:
           - model: TextElement
             source_line: 55
             content:
+            - Validate document before conversion
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 56
+        terms:
+        - "`--strip-comments`"
+        contents:
+        - model: TextElement
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - Remove comments from output
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 57
+        terms:
+        - "`--preserve-ids`"
+        contents:
+        - model: TextElement
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - Preserve element IDs during conversion
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 58
+        terms:
+        - "`--base-dir DIR`"
+        contents:
+        - model: TextElement
+          source_line: 58
+          content:
+          - model: TextElement
+            source_line: 58
+            content:
             - Base directory for include resolution
             line_break: ''
           line_break: "\n"
         delimiter: "::"
         attached: []
         nested: []
-      delimiter: "::"
-    - model: List::Definition
-      source_line: 57
-      title: Supported Formats
-      attrs:
-        model: AttributeList
-        source_line: 58
-        positional:
-        - model: AttributeListAttribute
-          value: horizontal
-        named: []
-        rejected_positional: []
-        rejected_named: []
-      items:
       - model: List::DefinitionItem
         source_line: 59
         terms:
-        - "`asciidoc`, `adoc`"
+        - "`--report`"
         contents:
         - model: TextElement
           source_line: 59
@@ -501,7 +608,18 @@ sections:
           - model: TextElement
             source_line: 59
             content:
-            - AsciiDoc format
+            - 'Print a fidelity report of the conversion on stderr — what the target
+              format dropped, downgraded or added (see '
+            line_break: ''
+          - model: Inline::Link
+            source_line: 59
+            path: "/ceradoc/references/fidelity-report/"
+            name: Fidelity Report
+            right_constrain: false
+          - model: TextElement
+            source_line: 59
+            content:
+            - ")"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -510,7 +628,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 60
         terms:
-        - "`markdown`, `md`"
+        - "`--report-format FORMAT`"
         contents:
         - model: TextElement
           source_line: 60
@@ -518,8 +636,31 @@ sections:
           - model: TextElement
             source_line: 60
             content:
-            - CommonMark Markdown
+            - 'Fidelity report channel: '
             line_break: ''
+          - model: Inline::Monospace
+            source_line: 60
+            content:
+            - model: TextElement
+              source_line: 60
+              content:
+              - text
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 60
+            content:
+            - " (default) or "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 60
+            content:
+            - model: TextElement
+              source_line: 60
+              content:
+              - json
+              line_break: ''
+            unconstrained: false
           line_break: "\n"
         delimiter: "::"
         attached: []
@@ -527,7 +668,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 61
         terms:
-        - "`html`"
+        - "`--require-lossless`"
         contents:
         - model: TextElement
           source_line: 61
@@ -535,157 +676,20 @@ sections:
           - model: TextElement
             source_line: 61
             content:
-            - HTML5
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 62
-        terms:
-        - "`docx`"
-        contents:
-        - model: TextElement
-          source_line: 62
-          content:
-          - model: TextElement
-            source_line: 62
-            content:
-            - Microsoft Word DOCX (requires ceradoc-docx gem)
+            - Exit 1 when the conversion dropped or downgraded anything (or its losslessness
+              is unknown)
             line_break: ''
           line_break: "\n"
         delimiter: "::"
         attached: []
         nested: []
       delimiter: "::"
-    - model: Block::SourceCode
-      source_line: 64
-      title: Examples
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 66
-        content:
-        - "# Convert Markdown to HTML (output to stdout)"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 67
-        content:
-        - ceradoc convert document.md
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 68
-        line_break: "\n"
-      - model: TextElement
-        source_line: 69
-        content:
-        - "# Convert to specific output file"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 70
-        content:
-        - ceradoc convert document.md -o output.html
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 71
-        line_break: "\n"
-      - model: TextElement
-        source_line: 72
-        content:
-        - "# Convert AsciiDoc to Markdown"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 73
-        content:
-        - ceradoc convert input.adoc --to markdown -o output.md
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 74
-        line_break: "\n"
-      - model: TextElement
-        source_line: 75
-        content:
-        - "# Convert DOCX to AsciiDoc (requires ceradoc-docx gem)"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 76
-        content:
-        - ceradoc convert document.docx -o output.adoc
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 77
-        line_break: "\n"
-      - model: TextElement
-        source_line: 78
-        content:
-        - "# Convert DOCX to Markdown"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 79
-        content:
-        - ceradoc convert document.docx -o output.md
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 80
-        line_break: "\n"
-      - model: TextElement
-        source_line: 81
-        content:
-        - "# Auto-detect output format from extension"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 82
-        content:
-        - ceradoc convert input.md -o output.adoc
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 83
-        line_break: "\n"
-      - model: TextElement
-        source_line: 84
-        content:
-        - "# Convert with modern HTML theme"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 85
-        content:
-        - ceradoc convert input.adoc -o output.html --theme modern
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 86
-        line_break: "\n"
-      - model: TextElement
-        source_line: 87
-        content:
-        - "# Convert with validation"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 88
-        content:
-        - ceradoc convert important.adoc -o output.html --validate
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 89
-        line_break: "\n"
-      - model: TextElement
-        source_line: 90
-        content:
-        - "# Verbose output"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 91
-        content:
-        - ceradoc convert document.md -o output.html --verbose
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
     - model: List::Definition
-      source_line: 94
-      title: Exit Codes
+      source_line: 63
+      title: Supported Formats
       attrs:
         model: AttributeList
-        source_line: 95
+        source_line: 64
         positional:
         - model: AttributeListAttribute
           value: horizontal
@@ -694,49 +698,802 @@ sections:
         rejected_named: []
       items:
       - model: List::DefinitionItem
+        source_line: 65
+        terms:
+        - "`asciidoc`, `adoc`"
+        contents:
+        - model: TextElement
+          source_line: 65
+          content:
+          - model: TextElement
+            source_line: 65
+            content:
+            - AsciiDoc format (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 65
+            content:
+            - model: TextElement
+              source_line: 65
+              content:
+              - ".adoc"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 65
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 65
+            content:
+            - model: TextElement
+              source_line: 65
+              content:
+              - ".asciidoc"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 65
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 66
+        terms:
+        - "`markdown`, `md`"
+        contents:
+        - model: TextElement
+          source_line: 66
+          content:
+          - model: TextElement
+            source_line: 66
+            content:
+            - CommonMark Markdown (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 66
+            content:
+            - model: TextElement
+              source_line: 66
+              content:
+              - ".md"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 66
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 66
+            content:
+            - model: TextElement
+              source_line: 66
+              content:
+              - ".markdown"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 66
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 66
+            content:
+            - model: TextElement
+              source_line: 66
+              content:
+              - ".mdown"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 66
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 66
+            content:
+            - model: TextElement
+              source_line: 66
+              content:
+              - ".mkd"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 66
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 67
+        terms:
+        - "`html`"
+        contents:
+        - model: TextElement
+          source_line: 67
+          content:
+          - model: TextElement
+            source_line: 67
+            content:
+            - HTML (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 67
+            content:
+            - model: TextElement
+              source_line: 67
+              content:
+              - ".html"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 67
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 67
+            content:
+            - model: TextElement
+              source_line: 67
+              content:
+              - ".htm"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 67
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 68
+        terms:
+        - "`docx`"
+        contents:
+        - model: TextElement
+          source_line: 68
+          content:
+          - model: TextElement
+            source_line: 68
+            content:
+            - Microsoft Word DOCX (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 68
+            content:
+            - model: TextElement
+              source_line: 68
+              content:
+              - ".docx"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 68
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 69
+        terms:
+        - "`cham`"
+        contents:
+        - model: TextElement
+          source_line: 69
+          content:
+          - model: TextElement
+            source_line: 69
+            content:
+            - CHAM (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 69
+            content:
+            - model: TextElement
+              source_line: 69
+              content:
+              - ".cham"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 69
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 69
+            content:
+            - model: TextElement
+              source_line: 69
+              content:
+              - ".cham.md"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 69
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 69
+            content:
+            - model: TextElement
+              source_line: 69
+              content:
+              - ".cham.adoc"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 69
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 70
+        terms:
+        - "`latex`, `tex`"
+        contents:
+        - model: TextElement
+          source_line: 70
+          content:
+          - model: TextElement
+            source_line: 70
+            content:
+            - LaTeX (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 70
+            content:
+            - model: TextElement
+              source_line: 70
+              content:
+              - ".tex"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 70
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 70
+            content:
+            - model: TextElement
+              source_line: 70
+              content:
+              - ".latex"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 70
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 71
+        terms:
+        - "`rst`, `restructuredtext`"
+        contents:
+        - model: TextElement
+          source_line: 71
+          content:
+          - model: TextElement
+            source_line: 71
+            content:
+            - reStructuredText (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 71
+            content:
+            - model: TextElement
+              source_line: 71
+              content:
+              - ".rst"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 71
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 72
+        terms:
+        - "`selagraph`, `sel`"
+        contents:
+        - model: TextElement
+          source_line: 72
+          content:
+          - model: TextElement
+            source_line: 72
+            content:
+            - Selagraph (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 72
+            content:
+            - model: TextElement
+              source_line: 72
+              content:
+              - ".sel"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 72
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 73
+        terms:
+        - "`odt`"
+        contents:
+        - model: TextElement
+          source_line: 73
+          content:
+          - model: TextElement
+            source_line: 73
+            content:
+            - ODT (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 73
+            content:
+            - model: TextElement
+              source_line: 73
+              content:
+              - ".odt"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 73
+            content:
+            - ") — parse only"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 74
+        terms:
+        - "`oscal`"
+        contents:
+        - model: TextElement
+          source_line: 74
+          content:
+          - model: TextElement
+            source_line: 74
+            content:
+            - OSCAL catalog output (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 74
+            content:
+            - model: TextElement
+              source_line: 74
+              content:
+              - ".oscal"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 74
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 74
+            content:
+            - model: TextElement
+              source_line: 74
+              content:
+              - ".oscal.yaml"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 74
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 74
+            content:
+            - model: TextElement
+              source_line: 74
+              content:
+              - ".oscal.yml"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 74
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 74
+            content:
+            - model: TextElement
+              source_line: 74
+              content:
+              - ".oscal.json"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 74
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 74
+            content:
+            - model: TextElement
+              source_line: 74
+              content:
+              - ".oscal.xml"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 74
+            content:
+            - ") — output only"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 75
+        terms:
+        - "`mirror_json`, `mirror_yaml`"
+        contents:
+        - model: TextElement
+          source_line: 75
+          content:
+          - model: TextElement
+            source_line: 75
+            content:
+            - Mirror JSON and YAML output — output only
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Paragraph
+      source_line: 77
+      content:
+      - model: TextElement
+        source_line: 77
+        content:
+        - model: TextElement
+          source_line: 77
+          content:
+          - 'Run '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 77
+          content:
+          - model: TextElement
+            source_line: 77
+            content:
+            - ceradoc formats
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 77
+          content:
+          - " for the list a given install reports; the per-feature"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 78
+        content:
+        - 'detail is in the feature support matrix:'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 79
+        content:
+        - model: Inline::Link
+          source_line: 79
+          path: https://www.ceradoc.org/ceradoc-ruby/references/feature-matrix
+          right_constrain: false
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 81
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 83
+        content:
+        - "# Convert Markdown to HTML (output to stdout)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 84
+        content:
+        - ceradoc convert document.md
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 85
+        line_break: "\n"
+      - model: TextElement
+        source_line: 86
+        content:
+        - "# Convert to specific output file"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 87
+        content:
+        - ceradoc convert document.md -o output.html
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 88
+        line_break: "\n"
+      - model: TextElement
+        source_line: 89
+        content:
+        - "# Convert AsciiDoc to Markdown"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 90
+        content:
+        - ceradoc convert input.adoc --to markdown -o output.md
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 91
+        line_break: "\n"
+      - model: TextElement
+        source_line: 92
+        content:
+        - "# Convert DOCX to AsciiDoc"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 93
+        content:
+        - ceradoc convert document.docx -o output.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 94
+        line_break: "\n"
+      - model: TextElement
+        source_line: 95
+        content:
+        - "# Convert DOCX to Markdown"
+        line_break: "\n"
+      - model: TextElement
         source_line: 96
+        content:
+        - ceradoc convert document.docx -o output.md
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 97
+        line_break: "\n"
+      - model: TextElement
+        source_line: 98
+        content:
+        - "# Auto-detect output format from extension"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 99
+        content:
+        - ceradoc convert input.md -o output.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 100
+        line_break: "\n"
+      - model: TextElement
+        source_line: 101
+        content:
+        - "# Convert with modern HTML theme"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 102
+        content:
+        - ceradoc convert input.adoc -o output.html --theme modern
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 103
+        line_break: "\n"
+      - model: TextElement
+        source_line: 104
+        content:
+        - "# Convert with validation"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 105
+        content:
+        - ceradoc convert important.adoc -o output.html --validate
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 106
+        line_break: "\n"
+      - model: TextElement
+        source_line: 107
+        content:
+        - "# Verbose output"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 108
+        content:
+        - ceradoc convert document.md -o output.html --verbose
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 109
+        line_break: "\n"
+      - model: TextElement
+        source_line: 110
+        content:
+        - "# Print what the conversion loses (report on stderr, output on stdout)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 111
+        content:
+        - ceradoc convert input.adoc --to markdown --report
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 112
+        line_break: "\n"
+      - model: TextElement
+        source_line: 113
+        content:
+        - "# Machine-readable fidelity report"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 114
+        content:
+        - ceradoc convert input.adoc --to markdown --report --report-format json
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 115
+        line_break: "\n"
+      - model: TextElement
+        source_line: 116
+        content:
+        - "# CI gate: fail when the conversion dropped or downgraded anything"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 117
+        content:
+        - ceradoc convert input.adoc --to markdown --require-lossless -o output.md
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 120
+      title: Exit Codes
+      attrs:
+        model: AttributeList
+        source_line: 121
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 122
         terms:
         - "`0`"
         contents:
         - model: TextElement
-          source_line: 96
+          source_line: 122
           content:
           - model: TextElement
-            source_line: 96
+            source_line: 122
             content:
-            - Success
+            - 'Success (with '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 122
+            content:
+            - model: TextElement
+              source_line: 122
+              content:
+              - "--require-lossless"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 122
+            content:
+            - ": the conversion was verified lossless)"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 97
+        source_line: 123
         terms:
         - "`1`"
         contents:
         - model: TextElement
-          source_line: 97
+          source_line: 123
           content:
           - model: TextElement
-            source_line: 97
+            source_line: 123
             content:
-            - General error (file not found, parse error, etc.)
+            - 'General error (file not found, parse error, etc.), a '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 123
+            content:
+            - model: TextElement
+              source_line: 123
+              content:
+              - "--batch"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 123
+            content:
+            - " input failed, or "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 123
+            content:
+            - model: TextElement
+              source_line: 123
+              content:
+              - "--require-lossless"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 123
+            content:
+            - " saw a loss or unknown losslessness"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 98
+        source_line: 124
         terms:
         - "`2`"
         contents:
         - model: TextElement
-          source_line: 98
+          source_line: 124
           content:
           - model: TextElement
-            source_line: 98
+            source_line: 124
             content:
             - Validation error
             line_break: ''
@@ -745,15 +1502,15 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 99
+        source_line: 125
         terms:
         - "`3`"
         contents:
         - model: TextElement
-          source_line: 99
+          source_line: 125
           content:
           - model: TextElement
-            source_line: 99
+            source_line: 125
             content:
             - Unsupported format
             line_break: ''
@@ -763,10 +1520,10 @@ sections:
         nested: []
       delimiter: "::"
     - model: Paragraph
-      source_line: 101
+      source_line: 127
       content:
       - model: TextElement
-        source_line: 101
+        source_line: 127
         content:
         - "---"
         line_break: "\n"
@@ -776,44 +1533,45 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 103
+    source_line: 129
     title:
       model: Title
-      source_line: 103
-      content: parse
+      source_line: 129
+      content: convert --batch
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 105
+      source_line: 131
       content:
       - model: TextElement
-        source_line: 105
+        source_line: 131
         content:
-        - Parse a document and output the document structure.
+        - Convert many documents in parallel across Ractors (#674).
         line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 107
+      source_line: 133
       title: Syntax
       attributes:
       lines:
       - model: TextElement
-        source_line: 109
+        source_line: 135
         content:
-        - ceradoc parse INPUT [OPTIONS]
+        - ceradoc convert --batch GLOB|MANIFEST --to FORMAT [--from FORMAT] [--workers
+          N] [--output-dir DIR]
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: List::Definition
-      source_line: 112
-      title: Arguments
+      source_line: 138
+      title: Options
       attrs:
         model: AttributeList
-        source_line: 113
+        source_line: 139
         positional:
         - model: AttributeListAttribute
           value: horizontal
@@ -822,15 +1580,444 @@ sections:
         rejected_named: []
       items:
       - model: List::DefinitionItem
-        source_line: 114
+        source_line: 140
+        terms:
+        - "`--batch GLOB|MANIFEST`"
+        contents:
+        - model: TextElement
+          source_line: 140
+          content:
+          - model: TextElement
+            source_line: 140
+            content:
+            - 'Documents to convert: a file glob, or a YAML manifest ('
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 140
+            content:
+            - model: TextElement
+              source_line: 140
+              content:
+              - from
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 140
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 140
+            content:
+            - model: TextElement
+              source_line: 140
+              content:
+              - to
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 140
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 140
+            content:
+            - model: TextElement
+              source_line: 140
+              content:
+              - inputs
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 140
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 141
+        terms:
+        - "`--from`, `-f FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 141
+          content:
+          - model: TextElement
+            source_line: 141
+            content:
+            - 'Source format (auto-detected from each path when omitted; a manifest
+              entry''s '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 141
+            content:
+            - model: TextElement
+              source_line: 141
+              content:
+              - format
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 141
+            content:
+            - " overrides it)"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 142
+        terms:
+        - "`--to`, `-t FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 142
+          content:
+          - model: TextElement
+            source_line: 142
+            content:
+            - 'Target format (required; a manifest''s '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 142
+            content:
+            - model: TextElement
+              source_line: 142
+              content:
+              - to
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 142
+            content:
+            - " is the fallback)"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 143
+        terms:
+        - "`--workers N`"
+        contents:
+        - model: TextElement
+          source_line: 143
+          content:
+          - model: TextElement
+            source_line: 143
+            content:
+            - 'Worker Ractors (default: the processor count)'
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 144
+        terms:
+        - "`--output-dir DIR`"
+        contents:
+        - model: TextElement
+          source_line: 144
+          content:
+          - model: TextElement
+            source_line: 144
+            content:
+            - Write each output here under its source name with the target extension
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 145
+        terms:
+        - "`--verbose`"
+        contents:
+        - model: TextElement
+          source_line: 145
+          content:
+          - model: TextElement
+            source_line: 145
+            content:
+            - Log the worker pool and written paths
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Paragraph
+      source_line: 147
+      content:
+      - model: TextElement
+        source_line: 147
+        content:
+        - model: TextElement
+          source_line: 147
+          content:
+          - 'The batch converts through '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 147
+          content:
+          - model: TextElement
+            source_line: 147
+            content:
+            - Ceradoc::Batch
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 147
+          content:
+          - ": one result per input in input"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 148
+        content:
+        - order, worker Ractors where the runtime allows them (a Context with hooks,
+          or
+        line_break: "\n"
+      - model: TextElement
+        source_line: 149
+        content:
+        - a non-builtin format, falls back to the caller Ractor), and a summary —
+        line_break: "\n"
+      - model: TextElement
+        source_line: 150
+        content:
+        - converted, failed, diagnostics by severity — on stdout. A failing input
+          is a
+        line_break: "\n"
+      - model: TextElement
+        source_line: 151
+        content:
+        - model: TextElement
+          source_line: 151
+          content:
+          - 'data row in the summary, never a lost batch; the exit code is '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 151
+          content:
+          - model: TextElement
+            source_line: 151
+            content:
+            - '1'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 151
+          content:
+          - " when any"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 152
+        content:
+        - input failed. Inputs that need the main Ractor (HTML rendering via Liquid;
+        line_break: "\n"
+      - model: TextElement
+        source_line: 153
+        content:
+        - DOCX save-to-file — see the limitations reference) are converted on the
+        line_break: "\n"
+      - model: TextElement
+        source_line: 154
+        content:
+        - caller Ractor.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 156
+      title: Manifest
+      attributes:
+        model: AttributeList
+        source_line: 157
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: yaml
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 159
+        content:
+        - 'from: markdown        # fallback for --from'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 160
+        content:
+        - 'to: asciidoc          # fallback for --to'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 161
+        content:
+        - 'inputs:'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 162
+        content:
+        - "  - path: docs/readme.md"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 163
+        content:
+        - "  - path: docs/notes.adoc"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 164
+        content:
+        - "    format: asciidoc  # per-entry source format"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 165
+        content:
+        - "    options:          # per-entry conversion options"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 166
+        content:
+        - "      toc: true"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 167
+        content:
+        - '  - text: "# Title\n\nInline.\n"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 168
+        content:
+        - "    output: inline.adoc"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 171
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 173
+        content:
+        - "# Markdown to HTML across Ractors, outputs written to build/"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 174
+        content:
+        - ceradoc convert --batch 'docs/*.md' --from markdown --to html --output-dir
+          build
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 175
+        line_break: "\n"
+      - model: TextElement
+        source_line: 176
+        content:
+        - "# AsciiDoc to Markdown on 4 worker Ractors"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 177
+        content:
+        - ceradoc convert --batch 'spec/fixtures/**/*.adoc' --from asciidoc --to markdown
+          --workers 4 --output-dir out
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 178
+        line_break: "\n"
+      - model: TextElement
+        source_line: 179
+        content:
+        - "# A manifest with per-entry formats, options and output names"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 180
+        content:
+        - ceradoc convert --batch manifest.yml --output-dir build
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 183
+      content:
+      - model: TextElement
+        source_line: 183
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 185
+    title:
+      model: Title
+      source_line: 185
+      content: parse
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 187
+      content:
+      - model: TextElement
+        source_line: 187
+        content:
+        - Parse a document and output the document structure.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 189
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 191
+        content:
+        - ceradoc parse INPUT [OPTIONS]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 194
+      title: Arguments
+      attrs:
+        model: AttributeList
+        source_line: 195
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 196
         terms:
         - "`INPUT`"
         contents:
         - model: TextElement
-          source_line: 114
+          source_line: 196
           content:
           - model: TextElement
-            source_line: 114
+            source_line: 196
             content:
             - Input file path (required)
             line_break: ''
@@ -840,441 +2027,8 @@ sections:
         nested: []
       delimiter: "::"
     - model: List::Definition
-      source_line: 116
-      title: Options
-      attrs:
-        model: AttributeList
-        source_line: 117
-        positional:
-        - model: AttributeListAttribute
-          value: horizontal
-        named: []
-        rejected_positional: []
-        rejected_named: []
-      items:
-      - model: List::DefinitionItem
-        source_line: 118
-        terms:
-        - "`--format`, `-f FORMAT`"
-        contents:
-        - model: TextElement
-          source_line: 118
-          content:
-          - model: TextElement
-            source_line: 118
-            content:
-            - Source format (auto-detected)
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 119
-        terms:
-        - "`--output`, `-o FILE`"
-        contents:
-        - model: TextElement
-          source_line: 119
-          content:
-          - model: TextElement
-            source_line: 119
-            content:
-            - Output file for structure dump
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 120
-        terms:
-        - "`--json`"
-        contents:
-        - model: TextElement
-          source_line: 120
-          content:
-          - model: TextElement
-            source_line: 120
-            content:
-            - Output as JSON
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 121
-        terms:
-        - "`--yaml`"
-        contents:
-        - model: TextElement
-          source_line: 121
-          content:
-          - model: TextElement
-            source_line: 121
-            content:
-            - Output as YAML
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 122
-        terms:
-        - "`--show-model`"
-        contents:
-        - model: TextElement
-          source_line: 122
-          content:
-          - model: TextElement
-            source_line: 122
-            content:
-            - Show CoreModel structure
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 123
-        terms:
-        - "`--show-ast`"
-        contents:
-        - model: TextElement
-          source_line: 123
-          content:
-          - model: TextElement
-            source_line: 123
-            content:
-            - Show parse tree (AST)
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      delimiter: "::"
-    - model: Block::SourceCode
-      source_line: 125
-      title: Examples
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 127
-        content:
-        - "# Parse and show document structure"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 128
-        content:
-        - ceradoc parse document.adoc
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 129
-        line_break: "\n"
-      - model: TextElement
-        source_line: 130
-        content:
-        - "# Parse and output as JSON"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 131
-        content:
-        - ceradoc parse document.md --json -o structure.json
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 132
-        line_break: "\n"
-      - model: TextElement
-        source_line: 133
-        content:
-        - "# Show CoreModel representation"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 134
-        content:
-        - ceradoc parse input.adoc --show-model
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 135
-        line_break: "\n"
-      - model: TextElement
-        source_line: 136
-        content:
-        - "# Show raw AST"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 137
-        content:
-        - ceradoc parse input.md --show-ast
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Paragraph
-      source_line: 140
-      content:
-      - model: TextElement
-        source_line: 140
-        content:
-        - "---"
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 142
-    title:
-      model: Title
-      source_line: 142
-      content: formats
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: Paragraph
-      source_line: 144
-      content:
-      - model: TextElement
-        source_line: 144
-        content:
-        - List supported formats and their capabilities.
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Block::SourceCode
-      source_line: 146
-      title: Syntax
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 148
-        content:
-        - ceradoc formats [OPTIONS]
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: List::Definition
-      source_line: 151
-      title: Options
-      attrs:
-        model: AttributeList
-        source_line: 152
-        positional:
-        - model: AttributeListAttribute
-          value: horizontal
-        named: []
-        rejected_positional: []
-        rejected_named: []
-      items:
-      - model: List::DefinitionItem
-        source_line: 153
-        terms:
-        - "`--json`"
-        contents:
-        - model: TextElement
-          source_line: 153
-          content:
-          - model: TextElement
-            source_line: 153
-            content:
-            - Output as JSON
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 154
-        terms:
-        - "`--detailed`"
-        contents:
-        - model: TextElement
-          source_line: 154
-          content:
-          - model: TextElement
-            source_line: 154
-            content:
-            - Show detailed feature support
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      delimiter: "::"
-    - model: Block::SourceCode
-      source_line: 156
-      title: Examples
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 158
-        content:
-        - "# List supported formats"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 159
-        content:
-        - ceradoc formats
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 160
-        line_break: "\n"
-      - model: TextElement
-        source_line: 161
-        content:
-        - "# Detailed feature matrix"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 162
-        content:
-        - ceradoc formats --detailed
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 163
-        line_break: "\n"
-      - model: TextElement
-        source_line: 164
-        content:
-        - "# JSON output for scripting"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 165
-        content:
-        - ceradoc formats --json
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Block::SourceCode
-      source_line: 168
-      title: Output Format
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 170
-        content:
-        - 'Supported Formats:'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 171
-        content:
-        - "  asciidoc (.adoc, .asciidoc)"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 172
-        content:
-        - "    - Parse: ✓"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 173
-        content:
-        - "    - Serialize: ✓"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 174
-        content:
-        - "    - Features: tables, lists, blocks, continuation"
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 175
-        line_break: "\n"
-      - model: TextElement
-        source_line: 176
-        content:
-        - "  markdown (.md, .markdown)"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 177
-        content:
-        - "    - Parse: ✓"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 178
-        content:
-        - "    - Serialize: ✓"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 179
-        content:
-        - "    - Features: tables, lists, code blocks"
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 180
-        line_break: "\n"
-      - model: TextElement
-        source_line: 181
-        content:
-        - "  html (.html, .htm)"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 182
-        content:
-        - "    - Parse: ✓"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 183
-        content:
-        - "    - Serialize: ✓"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 184
-        content:
-        - "    - Features: semantic HTML, tables"
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Paragraph
-      source_line: 187
-      content:
-      - model: TextElement
-        source_line: 187
-        content:
-        - "---"
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 189
-    title:
-      model: Title
-      source_line: 189
-      content: validate
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: Paragraph
-      source_line: 191
-      content:
-      - model: TextElement
-        source_line: 191
-        content:
-        - Validate a document against its format specification.
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Block::SourceCode
-      source_line: 193
-      title: Syntax
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 195
-        content:
-        - ceradoc validate INPUT [OPTIONS]
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: List::Definition
       source_line: 198
-      title: Arguments
+      title: Options
       attrs:
         model: AttributeList
         source_line: 199
@@ -1288,44 +2042,13 @@ sections:
       - model: List::DefinitionItem
         source_line: 200
         terms:
-        - "`INPUT`"
+        - "`--format`, `-f FORMAT`"
         contents:
         - model: TextElement
           source_line: 200
           content:
           - model: TextElement
             source_line: 200
-            content:
-            - Input file path (required)
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      delimiter: "::"
-    - model: List::Definition
-      source_line: 202
-      title: Options
-      attrs:
-        model: AttributeList
-        source_line: 203
-        positional:
-        - model: AttributeListAttribute
-          value: horizontal
-        named: []
-        rejected_positional: []
-        rejected_named: []
-      items:
-      - model: List::DefinitionItem
-        source_line: 204
-        terms:
-        - "`--format`, `-f FORMAT`"
-        contents:
-        - model: TextElement
-          source_line: 204
-          content:
-          - model: TextElement
-            source_line: 204
             content:
             - Source format (auto-detected)
             line_break: ''
@@ -1334,9 +2057,77 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
+        source_line: 201
+        terms:
+        - "`--output`, `-o FILE`"
+        contents:
+        - model: TextElement
+          source_line: 201
+          content:
+          - model: TextElement
+            source_line: 201
+            content:
+            - Output file for structure dump
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 202
+        terms:
+        - "`--json`"
+        contents:
+        - model: TextElement
+          source_line: 202
+          content:
+          - model: TextElement
+            source_line: 202
+            content:
+            - Output as JSON
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 203
+        terms:
+        - "`--yaml`"
+        contents:
+        - model: TextElement
+          source_line: 203
+          content:
+          - model: TextElement
+            source_line: 203
+            content:
+            - Output as YAML
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 204
+        terms:
+        - "`--show-model`"
+        contents:
+        - model: TextElement
+          source_line: 204
+          content:
+          - model: TextElement
+            source_line: 204
+            content:
+            - Show CoreModel structure
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
         source_line: 205
         terms:
-        - "`--schema FILE`"
+        - "`--show-ast`"
         contents:
         - model: TextElement
           source_line: 205
@@ -1344,41 +2135,7 @@ sections:
           - model: TextElement
             source_line: 205
             content:
-            - Custom validation schema
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 206
-        terms:
-        - "`--strict`"
-        contents:
-        - model: TextElement
-          source_line: 206
-          content:
-          - model: TextElement
-            source_line: 206
-            content:
-            - Enable strict validation
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 207
-        terms:
-        - "`--warnings`"
-        contents:
-        - model: TextElement
-          source_line: 207
-          content:
-          - model: TextElement
-            source_line: 207
-            content:
-            - Treat warnings as errors
+            - Show parse tree (AST)
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -1386,118 +2143,66 @@ sections:
         nested: []
       delimiter: "::"
     - model: Block::SourceCode
-      source_line: 209
+      source_line: 207
       title: Examples
       attributes:
       lines:
       - model: TextElement
-        source_line: 211
+        source_line: 209
         content:
-        - "# Validate a document"
+        - "# Parse and show document structure"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 210
+        content:
+        - ceradoc parse document.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 211
         line_break: "\n"
       - model: TextElement
         source_line: 212
         content:
-        - ceradoc validate document.adoc
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 213
+        - "# Parse and output as JSON"
         line_break: "\n"
       - model: TextElement
-        source_line: 214
+        source_line: 213
         content:
-        - "# Validate with strict mode"
+        - ceradoc parse document.md --json -o structure.json
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 214
         line_break: "\n"
       - model: TextElement
         source_line: 215
         content:
-        - ceradoc validate important.adoc --strict
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 216
+        - "# Show CoreModel representation"
         line_break: "\n"
       - model: TextElement
-        source_line: 217
+        source_line: 216
         content:
-        - "# Validate with custom schema"
+        - ceradoc parse input.adoc --show-model
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 217
         line_break: "\n"
       - model: TextElement
         source_line: 218
         content:
-        - ceradoc validate custom.xml --schema schemas/custom.yml
+        - "# Show raw AST"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 219
+        content:
+        - ceradoc parse input.md --show-ast
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
-    - model: List::Definition
-      source_line: 221
-      title: Exit Codes
-      attrs:
-        model: AttributeList
-        source_line: 222
-        positional:
-        - model: AttributeListAttribute
-          value: horizontal
-        named: []
-        rejected_positional: []
-        rejected_named: []
-      items:
-      - model: List::DefinitionItem
-        source_line: 223
-        terms:
-        - "`0`"
-        contents:
-        - model: TextElement
-          source_line: 223
-          content:
-          - model: TextElement
-            source_line: 223
-            content:
-            - Valid
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 224
-        terms:
-        - "`1`"
-        contents:
-        - model: TextElement
-          source_line: 224
-          content:
-          - model: TextElement
-            source_line: 224
-            content:
-            - Invalid (errors found)
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 225
-        terms:
-        - "`2`"
-        contents:
-        - model: TextElement
-          source_line: 225
-          content:
-          - model: TextElement
-            source_line: 225
-            content:
-            - Schema error
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      delimiter: "::"
     - model: Paragraph
-      source_line: 227
+      source_line: 222
       content:
       - model: TextElement
-        source_line: 227
+        source_line: 222
         content:
         - "---"
         line_break: "\n"
@@ -1507,44 +2212,44 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 229
+    source_line: 224
     title:
       model: Title
-      source_line: 229
-      content: version
+      source_line: 224
+      content: formats
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 231
+      source_line: 226
       content:
       - model: TextElement
-        source_line: 231
+        source_line: 226
         content:
-        - Show version information.
+        - List supported formats and their capabilities.
         line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 233
+      source_line: 228
       title: Syntax
       attributes:
       lines:
       - model: TextElement
-        source_line: 235
+        source_line: 230
         content:
-        - ceradoc version [OPTIONS]
+        - ceradoc formats [OPTIONS]
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: List::Definition
-      source_line: 238
+      source_line: 233
       title: Options
       attrs:
         model: AttributeList
-        source_line: 239
+        source_line: 234
         positional:
         - model: AttributeListAttribute
           value: horizontal
@@ -1553,15 +2258,1517 @@ sections:
         rejected_named: []
       items:
       - model: List::DefinitionItem
+        source_line: 235
+        terms:
+        - "`--json`"
+        contents:
+        - model: TextElement
+          source_line: 235
+          content:
+          - model: TextElement
+            source_line: 235
+            content:
+            - Output as JSON
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 236
+        terms:
+        - "`--detailed`"
+        contents:
+        - model: TextElement
+          source_line: 236
+          content:
+          - model: TextElement
+            source_line: 236
+            content:
+            - Show detailed feature support
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Block::SourceCode
+      source_line: 238
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
         source_line: 240
+        content:
+        - "# List supported formats"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 241
+        content:
+        - ceradoc formats
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 242
+        line_break: "\n"
+      - model: TextElement
+        source_line: 243
+        content:
+        - "# Detailed feature matrix"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 244
+        content:
+        - ceradoc formats --detailed
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 245
+        line_break: "\n"
+      - model: TextElement
+        source_line: 246
+        content:
+        - "# JSON output for scripting"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 247
+        content:
+        - ceradoc formats --json
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 250
+      title: Output Format
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 252
+        content:
+        - 'Supported formats:'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 253
+        line_break: "\n"
+      - model: TextElement
+        source_line: 254
+        content:
+        - "  Source formats (can read):"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 255
+        content:
+        - "    - asciidoc"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 256
+        content:
+        - "    - markdown"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 257
+        content:
+        - "    - cham"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 258
+        content:
+        - "    - selagraph"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 259
+        content:
+        - "    - latex"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 260
+        content:
+        - "    - rst"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 261
+        content:
+        - "    - odt"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 262
+        content:
+        - "    - html"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 263
+        content:
+        - "    - docx"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 264
+        content:
+        - "    - oscal"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 265
+        content:
+        - "    - mirror_json"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 266
+        content:
+        - "    - mirror_yaml"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 267
+        line_break: "\n"
+      - model: TextElement
+        source_line: 268
+        content:
+        - "  Target formats (can write):"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 269
+        content:
+        - "    - asciidoc"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 270
+        content:
+        - "    - ..."
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Admonition
+      source_line: 273
+      content:
+      - model: TextElement
+        source_line: 273
+        content:
+        - The read list reports every format whose module defines a parse entry
+        line_break: "\n"
+      - model: TextElement
+        source_line: 274
+        content:
+        - point, so OSCAL and Mirror JSON/YAML appear there even though they are
+        line_break: "\n"
+      - model: TextElement
+        source_line: 275
+        content:
+        - model: TextElement
+          source_line: 275
+          content:
+          - 'output-only — parsing them raises '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 275
+          content:
+          - model: TextElement
+            source_line: 275
+            content:
+            - Ceradoc::UnsupportedFormatError
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 275
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      type: NOTE
+      line_break: ''
+    - model: LineBreak
+      source_line: 276
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 277
+      content:
+      - model: TextElement
+        source_line: 277
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 279
+    title:
+      model: Title
+      source_line: 279
+      content: fmt
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 281
+      content:
+      - model: TextElement
+        source_line: 281
+        content:
+        - Canonical-format files with the format's own formatter — AsciiDoc, Markdown,
+        line_break: "\n"
+      - model: TextElement
+        source_line: 282
+        content:
+        - LaTeX, reStructuredText and Selagraph. The format model is serialized
+        line_break: "\n"
+      - model: TextElement
+        source_line: 283
+        content:
+        - 'canonically and a stable layout policy is applied on top: blank-line runs'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 284
+        content:
+        - collapse to one blank line and the file ends with exactly one newline. Blank
+        line_break: "\n"
+      - model: TextElement
+        source_line: 285
+        content:
+        - model: TextElement
+          source_line: 285
+          content:
+          - 'lines inside a verbatim region (a code fence, a '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 285
+          content:
+          - model: TextElement
+            source_line: 285
+            content:
+            - verbatim
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 285
+          content:
+          - " environment, an"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 286
+        content:
+        - indented block, a delimited block) are content and are never touched.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 288
+      content:
+      - model: TextElement
+        source_line: 288
+        content:
+        - model: TextElement
+          source_line: 288
+          content:
+          - 'Formatting is a fixed point — '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 288
+          content:
+          - model: TextElement
+            source_line: 288
+            content:
+            - fmt(fmt(x)) == fmt(x)
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 288
+          content:
+          - " — and it is"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 289
+        content:
+        - model: TextElement
+          source_line: 289
+          content:
+          - 'deliberately not '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 289
+          content:
+          - model: TextElement
+            source_line: 289
+            content:
+            - fmt(x) == x
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 289
+          content:
+          - ": source text has many spellings of one"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 290
+        content:
+        - construct, and canonicalization is allowed to normalize them. See
+        line_break: "\n"
+      - model: TextElement
+        source_line: 291
+        content:
+        - model: Inline::Link
+          source_line: 291
+          path: "/ceradoc/references/formatting-linting/"
+          name: Formatting and Linting
+          right_constrain: false
+        - model: TextElement
+          source_line: 291
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 293
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 295
+        content:
+        - ceradoc fmt [FILES...] [OPTIONS]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 298
+      title: Arguments
+      attrs:
+        model: AttributeList
+        source_line: 299
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 300
+        terms:
+        - "`FILES...`"
+        contents:
+        - model: TextElement
+          source_line: 300
+          content:
+          - model: TextElement
+            source_line: 300
+            content:
+            - Files to format; the format is detected from each extension.
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: List::Definition
+      source_line: 302
+      title: Options
+      attrs:
+        model: AttributeList
+        source_line: 303
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 304
+        terms:
+        - "`--format`, `-f FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 304
+          content:
+          - model: TextElement
+            source_line: 304
+            content:
+            - Force the format instead of detecting it (required for stdin)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 305
+        terms:
+        - "`--check`"
+        contents:
+        - model: TextElement
+          source_line: 305
+          content:
+          - model: TextElement
+            source_line: 305
+            content:
+            - Exit 1 when a file is not canonically formatted; never rewrites
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 306
+        terms:
+        - "`--write`, `-w`"
+        contents:
+        - model: TextElement
+          source_line: 306
+          content:
+          - model: TextElement
+            source_line: 306
+            content:
+            - Rewrite the files in place
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Paragraph
+      source_line: 308
+      content:
+      - model: TextElement
+        source_line: 308
+        content:
+        - model: TextElement
+          source_line: 308
+          content:
+          - 'With no files, or with '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 308
+          content:
+          - model: TextElement
+            source_line: 308
+            content:
+            - "-"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 308
+          content:
+          - ", the text is read from stdin and the canonical text"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 309
+        content:
+        - written to stdout.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 311
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 313
+        content:
+        - "# Canonical text of a file, to stdout"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 314
+        content:
+        - ceradoc fmt document.md
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 315
+        line_break: "\n"
+      - model: TextElement
+        source_line: 316
+        content:
+        - "# Several files of several formats in one run"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 317
+        content:
+        - ceradoc fmt README.adoc notes.md paper.tex index.rst module.sel
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 318
+        line_break: "\n"
+      - model: TextElement
+        source_line: 319
+        content:
+        - "# Rewrite in place"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 320
+        content:
+        - ceradoc fmt --write docs/notes.md
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 321
+        line_break: "\n"
+      - model: TextElement
+        source_line: 322
+        content:
+        - "# CI: never rewrite, exit 1 on anything that is not canonical"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 323
+        content:
+        - ceradoc fmt --check $(git ls-files '*.md' '*.tex' '*.rst' '*.sel')
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 324
+        line_break: "\n"
+      - model: TextElement
+        source_line: 325
+        content:
+        - "# A shell filter"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 326
+        content:
+        - cat notes.md | ceradoc fmt --format markdown
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 329
+      content:
+      - model: TextElement
+        source_line: 329
+        content:
+        - model: Inline::Monospace
+          source_line: 329
+          content:
+          - model: TextElement
+            source_line: 329
+            content:
+            - "--check"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 329
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 329
+          content:
+          - model: TextElement
+            source_line: 329
+            content:
+            - "--write"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 329
+          content:
+          - " are mutually exclusive."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 331
+      content:
+      - model: TextElement
+        source_line: 331
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 333
+    title:
+      model: Title
+      source_line: 333
+      content: lint
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 335
+      content:
+      - model: TextElement
+        source_line: 335
+        content:
+        - Report model-driven findings without changing the document. Each rule reads
+        line_break: "\n"
+      - model: TextElement
+        source_line: 336
+        content:
+        - model: TextElement
+          source_line: 336
+          content:
+          - 'the format model tree, never the source text, and emits a '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 336
+          content:
+          - model: TextElement
+            source_line: 336
+            content:
+            - Diagnostic
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 336
+          content:
+          - " whose"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 337
+        content:
+        - model: TextElement
+          source_line: 337
+          content:
+          - identity is a stable namespaced code (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 337
+          content:
+          - model: TextElement
+            source_line: 337
+            content:
+            - ADOC001
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 337
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 337
+          content:
+          - model: TextElement
+            source_line: 337
+            content:
+            - MD024
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 337
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 337
+          content:
+          - model: TextElement
+            source_line: 337
+            content:
+            - LATEX003
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 337
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 338
+        content:
+        - model: Inline::Monospace
+          source_line: 338
+          content:
+          - model: TextElement
+            source_line: 338
+            content:
+            - RST002
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 338
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 338
+          content:
+          - model: TextElement
+            source_line: 338
+            content:
+            - SEL001
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 338
+          content:
+          - "). The rule catalogue is in"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 339
+        content:
+        - model: Inline::Link
+          source_line: 339
+          path: "/ceradoc/references/formatting-linting/"
+          name: Formatting and Linting
+          right_constrain: false
+        - model: TextElement
+          source_line: 339
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 341
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 343
+        content:
+        - ceradoc lint FILE... [OPTIONS]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 346
+      title: Arguments
+      attrs:
+        model: AttributeList
+        source_line: 347
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 348
+        terms:
+        - "`FILE...`"
+        contents:
+        - model: TextElement
+          source_line: 348
+          content:
+          - model: TextElement
+            source_line: 348
+            content:
+            - Files to lint; the source format is detected from the first file.
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: List::Definition
+      source_line: 350
+      title: Options
+      attrs:
+        model: AttributeList
+        source_line: 351
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 352
+        terms:
+        - "`--format`"
+        contents:
+        - model: TextElement
+          source_line: 352
+          content:
+          - model: TextElement
+            source_line: 352
+            content:
+            - 'Output channel: '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 352
+            content:
+            - model: TextElement
+              source_line: 352
+              content:
+              - text
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 352
+            content:
+            - " (default), "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 352
+            content:
+            - model: TextElement
+              source_line: 352
+              content:
+              - json
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 352
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 352
+            content:
+            - model: TextElement
+              source_line: 352
+              content:
+              - sarif
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 352
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 352
+            content:
+            - model: TextElement
+              source_line: 352
+              content:
+              - lsp
+              line_break: ''
+            unconstrained: false
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 353
+        terms:
+        - "`--source_format`, `-f FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 353
+          content:
+          - model: TextElement
+            source_line: 353
+            content:
+            - Force the source format instead of detecting it
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 354
+        terms:
+        - "`--fail_on SEVERITY`"
+        contents:
+        - model: TextElement
+          source_line: 354
+          content:
+          - model: TextElement
+            source_line: 354
+            content:
+            - 'Lowest severity that fails the run: '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 354
+            content:
+            - model: TextElement
+              source_line: 354
+              content:
+              - error
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 354
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 354
+            content:
+            - model: TextElement
+              source_line: 354
+              content:
+              - warning
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 354
+            content:
+            - ","
+            line_break: ''
+          line_break: "\n"
+        - model: TextElement
+          source_line: 355
+          content:
+          - model: Inline::Monospace
+            source_line: 355
+            content:
+            - model: TextElement
+              source_line: 355
+              content:
+              - info
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 355
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 355
+            content:
+            - model: TextElement
+              source_line: 355
+              content:
+              - hint
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 355
+            content:
+            - " or "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 355
+            content:
+            - model: TextElement
+              source_line: 355
+              content:
+              - any
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 355
+            content:
+            - " (default "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 355
+            content:
+            - model: TextElement
+              source_line: 355
+              content:
+              - any
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 355
+            content:
+            - ")"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 356
+        terms:
+        - "`--only CODE...`"
+        contents:
+        - model: TextElement
+          source_line: 356
+          content:
+          - model: TextElement
+            source_line: 356
+            content:
+            - Run only these rule codes
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 357
+        terms:
+        - "`--except CODE...`"
+        contents:
+        - model: TextElement
+          source_line: 357
+          content:
+          - model: TextElement
+            source_line: 357
+            content:
+            - Skip these rule codes
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 358
+        terms:
+        - "`--policy_layers FILE...`"
+        contents:
+        - model: TextElement
+          source_line: 358
+          content:
+          - model: TextElement
+            source_line: 358
+            content:
+            - Policy layer YAML files, later files win
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Admonition
+      source_line: 360
+      content:
+      - model: TextElement
+        source_line: 360
+        content:
+        - model: Inline::Monospace
+          source_line: 360
+          content:
+          - model: TextElement
+            source_line: 360
+            content:
+            - "--format"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 360
+          content:
+          - " names the OUTPUT channel; the source format is"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 361
+        content:
+        - model: Inline::Monospace
+          source_line: 361
+          content:
+          - model: TextElement
+            source_line: 361
+            content:
+            - "--source_format"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 361
+          content:
+          - ". A run takes a single source format, detected from the first"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 362
+        content:
+        - file.
+        line_break: "\n"
+      type: NOTE
+      line_break: ''
+    - model: LineBreak
+      source_line: 363
+      line_break: "\n"
+    - model: Block::SourceCode
+      source_line: 364
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 366
+        content:
+        - "# Findings of every rule set, by extension"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 367
+        content:
+        - ceradoc lint document.adoc document.md paper.tex index.rst module.sel
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 368
+        line_break: "\n"
+      - model: TextElement
+        source_line: 369
+        content:
+        - "# Gate on errors only, while a corpus still carries warnings"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 370
+        content:
+        - ceradoc lint --fail_on error docs/
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 371
+        line_break: "\n"
+      - model: TextElement
+        source_line: 372
+        content:
+        - "# Restrict or skip rules"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 373
+        content:
+        - ceradoc lint --only ADOC001 MD001 document.adoc document.md
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 374
+        line_break: "\n"
+      - model: TextElement
+        source_line: 375
+        content:
+        - "# Machine-readable output (the document alone is stdout; the summary rides"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 376
+        content:
+        - "# on stderr so the exit code stays the machine signal)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 377
+        content:
+        - ceradoc lint --format json document.md
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 380
+      content:
+      - model: TextElement
+        source_line: 380
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 382
+    title:
+      model: Title
+      source_line: 382
+      content: validate
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 384
+      content:
+      - model: TextElement
+        source_line: 384
+        content:
+        - Validate a document against its format specification.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 386
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 388
+        content:
+        - ceradoc validate INPUT [OPTIONS]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 391
+      title: Arguments
+      attrs:
+        model: AttributeList
+        source_line: 392
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 393
+        terms:
+        - "`INPUT`"
+        contents:
+        - model: TextElement
+          source_line: 393
+          content:
+          - model: TextElement
+            source_line: 393
+            content:
+            - Input file path (required)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: List::Definition
+      source_line: 395
+      title: Options
+      attrs:
+        model: AttributeList
+        source_line: 396
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 397
+        terms:
+        - "`--format`, `-f FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 397
+          content:
+          - model: TextElement
+            source_line: 397
+            content:
+            - Source format (auto-detected)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 398
+        terms:
+        - "`--schema FILE`"
+        contents:
+        - model: TextElement
+          source_line: 398
+          content:
+          - model: TextElement
+            source_line: 398
+            content:
+            - Custom validation schema
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 399
+        terms:
+        - "`--strict`"
+        contents:
+        - model: TextElement
+          source_line: 399
+          content:
+          - model: TextElement
+            source_line: 399
+            content:
+            - Enable strict validation
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 400
+        terms:
+        - "`--warnings`"
+        contents:
+        - model: TextElement
+          source_line: 400
+          content:
+          - model: TextElement
+            source_line: 400
+            content:
+            - Treat warnings as errors
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Block::SourceCode
+      source_line: 402
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 404
+        content:
+        - "# Validate a document"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 405
+        content:
+        - ceradoc validate document.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 406
+        line_break: "\n"
+      - model: TextElement
+        source_line: 407
+        content:
+        - "# Validate with strict mode"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 408
+        content:
+        - ceradoc validate important.adoc --strict
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 409
+        line_break: "\n"
+      - model: TextElement
+        source_line: 410
+        content:
+        - "# Validate with custom schema"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 411
+        content:
+        - ceradoc validate custom.xml --schema schemas/custom.yml
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 414
+      title: Exit Codes
+      attrs:
+        model: AttributeList
+        source_line: 415
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 416
+        terms:
+        - "`0`"
+        contents:
+        - model: TextElement
+          source_line: 416
+          content:
+          - model: TextElement
+            source_line: 416
+            content:
+            - Valid
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 417
+        terms:
+        - "`1`"
+        contents:
+        - model: TextElement
+          source_line: 417
+          content:
+          - model: TextElement
+            source_line: 417
+            content:
+            - Invalid (errors found)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 418
+        terms:
+        - "`2`"
+        contents:
+        - model: TextElement
+          source_line: 418
+          content:
+          - model: TextElement
+            source_line: 418
+            content:
+            - Schema error
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Paragraph
+      source_line: 420
+      content:
+      - model: TextElement
+        source_line: 420
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 422
+    title:
+      model: Title
+      source_line: 422
+      content: version
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 424
+      content:
+      - model: TextElement
+        source_line: 424
+        content:
+        - Show version information.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 426
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 428
+        content:
+        - ceradoc version [OPTIONS]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 431
+      title: Options
+      attrs:
+        model: AttributeList
+        source_line: 432
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 433
         terms:
         - "`--short`"
         contents:
         - model: TextElement
-          source_line: 240
+          source_line: 433
           content:
           - model: TextElement
-            source_line: 240
+            source_line: 433
             content:
             - Show version number only
             line_break: ''
@@ -1570,15 +3777,15 @@ sections:
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 241
+        source_line: 434
         terms:
         - "`--all`"
         contents:
         - model: TextElement
-          source_line: 241
+          source_line: 434
           content:
           - model: TextElement
-            source_line: 241
+            source_line: 434
             content:
             - Show all component versions
             line_break: ''
@@ -1588,55 +3795,55 @@ sections:
         nested: []
       delimiter: "::"
     - model: Block::SourceCode
-      source_line: 243
+      source_line: 436
       title: Examples
       attributes:
       lines:
       - model: TextElement
-        source_line: 245
+        source_line: 438
         content:
         - "# Full version info"
         line_break: "\n"
       - model: TextElement
-        source_line: 246
+        source_line: 439
         content:
         - ceradoc version
         line_break: "\n"
       - model: TextElement
-        source_line: 247
+        source_line: 440
         content:
         - "# => ceradoc 1.0.0"
         line_break: "\n"
       - model: TextElement
-        source_line: 248
+        source_line: 441
         content:
         - "# => ceradoc-adoc 1.0.0"
         line_break: "\n"
       - model: TextElement
-        source_line: 249
+        source_line: 442
         content:
         - "# => ceradoc-html 1.0.0"
         line_break: "\n"
       - model: TextElement
-        source_line: 250
+        source_line: 443
         content:
         - "# => ceradoc-markdown 1.0.0"
         line_break: "\n"
       - model: LineBreak
-        source_line: 251
+        source_line: 444
         line_break: "\n"
       - model: TextElement
-        source_line: 252
+        source_line: 445
         content:
         - "# Short version"
         line_break: "\n"
       - model: TextElement
-        source_line: 253
+        source_line: 446
         content:
         - ceradoc version --short
         line_break: "\n"
       - model: TextElement
-        source_line: 254
+        source_line: 447
         content:
         - "# => 1.0.0"
         line_break: "\n"
@@ -1646,37 +3853,37 @@ sections:
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 257
+  source_line: 450
   title:
     model: Title
-    source_line: 257
+    source_line: 450
     content: Configuration File
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 259
+    source_line: 452
     content:
     - model: TextElement
-      source_line: 259
+      source_line: 452
       content:
       - model: TextElement
-        source_line: 259
+        source_line: 452
         content:
         - 'Create '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 259
+        source_line: 452
         content:
         - model: TextElement
-          source_line: 259
+          source_line: 452
           content:
           - ".ceradoc.yml"
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 259
+        source_line: 452
         content:
         - " in your project directory:"
         line_break: ''
@@ -1685,11 +3892,11 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Block::SourceCode
-    source_line: 261
+    source_line: 454
     title:
     attributes:
       model: AttributeList
-      source_line: 261
+      source_line: 454
       positional:
       - model: AttributeListAttribute
         value: source
@@ -1700,96 +3907,96 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 263
+      source_line: 456
       content:
       - "# Default format settings"
       line_break: "\n"
     - model: TextElement
-      source_line: 264
+      source_line: 457
       content:
       - 'defaults:'
       line_break: "\n"
     - model: TextElement
-      source_line: 265
+      source_line: 458
       content:
       - "  input_format: asciidoc"
       line_break: "\n"
     - model: TextElement
-      source_line: 266
+      source_line: 459
       content:
       - "  output_format: html"
       line_break: "\n"
     - model: LineBreak
-      source_line: 267
+      source_line: 460
       line_break: "\n"
     - model: TextElement
-      source_line: 268
+      source_line: 461
       content:
       - "# HTML output settings"
       line_break: "\n"
     - model: TextElement
-      source_line: 269
+      source_line: 462
       content:
       - 'html:'
       line_break: "\n"
     - model: TextElement
-      source_line: 270
+      source_line: 463
       content:
       - "  theme: modern"
       line_break: "\n"
     - model: TextElement
-      source_line: 271
+      source_line: 464
       content:
       - "  embed_css: true"
       line_break: "\n"
     - model: TextElement
-      source_line: 272
+      source_line: 465
       content:
       - "  syntax_highlight: true"
       line_break: "\n"
     - model: LineBreak
-      source_line: 273
+      source_line: 466
       line_break: "\n"
     - model: TextElement
-      source_line: 274
+      source_line: 467
       content:
       - "# Validation settings"
       line_break: "\n"
     - model: TextElement
-      source_line: 275
+      source_line: 468
       content:
       - 'validation:'
       line_break: "\n"
     - model: TextElement
-      source_line: 276
+      source_line: 469
       content:
       - "  strict: true"
       line_break: "\n"
     - model: TextElement
-      source_line: 277
+      source_line: 470
       content:
       - "  warnings_as_errors: false"
       line_break: "\n"
     - model: LineBreak
-      source_line: 278
+      source_line: 471
       line_break: "\n"
     - model: TextElement
-      source_line: 279
+      source_line: 472
       content:
       - "# Include path resolution"
       line_break: "\n"
     - model: TextElement
-      source_line: 280
+      source_line: 473
       content:
       - 'includes:'
       line_break: "\n"
     - model: TextElement
-      source_line: 281
+      source_line: 474
       content:
       - "  base_dir: ."
       line_break: "\n"
     - model: TextElement
-      source_line: 282
+      source_line: 475
       content:
       - "  allow_url_includes: false"
       line_break: "\n"
@@ -1798,20 +4005,20 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 285
+  source_line: 478
   title:
     model: Title
-    source_line: 285
+    source_line: 478
     content: Environment Variables
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: List::Definition
-    source_line: 287
+    source_line: 480
     attrs:
       model: AttributeList
-      source_line: 287
+      source_line: 480
       positional:
       - model: AttributeListAttribute
         value: horizontal
@@ -1820,15 +4027,15 @@ sections:
       rejected_named: []
     items:
     - model: List::DefinitionItem
-      source_line: 288
+      source_line: 481
       terms:
       - "`CERADOC_CONFIG`"
       contents:
       - model: TextElement
-        source_line: 288
+        source_line: 481
         content:
         - model: TextElement
-          source_line: 288
+          source_line: 481
           content:
           - Path to configuration file
           line_break: ''
@@ -1837,15 +4044,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 289
+      source_line: 482
       terms:
       - "`CERADOC_THEME`"
       contents:
       - model: TextElement
-        source_line: 289
+        source_line: 482
         content:
         - model: TextElement
-          source_line: 289
+          source_line: 482
           content:
           - Default HTML theme
           line_break: ''
@@ -1854,15 +4061,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 290
+      source_line: 483
       terms:
       - "`CERADOC_VERBOSE`"
       contents:
       - model: TextElement
-        source_line: 290
+        source_line: 483
         content:
         - model: TextElement
-          source_line: 290
+          source_line: 483
           content:
           - Enable verbose mode (1 or 0)
           line_break: ''
@@ -1871,15 +4078,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 291
+      source_line: 484
       terms:
       - "`CERADOC_FORMAT`"
       contents:
       - model: TextElement
-        source_line: 291
+        source_line: 484
         content:
         - model: TextElement
-          source_line: 291
+          source_line: 484
           content:
           - Default output format
           line_break: ''
@@ -1889,11 +4096,11 @@ sections:
       nested: []
     delimiter: "::"
   - model: Block::SourceCode
-    source_line: 293
+    source_line: 486
     title: Example
     attributes:
       model: AttributeList
-      source_line: 294
+      source_line: 487
       positional:
       - model: AttributeListAttribute
         value: source
@@ -1904,17 +4111,17 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 296
+      source_line: 489
       content:
       - export CERADOC_THEME=modern
       line_break: "\n"
     - model: TextElement
-      source_line: 297
+      source_line: 490
       content:
       - export CERADOC_VERBOSE=1
       line_break: "\n"
     - model: TextElement
-      source_line: 298
+      source_line: 491
       content:
       - ceradoc convert document.adoc -o output.html
       line_break: "\n"
@@ -1923,10 +4130,10 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 301
+  source_line: 494
   title:
     model: Title
-    source_line: 301
+    source_line: 494
     content: Shell Integration
     level_int: 1
     line_break: "\n\n"
@@ -1934,37 +4141,1584 @@ sections:
   contents: []
   sections:
   - model: Section
-    source_line: 303
+    source_line: 496
     title:
       model: Title
-      source_line: 303
+      source_line: 496
+      content: diff
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 498
+      content:
+      - model: TextElement
+        source_line: 498
+        content:
+        - Compare two documents by meaning, not bytes. Both sides are parsed to the
+        line_break: "\n"
+      - model: TextElement
+        source_line: 499
+        content:
+        - canonical CoreModel, so reformatting or converting a document is not by
+        line_break: "\n"
+      - model: TextElement
+        source_line: 500
+        content:
+        - itself a change, and the two documents may be in different formats. Each
+        line_break: "\n"
+      - model: TextElement
+        source_line: 501
+        content:
+        - change is reported at a structural path (for example
+        line_break: "\n"
+      - model: TextElement
+        source_line: 502
+        content:
+        - model: Inline::Monospace
+          source_line: 502
+          content:
+          - model: TextElement
+            source_line: 502
+            content:
+            - section[1]/paragraph[2]
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 502
+          content:
+          - ") with a kind: "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 502
+          content:
+          - model: TextElement
+            source_line: 502
+            content:
+            - added
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 502
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 502
+          content:
+          - model: TextElement
+            source_line: 502
+            content:
+            - removed
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 502
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 502
+          content:
+          - model: TextElement
+            source_line: 502
+            content:
+            - changed
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 502
+          content:
+          - " or"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 503
+        content:
+        - model: Inline::Monospace
+          source_line: 503
+          content:
+          - model: TextElement
+            source_line: 503
+            content:
+            - moved
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 503
+          content:
+          - ". The path grammar, the matching rule and the cross-format caveat"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 504
+        content:
+        - model: TextElement
+          source_line: 504
+          content:
+          - 'are in '
+          line_break: ''
+        - model: Inline::Link
+          source_line: 504
+          path: "/ceradoc/references/semantic-diff/"
+          name: Semantic Diff
+          right_constrain: false
+        - model: TextElement
+          source_line: 504
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 506
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 508
+        content:
+        - ceradoc diff OLD NEW [OPTIONS]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 511
+      title: Arguments
+      attrs:
+        model: AttributeList
+        source_line: 512
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 513
+        terms:
+        - "`OLD`"
+        contents:
+        - model: TextElement
+          source_line: 513
+          content:
+          - model: TextElement
+            source_line: 513
+            content:
+            - The old document (a file path)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 514
+        terms:
+        - "`NEW`"
+        contents:
+        - model: TextElement
+          source_line: 514
+          content:
+          - model: TextElement
+            source_line: 514
+            content:
+            - The new document (a file path)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: List::Definition
+      source_line: 516
+      title: Options
+      attrs:
+        model: AttributeList
+        source_line: 517
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 518
+        terms:
+        - "`--from-a`, `-a FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 518
+          content:
+          - model: TextElement
+            source_line: 518
+            content:
+            - Format of OLD (auto-detected from extension)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 519
+        terms:
+        - "`--from-b`, `-b FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 519
+          content:
+          - model: TextElement
+            source_line: 519
+            content:
+            - Format of NEW (auto-detected from extension)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 520
+        terms:
+        - "`--format`"
+        contents:
+        - model: TextElement
+          source_line: 520
+          content:
+          - model: TextElement
+            source_line: 520
+            content:
+            - 'Output channel: '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 520
+            content:
+            - model: TextElement
+              source_line: 520
+              content:
+              - text
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 520
+            content:
+            - " (default) or "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 520
+            content:
+            - model: TextElement
+              source_line: 520
+              content:
+              - json
+              line_break: ''
+            unconstrained: false
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 521
+        terms:
+        - "`--exit-code`"
+        contents:
+        - model: TextElement
+          source_line: 521
+          content:
+          - model: TextElement
+            source_line: 521
+            content:
+            - Exit 1 when the documents differ semantically; 0 when they are equal
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Block::SourceCode
+      source_line: 523
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 525
+        content:
+        - "# Semantic diff of two AsciiDoc files"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 526
+        content:
+        - ceradoc diff docs/old.adoc docs/new.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 527
+        line_break: "\n"
+      - model: TextElement
+        source_line: 528
+        content:
+        - "# Compare an AsciiDoc source against its Markdown conversion"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 529
+        content:
+        - ceradoc diff manual.adoc manual.md
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 530
+        line_break: "\n"
+      - model: TextElement
+        source_line: 531
+        content:
+        - "# Machine-readable typed report"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 532
+        content:
+        - ceradoc diff --format json old.adoc new.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 533
+        line_break: "\n"
+      - model: TextElement
+        source_line: 534
+        content:
+        - "# CI gate: fail the build when meaning changed"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 535
+        content:
+        - ceradoc diff --exit-code --from-a asciidoc --from-b markdown manual.adoc
+          manual.md
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 538
+      title: Exit Codes
+      attrs:
+        model: AttributeList
+        source_line: 539
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 540
+        terms:
+        - "`0`"
+        contents:
+        - model: TextElement
+          source_line: 540
+          content:
+          - model: TextElement
+            source_line: 540
+            content:
+            - 'Semantically equal, or differences found without '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 540
+            content:
+            - model: TextElement
+              source_line: 540
+              content:
+              - "--exit-code"
+              line_break: ''
+            unconstrained: false
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 541
+        terms:
+        - "`1`"
+        contents:
+        - model: TextElement
+          source_line: 541
+          content:
+          - model: TextElement
+            source_line: 541
+            content:
+            - 'Differences found with '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 541
+            content:
+            - model: TextElement
+              source_line: 541
+              content:
+              - "--exit-code"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 541
+            content:
+            - ", or an error"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Paragraph
+      source_line: 543
+      content:
+      - model: TextElement
+        source_line: 543
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 545
+    title:
+      model: Title
+      source_line: 545
+      content: mcp
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 547
+      content:
+      - model: TextElement
+        source_line: 547
+        content:
+        - Run the Model Context Protocol server on stdio.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 549
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 551
+        content:
+        - ceradoc mcp
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 554
+      content:
+      - model: TextElement
+        source_line: 554
+        content:
+        - The server reads newline-delimited JSON-RPC 2.0 from stdin and writes one
+        line_break: "\n"
+      - model: TextElement
+        source_line: 555
+        content:
+        - reply per line to stdout, so an MCP client (Claude Code, a desktop client,
+          an
+        line_break: "\n"
+      - model: TextElement
+        source_line: 556
+        content:
+        - model: TextElement
+          source_line: 556
+          content:
+          - 'IDE agent) can list and call the document operations as tools: '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 556
+          content:
+          - model: TextElement
+            source_line: 556
+            content:
+            - convert
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 556
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 557
+        content:
+        - model: Inline::Monospace
+          source_line: 557
+          content:
+          - model: TextElement
+            source_line: 557
+            content:
+            - parse
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 557
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 557
+          content:
+          - model: TextElement
+            source_line: 557
+            content:
+            - lint
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 557
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 557
+          content:
+          - model: TextElement
+            source_line: 557
+            content:
+            - fmt
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 557
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 557
+          content:
+          - model: TextElement
+            source_line: 557
+            content:
+            - validate
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 557
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 557
+          content:
+          - model: TextElement
+            source_line: 557
+            content:
+            - query
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 557
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 557
+          content:
+          - model: TextElement
+            source_line: 557
+            content:
+            - info
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 557
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 557
+          content:
+          - model: TextElement
+            source_line: 557
+            content:
+            - formats
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 557
+          content:
+          - ". Each tool"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 558
+        content:
+        - takes the document text instead of a file path, and every argument is a
+        line_break: "\n"
+      - model: TextElement
+        source_line: 559
+        content:
+        - required string.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 561
+      title: Example
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 563
+        content:
+        - "# Handshake, then the tool catalogue"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 564
+        content:
+        - printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+          \
+        line_break: "\n"
+      - model: TextElement
+        source_line: 565
+        content:
+        - '  ''{"jsonrpc":"2.0","id":2,"method":"tools/list"}'' | ceradoc mcp'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 568
+      content:
+      - model: TextElement
+        source_line: 568
+        content:
+        - The tools, their arguments and the error envelopes are in
+        line_break: "\n"
+      - model: TextElement
+        source_line: 569
+        content:
+        - model: Inline::Link
+          source_line: 569
+          path: "/ceradoc/references/mcp/"
+          name: MCP Server
+          right_constrain: false
+        - model: TextElement
+          source_line: 569
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 571
+      content:
+      - model: TextElement
+        source_line: 571
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 573
+    title:
+      model: Title
+      source_line: 573
+      content: lsp
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 575
+      content:
+      - model: TextElement
+        source_line: 575
+        content:
+        - 'Run a Language Server Protocol 3.17 server on stdio: Content-Length-framed'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 576
+        content:
+        - model: TextElement
+          source_line: 576
+          content:
+          - 'JSON-RPC 2.0 that gives an editor live lint diagnostics (the '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 576
+          content:
+          - model: TextElement
+            source_line: 576
+            content:
+            - ceradoc lint
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 577
+        content:
+        - rule sets through the lint LSP channel), canonical formatting (the `ceradoc
+        line_break: "\n"
+      - model: TextElement
+        source_line: 578
+        content:
+        - fmt` semantics) and the section outline, for every supported syntax. See
+        line_break: "\n"
+      - model: TextElement
+        source_line: 579
+        content:
+        - model: Inline::Link
+          source_line: 579
+          path: "/ceradoc/references/lsp/"
+          name: Language Server
+          right_constrain: false
+        - model: TextElement
+          source_line: 579
+          content:
+          - " for the editor setup."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 581
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 583
+        content:
+        - ceradoc lsp
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 586
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 588
+        content:
+        - "# Start the server (what an editor's LSP client runs)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 589
+        content:
+        - ceradoc lsp
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 592
+      content:
+      - model: TextElement
+        source_line: 592
+        content:
+        - model: TextElement
+          source_line: 592
+          content:
+          - 'The other '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 592
+          content:
+          - model: TextElement
+            source_line: 592
+            content:
+            - ceradoc
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 592
+          content:
+          - " subcommands are separate processes and never share this"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 593
+        content:
+        - model: TextElement
+          source_line: 593
+          content:
+          - 'stdio stream: the server exits on the '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 593
+          content:
+          - model: TextElement
+            source_line: 593
+            content:
+            - exit
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 593
+          content:
+          - " notification, with status 1 when"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 594
+        content:
+        - model: Inline::Monospace
+          source_line: 594
+          content:
+          - model: TextElement
+            source_line: 594
+            content:
+            - shutdown
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 594
+          content:
+          - " was not requested first."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 596
+      content:
+      - model: TextElement
+        source_line: 596
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 598
+    title:
+      model: Title
+      source_line: 598
+      content: watch
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 600
+      content:
+      - model: TextElement
+        source_line: 600
+        content:
+        - model: TextElement
+          source_line: 600
+          content:
+          - 'Watch the files '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 600
+          content:
+          - model: TextElement
+            source_line: 600
+            content:
+            - GLOB...
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 600
+          content:
+          - " matches and rebuild, on each save, only what the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 601
+        content:
+        - 'save invalidated: the edited files plus every document that includes them,'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 602
+        content:
+        - model: TextElement
+          source_line: 602
+          content:
+          - 'transitively — the reparse set '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 602
+          content:
+          - model: TextElement
+            source_line: 602
+            content:
+            - Ceradoc::Incremental.plan
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 602
+          content:
+          - " computes over the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 603
+        content:
+        - SourceGraph include graph. Changes are detected by polling mtimes (stdlib
+        line_break: "\n"
+      - model: TextElement
+        source_line: 604
+        content:
+        - only, no filesystem events), and a burst of saves is debounced into one
+          pass.
+        line_break: "\n"
+      - model: TextElement
+        source_line: 605
+        content:
+        - model: TextElement
+          source_line: 605
+          content:
+          - 'Each pass converts the reparse set with the '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 605
+          content:
+          - model: TextElement
+            source_line: 605
+            content:
+            - convert
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 605
+          content:
+          - " code path, writes the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 606
+        content:
+        - model: TextElement
+          source_line: 606
+          content:
+          - 'outputs under '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 606
+          content:
+          - model: TextElement
+            source_line: 606
+            content:
+            - "--output-dir"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 606
+          content:
+          - " and prints one line per rebuilt file. See"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 607
+        content:
+        - model: Inline::Link
+          source_line: 607
+          path: "/ceradoc/references/watch-mode/"
+          name: Watch Mode
+          right_constrain: false
+        - model: TextElement
+          source_line: 607
+          content:
+          - " for the incremental set, the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 608
+        content:
+        - poll and the caveats.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 610
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 612
+        content:
+        - ceradoc watch GLOB... --to FORMAT [OPTIONS]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 615
+      title: Arguments
+      attrs:
+        model: AttributeList
+        source_line: 616
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 617
+        terms:
+        - "`GLOB...`"
+        contents:
+        - model: TextElement
+          source_line: 617
+          content:
+          - model: TextElement
+            source_line: 617
+            content:
+            - Files to watch, as one or more globs
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: List::Definition
+      source_line: 619
+      title: Options
+      attrs:
+        model: AttributeList
+        source_line: 620
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 621
+        terms:
+        - "`--to`, `-t FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 621
+          content:
+          - model: TextElement
+            source_line: 621
+            content:
+            - Target format (required)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 622
+        terms:
+        - "`--from`, `-f FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 622
+          content:
+          - model: TextElement
+            source_line: 622
+            content:
+            - Source format (auto-detected from each extension)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 623
+        terms:
+        - "`--output-dir DIR`"
+        contents:
+        - model: TextElement
+          source_line: 623
+          content:
+          - model: TextElement
+            source_line: 623
+            content:
+            - Write each rebuilt file here, mirroring its source path relative to
+              the watched set's root
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 624
+        terms:
+        - "`--lint`"
+        contents:
+        - model: TextElement
+          source_line: 624
+          content:
+          - model: TextElement
+            source_line: 624
+            content:
+            - Lint each rebuilt file and print its diagnostics
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 625
+        terms:
+        - "`--fmt-check`"
+        contents:
+        - model: TextElement
+          source_line: 625
+          content:
+          - model: TextElement
+            source_line: 625
+            content:
+            - Name rebuilt files that are not canonically formatted (never rewrites)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 626
+        terms:
+        - "`--interval SECONDS`"
+        contents:
+        - model: TextElement
+          source_line: 626
+          content:
+          - model: TextElement
+            source_line: 626
+            content:
+            - Seconds between mtime sweeps (default 0.5)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 627
+        terms:
+        - "`--debounce SECONDS`"
+        contents:
+        - model: TextElement
+          source_line: 627
+          content:
+          - model: TextElement
+            source_line: 627
+            content:
+            - Quiet window that ends a burst of saves (default 0.1)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 628
+        terms:
+        - "`--once`"
+        contents:
+        - model: TextElement
+          source_line: 628
+          content:
+          - model: TextElement
+            source_line: 628
+            content:
+            - Run a single cold pass and exit (CI / pre-commit)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 629
+        terms:
+        - "`--fail-on SEVERITY`"
+        contents:
+        - model: TextElement
+          source_line: 629
+          content:
+          - model: TextElement
+            source_line: 629
+            content:
+            - 'Lowest severity that fails '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 629
+            content:
+            - model: TextElement
+              source_line: 629
+              content:
+              - "--once"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 629
+            content:
+            - ": "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 629
+            content:
+            - model: TextElement
+              source_line: 629
+              content:
+              - error
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 629
+            content:
+            - " (default for watch), "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 629
+            content:
+            - model: TextElement
+              source_line: 629
+              content:
+              - warning
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 629
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 629
+            content:
+            - model: TextElement
+              source_line: 629
+              content:
+              - info
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 629
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 629
+            content:
+            - model: TextElement
+              source_line: 629
+              content:
+              - hint
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 629
+            content:
+            - " or "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 629
+            content:
+            - model: TextElement
+              source_line: 629
+              content:
+              - any
+              line_break: ''
+            unconstrained: false
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 630
+        terms:
+        - "`--resolve-includes`, `--no-resolve-includes`"
+        contents:
+        - model: TextElement
+          source_line: 630
+          content:
+          - model: TextElement
+            source_line: 630
+            content:
+            - 'Resolve include directives inline (default: on)'
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 631
+        terms:
+        - "`--missing_include POLICY`"
+        contents:
+        - model: TextElement
+          source_line: 631
+          content:
+          - model: TextElement
+            source_line: 631
+            content:
+            - 'Policy for missing includes: '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 631
+            content:
+            - model: TextElement
+              source_line: 631
+              content:
+              - error
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 631
+            content:
+            - " (default), "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 631
+            content:
+            - model: TextElement
+              source_line: 631
+              content:
+              - warn
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 631
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 631
+            content:
+            - model: TextElement
+              source_line: 631
+              content:
+              - silent
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 631
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 631
+            content:
+            - model: TextElement
+              source_line: 631
+              content:
+              - passthrough
+              line_break: ''
+            unconstrained: false
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 632
+        terms:
+        - "`--verbose`"
+        contents:
+        - model: TextElement
+          source_line: 632
+          content:
+          - model: TextElement
+            source_line: 632
+            content:
+            - Enable verbose output
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Block::SourceCode
+      source_line: 634
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 636
+        content:
+        - "# Rebuild the docs tree into build/ as pages are saved"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 637
+        content:
+        - ceradoc watch 'docs/**/*.adoc' --to html --output-dir build
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 638
+        line_break: "\n"
+      - model: TextElement
+        source_line: 639
+        content:
+        - "# Lint and report non-canonical pages without rewriting them"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 640
+        content:
+        - ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --lint --fmt-check
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 641
+        line_break: "\n"
+      - model: TextElement
+        source_line: 642
+        content:
+        - "# CI / pre-commit: one cold pass, exit non-zero on a conversion failure,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 643
+        content:
+        - "# a non-canonical file, or a lint finding at or above --fail-on"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 644
+        content:
+        - ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint
+          --fail-on error
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 647
+      title: Exit Codes
+      attrs:
+        model: AttributeList
+        source_line: 648
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 649
+        terms:
+        - "`0`"
+        contents:
+        - model: TextElement
+          source_line: 649
+          content:
+          - model: TextElement
+            source_line: 649
+            content:
+            - Success, or Ctrl-C (SIGINT)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 650
+        terms:
+        - "`1`"
+        contents:
+        - model: TextElement
+          source_line: 650
+          content:
+          - model: TextElement
+            source_line: 650
+            content:
+            - 'A conversion failed, a file is not canonically formatted under '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 650
+            content:
+            - model: TextElement
+              source_line: 650
+              content:
+              - "--fmt-check"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 650
+            content:
+            - ", a lint diagnostic is at or above "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 650
+            content:
+            - model: TextElement
+              source_line: 650
+              content:
+              - "--fail-on"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 650
+            content:
+            - " under "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 650
+            content:
+            - model: TextElement
+              source_line: 650
+              content:
+              - "--once"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 650
+            content:
+            - ", or an error"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Paragraph
+      source_line: 652
+      content:
+      - model: TextElement
+        source_line: 652
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 654
+    title:
+      model: Title
+      source_line: 654
       content: Bash Completion
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 305
+      source_line: 656
       content:
       - model: TextElement
-        source_line: 305
+        source_line: 656
         content:
         - model: TextElement
-          source_line: 305
+          source_line: 656
           content:
           - 'Add to '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 305
+          source_line: 656
           content:
           - model: TextElement
-            source_line: 305
+            source_line: 656
             content:
             - "~/.bashrc"
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 305
+          source_line: 656
           content:
           - ":"
           line_break: ''
@@ -1973,11 +5727,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 307
+      source_line: 658
       title:
       attributes:
         model: AttributeList
-        source_line: 307
+        source_line: 658
         positional:
         - model: AttributeListAttribute
           value: source
@@ -1988,7 +5742,7 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 309
+        source_line: 660
         content:
         - eval "$(ceradoc completion bash)"
         line_break: "\n"
@@ -1997,37 +5751,37 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 312
+    source_line: 663
     title:
       model: Title
-      source_line: 312
+      source_line: 663
       content: Zsh Completion
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 314
+      source_line: 665
       content:
       - model: TextElement
-        source_line: 314
+        source_line: 665
         content:
         - model: TextElement
-          source_line: 314
+          source_line: 665
           content:
           - 'Add to '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 314
+          source_line: 665
           content:
           - model: TextElement
-            source_line: 314
+            source_line: 665
             content:
             - "~/.zshrc"
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 314
+          source_line: 665
           content:
           - ":"
           line_break: ''
@@ -2036,11 +5790,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 316
+      source_line: 667
       title:
       attributes:
         model: AttributeList
-        source_line: 316
+        source_line: 667
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2051,7 +5805,7 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 318
+        source_line: 669
         content:
         - eval "$(ceradoc completion zsh)"
         line_break: "\n"
@@ -2061,10 +5815,10 @@ sections:
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 321
+  source_line: 672
   title:
     model: Title
-    source_line: 321
+    source_line: 672
     content: CI/CD Integration
     level_int: 1
     line_break: "\n\n"
@@ -2072,21 +5826,21 @@ sections:
   contents: []
   sections:
   - model: Section
-    source_line: 323
+    source_line: 674
     title:
       model: Title
-      source_line: 323
+      source_line: 674
       content: GitHub Actions
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::SourceCode
-      source_line: 325
+      source_line: 676
       title:
       attributes:
         model: AttributeList
-        source_line: 325
+        source_line: 676
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2097,100 +5851,100 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 327
+        source_line: 678
         content:
         - 'name: Convert Docs'
         line_break: "\n"
       - model: TextElement
-        source_line: 328
+        source_line: 679
         content:
         - 'on: [push]'
         line_break: "\n"
       - model: LineBreak
-        source_line: 329
+        source_line: 680
         line_break: "\n"
       - model: TextElement
-        source_line: 330
+        source_line: 681
         content:
         - 'jobs:'
         line_break: "\n"
       - model: TextElement
-        source_line: 331
+        source_line: 682
         content:
         - "  convert:"
         line_break: "\n"
       - model: TextElement
-        source_line: 332
+        source_line: 683
         content:
         - "    runs-on: ubuntu-latest"
         line_break: "\n"
       - model: TextElement
-        source_line: 333
+        source_line: 684
         content:
         - "    steps:"
         line_break: "\n"
       - model: TextElement
-        source_line: 334
+        source_line: 685
         content:
         - "      - uses: actions/checkout@v4"
         line_break: "\n"
       - model: TextElement
-        source_line: 335
+        source_line: 686
         content:
         - "      - uses: ruby/setup-ruby@v1"
         line_break: "\n"
       - model: TextElement
-        source_line: 336
+        source_line: 687
         content:
         - "        with:"
         line_break: "\n"
       - model: TextElement
-        source_line: 337
+        source_line: 688
         content:
         - "          ruby-version: '3.3'"
         line_break: "\n"
       - model: TextElement
-        source_line: 338
+        source_line: 689
         content:
         - "      - run: gem install ceradoc"
         line_break: "\n"
       - model: TextElement
-        source_line: 339
+        source_line: 690
         content:
         - "      - run: |"
         line_break: "\n"
       - model: TextElement
-        source_line: 340
+        source_line: 691
         content:
         - "          for f in docs/*.adoc; do"
         line_break: "\n"
       - model: TextElement
-        source_line: 341
+        source_line: 692
         content:
         - '            ceradoc convert "$f" -o "build/${f%.adoc}.html"'
         line_break: "\n"
       - model: TextElement
-        source_line: 342
+        source_line: 693
         content:
         - "          done"
         line_break: "\n"
       - model: TextElement
-        source_line: 343
+        source_line: 694
         content:
         - "      - uses: actions/upload-artifact@v4"
         line_break: "\n"
       - model: TextElement
-        source_line: 344
+        source_line: 695
         content:
         - "        with:"
         line_break: "\n"
       - model: TextElement
-        source_line: 345
+        source_line: 696
         content:
         - "          name: html-docs"
         line_break: "\n"
       - model: TextElement
-        source_line: 346
+        source_line: 697
         content:
         - "          path: build/"
         line_break: "\n"
@@ -2199,21 +5953,21 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 349
+    source_line: 700
     title:
       model: Title
-      source_line: 349
+      source_line: 700
       content: GitLab CI
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::SourceCode
-      source_line: 351
+      source_line: 702
       title:
       attributes:
         model: AttributeList
-        source_line: 351
+        source_line: 702
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2224,53 +5978,53 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 353
+        source_line: 704
         content:
         - 'convert-docs:'
         line_break: "\n"
       - model: TextElement
-        source_line: 354
+        source_line: 705
         content:
         - "  image: ruby:3.3"
         line_break: "\n"
       - model: TextElement
-        source_line: 355
+        source_line: 706
         content:
         - "  script:"
         line_break: "\n"
       - model: TextElement
-        source_line: 356
+        source_line: 707
         content:
         - "    - gem install ceradoc"
         line_break: "\n"
       - model: TextElement
-        source_line: 357
+        source_line: 708
         content:
         - "    - mkdir -p build"
         line_break: "\n"
       - model: TextElement
-        source_line: 358
+        source_line: 709
         content:
         - "    - find docs -name '*.adoc' -exec sh -c"
         line_break: "\n"
       - model: TextElement
-        source_line: 359
+        source_line: 710
         content:
         - '        ''ceradoc convert "$1" -o "build/$(basename "${1%.adoc}").html"''
           _ {} \;'
         line_break: "\n"
       - model: TextElement
-        source_line: 360
+        source_line: 711
         content:
         - "  artifacts:"
         line_break: "\n"
       - model: TextElement
-        source_line: 361
+        source_line: 712
         content:
         - "    paths:"
         line_break: "\n"
       - model: TextElement
-        source_line: 362
+        source_line: 713
         content:
         - "      - build/"
         line_break: "\n"
@@ -2279,21 +6033,21 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 365
+    source_line: 716
     title:
       model: Title
-      source_line: 365
+      source_line: 716
       content: Makefile
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::SourceCode
-      source_line: 367
+      source_line: 718
       title:
       attributes:
         model: AttributeList
-        source_line: 367
+        source_line: 718
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2304,67 +6058,67 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 369
+        source_line: 720
         content:
         - ".SUFFIXES: .adoc .html .md"
         line_break: "\n"
       - model: LineBreak
-        source_line: 370
+        source_line: 721
         line_break: "\n"
       - model: TextElement
-        source_line: 371
+        source_line: 722
         content:
         - ADOC_FILES := $(wildcard docs/*.adoc)
         line_break: "\n"
       - model: TextElement
-        source_line: 372
+        source_line: 723
         content:
         - HTML_FILES := $(patsubst %.adoc,build/%.html,$(ADOC_FILES))
         line_break: "\n"
       - model: LineBreak
-        source_line: 373
+        source_line: 724
         line_break: "\n"
       - model: TextElement
-        source_line: 374
+        source_line: 725
         content:
         - 'all: $(HTML_FILES)'
         line_break: "\n"
       - model: LineBreak
-        source_line: 375
+        source_line: 726
         line_break: "\n"
       - model: TextElement
-        source_line: 376
+        source_line: 727
         content:
         - 'build/%.html: docs/%.adoc'
         line_break: "\n"
       - model: TextElement
-        source_line: 377
+        source_line: 728
         content:
         - "\t@mkdir -p build"
         line_break: "\n"
       - model: TextElement
-        source_line: 378
+        source_line: 729
         content:
         - "\tceradoc convert $< -o $@"
         line_break: "\n"
       - model: LineBreak
-        source_line: 379
+        source_line: 730
         line_break: "\n"
       - model: TextElement
-        source_line: 380
+        source_line: 731
         content:
         - 'clean:'
         line_break: "\n"
       - model: TextElement
-        source_line: 381
+        source_line: 732
         content:
         - "\trm -rf build/"
         line_break: "\n"
       - model: LineBreak
-        source_line: 382
+        source_line: 733
         line_break: "\n"
       - model: TextElement
-        source_line: 383
+        source_line: 734
         content:
         - ".PHONY: all clean"
         line_break: "\n"
@@ -2374,10 +6128,10 @@ sections:
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 386
+  source_line: 737
   title:
     model: Title
-    source_line: 386
+    source_line: 737
     content: Troubleshooting
     level_int: 1
     line_break: "\n\n"
@@ -2385,32 +6139,32 @@ sections:
   contents: []
   sections:
   - model: Section
-    source_line: 388
+    source_line: 739
     title:
       model: Title
-      source_line: 388
+      source_line: 739
       content: Common Errors
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::SourceCode
-      source_line: 390
+      source_line: 741
       title: File Not Found
       attributes:
       lines:
       - model: TextElement
-        source_line: 392
+        source_line: 743
         content:
         - 'Error: File not found: document.adoc'
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 394
+      source_line: 745
       content:
       - model: TextElement
-        source_line: 394
+        source_line: 745
         content:
         - Check file path and current directory.
         line_break: "\n"
@@ -2418,39 +6172,39 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 396
+      source_line: 747
       title: Unsupported Format
       attributes:
       lines:
       - model: TextElement
-        source_line: 398
+        source_line: 749
         content:
         - 'Error: Unsupported format: .xyz'
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 400
+      source_line: 751
       content:
       - model: TextElement
-        source_line: 400
+        source_line: 751
         content:
         - model: TextElement
-          source_line: 400
+          source_line: 751
           content:
           - 'Use '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 400
+          source_line: 751
           content:
           - model: TextElement
-            source_line: 400
+            source_line: 751
             content:
             - ceradoc formats
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 400
+          source_line: 751
           content:
           - " to see supported formats."
           line_break: ''
@@ -2459,32 +6213,32 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 402
+      source_line: 753
       title: Parse Error
       attributes:
       lines:
       - model: TextElement
-        source_line: 404
+        source_line: 755
         content:
         - 'Parse error at line 42, column 15:'
         line_break: "\n"
       - model: TextElement
-        source_line: 405
+        source_line: 756
         content:
         - "  |=== invalid table"
         line_break: "\n"
       - model: TextElement
-        source_line: 406
+        source_line: 757
         content:
         - "              ^"
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 408
+      source_line: 759
       content:
       - model: TextElement
-        source_line: 408
+        source_line: 759
         content:
         - Check syntax in the input file.
         line_break: "\n"
@@ -2492,39 +6246,39 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 410
+      source_line: 761
       title: Validation Error
       attributes:
       lines:
       - model: TextElement
-        source_line: 412
+        source_line: 763
         content:
         - 'Validation error: Missing required attribute ''title'''
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 414
+      source_line: 765
       content:
       - model: TextElement
-        source_line: 414
+        source_line: 765
         content:
         - model: TextElement
-          source_line: 414
+          source_line: 765
           content:
           - 'Fix the document or use '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 414
+          source_line: 765
           content:
           - model: TextElement
-            source_line: 414
+            source_line: 765
             content:
             - "--no-validate"
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 414
+          source_line: 765
           content:
           - " to skip validation."
           line_break: ''
@@ -2535,37 +6289,37 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 416
+    source_line: 767
     title:
       model: Title
-      source_line: 416
+      source_line: 767
       content: Debugging
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 418
+      source_line: 769
       content:
       - model: TextElement
-        source_line: 418
+        source_line: 769
         content:
         - model: TextElement
-          source_line: 418
+          source_line: 769
           content:
           - 'Use '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 418
+          source_line: 769
           content:
           - model: TextElement
-            source_line: 418
+            source_line: 769
             content:
             - "--verbose"
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 418
+          source_line: 769
           content:
           - " for detailed output:"
           line_break: ''
@@ -2574,11 +6328,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 420
+      source_line: 771
       title:
       attributes:
         model: AttributeList
-        source_line: 420
+        source_line: 771
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2589,17 +6343,17 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 422
+        source_line: 773
         content:
         - ceradoc convert input.adoc -o output.html --verbose
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 425
+      source_line: 776
       content:
       - model: TextElement
-        source_line: 425
+        source_line: 776
         content:
         - 'Check document structure:'
         line_break: "\n"
@@ -2607,11 +6361,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 427
+      source_line: 778
       title:
       attributes:
         model: AttributeList
-        source_line: 427
+        source_line: 778
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2622,7 +6376,7 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 429
+        source_line: 780
         content:
         - ceradoc parse input.adoc --show-model
         line_break: "\n"
@@ -2631,21 +6385,21 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 432
+    source_line: 783
     title:
       model: Title
-      source_line: 432
+      source_line: 783
       content: Getting Help
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Block::SourceCode
-      source_line: 434
+      source_line: 785
       title:
       attributes:
         model: AttributeList
-        source_line: 434
+        source_line: 785
         positional:
         - model: AttributeListAttribute
           value: source
@@ -2656,43 +6410,43 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 436
+        source_line: 787
         content:
         - "# General help"
         line_break: "\n"
       - model: TextElement
-        source_line: 437
+        source_line: 788
         content:
         - ceradoc --help
         line_break: "\n"
       - model: LineBreak
-        source_line: 438
+        source_line: 789
         line_break: "\n"
       - model: TextElement
-        source_line: 439
+        source_line: 790
         content:
         - "# Command-specific help"
         line_break: "\n"
       - model: TextElement
-        source_line: 440
+        source_line: 791
         content:
         - ceradoc convert --help
         line_break: "\n"
       - model: TextElement
-        source_line: 441
+        source_line: 792
         content:
         - ceradoc parse --help
         line_break: "\n"
       - model: LineBreak
-        source_line: 442
+        source_line: 793
         line_break: "\n"
       - model: TextElement
-        source_line: 443
+        source_line: 794
         content:
         - "# Version info"
         line_break: "\n"
       - model: TextElement
-        source_line: 444
+        source_line: 795
         content:
         - ceradoc version --all
         line_break: "\n"

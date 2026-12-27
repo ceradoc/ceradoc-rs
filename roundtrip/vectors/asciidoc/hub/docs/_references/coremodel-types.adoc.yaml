@@ -623,9 +623,8 @@ children:
         term: "”definition“"
         terms:
         - "”definition“"
-        - " Definition list (`term"
         definitions:
-        - definition`)
+        - 'Definition list (term:: definition)'
         attached_children: []
     - type: SourceBlock
       title: Example
@@ -1300,10 +1299,20 @@ children:
         terms:
         - content
         definitions:
-        - String - Element content
+        - String - The canonical flat text of the inline run (every lane's renderer
+          reads this field)
         attached_children: []
       - type: DefinitionItem
         source_line: 382
+        term: nested_elements
+        terms:
+        - nested_elements
+        definitions:
+        - Array<InlineElement>, nil - Structured nested inline subtree (format lanes
+          may also carry it in children)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 383
         term: target
         terms:
         - target
@@ -1311,7 +1320,39 @@ children:
         - String, nil - Link target (for links)
         attached_children: []
       - type: DefinitionItem
-        source_line: 383
+        source_line: 384
+        term: keys
+        terms:
+        - keys
+        definitions:
+        - Array<String>, nil - Cited bibliography keys (CitationElement only)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 385
+        term: locator
+        terms:
+        - locator
+        definitions:
+        - String, nil - Citation locator, e.g. p.~3 (CitationElement only)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 386
+        term: prefix
+        terms:
+        - prefix
+        definitions:
+        - String, nil - Author text before the citation (CitationElement only)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 387
+        term: suffix
+        terms:
+        - suffix
+        definitions:
+        - String, nil - Author text after the citation (CitationElement only)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 388
         term: attributes
         terms:
         - attributes
@@ -1320,10 +1361,10 @@ children:
         attached_children: []
     - type: DefinitionList
       title: Format Types
-      source_line: 385
+      source_line: 390
       items:
       - type: DefinitionItem
-        source_line: 387
+        source_line: 392
         term: "”bold“"
         terms:
         - "”bold“"
@@ -1331,7 +1372,7 @@ children:
         - Bold text
         attached_children: []
       - type: DefinitionItem
-        source_line: 388
+        source_line: 393
         term: "”italic“"
         terms:
         - "”italic“"
@@ -1339,7 +1380,7 @@ children:
         - Italic text
         attached_children: []
       - type: DefinitionItem
-        source_line: 389
+        source_line: 394
         term: "”monospace“"
         terms:
         - "”monospace“"
@@ -1347,7 +1388,7 @@ children:
         - Monospace/code text
         attached_children: []
       - type: DefinitionItem
-        source_line: 390
+        source_line: 395
         term: "”link“"
         terms:
         - "”link“"
@@ -1355,7 +1396,7 @@ children:
         - Hyperlink
         attached_children: []
       - type: DefinitionItem
-        source_line: 391
+        source_line: 396
         term: "”xref“"
         terms:
         - "”xref“"
@@ -1363,7 +1404,15 @@ children:
         - Cross-reference
         attached_children: []
       - type: DefinitionItem
-        source_line: 392
+        source_line: 397
+        term: "”citation“"
+        terms:
+        - "”citation“"
+        definitions:
+        - Bibliographic citation (keys, optional locator/prefix/suffix)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 398
         term: "”highlight“"
         terms:
         - "”highlight“"
@@ -1371,7 +1420,7 @@ children:
         - Highlighted text
         attached_children: []
       - type: DefinitionItem
-        source_line: 393
+        source_line: 399
         term: "”subscript“"
         terms:
         - "”subscript“"
@@ -1379,7 +1428,7 @@ children:
         - Subscript text
         attached_children: []
       - type: DefinitionItem
-        source_line: 394
+        source_line: 400
         term: "”superscript“"
         terms:
         - "”superscript“"
@@ -1388,7 +1437,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Example
-      source_line: 396
+      source_line: 402
       children: []
       content: |-
         # Bold text
@@ -1431,17 +1480,17 @@ children:
 - type: SectionElement
   id: _image_elements
   title: Image Elements
-  source_line: 420
+  source_line: 426
   level: 1
   children:
   - type: SectionElement
     id: _image_elements_ceradoccoremodelimage
     title: Ceradoc::CoreModel::Image
-    source_line: 422
+    source_line: 428
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 424
+      source_line: 430
       children:
       - type: TextContent
         text: Block image.
@@ -1451,10 +1500,10 @@ children:
       callouts: []
     - type: DefinitionList
       title: Attributes
-      source_line: 426
+      source_line: 432
       items:
       - type: DefinitionItem
-        source_line: 428
+        source_line: 434
         term: src
         terms:
         - src
@@ -1462,7 +1511,7 @@ children:
         - String - Image source path or URL
         attached_children: []
       - type: DefinitionItem
-        source_line: 429
+        source_line: 435
         term: alt
         terms:
         - alt
@@ -1470,7 +1519,7 @@ children:
         - String, nil - Alt text
         attached_children: []
       - type: DefinitionItem
-        source_line: 430
+        source_line: 436
         term: title
         terms:
         - title
@@ -1478,7 +1527,7 @@ children:
         - String, nil - Image title/caption
         attached_children: []
       - type: DefinitionItem
-        source_line: 431
+        source_line: 437
         term: width
         terms:
         - width
@@ -1486,7 +1535,7 @@ children:
         - String, nil - Image width
         attached_children: []
       - type: DefinitionItem
-        source_line: 432
+        source_line: 438
         term: height
         terms:
         - height
@@ -1494,7 +1543,7 @@ children:
         - String, nil - Image height
         attached_children: []
       - type: DefinitionItem
-        source_line: 433
+        source_line: 439
         term: id
         terms:
         - id
@@ -1502,7 +1551,7 @@ children:
         - String, nil - Image identifier
         attached_children: []
       - type: DefinitionItem
-        source_line: 434
+        source_line: 440
         term: link
         terms:
         - link
@@ -1511,7 +1560,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Example
-      source_line: 436
+      source_line: 442
       children: []
       content: |-
         image = Ceradoc::CoreModel::Image.new(
@@ -1532,17 +1581,17 @@ children:
 - type: SectionElement
   id: _working_with_coremodel
   title: Working with CoreModel
-  source_line: 447
+  source_line: 453
   level: 1
   children:
   - type: SectionElement
     id: _working_with_coremodel_creating_documents
     title: Creating Documents
-    source_line: 449
+    source_line: 455
     level: 2
     children:
     - type: SourceBlock
-      source_line: 451
+      source_line: 457
       children: []
       content: |-
         # Build a document programmatically
@@ -1587,11 +1636,11 @@ children:
   - type: SectionElement
     id: _working_with_coremodel_modifying_documents
     title: Modifying Documents
-    source_line: 473
+    source_line: 479
     level: 2
     children:
     - type: SourceBlock
-      source_line: 475
+      source_line: 481
       children: []
       content: |-
         # Parse existing document
@@ -1622,11 +1671,11 @@ children:
   - type: SectionElement
     id: _working_with_coremodel_querying_documents
     title: Querying Documents
-    source_line: 492
+    source_line: 498
     level: 2
     children:
     - type: SourceBlock
-      source_line: 494
+      source_line: 500
       children: []
       content: |-
         # Find all sections
@@ -1655,11 +1704,11 @@ children:
   - type: SectionElement
     id: _working_with_coremodel_validation
     title: Validation
-    source_line: 512
+    source_line: 518
     level: 2
     children:
     - type: SourceBlock
-      source_line: 514
+      source_line: 520
       children: []
       content: |-
         # Validate document structure
@@ -1690,15 +1739,15 @@ children:
 - type: SectionElement
   id: _type_reference
   title: Type Reference
-  source_line: 530
+  source_line: 536
   level: 1
   children:
   - type: DefinitionList
     title: Attribute Types
-    source_line: 532
+    source_line: 538
     items:
     - type: DefinitionItem
-      source_line: 534
+      source_line: 540
       term: ":string"
       terms:
       - ":string"
@@ -1706,7 +1755,7 @@ children:
       - String value
       attached_children: []
     - type: DefinitionItem
-      source_line: 535
+      source_line: 541
       term: ":integer"
       terms:
       - ":integer"
@@ -1714,7 +1763,7 @@ children:
       - Integer value
       attached_children: []
     - type: DefinitionItem
-      source_line: 536
+      source_line: 542
       term: ":boolean"
       terms:
       - ":boolean"
@@ -1722,7 +1771,7 @@ children:
       - True/false value
       attached_children: []
     - type: DefinitionItem
-      source_line: 537
+      source_line: 543
       term: ":float"
       terms:
       - ":float"
@@ -1730,7 +1779,7 @@ children:
       - Floating-point number
       attached_children: []
     - type: DefinitionItem
-      source_line: 538
+      source_line: 544
       term: ":date"
       terms:
       - ":date"
@@ -1738,7 +1787,7 @@ children:
       - Date value
       attached_children: []
     - type: DefinitionItem
-      source_line: 539
+      source_line: 545
       term: ":time"
       terms:
       - ":time"
@@ -1746,7 +1795,7 @@ children:
       - Time value
       attached_children: []
     - type: DefinitionItem
-      source_line: 540
+      source_line: 546
       term: ClassName
       terms:
       - ClassName
@@ -1754,7 +1803,7 @@ children:
       - Nested model (e.g., TableRow)
       attached_children: []
     - type: DefinitionItem
-      source_line: 541
+      source_line: 547
       term: Array<ClassName>
       terms:
       - Array<ClassName>
@@ -1763,7 +1812,7 @@ children:
       attached_children: []
   - type: SourceBlock
     title: Collection Syntax
-    source_line: 543
+    source_line: 549
     children: []
     content: |-
       # Single nested model

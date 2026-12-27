@@ -11,16 +11,25 @@ image:https://github.com/ceradoc/ceradoc-ruby/actions/workflows/rake.yml/badge.s
 
 == Purpose
 
-Ceradoc is a parser, model, and serializer for AsciiDoc documents.
+Ceradoc is a hub-and-spoke document transformation library. A canonical
+CoreModel is the hub; each format is a spoke with its own grammar, model and
+the two CoreModel transformers.
 
-It provides a complete toolchain for working with AsciiDoc:
+It provides a complete toolchain for working with documents:
 
-* *Parsing* - Convert AsciiDoc text into a structured document model
+* *Parsing* - Convert source text into a structured document model
 * *Manipulation* - Modify document content through Ruby objects
-* *Serialization* - Generate AsciiDoc output from document models
+* *Serialization* - Generate output from document models
 * *Round-tripping* - Parse and serialize while preserving semantic meaning
 
-Ceradoc uses https://rubygems.org/gems/parsanol[Parsanol] for parsing and https://rubygems.org/gems/lutaml[lutaml] for model definition, providing a robust foundation for AsciiDoc document processing.
+Twelve formats are registered in a default load: AsciiDoc, Markdown, HTML,
+DOCX, CHAM, LaTeX, reStructuredText, Selagraph, ODT, OSCAL, Mirror JSON and
+Mirror YAML. Per-format support is in
+link:references/feature-matrix[the feature support matrix], which also lists
+the four runtimes — the `ceradoc` gem for Ruby, and the `ceradoc` Rust crate
+with its Python and TypeScript bindings.
+
+Ceradoc uses https://rubygems.org/gems/parsanol[Parsanol] for parsing and https://rubygems.org/gems/lutaml[lutaml] for model definition.
 
 == Quick Start
 
@@ -85,6 +94,7 @@ Detailed technical specifications:
 * link:references/cli-commands[CLI Commands] - Command-line interface reference
 * link:references/error-codes[Error Codes] - Error codes and recovery strategies
 * link:references/feature-matrix[Feature Matrix] - Feature support across formats
+* link:references/performance[Performance Ledger] - Measured throughput and regression budgets
 * link:references/model-classes[Model Classes] - All model classes catalog
 * link:references/output-formats[Output Formats] - Format options and converters
 * link:references/extension-points[Extension Points] - Extension API specification
@@ -126,5 +136,6 @@ gem install ceradoc
 * link:pages/getting-started[Getting Started Guide]
 * link:tutorials/[All Tutorials]
 * link:references/api-reference[API Reference]
+* link:references/performance[Performance Ledger]
 * https://github.com/ceradoc/ceradoc-ruby[GitHub Repository]
 * https://rubygems.org/gems/ceradoc[RubyGems Page]
