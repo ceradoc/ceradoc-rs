@@ -2022,7 +2022,7 @@ fn transform_typed(v: &Value, t: &str) -> Result<Value, String> {
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug)]
-enum FmVal {
+pub(crate) enum FmVal {
     Str(String),
     Int(String),
     Float(String),
@@ -2332,11 +2332,15 @@ fn emit_yaml_scalar(val: &FmVal, cont_indent: usize, out: &mut String) -> Result
             YamlStyle::Single => out.push_str(&yaml_quote_single(s)),
             YamlStyle::Double => out.push_str(&yaml_quote_double(s)),
             YamlStyle::Literal => {
-                out.push_str("|\n");
+                // Psych emits a strip block (`|-`) for a string that does
+                // not end in a newline, and leaves blank lines unindented.
+                out.push_str("|-\n");
                 let inner_indent = cont_indent;
                 for line in s.split('\n') {
-                    out.push_str(&" ".repeat(inner_indent));
-                    out.push_str(line);
+                    if !line.is_empty() {
+                        out.push_str(&" ".repeat(inner_indent));
+                        out.push_str(line);
+                    }
                     out.push('\n');
                 }
                 // the caller does not append a newline for literal
@@ -2437,4 +2441,14 @@ fn emit_yaml_seq(items: &[FmVal], indent: usize, out: &mut String) -> Result<(),
         }
     }
     Ok(())
+}
+
+/// Emit an ordered list of `(key, FmVal)` entries as the Psych-compatible
+/// block map text (no leading `---` line) — the same emitter
+/// `core_frontmatter_to_yaml` uses, shared with the CHAM frontmatter
+/// serializer (`Ceradoc::Cham::Serializer` writes `YAML.dump(hash)`).
+pub(crate) fn emit_yaml_map_to_string(entries: &[(String, FmVal)]) -> Result<String, String> {
+    let mut out = String::new();
+    emit_yaml_map(entries, 0, false, &mut out)?;
+    Ok(out)
 }

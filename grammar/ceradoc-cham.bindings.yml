@@ -1,0 +1,32 @@
+# Rule -> model bindings for the CHAM grammar (ceradoc/ceradoc-rs#31).
+# `rake grammar:compile` embeds this table in the artifact under
+# `model_bindings`; `Ceradoc::Native::Engine` (and the ceradoc-rs crate)
+# reads it from there, so CHAM parses through the same bindings lane as
+# AsciiDoc, LaTeX, Selagraph and reStructuredText instead of through
+# `Parsanol::PARG::Artifact` alone.
+#
+# Schema 1.2. CHAM's grammar is a line tokenizer (`fence`, `structural`,
+# `annotation_adoc`, `annotation_md`, `metadata`, `line`), and the typed
+# hydration of the token stream (frontmatter, blank-line block semantics,
+# zero-width markers, annotation sections/entries) is the Ruby parser's
+# `Ceradoc::Cham::Parser` body over the re-joined token text. The root
+# rule therefore wraps the whole token sequence in one named capture
+# (`(1*token) as document`), so the single `document` rule below hands the
+# token list to the hook as `node`, exactly as the Ruby builder reads it
+# (`tokenized_source`).
+#
+# `model` is the name resolved through the CHAM model (`Document`); the
+# rule's step is `via`: the hook implemented in the engine's CHAM hook
+# table (`src/cham_hooks.rs`), the port of `Ceradoc::Cham::Parser`.
+version: '1.2'
+hooks:
+  document: Hooks#document
+rules:
+  # ── root ───────────────────────────────────────────────────────────────
+  # The whole token stream under one named capture. The hook re-joins the
+  # token text and hydrates the typed CHAM Document (frontmatter, text
+  # blocks, markers, text sections, annotation sections).
+  document:
+    keys: [document]
+    model: Document
+    via: document
