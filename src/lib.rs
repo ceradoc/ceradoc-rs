@@ -150,9 +150,8 @@ fn attach_frontmatter(value: &mut Value, entry: &str, frontmatter: Option<String
     let Some(frontmatter) = frontmatter else {
         return;
     };
-    if frontmatter.is_empty() {
-        return;
-    }
+    // An empty `---\n---\n` block is still a frontmatter block: keeping it
+    // makes the block survive the round trip (ceradoc-ruby#723).
     if let Some(map) = value.as_object_mut() {
         if map.get("model").and_then(Value::as_str) == Some("Document") {
             map.insert("frontmatter".to_string(), Value::String(frontmatter));

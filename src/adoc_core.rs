@@ -674,12 +674,13 @@ impl<'a> Xf<'a> {
         let mut children = self.transform_array(&sections_values)?;
         children = callout_merge(children);
 
-        // Prepend frontmatter block.
+        // Prepend frontmatter block. A block that carries no mapping (a
+        // bare YAML sequence, or empty) still models as an empty
+        // FrontmatterBlock: dropping it would lose the block on the
+        // round trip (ceradoc-ruby#723).
         if let Some(Value::String(frontmatter)) = get(doc, "frontmatter") {
-            if !ruby_strip(frontmatter).is_empty() {
-                let block = self.frontmatter_block(frontmatter)?;
-                children.insert(0, block);
-            }
+            let block = self.frontmatter_block(frontmatter)?;
+            children.insert(0, block);
         }
 
         // Insert the level-0 title heading after any frontmatter blocks.
@@ -1245,6 +1246,39 @@ fn as_attribute_list(v: Option<&Value>) -> Option<&Value> {
     }
 }
 
+/// A named attribute's first value from an AttributeList model.
+fn attribute_list_named_value(attrs: &Value, name: &str) -> Option<String> {
+    let named = get(attrs, "named").and_then(Value::as_array)?;
+    let entry = named.iter().find(|n| value_to_s(get(n, "name")) == name)?;
+    let first = match get(entry, "value") {
+        Some(Value::Array(items)) => items.first()?,
+        Some(Value::Null) | None => return None,
+        Some(other) => other,
+    };
+    if first.is_null() {
+        return None;
+    }
+    Some(value_to_s(Some(first)))
+}
+
+/// The table's `cols` specification as one entry per column
+/// (`cols="1,1,3"` -> `["1", "1", "3"]`). The adoc Table model holds the
+/// block attribute list in `attrs`, and a named attribute's value keeps the
+/// quoting it was written with.
+fn table_cols(table: &Value) -> Vec<String> {
+    let Some(attrs) = as_attribute_list(get(table, "attrs")) else {
+        return vec![];
+    };
+    let Some(spec) = attribute_list_named_value(attrs, "cols") else {
+        return vec![];
+    };
+    spec.trim_matches('"')
+        .split(',')
+        .map(|part| part.trim().to_string())
+        .filter(|part| !part.is_empty())
+        .collect()
+}
+
 fn attribute_list_metadata_entries(list: &Value) -> Vec<MetaEntry> {
     let mut entries: Vec<MetaEntry> = Vec::new();
     if let Some(Value::Array(positional)) = get(list, "positional") {
@@ -1663,10 +1697,15 @@ impl<'a> Xf<'a> {
         } else {
             vec![sv(&text)]
         };
+        // A paragraph's block title (`.Foreword`) is part of its meaning and
+        // CoreModel::Base carries `title`; dropping it loses the text on the
+        // round trip (ceradoc-ruby#727).
+        let title = self.extract_title_text(&field_or_null(para, "title"));
         Ok(core(
             "ParagraphBlock",
             vec![
                 ("id", field_or_null(para, "id")),
+                ("title", sopt(title)),
                 ("content", sv(&text)),
                 ("lines", Value::Array(lines)),
                 ("source_line", field_or_null(para, "source_line")),
@@ -2296,15 +2335,24 @@ impl<'a> Xf<'a> {
             Some(Value::Null) | None => None,
             Some(other) => Some(value_to_s(Some(other))),
         };
-        Ok(core(
-            "Table",
-            vec![
-                ("id", field_or_null(table, "id")),
-                ("title", sopt(title)),
-                ("rows", Value::Array(rows)),
-                ("source_line", field_or_null(table, "source_line")),
-            ],
-        ))
+        // The column specification (`[cols="1,1,3"]`) is table meaning, not
+        // formatting noise: CoreModel::Table carries it as `cols`, one entry
+        // per column (ceradoc-ruby#727). A table without one carries no
+        // `cols` key at all.
+        let cols: Vec<Value> = table_cols(table)
+            .into_iter()
+            .map(Value::String)
+            .collect();
+        let mut pairs: Vec<(&str, Value)> = vec![
+            ("id", field_or_null(table, "id")),
+            ("title", sopt(title)),
+        ];
+        if !cols.is_empty() {
+            pairs.push(("cols", Value::Array(cols)));
+        }
+        pairs.push(("rows", Value::Array(rows)));
+        pairs.push(("source_line", field_or_null(table, "source_line")));
+        Ok(core("Table", pairs))
     }
 
     fn transform_table_row(&self, row: &Value) -> Result<Value, String> {

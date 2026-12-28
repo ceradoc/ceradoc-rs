@@ -36,10 +36,12 @@ const WRAPPED_CELL: &str = r#"[cols="2,3"]
 
 // `Ceradoc::AsciiDoc::Serializer.serialize(FromCoreModel(core))` in Ruby,
 // with `Ceradoc.strip_unicode` edge-anchored: every continuation line keeps
-// the two spaces the source gave it.
+// the two spaces the source gave it. The column specification is written back
+// on the block attribute line (ceradoc-ruby#727).
 const WRAPPED_CELL_EXPECTED: &str = concat!(
     "\n\n",
-    r#"|===
+    r#"[cols="2,3"]
+|===
 | Corpus | Status
 
 | `ceradoc/spec/fixtures/` | Not canonical, by design: these are parser inputs that exercise
