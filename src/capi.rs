@@ -797,6 +797,197 @@ pub extern "C" fn ceradoc_engine_convert_rst_to_asciidoc(
     })
 }
 
+/// Transform a CHAM format-model JSON document (JSON text) to the CoreModel
+/// hub JSON.
+#[no_mangle]
+pub extern "C" fn ceradoc_cham_to_core(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let model_text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&model_text).map_err(|e| format!("cham model json: {e}"))?;
+        let value = crate::cham_core::cham_to_core(&model)?;
+        json_text(&value)
+    })
+}
+
+/// Transform a CoreModel hub JSON document (JSON text) to the CHAM
+/// format-model JSON.
+#[no_mangle]
+pub extern "C" fn ceradoc_cham_from_core(
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let core_text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&core_text).map_err(|e| format!("core json: {e}"))?;
+        let value = crate::cham_core::cham_from_core(&core)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize a CHAM format-model JSON document (JSON text) to CHAM text.
+#[no_mangle]
+pub extern "C" fn ceradoc_serialize_cham_model(
+    model_ptr: *const u8,
+    model_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let model_text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&model_text).map_err(|e| format!("cham model json: {e}"))?;
+        crate::cham_serialize::serialize_cham_model(&model)
+    })
+}
+
+/// Parse `input` as CHAM and transform it to the CoreModel hub JSON through
+/// the handle's engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_cham_to_core(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        let value = engine.parse_cham_to_core(&input)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize CoreModel hub JSON (JSON text) to CHAM text through the
+/// handle's engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_serialize_core_to_cham(
+    handle: u64,
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let core_text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&core_text).map_err(|e| format!("core json: {e}"))?;
+        engine.serialize_core_to_cham(&core)
+    })
+}
+
+/// Parse `input` as CHAM and serialize it back to CHAM text.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_to_cham(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.to_cham(&input)
+    })
+}
+
+/// Bytes-in -> bytes-out CHAM to Markdown conversion.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_convert_cham_to_markdown(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.convert_cham_to_markdown(&input)
+    })
+}
+
+/// Bytes-in -> bytes-out CHAM to AsciiDoc conversion.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_convert_cham_to_asciidoc(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = parse_input(input_ptr, input_len)?;
+        engine.convert_cham_to_asciidoc(&input)
+    })
+}
+
+/// Project a CoreModel hub JSON document (JSON text) to the OSCAL catalog
+/// model wire (JSON text).
+#[no_mangle]
+pub extern "C" fn ceradoc_oscal_from_core(
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let core_text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&core_text).map_err(|e| format!("core json: {e}"))?;
+        let value = crate::oscal_core::oscal_from_core(&core)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize an OSCAL catalog model JSON document (JSON text) in the given
+/// format (`"yaml"`, `"json"` or `"xml"`); `pretty` is non-zero for the
+/// indented JSON spelling.
+#[no_mangle]
+pub extern "C" fn ceradoc_serialize_oscal_model(
+    model_ptr: *const u8,
+    model_len: usize,
+    format_ptr: *const u8,
+    format_len: usize,
+    pretty: i32,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let model_text = parse_input(model_ptr, model_len)?;
+        let model: Value =
+            serde_json::from_str(&model_text).map_err(|e| format!("oscal model json: {e}"))?;
+        let format = parse_input(format_ptr, format_len)?;
+        crate::oscal_serialize::serialize_oscal_model(&model, &format, pretty != 0)
+    })
+}
+
+/// Serialize a CoreModel hub JSON document (JSON text) to OSCAL text in the
+/// given format; an empty `uuid` (length 0) computes the catalog UUID.
+#[no_mangle]
+pub extern "C" fn ceradoc_core_to_oscal(
+    core_ptr: *const u8,
+    core_len: usize,
+    format_ptr: *const u8,
+    format_len: usize,
+    pretty: i32,
+    uuid_ptr: *const u8,
+    uuid_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let core_text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&core_text).map_err(|e| format!("core json: {e}"))?;
+        let format = parse_input(format_ptr, format_len)?;
+        let uuid = parse_input(uuid_ptr, uuid_len)?;
+        let uuid = if uuid.is_empty() { None } else { Some(uuid.as_str()) };
+        crate::oscal_serialize::core_to_oscal(&core, &format, pretty != 0, uuid)
+    })
+}
+
 /// Needs/provides view over CoreModel hub JSON text (JSON document
 /// keyed by node id).
 #[no_mangle]

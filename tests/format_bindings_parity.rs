@@ -142,6 +142,11 @@ fn rst_inflated_tree_matches_every_sealed_vector() {
 }
 
 #[test]
+fn cham_inflated_tree_matches_every_sealed_vector() {
+    assert_format_parity("cham", ceradoc::CHAM_ARTIFACT, 19);
+}
+
+#[test]
 fn selagraph_inflated_tree_matches_every_sealed_vector() {
     assert_format_parity(
         "selagraph",

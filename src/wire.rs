@@ -102,31 +102,50 @@ pub fn attr_names(layer_id: &str, model: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The wire key an attribute serializes under: the `key_value` mapping
+/// name when the model renames it (`wire_name` in the schema), else the
+/// attribute name itself. Every layer but CHAM maps names one-to-one.
+pub fn attribute_wire_name(layer_id: &str, model: &str, attr: &str) -> String {
+    attr_records(layer_id, model)
+        .and_then(Value::as_array)
+        .and_then(|records| {
+            records.iter().find(|record| {
+                record.get("name").and_then(Value::as_str) == Some(attr)
+            })
+        })
+        .and_then(|record| record.get("wire_name").and_then(Value::as_str))
+        .unwrap_or(attr)
+        .to_string()
+}
+
 /// Materialize a model instance on the wire from the attributes a parse
 /// produced: start from the default-constructed wire object and apply
 /// each explicit attribute with the generated serializer's semantics.
 pub fn materialize(layer_id: &str, model: &str, attrs: &Map<String, Value>) -> Value {
+    // A layer whose classes carry no discriminator (CHAM: the typed model
+    // has no `type`/`model` attribute, and `AnnotationTarget#type` is an
+    // ordinary attribute) declares `wire_key: null`.
     let wire_key = layer(layer_id)
         .and_then(|layer| layer.get("wire_key"))
-        .and_then(Value::as_str)
-        .unwrap_or("model");
+        .and_then(Value::as_str);
     let discriminator_attr = layer(layer_id)
         .and_then(|layer| layer.get("discriminator_attr"))
         .and_then(Value::as_str)
         .unwrap_or("");
     let mut object = default_wire(layer_id, model)
         .and_then(|value| value.as_object().cloned())
-        .unwrap_or_else(|| {
-            let mut map = Map::new();
-            map.insert(wire_key.to_string(), Value::String(model.to_string()));
-            map
-        });
-    object
-        .entry(wire_key.to_string())
-        .or_insert_with(|| Value::String(model.to_string()));
+        .unwrap_or_default();
+    if let Some(wire_key) = wire_key {
+        object
+            .entry(wire_key.to_string())
+            .or_insert_with(|| Value::String(model.to_string()));
+    }
 
     for (key, raw_value) in attrs {
-        if key == "model" || key == wire_key || key == discriminator_attr {
+        if key == "model"
+            || wire_key.is_some_and(|wire_key| key == wire_key)
+            || key == discriminator_attr
+        {
             continue;
         }
         // Unknown constructor keywords are ignored by the generated
@@ -134,11 +153,12 @@ pub fn materialize(layer_id: &str, model: &str, attrs: &Map<String, Value>) -> V
         if !has_attr(layer_id, model, key) && !key.starts_with("__") {
             continue;
         }
+        let wire_name = attribute_wire_name(layer_id, model, key);
         if raw_value.is_null() {
             if render_nil(layer_id, model, key) {
-                object.insert(key.clone(), Value::Null);
+                object.insert(wire_name, Value::Null);
             } else {
-                object.remove(key);
+                object.remove(&wire_name);
             }
             continue;
         }
@@ -154,7 +174,7 @@ pub fn materialize(layer_id: &str, model: &str, attrs: &Map<String, Value>) -> V
                 )
                 && !is_collection(layer_id, model, key)
             {
-                object.remove(key);
+                object.remove(&wire_name);
                 continue;
             }
         }
@@ -163,7 +183,7 @@ pub fn materialize(layer_id: &str, model: &str, attrs: &Map<String, Value>) -> V
         } else {
             raw_value.clone()
         };
-        object.insert(key.clone(), value);
+        object.insert(wire_name, value);
     }
     // `Anchorable` (any model declaring an `anchor` attribute): the
     // initializer derives the default `[[id]]` anchor from a non-nil id.

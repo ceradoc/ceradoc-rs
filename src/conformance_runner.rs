@@ -344,6 +344,7 @@ impl Engines {
                 "latex" => crate::LATEX_ARTIFACT,
                 "selagraph" => crate::SELAGRAPH_ARTIFACT,
                 "rst" => crate::RST_ARTIFACT,
+                "cham" => crate::CHAM_ARTIFACT,
                 other => return Err(format!("no bundled artifact for format `{other}`")),
             };
             let engine = Engine::new(artifact)
@@ -427,6 +428,7 @@ fn parse_hub(engines: &mut Engines, format: &str, input: &str) -> Result<Value, 
         "latex" => engine.parse_latex_to_core(input),
         "selagraph" => engine.parse_selagraph_to_core(input),
         "rst" => engine.parse_rst_to_core(input),
+        "cham" => engine.parse_cham_to_core(input),
         other => Err(format!("no native lane parse for hub/{other}")),
     }
 }

@@ -1348,6 +1348,36 @@ fn yaml_val_to_string(node: &YamlVal) -> String {
     }
 }
 
+/// Parse a YAML frontmatter body into a plain JSON value with the
+/// wasm-safe Markdown frontmatter parser (the CHAM hook's wasm lane uses
+/// this in place of the native `yaml` module).
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+pub(crate) fn parse_yaml_json(text: &str) -> Option<Value> {
+    let node = parse_frontmatter_yaml(text)?;
+    Some(yaml_val_to_json(&node))
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+fn yaml_val_to_json(node: &YamlVal) -> Value {
+    match node {
+        YamlVal::Null => Value::Null,
+        YamlVal::Bool(flag) => Value::Bool(*flag),
+        YamlVal::Int(n) => Value::Number((*n).into()),
+        YamlVal::Float(f) => serde_json::Number::from_f64(*f)
+            .map(Value::Number)
+            .unwrap_or(Value::Null),
+        YamlVal::Str(s) | YamlVal::Date(s) | YamlVal::Time(s) => Value::String(s.clone()),
+        YamlVal::Seq(items) => Value::Array(items.iter().map(yaml_val_to_json).collect()),
+        YamlVal::Map(entries) => {
+            let mut map = serde_json::Map::new();
+            for (key, item) in entries {
+                map.insert(key.clone(), yaml_val_to_json(item));
+            }
+            Value::Object(map)
+        }
+    }
+}
+
 pub(crate) fn frontmatter_block_from_yaml(text: &str) -> Value {
     let Some(YamlVal::Map(entries)) = parse_frontmatter_yaml(text) else {
         return core("FrontmatterBlock", vec![]);

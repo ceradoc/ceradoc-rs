@@ -1,10 +1,10 @@
 # ceradoc-rs
 
 The Rust core for [Ceradoc](https://www.ceradoc.org): a sealed-PARG PEG
-engine executing the AsciiDoc, Markdown, LaTeX and Selagraph grammars through
-their embedded model-bindings tables, a typed wire IR, the
-AsciiDoc/Markdown CoreModel transforms and serializers, and the ODT/DOCX
-ZIP/XML container lanes.
+engine executing the AsciiDoc, Markdown, LaTeX, Selagraph, reStructuredText
+and CHAM grammars through their embedded model-bindings tables, a typed wire
+IR, the per-format CoreModel transforms and serializers, the ODT/DOCX ZIP/XML
+container lanes, and the OSCAL catalog serializer.
 
 This crate is the single engine behind all Ceradoc runtime bindings:
 
@@ -62,6 +62,9 @@ cargo run --example quickstart
 | Function | Purpose |
 | --- | --- |
 | `ADOC_ARTIFACT` / `MARKDOWN_ARTIFACT` | bundled sealed grammar artifacts |
+| `LATEX_ARTIFACT` / `SELAGRAPH_ARTIFACT` / `RST_ARTIFACT` / `CHAM_ARTIFACT` | bundled sealed grammar artifacts |
+| `cham_to_core(model)` / `cham_from_core(core)` / `serialize_cham_model(model)` | CHAM format model ↔ CoreModel hub and CHAM serializer |
+| `oscal_from_core(core)` / `core_to_oscal(core, format, pretty, uuid)` | CoreModel → OSCAL catalog model and JSON/YAML/XML serializer |
 | `parse(artifact, entry, input)` | parse + inflate to format-model JSON |
 | `parse_shape(artifact, entry, input)` | raw capture tree (position-annotated terminals) |
 | `parse_with_groups(artifact, entry, input, groups)` | parse + inflate with a rule-group filter |
@@ -79,6 +82,9 @@ cargo run --example quickstart
 | `Engine::parse_markdown_to_core(input)` | Markdown → CoreModel hub |
 | `Engine::serialize_core_to_markdown(core)` | CoreModel hub → Markdown text |
 | `Engine::convert_markdown_to_asciidoc(input)` | bytes-in/bytes-out Markdown → AsciiDoc |
+| `Engine::parse_cham(input)` / `parse_cham_to_core(input)` | CHAM format-model JSON / CHAM → CoreModel hub |
+| `Engine::serialize_core_to_cham(core)` / `to_cham(input)` | CoreModel hub → CHAM text / CHAM → CHAM through CoreModel |
+| `Engine::oscal_from_core(core)` / `core_to_oscal(core, format, pretty, uuid)` | CoreModel hub → OSCAL catalog / OSCAL text |
 | `convert_many(requests)` | batch conversion: one result per request, in request order |
 | `convert_many_with_artifact(requests, artifact)` | batch conversion with an AsciiDoc artifact override |
 | `diff_core(a_core, b_core)` / `Engine::diff_core(a, b)` | semantic diff of two CoreModel documents, the Ruby `Ceradoc::Diff` report |

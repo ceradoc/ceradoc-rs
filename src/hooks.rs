@@ -1325,6 +1325,7 @@ pub(crate) fn apply(name: &str, attrs: Map<String, Value>, env: &HookEnv) -> Hoo
         "latex" => crate::latex_hooks::apply(name, &attrs, env),
         "selagraph" => crate::selagraph_hooks::apply(name, &attrs, env),
         "rst" => crate::rst_hooks::apply(name, &attrs, env),
+        "cham" => crate::cham_hooks::apply(name, &attrs, env),
         _ if is_asciidoc_hook(name) => apply_asciidoc(name, attrs, env),
         _ if is_markdown_hook(name) => crate::markdown_hooks::apply(name, attrs),
         _ => Err(format!("unknown binding hook {name:?}")),
