@@ -139,3 +139,44 @@ fn c_abi_diff_core_reports_the_ruby_change_list() {
     assert_eq!(out_len, 0);
     assert!(last_error().contains("a core json"), "{}", last_error());
 }
+
+#[test]
+fn c_abi_odt_and_docx_lanes() {
+    use ceradoc::capi::{ceradoc_core_to_docx, ceradoc_docx_to_core, ceradoc_odt_to_core};
+
+    let fixtures = repo_root().join("tests/fixtures");
+    let odt = fs::read(fixtures.join("odt_sample.odt")).expect("odt fixture");
+    let mut out_len = 0usize;
+    let ptr = ceradoc_odt_to_core(odt.as_ptr(), odt.len(), &mut out_len);
+    assert!(!ptr.is_null(), "odt: {}", last_error());
+    let odt_core = unsafe { take_buffer(ptr, out_len) };
+    assert!(odt_core.contains("\"title\":\"ODT Title\""), "{odt_core}");
+
+    let docx = fs::read(fixtures.join("docx_headings.docx")).expect("docx fixture");
+    let mut out_len = 0usize;
+    let ptr = ceradoc_docx_to_core(docx.as_ptr(), docx.len(), &mut out_len);
+    assert!(!ptr.is_null(), "docx: {}", last_error());
+    let docx_core = unsafe { take_buffer(ptr, out_len) };
+    assert!(docx_core.contains("\"title\":\"Test Document\""), "{docx_core}");
+
+    let mut out_len = 0usize;
+    let bytes_ptr =
+        ceradoc_core_to_docx(docx_core.as_ptr(), docx_core.len(), &mut out_len);
+    assert!(!bytes_ptr.is_null(), "core_to_docx: {}", last_error());
+    let bytes = unsafe {
+        let slice = std::slice::from_raw_parts(bytes_ptr, out_len).to_vec();
+        ceradoc_string_free(bytes_ptr, out_len);
+        slice
+    };
+    assert_eq!(&bytes[..4], b"PK\x03\x04");
+    let mut reparsed_len = 0usize;
+    let reparsed = ceradoc_docx_to_core(bytes.as_ptr(), bytes.len(), &mut reparsed_len);
+    assert!(!reparsed.is_null(), "reparse: {}", last_error());
+    let _ = unsafe { take_buffer(reparsed, reparsed_len) };
+
+    let bad = b"not a zip";
+    let mut bad_len = 0usize;
+    let null = ceradoc_odt_to_core(bad.as_ptr(), bad.len(), &mut bad_len);
+    assert!(null.is_null());
+    assert!(!last_error().is_empty());
+}

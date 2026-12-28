@@ -23,6 +23,7 @@ pub mod conformance;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod conformance_runner;
 pub mod diff;
+pub mod docx_core;
 pub mod hooks;
 #[cfg(not(target_os = "windows"))]
 pub mod html;
@@ -38,6 +39,7 @@ pub mod md_transform;
 pub mod mirror;
 pub mod models_gen;
 pub mod needs_provides;
+pub mod odt_core;
 pub mod rst_core;
 mod rst_hooks;
 pub mod rst_serialize;
@@ -45,7 +47,9 @@ pub mod selagraph_core;
 mod selagraph_expression;
 mod selagraph_hooks;
 pub mod selagraph_serialize;
+pub(crate) mod symbol_font;
 pub mod wire;
+pub(crate) mod zip;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod yaml;
 
@@ -76,7 +80,9 @@ pub use latex_core::{latex_from_core, latex_to_core};
 pub use latex_serialize::serialize_latex_model;
 pub use md_serializer::serialize_md_model;
 pub use md_transform::{md_from_core, md_to_core};
+pub use docx_core::{core_to_docx, docx_to_core};
 pub use needs_provides::{needs_provides, node_needs_provides};
+pub use odt_core::odt_to_core;
 pub use rst_core::{rst_from_core, rst_to_core};
 pub use rst_serialize::serialize_rst_model;
 pub use selagraph_core::{selagraph_from_core, selagraph_from_core_with_engine, selagraph_to_core};
@@ -498,6 +504,24 @@ impl Engine {
     /// JSON — the Rust port of Ruby's `Ceradoc::Mirror.transform(core)`.
     pub fn core_to_mirror(&self, core: &Value) -> Result<Value, Error> {
         crate::mirror::core_to_mirror(core)
+    }
+
+    /// Parse an ODT package (ZIP bytes) into the CoreModel hub JSON (the
+    /// Rust counterpart of Ruby `Ceradoc.parse(bytes, format: :odt)`).
+    pub fn parse_odt_to_core(&self, input: &[u8]) -> Result<Value, Error> {
+        crate::odt_core::odt_to_core(input)
+    }
+
+    /// Parse a DOCX package (ZIP bytes) into the CoreModel hub JSON (the
+    /// Rust counterpart of Ruby `Ceradoc::Docx.parse_to_core(input)`).
+    pub fn parse_docx_to_core(&self, input: &[u8]) -> Result<Value, Error> {
+        crate::docx_core::docx_to_core(input)
+    }
+
+    /// Serialize CoreModel hub JSON to DOCX package bytes (the Rust
+    /// counterpart of Ruby `Ceradoc::Docx.serialize(core, output_path: ...)`).
+    pub fn serialize_core_to_docx(&self, core: &Value) -> Result<Vec<u8>, Error> {
+        crate::docx_core::core_to_docx(core)
     }
 
     /// Needs/provides view over a CoreModel hub JSON document.
