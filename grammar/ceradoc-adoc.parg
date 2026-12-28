@@ -57,8 +57,15 @@ grammar CeradocAdoc version "0.2.0" {
   block_delim_run = 4*(("*" / "=" / "_" / "+" / "." / "-"))
   block_delimiter = ((block_delim_run / (2"-") / (3*"`")) newline)
   block_title = (!(block_delimiter) "." !(space / ".") (text) as title newline)
+  # A block title stays pending across blank lines: `.Foreword` / `` / Text
+  # titles the paragraph, as AsciiDoctor reads it (ceradoc-ruby#727).
+  block_title_gap = (block_title *(empty_line))
 
-  block_header = [(block_title)] [(element_id)] [(attribute_blocks)]
+  # AsciiDoctor accepts the block header lines — the title, the element id
+  # and the block attribute lines — in any order (ceradoc-ruby#727: the
+  # `[[id]]` / `.title` / `[cols]` table header). Enumerate the orderings;
+  # the all-optional last alternative also covers the empty header.
+  block_header = ((block_title_gap) (element_id) (attribute_blocks) / (block_title_gap) (attribute_blocks) (element_id) / (element_id) (block_title_gap) (attribute_blocks) / (element_id) (attribute_blocks) (block_title_gap) / (attribute_blocks) (block_title_gap) (element_id) / (attribute_blocks) (element_id) (block_title_gap) / (block_title_gap) (element_id) / (block_title_gap) (attribute_blocks) / (element_id) (block_title_gap) / (element_id) (attribute_blocks) / (attribute_blocks) (block_title_gap) / (attribute_blocks) (element_id) / [(block_title_gap)] [(element_id)] [(attribute_blocks)])
 
   # ---- text.rb: comment_line / tag / comment_block / include ----
   tag_shape = ("//" !( "/") [1*" "] ("tag" / "end") "::" !( ":") 1*(!"[" any_char))
@@ -111,11 +118,11 @@ grammar CeradocAdoc version "0.2.0" {
   vbreak = (empty_line as line_break)
 
   # superseded by depth-unrolled forms: example_block = (block_header ((set eq_fence = (4*"=")) as delimiter newline (1*(eq_content / vbreak)) as lines (state eq_fence) newline))
-  source_block = (block_header ((set dash_fence = (4*"-")) as delimiter newline (1*(dash_content / vbreak)) as lines (state dash_fence) newline))
+  source_block = (block_header ((set dash_fence = (4*"-")) as delimiter newline (1*(dash_content / vbreak)) as lines [(state dash_fence) newline]))
   # superseded by depth-unrolled forms: quote_block = (block_header ((set us_fence = (4*"_")) as delimiter newline (1*(us_content / vbreak)) as lines (state us_fence) newline))
   # superseded by depth-unrolled forms: sidebar_block = (block_header ((set ast_fence = (4*"*")) as delimiter newline (1*(ast_content / vbreak)) as lines (state ast_fence) newline))
-  pass_block = (block_header ((set plus_fence = (4*"+")) as delimiter newline (1*(plus_content / vbreak)) as lines (state plus_fence) newline))
-  literal_block = (block_header ((set dot_fence = (4*".")) as delimiter newline (1*(dot_content / vbreak)) as lines (state dot_fence) newline))
+  pass_block = (block_header ((set plus_fence = (4*"+")) as delimiter newline (1*(plus_content / vbreak)) as lines [(state plus_fence) newline]))
+  literal_block = (block_header ((set dot_fence = (4*".")) as delimiter newline (1*(dot_content / vbreak)) as lines [(state dot_fence) newline]))
 
   # block_style_exact: open block — EXACTLY 2 dashes
   state open_fence: string
@@ -276,7 +283,10 @@ grammar CeradocAdoc version "0.2.0" {
   olist_item_5 = (&(olist_marker_5) (((olist_marker_5 as marker) !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ) as list_item))
   unordered_list_1 = ([(block_title)] [(attribute_list line_ending)] ((1*(list_item_separator ulist_item_1)) as unordered))
   ordered_list_1 = ([(block_title)] [(attribute_list line_ending)] ((1*(list_item_separator olist_item_1)) as ordered))
-  list_1 = ((unordered_list_1 / ordered_list_1 / definition_list)) as list
+  # A list that starts deeper than level 1 (`** b`) is still a list: the
+  # first item's marker sets the level and the following markers nest
+  # relative to it (ceradoc-ruby#722).
+  list_1 = ((unordered_list_1 / ordered_list_1 / unordered_list_2 / ordered_list_2 / unordered_list_3 / ordered_list_3 / unordered_list_4 / ordered_list_4 / unordered_list_5 / ordered_list_5 / definition_list)) as list
   unordered_list_2 = ([(block_title)] [(attribute_list line_ending)] ((1*(list_item_separator ulist_item_2)) as unordered))
   ordered_list_2 = ([(block_title)] [(attribute_list line_ending)] ((1*(list_item_separator olist_item_2)) as ordered))
   list_2 = ((unordered_list_2 / ordered_list_2 / definition_list)) as list
@@ -369,7 +379,19 @@ grammar CeradocAdoc version "0.2.0" {
   # `* [[[anchor_name(,document_id)]]], ref text` entry per line (#585).
   # The bibliography hook assembles the Bibliography model (id, title,
   # entries) from these captures.
-  bibliography_entry = ((&(ulist_marker_1) ((ulist_marker_1 as marker) [space] "[[[" ((1*(! ("," / "[" / "]" / "\n") any_char)) as anchor_name) [("," ((1*(! ("]" / "\n") any_char)) as document_id))] "]]]" [*literal_space] [(text_any) as ref_text] [(newline_single) as line_break])) as bibliography_entry)
+  # The reference text continues onto the following lines until a block
+  # starts or the next entry (`* [[[`) begins (ceradoc-ruby#727: the PDFA
+  # bibliography writes `* [[[anchor,id]]],` then the reference text on the
+  # following lines). Each line is inline-aware (text_any's shape, so the
+  # hook flattens emphasis etc. to rendered text as before) and keeps its
+  # newline as a `text` capture so the joined ref_text reads back
+  # identically. The 1*1 wrapper keeps a plain-text run an array item: a bare
+  # string next to the newline capture would be dropped by the sequence
+  # merge.
+  bibliography_entry_text = ((2*((text_formatted / (text_unformatted) as text))) / (1*1(text_formatted)) / ((text_unformatted) as text))
+  bibliography_entry_line = ((1*1(bibliography_entry_text)) [(newline_single as text)])
+  bibliography_entry_cont = (line_not_text !(ulist_marker_1 [space] "[[[") [*literal_space] (bibliography_entry_line))
+  bibliography_entry = ((&(ulist_marker_1) ((ulist_marker_1 as marker) [space] "[[[" ((1*(! ("," / "[" / "]" / "\n") any_char)) as anchor_name) [("," ((1*(! ("]" / "\n") any_char)) as document_id))] "]]]" [*literal_space] [(bibliography_entry_line (*(bibliography_entry_cont))) as ref_text] [(newline_single) as line_break])) as bibliography_entry)
   bibliography = (([(element_id)] &(("[bibliography]" line_ending)) (attribute_list line_ending) (section_title_2 as title) ((1*(list_item_separator bibliography_entry)) as entries)) as bibliography)
 
   # ---- text.rb block_image ----
@@ -384,18 +406,34 @@ grammar CeradocAdoc version "0.2.0" {
   cell_format_spec = (1*fspec_char)
   table_start = ((set tdc = (dchar as delim_char)) (set tdf = (2*"=")))
   table_close = ((state tdc) (state tdf))
-  new_row_signal = (newline_single ((state tdc) / (fspec_char (*fspec_char) (state tdc))))
+  # EOF after the newline also ends the row: without it an unterminated
+  # table's last newline is eaten as cell text and the table fails
+  # (ceradoc-ruby#719).
+  new_row_signal = (newline_single ((state tdc) / (fspec_char (*fspec_char) (state tdc)) / !(any_char)))
   # \ + a delim char: state-matched chars drop out of the enclosing
   # capture span (#129 nuance), so match the delim class instead —
   # for the active delim it consumes the same pair, and a \ + other-delim
   # pair consumes the same bytes as two single-char iterations
   escaped_delim = ("\\" dchar)
-  cell_plain = (1*(%x80-10FFFF / %x5D-7B / %x3C-5B / %x2D-39 / %x0E-20 / %x22-2B) / ("\n" &("\n" / %x80-10FFFF / %x41-5A / " " / %x62-63 / %x66-67 / %x69-6B / %x6E-6F / %x70-72 / %x74-7A)) / (!(state tdc) "!" / !(state tdc) "," / !(state tdc) %x3A-3B / !(state tdc) "|") / ("\\" !(dchar)))
-  cell_content = (*(!(state tdc) (cell_plain / (!new_row_signal (escaped_delim / any_char)))))
+  cell_plain_unit = (%x80-10FFFF / %x5D-7B / %x3C-5B / %x2D-39 / %x0E-20 / %x22-2B / ("\n" &("\n" / %x80-10FFFF / %x41-5A / " " / %x62-63 / %x66-67 / %x69-6B / %x6E-6F / %x70-72 / %x74-7A)) / (!(state tdc) "!" / !(state tdc) "," / !(state tdc) %x3A-3B / !(state tdc) "|") / ("\\" !(dchar)))
+  # AsciiDoctor reads a cell format spec after the first cell of a line only
+  # when whitespace precedes it and it runs to the delimiter: `[ \t]+` then an
+  # optional `<num><*|+>` span, an optional alignment and an optional style
+  # letter (`CellSpecEndRx`, ceradoc-ruby#739). Without it a `^|` written
+  # after the first cell is swallowed as text and the row shifts.
+  cell_spec_end_num = ((1*(%x30-39) [("." 0*(%x30-39))] / 0*(%x30-39) "." 1*(%x30-39)) ("*" / "+"))
+  cell_spec_end_align = (("<" / "^" / ">") [("." ("<" / "^" / ">"))] / [("<" / "^" / ">") "."] ("<" / "^" / ">"))
+  cell_spec_end = (literal_space [cell_spec_end_num] [cell_spec_end_align] [%x61-7A] (state tdc))
+  cell_content = (*(!cell_spec_end !(state tdc) (cell_plain_unit / (!new_row_signal (escaped_delim / any_char)))))
   table_cell = ([literal_space] ([cell_format_spec] as cell_format) (state tdc) (cell_content as text))
-  table_row = (((1*(!table_close (table_cell as cell))) as cells) newline_single)
-  table_rows = (1*(!table_close (table_row as row)))
-  table = (block_header table_start newline_single (table_rows as rows) table_close (newline_single / !(any_char)))
+  # A `|===` that is not at a line start is cell text, not the table close
+  # (ceradoc-ruby#719: `* |===` ends an unterminated table's last row).
+  table_row = (((1*(table_cell as cell)) as cells) (newline_single / !(any_char)))
+  table_rows = (1*(!table_close *(empty_line) (table_row as row)))
+  # AsciiDoctor allows blank lines after the opening delimiter, between rows
+  # and before the closing one, and closes an unterminated table at EOF
+  # (ceradoc-ruby#727, #719).
+  table = (block_header table_start newline_single *(empty_line) (table_rows as rows) *(empty_line) (table_close / !(any_char)) (newline_single / !(any_char)))
 
   # ---- section.rb (levels 2..8) ----
   endline_r = ((newline as line_break) / ((!(any_char)) as line_break))
@@ -430,28 +468,28 @@ grammar CeradocAdoc version "0.2.0" {
   container_3 = ((table as table) / block_image / block_2 / list_1 / text_line_u / (empty_line as line_break))
   container_2 = ((table as table) / block_image / block_1 / list_1 / text_line_u / (empty_line as line_break))
   container_1 = ((table as table) / block_image / list_1 / text_line_u / (empty_line as line_break))
-  example_block_3 = (block_header ((set eq_fence = (4*"=")) as delimiter) newline ((1*(!((state eq_fence) newline) (container_3 / (empty_line as line_break)))) as lines) (state eq_fence) newline)
-  quote_block_3 = (block_header ((set us_fence = (4*"_")) as delimiter) newline ((1*(!((state us_fence) newline) (container_3 / (empty_line as line_break)))) as lines) (state us_fence) newline)
-  sidebar_block_3 = (block_header ((set ast_fence = (4*"*")) as delimiter) newline ((1*(!((state ast_fence) newline) (container_3 / (empty_line as line_break)))) as lines) (state ast_fence) newline)
-  open_block_3 = (block_header ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) (container_3 / (empty_line as line_break)))) as lines) (state open_fence) newline)
+  example_block_3 = (block_header ((set eq_fence = (4*"=")) as delimiter) newline ((1*(!((state eq_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state eq_fence) newline])
+  quote_block_3 = (block_header ((set us_fence = (4*"_")) as delimiter) newline ((1*(!((state us_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state us_fence) newline])
+  sidebar_block_3 = (block_header ((set ast_fence = (4*"*")) as delimiter) newline ((1*(!((state ast_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state ast_fence) newline])
+  open_block_3 = (block_header ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state open_fence) newline])
   block_3 = ((markdown_code_block / example_block_3 / sidebar_block_3 / source_block / quote_block_3 / pass_block / literal_block / open_cast_3 / open_block_3) as block)
-  example_block_2 = (block_header ((set eq_fence = (4*"=")) as delimiter) newline ((1*(!((state eq_fence) newline) (container_2 / (empty_line as line_break)))) as lines) (state eq_fence) newline)
-  quote_block_2 = (block_header ((set us_fence = (4*"_")) as delimiter) newline ((1*(!((state us_fence) newline) (container_2 / (empty_line as line_break)))) as lines) (state us_fence) newline)
-  sidebar_block_2 = (block_header ((set ast_fence = (4*"*")) as delimiter) newline ((1*(!((state ast_fence) newline) (container_2 / (empty_line as line_break)))) as lines) (state ast_fence) newline)
-  open_block_2 = (block_header ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) (container_2 / (empty_line as line_break)))) as lines) (state open_fence) newline)
+  example_block_2 = (block_header ((set eq_fence = (4*"=")) as delimiter) newline ((1*(!((state eq_fence) newline) (container_2 / (empty_line as line_break)))) as lines) [(state eq_fence) newline])
+  quote_block_2 = (block_header ((set us_fence = (4*"_")) as delimiter) newline ((1*(!((state us_fence) newline) (container_2 / (empty_line as line_break)))) as lines) [(state us_fence) newline])
+  sidebar_block_2 = (block_header ((set ast_fence = (4*"*")) as delimiter) newline ((1*(!((state ast_fence) newline) (container_2 / (empty_line as line_break)))) as lines) [(state ast_fence) newline])
+  open_block_2 = (block_header ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) (container_2 / (empty_line as line_break)))) as lines) [(state open_fence) newline])
   block_2 = ((markdown_code_block / example_block_2 / sidebar_block_2 / source_block / quote_block_2 / pass_block / literal_block / open_cast_2 / open_block_2) as block)
-  example_block_1 = (block_header ((set eq_fence = (4*"=")) as delimiter) newline ((1*(!((state eq_fence) newline) (container_1 / (empty_line as line_break)))) as lines) (state eq_fence) newline)
-  quote_block_1 = (block_header ((set us_fence = (4*"_")) as delimiter) newline ((1*(!((state us_fence) newline) (container_1 / (empty_line as line_break)))) as lines) (state us_fence) newline)
-  sidebar_block_1 = (block_header ((set ast_fence = (4*"*")) as delimiter) newline ((1*(!((state ast_fence) newline) (container_1 / (empty_line as line_break)))) as lines) (state ast_fence) newline)
-  open_block_1 = (block_header ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) (container_1 / (empty_line as line_break)))) as lines) (state open_fence) newline)
+  example_block_1 = (block_header ((set eq_fence = (4*"=")) as delimiter) newline ((1*(!((state eq_fence) newline) (container_1 / (empty_line as line_break)))) as lines) [(state eq_fence) newline])
+  quote_block_1 = (block_header ((set us_fence = (4*"_")) as delimiter) newline ((1*(!((state us_fence) newline) (container_1 / (empty_line as line_break)))) as lines) [(state us_fence) newline])
+  sidebar_block_1 = (block_header ((set ast_fence = (4*"*")) as delimiter) newline ((1*(!((state ast_fence) newline) (container_1 / (empty_line as line_break)))) as lines) [(state ast_fence) newline])
+  open_block_1 = (block_header ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) (container_1 / (empty_line as line_break)))) as lines) [(state open_fence) newline])
   block_1 = ((markdown_code_block / example_block_1 / sidebar_block_1 / source_block / quote_block_1 / pass_block / literal_block / open_cast_1 / open_block_1) as block)
 
   # ---- block_style_exact's verbatim cast: a [source]/[listing]/
   # ---- [literal] attribute list turns the open block body verbatim
   source_cast_attr = (&(("[" ("source" / "listing" / "literal"))) attribute_blocks)
-  open_cast_3 = ((source_cast_attr) ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) verbatim_line / (empty_line as line_break))) as lines) (state open_fence) newline)
-  open_cast_2 = ((source_cast_attr) ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) verbatim_line / (empty_line as line_break))) as lines) (state open_fence) newline)
-  open_cast_1 = ((source_cast_attr) ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) verbatim_line / (empty_line as line_break))) as lines) (state open_fence) newline)
+  open_cast_3 = ((source_cast_attr) ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) verbatim_line / (empty_line as line_break))) as lines) [(state open_fence) newline])
+  open_cast_2 = ((source_cast_attr) ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) verbatim_line / (empty_line as line_break))) as lines) [(state open_fence) newline])
+  open_cast_1 = ((source_cast_attr) ((set open_fence = (2"-")) as delimiter) newline ((1*(!((state open_fence) newline) verbatim_line / (empty_line as line_break))) as lines) [(state open_fence) newline])
 
   # ---- base.rb rule(:document) — ported members in Ruby order ----
   # the repetition itself is the capture: parenthesize so `as` binds to
