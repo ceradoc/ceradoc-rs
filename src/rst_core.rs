@@ -1413,6 +1413,7 @@ fn core_image(node: &Value) -> Value {
             ));
         }
     }
+    options.extend(core_image_options(node));
     let caption = text_of(node, "caption");
     rst(
         "Directive",
@@ -1514,6 +1515,34 @@ fn core_directive_options(node: &Value) -> Vec<Value> {
     items_of(node, "element_attributes")
         .iter()
         .filter(|attr| !matches!(text_of(attr, "name").as_str(), "directive" | "argument"))
+        .map(|attr| {
+            rst(
+                "DirectiveOption",
+                vec![
+                    ("name", sv(&text_of(attr, "name"))),
+                    ("value", sv(&text_of(attr, "value"))),
+                ],
+            )
+        })
+        .collect()
+}
+
+/// The image directive options the parse lifted into `element_attributes`
+/// because no typed slot of their own exists (`:align:`, a misspelt
+/// `:wi—dth:`). Dropped on the way back, the option silently leaves the
+/// document and the image re-parses with fewer attributes than it was read
+/// with (ceradoc/ceradoc-ruby#731). The options a typed slot carries are
+/// written by that slot instead — `:alt:` is the documented downgrade
+/// (docs/_references/feature-matrix.adoc, RST limitations 7).
+fn core_image_options(node: &Value) -> Vec<Value> {
+    items_of(node, "element_attributes")
+        .iter()
+        .filter(|attr| {
+            !matches!(
+                text_of(attr, "name").as_str(),
+                "width" | "height" | "alt" | "caption"
+            )
+        })
         .map(|attr| {
             rst(
                 "DirectiveOption",
