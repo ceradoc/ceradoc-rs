@@ -1,0 +1,139 @@
+---
+title: Watch Mode
+parent: References
+nav_order: 23
+---
+
+= Watch Mode
+
+`ceradoc watch GLOB... --to FORMAT` keeps converted outputs up to date while
+documents are edited: on every save it rebuilds the edited files and the
+documents that include them, and nothing else. A docs pipeline or static site
+stops rebuilding everything on every save.
+
+Issue: ceradoc/ceradoc-ruby#716.
+
+== What a pass rebuilds
+
+Saving a file can change every document that pulls it in, so the rebuild set
+is not the saved file alone. The watcher keeps a `SourceGraph` twin of the
+watched set — the include graph its parsers derive — and on each pass asks
+`Ceradoc::Incremental.plan` for the minimal reparse set: the changed files
+plus their transitive includers, according to the include edges recorded at
+the last parse. Nothing else is touched: an unrelated page costs one `stat`
+per sweep and is reported as reused.
+
+Editing `part.adoc`, included by `manual.adoc`, rebuilds `part.adoc` and
+`manual.adoc`. Editing a page nothing includes rebuilds that page alone. A
+fragment the globs do not match joins the polled set once the twin discovers
+it as an include target, so editing it still rebuilds its includers.
+
+The twin lives for the session only: it is never persisted to the user's
+cache, and the first pass is a cold build that converts everything the globs
+match. The include edges the next plan closes over are refreshed from the
+changed files after each pass.
+
+== Polling and debounce
+
+Change detection is an mtime poll — stdlib only, no filesystem-event library
+and no new dependency. Every `--interval` seconds (default 0.5) the watcher
+stats the watched files and compares each one's signature (mtime and size)
+against the last snapshot; a file that appeared, disappeared or changed is a
+change.
+
+A save is rarely one write: an editor may truncate, write and rename within
+milliseconds. Once a change is seen, the watcher keeps sweeping until a full
+`--debounce` window (default 0.1 seconds) passes with no further write, and
+folds everything the burst touched into one pass.
+
+== Outputs
+
+With `--output-dir DIR`, each rebuilt file is converted with the `convert`
+code path — parse, include resolution, serialize — and written at its source
+path relative to the watched set's root, with the target extension swapped
+in:
+
+----
+# docs/guide.adoc and docs/notes/part.adoc, watching docs/**/*.adoc
+ceradoc watch 'docs/**/*.adoc' --to html --output-dir build
+# writes build/guide.html and build/notes/part.html
+----
+
+A file outside the watched set's root (an included fragment the globs do not
+match) writes under its own name. Without `--output-dir`, files are converted
+and reported but not written.
+
+Include directives are resolved inline by default, unlike `ceradoc convert`
+(where `--resolve-includes` is opt-in): the point of rebuilding an includer
+is that its output carries the changed content. Pass `--no-resolve-includes`
+to leave include link nodes as `convert` does — a target format that cannot
+represent them then reports the file as failed.
+
+Each pass prints one line per rebuilt file:
+
+----
+rebuilt docs/guide.adoc -> build/guide.html
+2 rebuilt, 1 reused (0.03s)
+----
+
+`--lint` prints the lint diagnostics of every rebuilt file — the same rules
+and `Diagnostic` model `ceradoc lint` reports. `--fmt-check` names rebuilt
+files that are not canonically formatted, applying the `ceradoc fmt --check`
+rule, and never rewrites them. A conversion failure is data, not a crash: the
+file is reported on stderr, the rest of the pass completes, and the watch
+keeps running. A format without a canonical formatter (HTML, for example)
+fails under `--fmt-check`, as it does under `ceradoc fmt`.
+
+== One pass in CI: --once
+
+`--once` runs a single cold pass over everything the globs match and exits:
+
+----
+ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint --fail-on error
+----
+
+The exit status is non-zero when a conversion failed, when `--fmt-check`
+found a non-canonical file, or when a lint diagnostic is at or above
+`--fail-on` — the rule `ceradoc lint --fail-on` applies (`error`, `warning`,
+`info`, `hint`; the default for watch is `error`). Without `--once`, the
+watch loop ignores `--fail-on` and keeps running. Ctrl-C exits 0.
+
+== Ruby API
+
+The CLI is a thin shell over `Ceradoc::Watch`:
+
+[source,ruby]
+----
+# One cold pass
+result = Ceradoc::Watch.run_once(['docs/**/*.adoc'], to: :html,
+                                 output_dir: 'build', lint: true)
+result.rebuilt        # => the files converted
+result.reparse        # => the planned set: changed files + includers
+result.diagnostics    # => Lint::Diagnostic findings (with lint: true)
+result.failed?('error') # => the --once gate
+
+# The loop; the block receives each pass's Result
+Ceradoc::Watch.run(['docs/**/*.adoc'], to: :html, output_dir: 'build',
+                   passes: 3, stop: -> { done? }) { |result| p result.rebuilt }
+----
+
+`Ceradoc::Watch::Session` owns the loop, `Ceradoc::Watch::Poller` owns mtime
+change detection and the debounce, and `Ceradoc::Watch::Builder` owns one
+pass. Time is injected (`clock:` and `sleeper:`), so a spec drives passes with
+scripted edits and no sleeping.
+
+== Caveats
+
+* Polling, not filesystem events: a save is noticed at the next sweep, so
+  latency is up to `--interval` seconds plus the debounce window. Lower
+  `--interval` for a snappier loop, raise it for a very large tree or a
+  network mount.
+* The signature is mtime and size: a write that preserves both is invisible
+  to the poll.
+* The first pass of a session is a full build (the include graph starts
+  cold); incremental work starts with the first save.
+* A rebuilt file is parsed once for the conversion and once to refresh the
+  twin's include edges.
+* `ceradoc lsp` is the editor-side complement: it lints and formats one open
+  document in memory, while `ceradoc watch` rebuilds files on disk and
+  follows the include graph between them.

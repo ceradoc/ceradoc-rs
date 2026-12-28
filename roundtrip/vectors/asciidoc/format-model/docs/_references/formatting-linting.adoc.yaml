@@ -1,0 +1,2931 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Formatting and Linting
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Paragraph
+  source_line: 3
+  content:
+  - model: TextElement
+    source_line: 3
+    content:
+    - Canonical formatting and model-driven linting across every format Ceradoc
+    line_break: "\n"
+  - model: TextElement
+    source_line: 4
+    content:
+    - model: TextElement
+      source_line: 4
+      content:
+      - 'reads. '
+      line_break: ''
+    - model: Inline::Monospace
+      source_line: 4
+      content:
+      - model: TextElement
+        source_line: 4
+        content:
+        - ceradoc fmt
+        line_break: ''
+      unconstrained: false
+    - model: TextElement
+      source_line: 4
+      content:
+      - " rewrites a document into the one spelling Ceradoc"
+      line_break: ''
+    line_break: "\n"
+  - model: TextElement
+    source_line: 5
+    content:
+    - model: TextElement
+      source_line: 5
+      content:
+      - 'considers canonical; '
+      line_break: ''
+    - model: Inline::Monospace
+      source_line: 5
+      content:
+      - model: TextElement
+        source_line: 5
+        content:
+        - ceradoc lint
+        line_break: ''
+      unconstrained: false
+    - model: TextElement
+      source_line: 5
+      content:
+      - " reports what is wrong with a document"
+      line_break: ''
+    line_break: "\n"
+  - model: TextElement
+    source_line: 6
+    content:
+    - 'without changing it. Both are model-driven: each format''s own parser,'
+    line_break: "\n"
+  - model: TextElement
+    source_line: 7
+    content:
+    - serializer and model do the work, never a text scan.
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Paragraph
+  source_line: 9
+  content:
+  - model: TextElement
+    source_line: 9
+    content:
+    - 'Issue: ceradoc/ceradoc-ruby#671 (the AsciiDoc formatter and the lint'
+    line_break: "\n"
+  - model: TextElement
+    source_line: 10
+    content:
+    - 'framework it builds on are #110, #165, #289 and #290).'
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Section
+  source_line: 12
+  title:
+    model: Title
+    source_line: 12
+    content: What "canonical" means
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 14
+    content:
+    - model: TextElement
+      source_line: 14
+      content:
+      - Canonicalization is a property of a FORMAT, not of the hub. A formatter
+      line_break: "\n"
+    - model: TextElement
+      source_line: 15
+      content:
+      - parses to the format model, serializes that model with the format's own
+      line_break: "\n"
+    - model: TextElement
+      source_line: 16
+      content:
+      - serializer, and then applies a stable layout policy. It never routes through
+      line_break: "\n"
+    - model: TextElement
+      source_line: 17
+      content:
+      - CoreModel, and it never invents a second spelling of a construct the
+      line_break: "\n"
+    - model: TextElement
+      source_line: 18
+      content:
+      - serializer already owns.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 20
+    content:
+    - model: TextElement
+      source_line: 20
+      content:
+      - 'Two properties define the contract, and both are enforced by specs and by
+        CI:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Definition
+    source_line: 22
+    attrs:
+      model: AttributeList
+      source_line: 22
+      positional:
+      - model: AttributeListAttribute
+        value: horizontal
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    items:
+    - model: List::DefinitionItem
+      source_line: 23
+      terms:
+      - "`fmt(fmt(x)) == fmt(x)`"
+      contents:
+      - model: TextElement
+        source_line: 23
+        content:
+        - model: TextElement
+          source_line: 23
+          content:
+          - Formatting is a fixed point — a second pass changes nothing.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 24
+      terms:
+      - "`parse(fmt(x))` model preserved"
+      contents:
+      - model: TextElement
+        source_line: 24
+        content:
+        - model: TextElement
+          source_line: 24
+          content:
+          - Beyond what the serializer's canonical output already does, the layout
+            policy changes no model.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    delimiter: "::"
+  - model: Paragraph
+    source_line: 26
+    content:
+    - model: TextElement
+      source_line: 26
+      content:
+      - model: TextElement
+        source_line: 26
+        content:
+        - 'Identity is deliberately NOT '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 26
+        content:
+        - model: TextElement
+          source_line: 26
+          content:
+          - fmt(x) == x
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 26
+        content:
+        - ". Source text has many spellings of"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 27
+      content:
+      - model: TextElement
+        source_line: 27
+        content:
+        - one construct (
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 27
+        content:
+        - model: TextElement
+          source_line: 27
+          content:
+          - _x_
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 27
+        content:
+        - " and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 27
+        content:
+        - model: TextElement
+          source_line: 27
+          content:
+          - "*x_"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 27
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 27
+        content:
+        - model: TextElement
+          source_line: 27
+          content:
+          - "*"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 27
+        content:
+        - "/"
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 27
+        content:
+        - model: TextElement
+          source_line: 27
+          content:
+          - "-"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 27
+        content:
+        - "/"
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 27
+        content:
+        - model: TextElement
+          source_line: 27
+          content:
+          - "+"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 27
+        content:
+        - " list markers, blank-line runs),"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 28
+      content:
+      - so byte equality with the input would fail every normalization the serializer
+      line_break: "\n"
+    - model: TextElement
+      source_line: 29
+      content:
+      - model: TextElement
+        source_line: 29
+        content:
+        - 'legitimately performs. See '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 29
+        content:
+        - model: TextElement
+          source_line: 29
+          content:
+          - roundtrip/CANONICAL_FORM.md
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 29
+        content:
+        - " for the same policy"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 30
+      content:
+      - as the round-trip harness states it.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections:
+  - model: Section
+    source_line: 32
+    title:
+      model: Title
+      source_line: 32
+      content: Who owns what
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Table
+      source_line: 34
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 36
+          content:
+          - model: TextElement
+            content:
+            - Concern
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 36
+          content:
+          - model: TextElement
+            content:
+            - Owner
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 36
+          content:
+          - model: TextElement
+            content:
+            - Why
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 38
+          content:
+          - model: TextElement
+            content:
+            - Attribute order, marker choice, table widths, title underline length
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 39
+          content:
+          - model: TextElement
+            content:
+            - The format serializer
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 40
+          content:
+          - model: TextElement
+            content:
+            - |-
+              The serializer is the single spelling of the model; a formatter that
+                re-ordered attributes would be a second one.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 43
+          content:
+          - model: TextElement
+            content:
+            - Blank-line runs between blocks
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 44
+          content:
+          - model: TextElement
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - The layout policy (
+              line_break: ''
+            - model: Inline::AttributeReference
+              source_line: 1
+              name: file
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ceradoc/lib/ceradoc/formatter/base.rb
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ")"
+              line_break: ''
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 45
+          content:
+          - model: TextElement
+            content:
+            - |-
+              No serializer can express "collapse this run" without lying about its
+                model, and the layout is the same idea in every format.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 48
+          content:
+          - model: TextElement
+            content:
+            - The file's trailing newline
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 49
+          content:
+          - model: TextElement
+            content:
+            - The layout policy
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 50
+          content:
+          - model: TextElement
+            content:
+            - Exactly one, never a trailing blank line — the same idea in every format.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 52
+          content:
+          - model: TextElement
+            content:
+            - Blank lines inside a verbatim region
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 53
+          content:
+          - model: TextElement
+            content:
+            - The format's own declaration
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 54
+          content:
+          - model: TextElement
+            content:
+            - There the blanks are the author's content, not layout.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 34
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"1,3,3"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 56
+      line_break: "\n"
+    - model: Paragraph
+      source_line: 57
+      content:
+      - model: TextElement
+        source_line: 57
+        content:
+        - 'The layout policy is exactly two rules: a run of blank lines between blocks'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 58
+        content:
+        - becomes one blank line, and the file ends with one newline. Both are
+        line_break: "\n"
+      - model: TextElement
+        source_line: 59
+        content:
+        - idempotent, which is what makes the whole pipeline a fixed point.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 61
+    title:
+      model: Title
+      source_line: 61
+      content: What each format declares as verbatim
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 63
+      content:
+      - model: TextElement
+        source_line: 63
+        content:
+        - Each formatter declares the regions whose blank lines are content, and that
+        line_break: "\n"
+      - model: TextElement
+        source_line: 64
+        content:
+        - declaration is the only thing it adds to the shared policy.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Table
+      source_line: 66
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 68
+          content:
+          - model: TextElement
+            content:
+            - Format
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 68
+          content:
+          - model: TextElement
+            content:
+            - Blank runs ride through untouched inside
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 70
+          content:
+          - model: TextElement
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - Markdown (
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ceradoc/lib/ceradoc/formatter/markdown.rb
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ")"
+              line_break: ''
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 71
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A backtick or tilde fence, an indented code block, and any run beside a
+                list item — this parser reads one blank line between items as a tight list
+                and a run of them as a loose one, so collapsing the run would change the
+                model.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 76
+          content:
+          - model: TextElement
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - LaTeX (
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ceradoc/lib/ceradoc/formatter/latex.rb
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ")"
+              line_break: ''
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 77
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A `verbatim`, `Verbatim`, `lstlisting`, `minted`, `alltt` or `comment`
+                environment. LaTeX is the format that needs the policy most: raw
+                serialization is not a fixed point, so the layout layer is what makes `fmt`
+                stable.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 82
+          content:
+          - model: TextElement
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - reStructuredText (
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ceradoc/lib/ceradoc/formatter/rst.rb
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ")"
+              line_break: ''
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 83
+          content:
+          - model: TextElement
+            content:
+            - |-
+              An indented block — a literal block, a directive body, a comment. RST's
+                verbatim regions are delimited by indentation, so the formatter declares no
+                fence at all and reads the neighbours.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 87
+          content:
+          - model: TextElement
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - Selagraph (
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ceradoc/lib/ceradoc/formatter/selagraph.rb
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ")"
+              line_break: ''
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 88
+          content:
+          - model: TextElement
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - A delimited block (
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - "--"
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ", "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - "++++"
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ", "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - _____
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ", "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - "===="
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ", "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - "~~~~"
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - ")."
+              line_break: ''
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 66
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"1,3"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 90
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 91
+  title:
+    model: Title
+    source_line: 91
+    content: The CLI contract
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 93
+    content:
+    - model: TextElement
+      source_line: 93
+      content:
+      - One contract, every format — the same one the AsciiDoc formatter established.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 95
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 95
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: bash
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 97
+      content:
+      - "# Canonical text of a file, to stdout"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 98
+      content:
+      - ceradoc fmt document.md
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 99
+      line_break: "\n"
+    - model: TextElement
+      source_line: 100
+      content:
+      - "# Several files of several formats in one run"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 101
+      content:
+      - ceradoc fmt README.adoc notes.md paper.tex index.rst module.sel
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 102
+      line_break: "\n"
+    - model: TextElement
+      source_line: 103
+      content:
+      - "# Rewrite in place"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 104
+      content:
+      - ceradoc fmt --write docs/**/*.md
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 105
+      line_break: "\n"
+    - model: TextElement
+      source_line: 106
+      content:
+      - "# CI: never rewrite, name what is not canonical, exit 1"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 107
+      content:
+      - ceradoc fmt --check $(git ls-files '*.md' '*.tex' '*.rst' '*.sel')
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 108
+      line_break: "\n"
+    - model: TextElement
+      source_line: 109
+      content:
+      - "# A shell filter: stdin -> stdout (--format is required, there being no"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 110
+      content:
+      - "# extension to detect)"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 111
+      content:
+      - cat notes.md | ceradoc fmt --format markdown
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: List::Definition
+    source_line: 114
+    attrs:
+      model: AttributeList
+      source_line: 114
+      positional:
+      - model: AttributeListAttribute
+        value: horizontal
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    items:
+    - model: List::DefinitionItem
+      source_line: 115
+      terms:
+      - "`FILES...`"
+      contents:
+      - model: TextElement
+        source_line: 115
+        content:
+        - model: TextElement
+          source_line: 115
+          content:
+          - Files to format. The format is detected from each extension.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 116
+      terms:
+      - "`--format`, `-f FORMAT`"
+      contents:
+      - model: TextElement
+        source_line: 116
+        content:
+        - model: TextElement
+          source_line: 116
+          content:
+          - Force the format instead of detecting it.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 117
+      terms:
+      - "`--check`"
+      contents:
+      - model: TextElement
+        source_line: 117
+        content:
+        - model: TextElement
+          source_line: 117
+          content:
+          - Exit 1 when a file is not canonically formatted. Never rewrites.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 118
+      terms:
+      - "`--write`, `-w`"
+      contents:
+      - model: TextElement
+        source_line: 118
+        content:
+        - model: TextElement
+          source_line: 118
+          content:
+          - Rewrite the files in place.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 119
+      terms:
+      - "`--`"
+      contents:
+      - model: TextElement
+        source_line: 119
+        content:
+        - model: TextElement
+          source_line: 119
+          content:
+          - 'With no files, or with '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 119
+          content:
+          - model: TextElement
+            source_line: 119
+            content:
+            - "-"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 119
+          content:
+          - ", read stdin and write stdout."
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    delimiter: "::"
+  - model: Paragraph
+    source_line: 121
+    content:
+    - model: TextElement
+      source_line: 121
+      content:
+      - model: Inline::Monospace
+        source_line: 121
+        content:
+        - model: TextElement
+          source_line: 121
+          content:
+          - "--check"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 121
+        content:
+        - " and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 121
+        content:
+        - model: TextElement
+          source_line: 121
+          content:
+          - "--write"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 121
+        content:
+        - " are mutually exclusive: a check that could rewrite"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 122
+      content:
+      - would not be a check.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 124
+    content:
+    - model: TextElement
+      source_line: 124
+      content:
+      - 'Lint uses the same format detection:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 126
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 126
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: bash
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 128
+      content:
+      - "# Findings of every rule set, by extension"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 129
+      content:
+      - ceradoc lint document.adoc document.md paper.tex index.rst module.sel
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 130
+      line_break: "\n"
+    - model: TextElement
+      source_line: 131
+      content:
+      - "# Gate on errors only, while a corpus still carries warnings"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 132
+      content:
+      - ceradoc lint --fail_on error docs/
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 133
+      line_break: "\n"
+    - model: TextElement
+      source_line: 134
+      content:
+      - "# Restrict or skip rules; the codes are stable and namespaced"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 135
+      content:
+      - ceradoc lint --only ADOC001 MD001 --except MD024 document.adoc document.md
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: List::Definition
+    source_line: 138
+    attrs:
+      model: AttributeList
+      source_line: 138
+      positional:
+      - model: AttributeListAttribute
+        value: horizontal
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    items:
+    - model: List::DefinitionItem
+      source_line: 139
+      terms:
+      - "`--fail_on SEVERITY`"
+      contents:
+      - model: TextElement
+        source_line: 139
+        content:
+        - model: TextElement
+          source_line: 139
+          content:
+          - 'The lowest severity that fails the run: '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 139
+          content:
+          - model: TextElement
+            source_line: 139
+            content:
+            - error
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 139
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 140
+        content:
+        - model: Inline::Monospace
+          source_line: 140
+          content:
+          - model: TextElement
+            source_line: 140
+            content:
+            - warning
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 140
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 140
+          content:
+          - model: TextElement
+            source_line: 140
+            content:
+            - info
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 140
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 140
+          content:
+          - model: TextElement
+            source_line: 140
+            content:
+            - hint
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 140
+          content:
+          - " or "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 140
+          content:
+          - model: TextElement
+            source_line: 140
+            content:
+            - any
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 140
+          content:
+          - " (the default, and the behaviour the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 141
+        content:
+        - model: TextElement
+          source_line: 141
+          content:
+          - command always had). Every finding is still reported; the option only
+            moves
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 142
+        content:
+        - model: TextElement
+          source_line: 142
+          content:
+          - the exit code.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 143
+      terms:
+      - "`-f`, `--source_format FORMAT`"
+      contents:
+      - model: TextElement
+        source_line: 143
+        content:
+        - model: TextElement
+          source_line: 143
+          content:
+          - Force the source format instead of detecting
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 144
+        content:
+        - model: TextElement
+          source_line: 144
+          content:
+          - it. (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 144
+          content:
+          - model: TextElement
+            source_line: 144
+            content:
+            - "--format"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 144
+          content:
+          - " on "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 144
+          content:
+          - model: TextElement
+            source_line: 144
+            content:
+            - lint
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 144
+          content:
+          - " names the OUTPUT channel — "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 144
+          content:
+          - model: TextElement
+            source_line: 144
+            content:
+            - text
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 144
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 144
+          content:
+          - model: TextElement
+            source_line: 144
+            content:
+            - json
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 144
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 144
+          content:
+          - model: TextElement
+            source_line: 144
+            content:
+            - sarif
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 144
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 145
+        content:
+        - model: Inline::Monospace
+          source_line: 145
+          content:
+          - model: TextElement
+            source_line: 145
+            content:
+            - lsp
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 145
+          content:
+          - " — which is why the source format has its own flag.)"
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 146
+      terms:
+      - "`--only` / `--except`"
+      contents:
+      - model: TextElement
+        source_line: 146
+        content:
+        - model: TextElement
+          source_line: 146
+          content:
+          - Run or skip individual rule codes.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    delimiter: "::"
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 148
+  title:
+    model: Title
+    source_line: 148
+    content: Rule sets
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 150
+    content:
+    - model: TextElement
+      source_line: 150
+      content:
+      - A rule checks the FORMAT model tree, so a rule the model cannot observe is
+        not
+      line_break: "\n"
+    - model: TextElement
+      source_line: 151
+      content:
+      - written at all rather than faked with a text scan; those gaps are recorded
+        in
+      line_break: "\n"
+    - model: TextElement
+      source_line: 152
+      content:
+      - model: Inline::Link
+        source_line: 152
+        path: "/ceradoc/references/limitations/"
+        name: Known Limitations
+        right_constrain: false
+      - model: TextElement
+        source_line: 152
+        content:
+        - ". Severities are the"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 153
+      content:
+      - defaults a rule declares — a policy layer may override them.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections:
+  - model: Section
+    source_line: 155
+    title:
+      model: Title
+      source_line: 155
+      content: AsciiDoc
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 157
+      content:
+      - model: TextElement
+        source_line: 157
+        content:
+        - model: Inline::Monospace
+          source_line: 157
+          content:
+          - model: TextElement
+            source_line: 157
+            content:
+            - ADOC001
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 157
+          content:
+          - " a section may be at most one level deeper than its parent (warning)
+            ·"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 158
+        content:
+        - model: Inline::Monospace
+          source_line: 158
+          content:
+          - model: TextElement
+            source_line: 158
+            content:
+            - ADOC002
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 158
+          content:
+          - " the document needs a title (warning) · "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 158
+          content:
+          - model: TextElement
+            source_line: 158
+            content:
+            - ADOC003
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 158
+          content:
+          - " a section needs"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 159
+        content:
+        - model: TextElement
+          source_line: 159
+          content:
+          - 'content (warning) · '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 159
+          content:
+          - model: TextElement
+            source_line: 159
+            content:
+            - ADOC005
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 159
+          content:
+          - " section ids are unique (warning)"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 161
+    title:
+      model: Title
+      source_line: 161
+      content: Markdown
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Table
+      source_line: 163
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 165
+          content:
+          - model: TextElement
+            content:
+            - Code
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 165
+          content:
+          - model: TextElement
+            content:
+            - Finding
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 165
+          content:
+          - model: TextElement
+            content:
+            - Severity
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 167
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - MD001
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 168
+          content:
+          - model: TextElement
+            content:
+            - A heading may be at most one level deeper than the previous heading.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 169
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 171
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - MD024
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 172
+          content:
+          - model: TextElement
+            content:
+            - Headings at the same level carry unique text.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 173
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 175
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - MD025
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 176
+          content:
+          - model: TextElement
+            content:
+            - A document carries one level-1 heading.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 177
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 179
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - MD040
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 180
+          content:
+          - model: TextElement
+            content:
+            - A fenced code block names its language.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 181
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 163
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"1,4,1"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 183
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 184
+    title:
+      model: Title
+      source_line: 184
+      content: LaTeX
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Table
+      source_line: 186
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 188
+          content:
+          - model: TextElement
+            content:
+            - Code
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 188
+          content:
+          - model: TextElement
+            content:
+            - Finding
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 188
+          content:
+          - model: TextElement
+            content:
+            - Severity
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 190
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - LATEX001
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 191
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A `\ref` / `\eqref` / `\autoref` targets no `\label` of the document — it
+              typesets as `??`.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 193
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 195
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - LATEX002
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 196
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A `\cite` key is not defined by a `\bibitem` of the document's
+              `thebibliography` environment. Checked only when the document carries one: a
+              document reading an external `.bib` keeps its keys outside the file.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 199
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 201
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - LATEX003
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 202
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A float contains a float. LaTeX refuses to typeset it ("Not in outer par
+              mode"), so the document does not build.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 204
+          content:
+          - model: TextElement
+            content:
+            - error
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 186
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"1,4,1"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 206
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 207
+    title:
+      model: Title
+      source_line: 207
+      content: reStructuredText
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Table
+      source_line: 209
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 211
+          content:
+          - model: TextElement
+            content:
+            - Code
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 211
+          content:
+          - model: TextElement
+            content:
+            - Finding
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 211
+          content:
+          - model: TextElement
+            content:
+            - Severity
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 213
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - RST001
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 214
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A directive's argument is missing when the directive requires one, or
+              present when it takes none. The vocabulary is the docutils directive table in
+              `ceradoc/lib/ceradoc/rst/lint/directive_table.rb`; a directive it does not
+              name is never guessed at.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 218
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 220
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - RST002
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 221
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A directive carries an option it does not accept — docutils ignores it, so
+              the author's intent silently does not happen.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 223
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 225
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - RST003
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 226
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A section reuses the document title's adornment, or one level mixes two
+              adornments.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 228
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 230
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - RST004
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 231
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A substitution reference has no definition of its name, or a name is
+              defined twice. The reference and the definition are both typed model nodes.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 233
+          content:
+          - model: TextElement
+            content:
+            - warning
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 209
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"1,4,1"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 235
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 236
+    title:
+      model: Title
+      source_line: 236
+      content: Selagraph
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 238
+      content:
+      - model: TextElement
+        source_line: 238
+        content:
+        - model: TextElement
+          source_line: 238
+          content:
+          - 'The vocabulary a document is checked against is the one its own '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 238
+          content:
+          - model: TextElement
+            source_line: 238
+            content:
+            - module
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 239
+        content:
+        - blocks declare. A module a document only `use`s is opaque — it may be authored
+        line_break: "\n"
+      - model: TextElement
+        source_line: 240
+        content:
+        - in another file — so no rule guesses at its contents.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Table
+      source_line: 242
+      rows:
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 244
+          content:
+          - model: TextElement
+            content:
+            - Code
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 244
+          content:
+          - model: TextElement
+            content:
+            - Finding
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 244
+          content:
+          - model: TextElement
+            content:
+            - Severity
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: true
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 246
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - SEL001
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 247
+          content:
+          - model: TextElement
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - 'A block''s '
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - 'type:'
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - " is not declared by any module of the document."
+              line_break: ''
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 248
+          content:
+          - model: TextElement
+            content:
+            - error
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 250
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - SEL002
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 251
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A typed block's slots disagree with the type's cardinality: a `requires:`
+              slot is unfilled, or a filled slot is not one the type `allows:`.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 253
+          content:
+          - model: TextElement
+            content:
+            - error
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 255
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - SEL003
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 256
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A `{ path }` interpolation does not resolve against the vocabulary — an
+              unresolved interpolation evaluates to nothing, so the text disappears.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 258
+          content:
+          - model: TextElement
+            content:
+            - error
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
+      attrs:
+        model: AttributeList
+        source_line: 242
+        positional: []
+        named:
+        - model: NamedAttribute
+          name: cols
+          value:
+          - '"1,4,1"'
+        rejected_positional: []
+        rejected_named: []
+    - model: LineBreak
+      source_line: 260
+      line_break: "\n"
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 261
+  title:
+    model: Title
+    source_line: 261
+    content: Adding a formatter or a rule
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 263
+    content:
+    - model: TextElement
+      source_line: 263
+      content:
+      - 'Both are additive: one file, one registration, nothing else changes.'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 265
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 265
+      content:
+      - model: TextElement
+        source_line: 265
+        content:
+        - model: TextElement
+          source_line: 265
+          content:
+          - 'A formatter is one class under '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 265
+          content:
+          - model: TextElement
+            source_line: 265
+            content:
+            - ceradoc/lib/ceradoc/formatter/
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 265
+          content:
+          - " declaring"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 266
+        content:
+        - model: TextElement
+          source_line: 266
+          content:
+          - 'its format module, plus one entry in '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 266
+          content:
+          - model: TextElement
+            source_line: 266
+            content:
+            - Ceradoc::Formatter::FORMATTERS
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 266
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 267
+      content:
+      - model: TextElement
+        source_line: 267
+        content:
+        - model: TextElement
+          source_line: 267
+          content:
+          - 'A rule is one class under the format''s '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 267
+          content:
+          - model: TextElement
+            source_line: 267
+            content:
+            - lint/
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 267
+          content:
+          - " directory declaring "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 267
+          content:
+          - model: TextElement
+            source_line: 267
+            content:
+            - rule_id
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 268
+        content:
+        - model: TextElement
+          source_line: 268
+          content:
+          - 'and '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 268
+          content:
+          - model: TextElement
+            source_line: 268
+            content:
+            - applies_to
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 268
+          content:
+          - ", plus one entry in that format's "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 268
+          content:
+          - model: TextElement
+            source_line: 268
+            content:
+            - Lint::RULES
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 268
+          content:
+          - ". Reuse the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 269
+        content:
+        - model: TextElement
+          source_line: 269
+          content:
+          - shared invariant templates (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 269
+          content:
+          - model: TextElement
+            source_line: 269
+            content:
+            - Ceradoc::Lint::Template
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 269
+          content:
+          - ") and the shared model"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 270
+        content:
+        - model: TextElement
+          source_line: 270
+          content:
+          - walk (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 270
+          content:
+          - model: TextElement
+            source_line: 270
+            content:
+            - Ceradoc::Lint::Walker
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 270
+          content:
+          - ") instead of writing a third traversal."
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 271
+    line_break: "\n"
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 272
+  title:
+    model: Title
+    source_line: 272
+    content: CI gates
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 274
+    content:
+    - model: TextElement
+      source_line: 274
+      content:
+      - model: Inline::Monospace
+        source_line: 274
+        content:
+        - model: TextElement
+          source_line: 274
+          content:
+          - ".github/workflows/formatting-lint.yml"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 274
+        content:
+        - " runs three checks on every pull"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 275
+      content:
+      - 'request:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Ordered
+    source_line: 277
+    prefix: "."
+    items:
+    - model: List::Item
+      source_line: 277
+      content:
+      - model: TextElement
+        source_line: 277
+        content:
+        - model: Inline::Monospace
+          source_line: 277
+          content:
+          - model: TextElement
+            source_line: 277
+            content:
+            - ceradoc fmt --check
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 277
+          content:
+          - " over the canonical corpus"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 278
+        content:
+        - model: TextElement
+          source_line: 278
+          content:
+          - "("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 278
+          content:
+          - model: TextElement
+            source_line: 278
+            content:
+            - ceradoc/spec/fixtures/canonical/
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 278
+          content:
+          - "), so the committed corpus cannot drift"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 279
+        content:
+        - model: TextElement
+          source_line: 279
+          content:
+          - away from the formatters and a formatter change that alters its output
+            cannot
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 280
+        content:
+        - model: TextElement
+          source_line: 280
+          content:
+          - land unnoticed.
+          line_break: ''
+        line_break: "\n"
+      marker: "."
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 281
+      content:
+      - model: TextElement
+        source_line: 281
+        content:
+        - model: Inline::Monospace
+          source_line: 281
+          content:
+          - model: TextElement
+            source_line: 281
+            content:
+            - ceradoc lint --fail_on error
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 281
+          content:
+          - " over the same corpus."
+          line_break: ''
+        line_break: "\n"
+      marker: "."
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 282
+      content:
+      - model: TextElement
+        source_line: 282
+        content:
+        - model: TextElement
+          source_line: 282
+          content:
+          - The formatter and lint spec suites, which pin the fixed-point property
+            and
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 283
+        content:
+        - model: TextElement
+          source_line: 283
+          content:
+          - every rule with real model instances.
+          line_break: ''
+        line_break: "\n"
+      marker: "."
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 284
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 285
+    content:
+    - model: TextElement
+      source_line: 285
+      content:
+      - The canonical corpus is the set of files the formatters themselves wrote;
+        the
+      line_break: "\n"
+    - model: TextElement
+      source_line: 286
+      content:
+      - other fixtures are deliberately non-canonical parser inputs, and the wider
+      line_break: "\n"
+    - model: TextElement
+      source_line: 287
+      content:
+      - committed corpus is recorded as a gap rather than silently excluded — see
+      line_break: "\n"
+    - model: TextElement
+      source_line: 288
+      content:
+      - model: Inline::Link
+        source_line: 288
+        path: "/ceradoc/references/limitations/"
+        name: Known Limitations
+        right_constrain: false
+      - model: TextElement
+        source_line: 288
+        content:
+        - "."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+frontmatter: |
+  title: Formatting and Linting
+  parent: References
+  nav_order: 21

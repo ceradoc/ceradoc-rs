@@ -1,0 +1,2082 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Parity Vectors",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 42",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Parity Vectors Reference",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The sealed vector corpus under "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip/vectors/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is what gives a format a"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "parity lane"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ": the same input, checked against a sealed baseline, so a"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "divergence is a failure rather than a silent drift. This page records the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "layout, the ledgers, and — plainly — which formats have a native parity leg",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "and which do not.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The round-trip harness ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip/CANONICAL_FORM.md"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ") "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "checks"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " properties and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "throws the answer away. The vector corpus "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "stores"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " the answer: it pins the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "exact bytes each layer's generated serialization produced when the vector was",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "sealed.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "What a vector is",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "One vector is one input text at one layer, pinned to the bytes its generated",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "serialization produced at seal time.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "table": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "named": {
+                          "named_key": "cols",
+                          "named_value": "\"1,3\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delim_char": "|",
+              "rows": [
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Layer"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "The model the vector pins\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`hub`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "CoreModel — `Ceradoc.parse(text, format:)`\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`format-model`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "The grammar's own output model, before the transform to CoreModel —\n`Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,\n`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Each vector is sealed in two serialization formats ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "json"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "yaml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "), produced"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "only by lutaml-generated serialization and reloaded only by the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "lutaml-generated loader. No hand-rolled data shaping enters a vector.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A vector id is "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "<case-id>@<layer>"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", where "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "<case-id>"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "<format>:<path relative to the format>"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Layout",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "roundtrip/vectors/",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  manifest.yml                     checksum manifest (generated)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  loader_gaps.yml                  generated-loader ratchet (generated)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  producer_gaps.yml                generated-serializer ratchet (generated)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  expected_downgrades.yml          documented-loss ledger (hand-maintained)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  <format>/<layer>/<case>.input    the input text",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  <format>/<layer>/<case>.json     sealed serialization",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  <format>/<layer>/<case>.yaml     sealed serialization",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Five format trees, one per sealed format: "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "asciidoc/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "latex/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "markdown/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ","
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rst/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "selagraph/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", each with a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "hub/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "format-model/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " sub-tree."
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "The corpus each tree is sealed from is "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip/corpus.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " (fixture files)"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "plus the generated edge cases ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Roundtrip::EdgeCases"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ") and the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "adversarial cases ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Roundtrip::Vector::Adversarial"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ")."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Everything in the directory is written by the sealer and checksummed by the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "manifest, except "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "expected_downgrades.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". Hand edits anywhere else are"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "caught by "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rake roundtrip:vectors:verify"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Native reach, per (format, layer)",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Reach is recorded per "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "layer"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", not per format: a format whose artifact"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "carries a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "model_bindings"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " table has a native parse (format-model) lane"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "long before its hub (CoreModel transform + serializer) lane is pinned, and",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "a per-format switch would either over-claim the hub lane or understate the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "parse lane.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "comment_line": {
+              "comment_text": "BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake roundtrip:vectors:reach` — do not edit)",
+              "line_break": "\n"
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "table": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "named": {
+                          "named_key": "cols",
+                          "named_value": "\"1,1,1,4\""
+                        }
+                      },
+                      {
+                        "named": {
+                          "named_key": "options",
+                          "named_value": "\"header\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delim_char": "|",
+              "rows": [
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Format"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Parse (format model)"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Hub (CoreModel)"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "What a vector for it proves\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "AsciiDoc"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +\n`asciidoc/format-model`: covered (native lane; 124 vectors) +\n`asciidoc/hub`: covered (native lane; 124 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "LaTeX"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +\n`latex/format-model`: covered (native lane; 27 vectors) +\n`latex/hub`: covered (native lane; 27 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Markdown"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +\n`markdown/format-model`: covered (native lane; 250 vectors) +\n`markdown/hub`: covered (native lane; 250 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "RST"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +\n`rst/format-model`: covered (native lane; 38 vectors) +\n`rst/hub`: covered (native lane; 38 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Selagraph"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +\n`selagraph/format-model`: covered (native lane; 28 vectors) +\n`selagraph/hub`: covered (native lane; 28 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "comment_line": {
+              "comment_text": "END native reach",
+              "line_break": "\n"
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Today every layer is ✓: all five carrier syntaxes carry a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "model_bindings"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "table and the engine carries their CoreModel transform and serializer",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "(ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub lanes). A layer",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "marked — would have "
+                    },
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "one"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " implementation, so there would be no second"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "runtime to agree with: its vectors would be a regression net — \"the Ruby",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "lane still produces these bytes\" — and must never be read as \"native agrees",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "with Ruby\". A mark is a statement about this repository's engine pin, not",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "about the engine's source tree: a lane the engine carries but the pin",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "predates is reported as not covered until the pin and the Ruby shadow lane",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "land (as RST's hub lane was between ceradoc-rs#42 and ceradoc-ruby#695).",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The manifest records reach as "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "native_reach"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " (a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "parse"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "hub"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " flag"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "per format), so the statement travels with the sealed data. The table",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "above is generated from it — "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rake roundtrip:vectors:reach"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " rewrites the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "block, "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rake roundtrip:vectors:reach:check"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " fails when the page has"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "drifted — and the vector spec fails if the manifest drifts from",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_REACH"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". The manifest"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "also carries "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "native_lane_formats"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", a derived one-release view listing the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "formats whose every layer is native, for runners that predate the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "per-layer statement.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Sealing is deliberate",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "bundle exec rake roundtrip:vectors:seal     # rewrite the sealed set",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "bundle exec rake roundtrip:vectors:verify   # roundtrip/spec/vector_spec.rb",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Nothing seals automatically. A change to a parser, a transform or a serializer",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "changes the bytes, the suite fails on the sealed baseline, and a person",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "decides whether the new bytes are correct — then re-seals and commits them",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "with the reason.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The sealer refuses to seal a corpus that does not round-trip",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "vector corpus must round-trip; unstable cases: …"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "), with one deliberate"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "exception: a case listed in "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "expected_downgrades.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "The three ledgers",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "table": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "named": {
+                          "named_key": "cols",
+                          "named_value": "\"2,1,3\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delim_char": "|",
+              "rows": [
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Ledger"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Written by"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Role\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`loader_gaps.yml`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "the sealer"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Bistable ratchet. `(vector, serialization)` pairs whose generated loader\ncannot reload the sealed bytes. The spec `pending`s a listed gap and fails on\nan unlisted one, so the list can only shrink.\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`producer_gaps.yml`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "the sealer"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Bistable ratchet. Pairs whose generated serializer raises. A serialization\nthat cannot generate is recorded, never silently omitted.\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`expected_downgrades.yml`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "a person"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cases whose *current* output is sealed on purpose, because a documented\nformat limitation or a filed defect makes it lossy today. Hand-maintained:\nan entry says \"this output is expected and someone wrote down why\"."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "An expected-downgrade entry names a corpus case, not a vector: the sealer",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "records its reason next to "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "every"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " vector it seals for that case"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "expected_downgrade"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " in "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "manifest.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "), so a reader of the sealed tree never"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "has to guess whether a shape is intended.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Two rules keep that ledger truthful, both enforced by the vector spec: every",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "entry names a corpus case and has a sealed vector, and every entry whose case",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the round-trip harness still fails is also listed in",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip/known_failures.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " — that is where the harness pends it."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Retiring an entry is how a fix is recorded: the case must then round-trip like",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "any other, and the vectors are re-sealed.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Expected downgrades sealed today",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "table": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "named": {
+                          "named_key": "cols",
+                          "named_value": "\"3,2\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delim_char": "|",
+              "rows": [
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Case"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Reason\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`latex:…/tables.tex`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`\\hline`, `\\toprule`, `\\midrule` and `\\bottomrule` rules are not modelled\n(the `\\multicolumn` span is carried as the cell's `colspan`); the `tabular`\npreamble survives as `cols` (documented)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`rst:…/document.rst`, `rst:edge/simple-table`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "A simple table is `CoreModel::Table` too, so it comes back as a grid table\n(documented)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`rst:edge/field-list`, `rst:…/document.rst`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "A non-docinfo field list is a `CoreModel::DefinitionList` and comes back as\none (documented)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`rst:…/directives.rst`, `rst:…/document.rst`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "The `figure` directive's `:alt:` option is read but not written back\n(documented)\n"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "\"Documented\" means "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "docs/_references/feature-matrix.adoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " already records the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "loss under that format's limitations; the other entries reference a filed",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "issue.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Running one format",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "ROUNDTRIP_FORMAT=rst bundle exec rspec roundtrip/spec/vector_spec.rb",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "bundle exec rake roundtrip:vectors:verify",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Running the conformance runners",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The same corpus is replayed outside Ruby by the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "conformance"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " runners of"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "ceradoc-rs ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "cargo run -p conformance -- --vectors roundtrip/vectors"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "),"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "ceradoc-py ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "python tests/conformance.py --vectors roundtrip/vectors"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ") and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc-ts (`node examples/conformance-node.mjs --vectors",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "roundtrip/vectors`). Each runner parses every vector at both layers,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "compares the materialized model with the sealed "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": ".json"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " (a failure names"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the vector id and the diverging node path), checks the canonical",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "serialization, and verifies the manifest checksums.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Coverage is not declared by the runners: it comes from the manifest's",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "native_reach"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", decided per (format, layer), so the reach table above and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "every runner's \"covered / not covered\" statement are generated from the same",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "sealed data. A layer without a native lane is reported as "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "not covered"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ","
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "never as a pass — a vector for a parse-only format runs its format-model",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "comparison and the runner reports the hub layer as not covered. The",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "conformance-runtimes"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " workflow replays this repository's corpus through the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "three runtimes on every pull request that touches "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip/vectors/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "; each"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "binding's nightly workflow pulls the corpus at a pinned ref and uploads its",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "JSON report as a drift artifact.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Related Documentation",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "link": {
+                              "path": "/ceradoc/references/feature-matrix/",
+                              "text": "Feature Matrix"
+                            }
+                          },
+                          {
+                            "text": " — the per-format"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "limitations the \"documented\" entries point at"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "link": {
+                              "path": "/ceradoc/references/limitations/",
+                              "text": "Limitations"
+                            }
+                          },
+                          {
+                            "text": " — format limitations in"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "prose"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

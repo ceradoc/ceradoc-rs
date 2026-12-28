@@ -1,0 +1,196 @@
+---
+title: Fidelity Report
+parent: References
+nav_order: 23
+---
+
+= Fidelity Report
+
+`ceradoc convert … --report` states what a conversion loses. A fidelity
+report is produced by the conversion itself — the serialized output is
+re-parsed and compared with the source document's CoreModel — never
+guessed from a table of intentions.
+
+Issue: ceradoc/ceradoc-ruby#708
+
+== What a report is
+
+One `Ceradoc::Fidelity::Loss` is recorded for every construct the target
+format treated differently:
+
+[horizontal]
+`path`:: The structural path of the element, in the same grammar
+`ceradoc diff` uses (`section[1]/paragraph[2]`).
+`element_class`:: The CoreModel class — `AnnotationBlock`,
+`ParagraphBlock`, `HeaderElement`.
+`source_line`:: The 1-based line in the source document where the element
+begins, when the source CoreModel knows it.
+`treatment`:: `dropped`, `downgraded` or `added` (see below).
+`reason`:: What the conversion did, in words.
+
+The report carries the source and target formats, the `lossless` flag, the
+losses in document order and the summary counts per treatment:
+
+[source,json]
+----
+{
+  "source_format": "asciidoc",
+  "target_format": "markdown",
+  "lossless": false,
+  "losses": [
+    {
+      "path": "annotation_block[1]",
+      "element_class": "AnnotationBlock",
+      "source_line": 3,
+      "treatment": "dropped",
+      "reason": "not present in the re-parsed markdown output (was \"This is a note.\")"
+    }
+  ],
+  "summary": {
+    "dropped": 1,
+    "downgraded": 0,
+    "added": 0,
+    "total": 1
+  }
+}
+----
+
+== The three treatments
+
+`dropped`:: The source element is not in the re-parsed target output.
+`downgraded`:: The element came back changed — its own attributes differ
+from the source element, or its position was reordered.
+`added`:: The re-parsed target output carries an element the source did
+not (for example generated front matter).
+
+`lossless` is `true` only when nothing was dropped or downgraded. `added`
+entries are reported so they are visible, but they do not make a
+conversion lossy: an addition does not take source content away.
+
+== How the report is computed
+
+The report is the conversion, run and then verified:
+
+. Parse the source with the source format to CoreModel A.
+. Serialize A with the target format to the conversion output.
+. Re-parse that output with the target format to CoreModel B.
+. Compare A with B using `Ceradoc::Diff.compare`. Every change the diff
+reports becomes a loss: `removed` is `dropped`, `changed` (and `moved`) is
+`downgraded`, and `added` is `added`.
+
+A record therefore exists only when the conversion actually changed
+something — the report is never predicted. A conversion whose output
+re-parses to the same CoreModel is `lossless: true` with an empty loss
+list.
+
+Because the comparison is structural, a difference in the element's own
+CoreModel attributes counts as a downgrade even when the visible text is
+the same (the diff reports `attributes differ`). That is the honest
+CoreModel-level answer: the target format produced a different model.
+
+=== When losslessness is unknown
+
+Some target formats cannot be re-parsed — output-only formats such as
+`mirror_json`, `mirror_yaml` and `oscal`, or a serializer that does not
+produce text. The report then says so instead of guessing: `lossless` is
+`null`, `losses` is empty, and `note` names the reason.
+
+[source,json]
+----
+{
+  "source_format": "asciidoc",
+  "target_format": "mirror_json",
+  "lossless": null,
+  "losses": [],
+  "note": "the mirror_json output cannot be re-parsed: ...",
+  "summary": { "dropped": 0, "downgraded": 0, "added": 0, "total": 0 }
+}
+----
+
+== CLI usage
+
+`--report` prints the report after the converted output, on stderr, so a
+piped or redirected conversion document stays clean:
+
+[source,bash]
+----
+ceradoc convert manual.adoc --to markdown --report
+
+# The machine-readable document
+ceradoc convert manual.adoc --to markdown --report --report-format json
+
+# CI gate: fail unless the conversion is verified lossless
+ceradoc convert manual.adoc --to markdown --require-lossless -o manual.md
+----
+
+[cols="1,3"]
+|===
+| Option | Meaning
+
+| `--report`
+| Print the fidelity report of the conversion on stderr.
+
+| `--report-format FORMAT`
+| Report channel: `text` (the default) or `json` (the typed `Ceradoc::Fidelity::Report` document).
+
+| `--require-lossless`
+| Exit 1 unless the conversion is verified lossless: a dropped or downgraded loss exists, or the target output could not be re-parsed so losslessness is unknown. The report is printed when `--report` is also given, and on failure.
+|===
+
+The text channel is a headline followed by one line per loss:
+
+----
+fidelity: asciidoc -> markdown: not lossless (1 dropped, 1 downgraded, 0 added)
+- annotation_block[1] (AnnotationBlock) line 3: not present in the re-parsed markdown output (was "This is a note.")
+~ paragraph[1] (ParagraphBlock) line 5: changed in the re-parsed markdown output: attributes differ
+----
+
+`-` marks a dropped loss, `~` a downgraded one, `+` an added one. A
+lossless conversion prints `fidelity: asciidoc -> asciidoc: lossless`.
+
+== Ruby API
+
+[source,ruby]
+----
+# Source text: parsed with the source format, converted, re-parsed and compared
+report = Ceradoc::Fidelity.report(adoc_text, from: :asciidoc, to: :markdown)
+
+# An already-parsed source CoreModel and/or the serialized output, when
+# the conversion was performed with its own options
+report = Ceradoc::Fidelity.report(core, from: :asciidoc, to: :markdown,
+                                  output: markdown_text)
+
+report.lossless?      # => false
+report.dropped        # => [Ceradoc::Fidelity::Loss, ...]
+report.summary        # => #<Ceradoc::Fidelity::Summary ...>
+report.note           # => nil (set only when losslessness is unknown)
+report.to_json        # => the generated JSON document
+Ceradoc::Fidelity::Report.from_json(report.to_json) == report # => true
+----
+
+`Ceradoc::Fidelity::Loss`, `Ceradoc::Fidelity::Report` and
+`Ceradoc::Fidelity::Summary` are lutaml models: the JSON mapping, loading
+and equality come from their attribute declarations.
+
+== CI usage
+
+`--require-lossless` makes the conversion a gate — pass it when a pipeline
+must refuse a conversion that changed the document's model:
+
+[source,yaml]
+----
+- name: Convert with a lossless guarantee
+  run: ceradoc convert manual.adoc --to markdown --require-lossless -o manual.md
+----
+
+== Limitations
+
+* The report compares CoreModels, so a construct the source parser itself
+  dropped is invisible to it (the same caveat as the semantic diff).
+* Losses come only from the re-parsed output's comparison; no static
+  declared-ignore list is consulted (no built-in correspondence table
+  declares a `from_core_model` ignore hook).
+* A target format whose output is not text (for example DOCX, which
+  serializes to a document object) reports `lossless: null` with a note.
+* The report describes the conversion actually performed; the `source_line`
+  is present only when the source CoreModel carries it.

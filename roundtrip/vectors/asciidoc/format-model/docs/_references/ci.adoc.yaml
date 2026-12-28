@@ -1,0 +1,976 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Continuous Integration
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Section
+  source_line: 3
+  title:
+    model: Title
+    source_line: 3
+    content: Purpose
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 5
+    content:
+    - model: TextElement
+      source_line: 5
+      content:
+      - How this repository's GitHub Actions lanes are organised, what a red check
+        means,
+      line_break: "\n"
+    - model: TextElement
+      source_line: 6
+      content:
+      - and how to tell a runner-capacity cancellation from a test failure.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 8
+  title:
+    model: Title
+    source_line: 8
+    content: Lanes
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 10
+    content:
+    - model: TextElement
+      source_line: 10
+      content:
+      - model: TextElement
+        source_line: 10
+        content:
+        - 'The pull-request lanes are the workflows under '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 10
+        content:
+        - model: TextElement
+          source_line: 10
+          content:
+          - ".github/workflows/"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 10
+        content:
+        - ": the "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 10
+        content:
+        - model: TextElement
+          source_line: 10
+          content:
+          - rake
+          line_break: ''
+        unconstrained: false
+      line_break: "\n"
+    - model: TextElement
+      source_line: 11
+      content:
+      - model: TextElement
+        source_line: 11
+        content:
+        - matrix (
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 11
+        content:
+        - model: TextElement
+          source_line: 11
+          content:
+          - rake.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 11
+        content:
+        - ") runs the gem suites on Ruby 3.3, 3.4, 4.0 and 4.1 on Linux"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 12
+      content:
+      - model: TextElement
+        source_line: 12
+        content:
+        - 'and macOS and on 3.3, 3.4 and 4.0 on Windows; '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 12
+        content:
+        - model: TextElement
+          source_line: 12
+          content:
+          - roundtrip.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 12
+        content:
+        - " runs the sealed"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 13
+      content:
+      - model: TextElement
+        source_line: 13
+        content:
+        - 'vector suite; '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 13
+        content:
+        - model: TextElement
+          source_line: 13
+          content:
+          - rubocop.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 13
+        content:
+        - ","
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 14
+      content:
+      - model: Inline::Monospace
+        source_line: 14
+        content:
+        - model: TextElement
+          source_line: 14
+          content:
+          - docs.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 14
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 14
+        content:
+        - model: TextElement
+          source_line: 14
+          content:
+          - links.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 14
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 14
+        content:
+        - model: TextElement
+          source_line: 14
+          content:
+          - markdown-generated.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 14
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 14
+        content:
+        - model: TextElement
+          source_line: 14
+          content:
+          - full-pipeline-parity.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 14
+        content:
+        - ","
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 15
+      content:
+      - model: Inline::Monospace
+        source_line: 15
+        content:
+        - model: TextElement
+          source_line: 15
+          content:
+          - engine-differential.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 15
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 15
+        content:
+        - model: TextElement
+          source_line: 15
+          content:
+          - performance.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 15
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 15
+        content:
+        - model: TextElement
+          source_line: 15
+          content:
+          - bundle-audit.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 15
+        content:
+        - " and"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 16
+      content:
+      - model: Inline::Monospace
+        source_line: 16
+        content:
+        - model: TextElement
+          source_line: 16
+          content:
+          - ceradoc-native.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 16
+        content:
+        - " cover their named areas. "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 16
+        content:
+        - model: TextElement
+          source_line: 16
+          content:
+          - gem-build.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 16
+        content:
+        - " builds the native"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 17
+      content:
+      - model: TextElement
+        source_line: 17
+        content:
+        - 'gem matrix and '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 17
+        content:
+        - model: TextElement
+          source_line: 17
+          content:
+          - release.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 17
+        content:
+        - " cuts a release; "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 17
+        content:
+        - model: TextElement
+          source_line: 17
+          content:
+          - ruby-41-readiness.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 17
+        content:
+        - " is the"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 18
+      content:
+      - daily check of the upstream facts listed under "Ruby 4.1" below.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 20
+    content:
+    - model: TextElement
+      source_line: 20
+      content:
+      - model: TextElement
+        source_line: 20
+        content:
+        - 'The only required check is '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 20
+        content:
+        - model: TextElement
+          source_line: 20
+          content:
+          - cla/ribose
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 20
+        content:
+        - ". Everything else is a signal a reviewer"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 21
+      content:
+      - reads; a cancelled job on a hosted runner is not a verdict on the change.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 23
+  title:
+    model: Title
+    source_line: 23
+    content: macOS hosted-runner capacity
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 25
+    content:
+    - model: TextElement
+      source_line: 25
+      content:
+      - model: Inline::Monospace
+        source_line: 25
+        content:
+        - model: TextElement
+          source_line: 25
+          content:
+          - macos-latest
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 25
+        content:
+        - " jobs share a small hosted pool. Under load they queue for"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 26
+      content:
+      - model: TextElement
+        source_line: 26
+        content:
+        - '15–30 minutes and are then '
+        line_break: ''
+      - model: Inline::Bold
+        source_line: 26
+        content:
+        - model: TextElement
+          source_line: 26
+          content:
+          - cancelled
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 26
+        content:
+        - ":"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 28
+    title:
+    attributes:
+    lines:
+    - model: TextElement
+      source_line: 29
+      content:
+      - The job was not acquired by Runner of type hosted even after multiple attempts
+      line_break: "\n"
+    delimiter_char: "`"
+    delimiter_len: 3
+  - model: Paragraph
+    source_line: 32
+    content:
+    - model: TextElement
+      source_line: 32
+      content:
+      - model: TextElement
+        source_line: 32
+        content:
+        - 'A cancelled job has conclusion '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 32
+        content:
+        - model: TextElement
+          source_line: 32
+          content:
+          - cancelled
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 32
+        content:
+        - " — not "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 32
+        content:
+        - model: TextElement
+          source_line: 32
+          content:
+          - failure
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 32
+        content:
+        - " — in"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 33
+      content:
+      - model: Inline::Monospace
+        source_line: 33
+        content:
+        - model: TextElement
+          source_line: 33
+          content:
+          - gh run view <run-id> --json jobs
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 33
+        content:
+        - " and in "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 33
+        content:
+        - model: TextElement
+          source_line: 33
+          content:
+          - gh pr checks
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 33
+        content:
+        - ". A PR whose only red"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 34
+      content:
+      - check is a cancelled macOS job is mergeable; the Linux and Windows lanes cover
+      line_break: "\n"
+    - model: TextElement
+      source_line: 35
+      content:
+      - the same code.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 37
+    content:
+    - model: TextElement
+      source_line: 37
+      content:
+      - 'To re-run failed and cancelled jobs of a run:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 39
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 39
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: console
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 41
+      content:
+      - gh run rerun <run-id> --failed
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 44
+    content:
+    - model: TextElement
+      source_line: 44
+      content:
+      - model: Inline::Monospace
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - gh run rerun <run-id> --failed
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 44
+        content:
+        - " re-runs both "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - failure
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 44
+        content:
+        - " and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - cancelled
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 44
+        content:
+        - " jobs;"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 45
+      content:
+      - model: Inline::Monospace
+        source_line: 45
+        content:
+        - model: TextElement
+          source_line: 45
+          content:
+          - gh pr checks <number>
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 45
+        content:
+        - " shows the run ids."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 47
+  title:
+    model: Title
+    source_line: 47
+    content: Ruby 4.1
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 49
+    content:
+    - model: TextElement
+      source_line: 49
+      content:
+      - model: TextElement
+        source_line: 49
+        content:
+        - Ruby 4.1 lanes exercise the per-ABI native binary (
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 49
+        content:
+        - model: TextElement
+          source_line: 49
+          content:
+          - lib/ceradoc/4.1/
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 49
+        content:
+        - "),"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 50
+      content:
+      - model: TextElement
+        source_line: 50
+        content:
+        - 'including the macOS '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 50
+        content:
+        - model: TextElement
+          source_line: 50
+          content:
+          - smoke-macos-ruby41
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 50
+        content:
+        - " legs in "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 50
+        content:
+        - model: TextElement
+          source_line: 50
+          content:
+          - gem-build.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 50
+        content:
+        - " and"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 51
+      content:
+      - model: Inline::Monospace
+        source_line: 51
+        content:
+        - model: TextElement
+          source_line: 51
+          content:
+          - release.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 51
+        content:
+        - ". The Ruby 4.1 smoke legs run unconditionally on stable 4.1.0 (the"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 52
+      content:
+      - model: TextElement
+        source_line: 52
+        content:
+        - 'prerelease skip guard was removed once '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 52
+        content:
+        - model: TextElement
+          source_line: 52
+          content:
+          - ruby/setup-ruby
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 52
+        content:
+        - " shipped it); in"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 53
+      content:
+      - model: Inline::Monospace
+        source_line: 53
+        content:
+        - model: TextElement
+          source_line: 53
+          content:
+          - release.yml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 53
+        content:
+        - " "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 53
+        content:
+        - model: TextElement
+          source_line: 53
+          content:
+          - smoke-macos-ruby41
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 53
+        content:
+        - " gates the publish job, because it is the"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 54
+      content:
+      - leg that loads the cross-built arm64-darwin 4.1 bundle — the one a broken
+        dock
+      line_break: "\n"
+    - model: TextElement
+      source_line: 55
+      content:
+      - cross link escaped through in 3.0.36 (#679). See the
+      line_break: "\n"
+    - model: TextElement
+      source_line: 56
+      content:
+      - Ruby Version Support table and the "Ruby 4.1 in CI" and "Ruby 4.1 on macOS"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 57
+      content:
+      - model: TextElement
+        source_line: 57
+        content:
+        - sections in the Feature Matrix (
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 57
+        content:
+        - model: TextElement
+          source_line: 57
+          content:
+          - feature-matrix.adoc
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 57
+        content:
+        - ") for what each platform"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 58
+      content:
+      - model: TextElement
+        source_line: 58
+        content:
+        - 'loads, and the workaround the daily '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 58
+        content:
+        - model: TextElement
+          source_line: 58
+          content:
+          - ruby-41-readiness
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 58
+        content:
+        - " check still watches"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 59
+      content:
+      - model: TextElement
+        source_line: 59
+        content:
+        - "("
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 59
+        content:
+        - model: TextElement
+          source_line: 59
+          content:
+          - rake-compiler-dock#222
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 59
+        content:
+        - " for the cross-build image)."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 61
+  title:
+    model: Title
+    source_line: 61
+    content: Dependency resolution
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 63
+    content:
+    - model: TextElement
+      source_line: 63
+      content:
+      - model: TextElement
+        source_line: 63
+        content:
+        - 'There is no committed '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 63
+        content:
+        - model: TextElement
+          source_line: 63
+          content:
+          - Gemfile.lock
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 63
+        content:
+        - "; each job resolves the bundle fresh from"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 64
+      content:
+      - rubygems.org. A gem in the test group whose gemspec constrains another gem
+      line_break: "\n"
+    - model: TextElement
+      source_line: 65
+      content:
+      - model: TextElement
+        source_line: 65
+        content:
+        - "(an obsolete reporter pinning "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 65
+        content:
+        - model: TextElement
+          source_line: 65
+          content:
+          - simplecov <= 0.13
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 65
+        content:
+        - ", say) therefore resolves"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 66
+      content:
+      - model: TextElement
+        source_line: 66
+        content:
+        - 'differently per Ruby version — the drift that broke the Ruby 3.3 '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 66
+        content:
+        - model: TextElement
+          source_line: 66
+          content:
+          - rake
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 66
+        content:
+        - " jobs"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 67
+      content:
+      - 'until #649. Prefer removing a dead test dependency over pinning around it.'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+frontmatter: |
+  title: Continuous Integration
+  parent: References
+  nav_order: 43

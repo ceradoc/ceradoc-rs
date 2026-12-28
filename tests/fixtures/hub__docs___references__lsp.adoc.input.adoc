@@ -1,0 +1,150 @@
+---
+title: Language Server
+parent: References
+nav_order: 22
+---
+
+= Language Server
+
+`ceradoc lsp` runs a Language Server Protocol server on stdio, so an editor
+shows lint findings while the author types, formats with the `ceradoc fmt`
+semantics, and lists the section outline — for every syntax Ceradoc reads.
+The server owns only the protocol: its diagnostics are the model-driven rule
+sets published through the lint LSP channel, its formatting is the canonical
+formatter, its outline is the CoreModel — the same calls that `ceradoc lint`,
+`ceradoc fmt` and `ceradoc parse` make, with nothing implemented twice.
+
+Issue: ceradoc/ceradoc-ruby#710.
+
+== Running the server
+
+An editor starts the server as a subprocess and talks to it over its standard
+streams: JSON-RPC 2.0, each message framed with a `Content-Length` header (LSP
+3.17). There is nothing to configure beyond the command.
+
+[source,bash]
+----
+ceradoc lsp
+----
+
+Replies and notifications go to stdout; a handler fault in a notification goes
+to stderr, never onto the protocol stream. The server ends on the `exit`
+notification — status 0 after a `shutdown` request, 1 when the client ended
+the session without one.
+
+== What the server provides
+
+[horizontal]
+`textDocument/publishDiagnostics`:: The findings of the document's rule set
+  (`ADOC001`, `MD025`, `LATEX003`, `RST002`, `SEL001`) — published on
+  `didOpen`, on every `didChange` and on `didSave`, cleared on `didClose`.
+  Each diagnostic is the lint channel's own document: range, severity number,
+  rule code and source, exactly as `ceradoc lint --format lsp` writes them.
+`textDocument/formatting`:: One whole-document `TextEdit` carrying the
+  canonical text — the `ceradoc fmt` result — or an empty list when the
+  document is already canonical or its format has no formatter.
+`textDocument/documentSymbol`:: The section outline: one `DocumentSymbol` per
+  section (kind 3, Namespace), named by its title, ranging from the heading's
+  source line to the next section at the same or a shallower level, with the
+  subsections nested under it.
+
+`initialize` advertises full-document text sync (`textDocumentSync: 1`),
+`documentFormattingProvider` and `documentSymbolProvider`, and reports
+`ceradoc` with its version as the `serverInfo`. Every method runs
+synchronously on the message it arrived in; a document of editor size lints,
+formats and outlines in milliseconds.
+
+== Supported languages
+
+A document's format is its editor language id, mapped through the same alias
+table the CLI uses (`adoc` to `asciidoc`, `md` to `markdown`); when the
+language id names nothing this install reads, the extension of the document
+URI is tried instead. A format this install cannot parse gets no diagnostics,
+no formatting and no symbols.
+
+[cols="1,2,2"]
+|===
+| Format | Language ids | Extensions
+
+| AsciiDoc
+| `asciidoc`, `adoc`
+| `.adoc`, `.asciidoc`
+
+| Markdown
+| `markdown`, `md`
+| `.md`, `.markdown`, `.mdown`, `.mkd`
+
+| reStructuredText
+| `rst`, `restructuredtext`
+| `.rst`
+
+| LaTeX
+| `latex`, `tex`
+| `.tex`, `.latex`
+
+| Selagraph
+| `selagraph`, `sel`
+| `.sel`
+|===
+
+These are the formats with a canonical formatter, so they are also the formats
+`textDocument/formatting` answers for. The rule catalogue each one is linted
+with is in link:/ceradoc/references/formatting-linting/[Formatting and
+Linting].
+
+== Editor configuration
+
+=== Neovim
+
+Neovim's built-in client starts the server per buffer with `vim.lsp.start`:
+
+[source,lua]
+----
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "asciidoc", "markdown", "rst", "tex", "sel" },
+  callback = function()
+    vim.lsp.start({
+      name = "ceradoc",
+      cmd = { "ceradoc", "lsp" },
+      root_dir = vim.fs.dirname(vim.fs.find({ ".git" }, { upward = true })[1]),
+    })
+  end,
+})
+----
+
+With `nvim-lspconfig`, the same server is declared once and enabled:
+
+[source,lua]
+----
+vim.lsp.config("ceradoc", {
+  cmd = { "ceradoc", "lsp" },
+  filetypes = { "asciidoc", "markdown", "rst", "tex", "sel" },
+  root_markers = { ".git" },
+})
+vim.lsp.enable("ceradoc")
+----
+
+=== Clients that launch servers from a configuration entry
+
+Any client that starts a language server from a command entry runs the same
+one; nothing else is installed.
+
+[source,json]
+----
+{
+  "ceradoc": {
+    "command": "ceradoc",
+    "args": ["lsp"],
+    "filetypes": ["asciidoc", "markdown", "rst", "tex", "sel"]
+  }
+}
+----
+
+== Limits of this server
+
+Rules that carry no source line report at the top of the document — the same
+translation every lint channel makes. Symbol ranges are exact where the
+format's CoreModel records source lines (AsciiDoc does); the Markdown
+CoreModel records none today, so its outline nests correctly but every symbol
+spans the whole document. Character offsets count UTF-16 code units, the
+protocol's default position encoding.

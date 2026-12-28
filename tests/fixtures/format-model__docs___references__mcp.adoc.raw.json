@@ -1,0 +1,1533 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: MCP Server",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 22",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "MCP Server",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": [
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc mcp"
+                  }
+                ]
+              },
+              {
+                "text": " runs a Model Context Protocol (MCP) server on stdio. An MCP"
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": "client — Claude Code, a desktop client, an IDE agent — lists and calls",
+            "line_break": "\n"
+          },
+          {
+            "text": "Ceradoc's document operations as tools, with nothing to install beyond the",
+            "line_break": "\n"
+          },
+          {
+            "text": "gem.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Starting the server",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "bash"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "ceradoc mcp",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The server speaks newline-delimited JSON-RPC 2.0 (MCP specification revision",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "2025-06-18): it reads one JSON message per line from stdin and writes one",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "reply line per request to stdout. It answers the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "initialize"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " handshake,"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "ignores notifications, answers "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ping"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " with an empty result, and serves"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "tools/list"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "tools/call"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Client configuration",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "An MCP client starts the server with the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " command and the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "mcp"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "argument:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "json"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "{",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"mcpServers\": {",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    \"ceradoc\": {",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"command\": \"ceradoc\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"args\": [\"mcp\"]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    }",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  }",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "}",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Tools",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Every tool is a thin adapter over the same library call its CLI command",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "makes; nothing is implemented twice. The tools take document text where the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "CLI takes a file path, and every argument is a string. An argument is",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "required unless the tool's schema lists it as optional.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "attribute_list": {
+                "attribute_array": [
+                  {
+                    "positional": "horizontal"
+                  }
+                ]
+              },
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`convert`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Arguments "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "text"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "from"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "to"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". Returns the document converted from the source format to the target format — the "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "convert"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " command."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`parse`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Arguments "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "text"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". Returns the canonical CoreModel as JSON."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`lint`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Arguments "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "text"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". Returns the diagnostics as JSON — the "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "lint --format json"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " channel."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`fmt`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Arguments "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "text"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". Returns the canonical text — the "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "fmt"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " command."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`validate`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Arguments "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "text"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". Returns the validation result as JSON: "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "valid"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "errors"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " and "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "warnings"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`query`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Arguments "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "text"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "selector"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". Returns the matching elements as a JSON array — "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "query --output json"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`info`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Arguments "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "text"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". Returns the format, size in bytes, line count, title, child count and element counts as JSON."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`formats`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "No arguments. Returns every format this install supports, each with its "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "parse"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " and "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "serialize"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " capabilities."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`diff`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Arguments "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "a"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "b"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", and the optional "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "from_a"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "from_b"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". Compares the old document "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "a"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " with the new document "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "b"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " by meaning, in the same or different formats — the "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "diff"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " command. Returns two text blocks: a summary line ("
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "1 change: 0 added, 0 removed, 1 changed, 0 moved"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ") and the report JSON ("
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "changes"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", each with "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "path"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "kind"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "element_class"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "before"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " and "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "after"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "). With "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "text"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " the second block is the text-channel line per change instead."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`fidelity`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Arguments "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "text"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "from"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "to"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ". Reports what the conversion loses — the "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "convert --report"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " report. Returns the report JSON: "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "source_format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "target_format"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "lossless"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "losses"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " (each with "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "path"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "element_class"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "source_line"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "treatment"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " and "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "reason"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "), "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "summary"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", and "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "note"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " when the output could not be re-parsed. A lossy conversion is a successful result, not an error."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`version`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "No arguments. Returns the Ceradoc "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "version"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", the "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "formats"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " capability table and "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "native"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", whether the native engine is available."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "tools/list"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " carries each tool's description and JSON Schema."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Results and errors",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A tool result is a text content block with "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "isError"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " false:"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "json"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "{",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"jsonrpc\": \"2.0\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"id\": 1,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"result\": {",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    \"content\": [{ \"type\": \"text\", \"text\": \"= Title\\n\\nHello *world*.\\n\" }],",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    \"isError\": false",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  }",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "}",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "A tool that fails on the document — a parse error, an unsupported format —",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "is not a protocol error. The call answers with "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "isError"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " true and a readable"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "message, so the client can show the cause:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "json"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "{",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"jsonrpc\": \"2.0\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"id\": 2,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"result\": {",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    \"content\": [",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      { \"type\": \"text\", \"text\": \"UnsupportedFormatError: Format 'bogus' is not registered. Available formats: asciidoc, markdown, html\" }",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    ],",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    \"isError\": true",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  }",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "}",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "An unknown tool is reported the same way. Problems with the protocol itself",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "are JSON-RPC errors, and the server keeps serving the next line after each",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "one:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "attribute_list": {
+                "attribute_array": [
+                  {
+                    "positional": "horizontal"
+                  }
+                ]
+              },
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`-32700`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "A line that is not JSON (parse error)."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`-32600`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "A message that is not a JSON-RPC 2.0 request object."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`-32601`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "An unknown method."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`-32602`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "A "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "tools/call"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " whose parameters or arguments do not match the tool's schema."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`-32603`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "An unexpected server fault."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A message without an "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "id"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is a notification and never gets a reply."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,1679 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Fidelity Report",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 23",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Fidelity Report",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": [
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc convert … --report"
+                  }
+                ]
+              },
+              {
+                "text": " states what a conversion loses. A fidelity"
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": "report is produced by the conversion itself — the serialized output is",
+            "line_break": "\n"
+          },
+          {
+            "text": "re-parsed and compared with the source document's CoreModel — never",
+            "line_break": "\n"
+          },
+          {
+            "text": "guessed from a table of intentions.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "Issue: ceradoc/ceradoc-ruby#708",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "What a report is",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "One "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Fidelity::Loss"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is recorded for every construct the target"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "format treated differently:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "attribute_list": {
+                "attribute_array": [
+                  {
+                    "positional": "horizontal"
+                  }
+                ]
+              },
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`path`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The structural path of the element, in the same grammar"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc diff"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " uses ("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "section[1]/paragraph[2]"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ")."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`element_class`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The CoreModel class — "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "AnnotationBlock"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ","
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ParagraphBlock"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "HeaderElement"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`source_line`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The 1-based line in the source document where the element"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "begins, when the source CoreModel knows it."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`treatment`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "dropped"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "downgraded"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " or "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "added"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " (see below)."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`reason`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "What the conversion did, in words."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The report carries the source and target formats, the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "lossless"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " flag, the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "losses in document order and the summary counts per treatment:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "json"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "{",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"source_format\": \"asciidoc\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"target_format\": \"markdown\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"lossless\": false,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"losses\": [",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    {",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"path\": \"annotation_block[1]\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"element_class\": \"AnnotationBlock\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"source_line\": 3,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"treatment\": \"dropped\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"reason\": \"not present in the re-parsed markdown output (was \\\"This is a note.\\\")\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    }",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  ],",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"summary\": {",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    \"dropped\": 1,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    \"downgraded\": 0,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    \"added\": 0,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    \"total\": 1",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  }",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "}",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "The three treatments",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`dropped`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "The source element is not in the re-parsed target output."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`downgraded`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The element came back changed — its own attributes differ"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "from the source element, or its position was reordered."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`added`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The re-parsed target output carries an element the source did"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "not (for example generated front matter)."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "lossless"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "true"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " only when nothing was dropped or downgraded. "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "added"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "entries are reported so they are visible, but they do not make a",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "conversion lossy: an addition does not take source content away.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "How the report is computed",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The report is the conversion, run and then verified:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": ".",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Parse the source with the source format to CoreModel A."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": ".",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Serialize A with the target format to the conversion output."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": ".",
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Re-parse that output with the target format to CoreModel B."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": ".",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Compare A with B using "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Diff.compare"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ". Every change the diff"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "reports becomes a loss: "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "removed"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " is "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "dropped"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "changed"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "moved"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ") is"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "downgraded"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "added"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " is "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "added"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "A record therefore exists only when the conversion actually changed",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "something — the report is never predicted. A conversion whose output",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "re-parses to the same CoreModel is "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "lossless: true"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " with an empty loss"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "list.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Because the comparison is structural, a difference in the element's own",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "CoreModel attributes counts as a downgrade even when the visible text is",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "the same (the diff reports "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "attributes differ"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "). That is the honest"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "CoreModel-level answer: the target format produced a different model.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "When losslessness is unknown",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Some target formats cannot be re-parsed — output-only formats such as",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "mirror_json"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "mirror_yaml"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "oscal"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", or a serializer that does not"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "produce text. The report then says so instead of guessing: "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lossless"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " is"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "null"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "losses"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " is empty, and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "note"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " names the reason."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "json"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "{",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"source_format\": \"asciidoc\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"target_format\": \"mirror_json\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"lossless\": null,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"losses\": [],",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"note\": \"the mirror_json output cannot be re-parsed: ...\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"summary\": { \"dropped\": 0, \"downgraded\": 0, \"added\": 0, \"total\": 0 }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "}",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "CLI usage",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--report"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " prints the report after the converted output, on stderr, so a"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "piped or redirected conversion document stays clean:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "bash"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "ceradoc convert manual.adoc --to markdown --report",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# The machine-readable document",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc convert manual.adoc --to markdown --report --report-format json",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# CI gate: fail unless the conversion is verified lossless",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc convert manual.adoc --to markdown --require-lossless -o manual.md",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "table": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "named": {
+                          "named_key": "cols",
+                          "named_value": "\"1,3\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delim_char": "|",
+              "rows": [
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Option"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Meaning\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `--report`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Print the fidelity report of the conversion on stderr.\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `--report-format FORMAT`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Report channel: `text` (the default) or `json` (the typed `Ceradoc::Fidelity::Report` document).\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `--require-lossless`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Exit 1 unless the conversion is verified lossless: a dropped or downgraded loss exists, or the target output could not be re-parsed so losslessness is unknown. The report is printed when `--report` is also given, and on failure."
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The text channel is a headline followed by one line per loss:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "fidelity: asciidoc -> markdown: not lossless (1 dropped, 1 downgraded, 0 added)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "- annotation_block[1] (AnnotationBlock) line 3: not present in the re-parsed markdown output (was \"This is a note.\")",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "~ paragraph[1] (ParagraphBlock) line 5: changed in the re-parsed markdown output: attributes differ",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "-"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " marks a dropped loss, "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "~"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " a downgraded one, "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "+"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " an added one. A"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "lossless conversion prints "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "fidelity: asciidoc -> asciidoc: lossless"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Ruby API",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Source text: parsed with the source format, converted, re-parsed and compared",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report = Ceradoc::Fidelity.report(adoc_text, from: :asciidoc, to: :markdown)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# An already-parsed source CoreModel and/or the serialized output, when",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# the conversion was performed with its own options",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report = Ceradoc::Fidelity.report(core, from: :asciidoc, to: :markdown,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                                  output: markdown_text)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report.lossless?      # => false",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report.dropped        # => [Ceradoc::Fidelity::Loss, ...]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report.summary        # => #<Ceradoc::Fidelity::Summary ...>",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report.note           # => nil (set only when losslessness is unknown)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report.to_json        # => the generated JSON document",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Ceradoc::Fidelity::Report.from_json(report.to_json) == report # => true",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Fidelity::Loss"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Fidelity::Report"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Fidelity::Summary"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " are lutaml models: the JSON mapping, loading"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "and equality come from their attribute declarations.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "CI usage",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--require-lossless"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " makes the conversion a gate — pass it when a pipeline"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "must refuse a conversion that changed the document's model:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "yaml"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "- name: Convert with a lossless guarantee",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  run: ceradoc convert manual.adoc --to markdown --require-lossless -o manual.md",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Limitations",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The report compares CoreModels, so a construct the source parser itself"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "dropped is invisible to it (the same caveat as the semantic diff)."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Losses come only from the re-parsed output's comparison; no static"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "declared-ignore list is consulted (no built-in correspondence table"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "declares a "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "from_core_model"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " ignore hook)."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "A target format whose output is not text (for example DOCX, which"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "serializes to a document object) reports "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lossless: null"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " with a note."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The report describes the conversion actually performed; the "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "source_line"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "is present only when the source CoreModel carries it."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

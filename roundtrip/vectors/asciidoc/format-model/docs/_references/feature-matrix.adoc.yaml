@@ -13887,9 +13887,41 @@ sections:
         content:
         - model: TextElement
           content:
-          - Linux, macOS and Windows load the shipped 4.1 native binary; the release
-            smokes prove the Linux x86_64 and macOS ARM64 ones on stable 4.1.0. Windows
-            4.1 is excluded from CI until a Windows 4.1 build exists in ruby/setup-ruby
+          - model: TextElement
+            source_line: 1
+            content:
+            - 'Linux, macOS and Windows load the shipped 4.1 native binary; the release
+              smokes prove the Linux x86_64 and macOS ARM64 ones on stable 4.1.0.
+              The '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - ceradoc-native
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - " Windows leg runs on Ruby 4.1; the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - rake
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - " Windows leg still excludes it (see below)"
+            line_break: ''
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -14184,7 +14216,7 @@ sections:
         - model: TextElement
           source_line: 478
           content:
-          - "#637 green. The Windows build is separate: "
+          - "#637 green. The Windows manifest ("
           line_break: ''
         - model: Inline::Monospace
           source_line: 478
@@ -14198,43 +14230,96 @@ sections:
         - model: TextElement
           source_line: 478
           content:
-          - " lists no"
+          - ") was the exception:"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 479
         content:
-        - 4.1 yet, which is what keeps the Windows 4.1 exclusions in place.
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Paragraph
-      source_line: 481
-      content:
-      - model: TextElement
-        source_line: 481
-        content:
+        - model: TextElement
+          source_line: 479
+          content:
+          - 'it listed no 4.1, so the '
+          line_break: ''
         - model: Inline::Monospace
-          source_line: 481
+          source_line: 479
           content:
           - model: TextElement
-            source_line: 481
+            source_line: 479
             content:
-            - ".github/workflows/ruby-41-readiness.yml"
+            - rake
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 481
+          source_line: 479
           content:
-          - " re-checks the remaining upstream"
+          - " and "
           line_break: ''
+        - model: Inline::Monospace
+          source_line: 479
+          content:
+          - model: TextElement
+            source_line: 479
+            content:
+            - ceradoc-native
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 479
+          content:
+          - " Windows legs excluded 4.1."
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 480
+        content:
+        - model: TextElement
+          source_line: 480
+          content:
+          - 'It lists 4.1.0 now, and the '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 480
+          content:
+          - model: TextElement
+            source_line: 480
+            content:
+            - ceradoc-native
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 480
+          content:
+          - " Windows leg runs on 4.1: that"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 481
+        content:
+        - job builds the extension through the gem's extconf, which enables the rb-sys
         line_break: "\n"
       - model: TextElement
         source_line: 482
         content:
-        - facts daily (rake-compiler/rake-compiler-dock#222 for the cross-build image
-          and
+        - model: TextElement
+          source_line: 482
+          content:
+          - 'stable-API compiled fallback. The '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 482
+          content:
+          - model: TextElement
+            source_line: 482
+            content:
+            - rake
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 482
+          content:
+          - " Windows leg keeps its exclusion: its"
+          line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 483
@@ -14245,178 +14330,88 @@ sections:
           - model: TextElement
             source_line: 483
             content:
-            - windows-versions.json
+            - rake native:build
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 483
           content:
-          - " for Windows) and opens an issue the day a workaround"
+          - " task builds with plain cargo, and rb-sys 0.9.130's"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 484
         content:
-        - can be dropped.
+        - generated Ruby 4.1 bindings do not compile on Windows (`expected i64, found
+        line_break: "\n"
+      - model: TextElement
+        source_line: 485
+        content:
+        - i32` in magnus). The exclusion goes once rb-sys compiles against Ruby 4.1
+        line_break: "\n"
+      - model: TextElement
+        source_line: 486
+        content:
+        - model: TextElement
+          source_line: 486
+          content:
+          - 'there, or once '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 486
+          content:
+          - model: TextElement
+            source_line: 486
+            content:
+            - native:build
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 486
+          content:
+          - " takes the extconf's fallback path (#714)."
+          line_break: ''
         line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
     - model: Paragraph
-      source_line: 486
+      source_line: 488
       content:
-      - model: TextElement
-        source_line: 486
-        content:
-        - model: Inline::Monospace
-          source_line: 486
-          content:
-          - model: TextElement
-            source_line: 486
-            content:
-            - smoke-linux-ruby41
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 486
-          content:
-          - " and "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 486
-          content:
-          - model: TextElement
-            source_line: 486
-            content:
-            - smoke-macos-ruby41
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 486
-          content:
-          - " (in "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 486
-          content:
-          - model: TextElement
-            source_line: 486
-            content:
-            - gem-build.yml
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 486
-          content:
-          - " and"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 487
-        content:
-        - model: Inline::Monospace
-          source_line: 487
-          content:
-          - model: TextElement
-            source_line: 487
-            content:
-            - release.yml
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 487
-          content:
-          - ") run unconditionally on "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 487
-          content:
-          - model: TextElement
-            source_line: 487
-            content:
-            - 'ruby-version: "4.1"'
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 487
-          content:
-          - " and assert the"
-          line_break: ''
-        line_break: "\n"
       - model: TextElement
         source_line: 488
         content:
-        - model: TextElement
-          source_line: 488
-          content:
-          - 'per-ABI '
-          line_break: ''
         - model: Inline::Monospace
           source_line: 488
           content:
           - model: TextElement
             source_line: 488
             content:
-            - lib/ceradoc/4.1/
+            - ".github/workflows/ruby-41-readiness.yml"
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 488
           content:
-          - " binary loads. The prerelease guard is gone: it"
+          - " re-checks the remaining upstream fact"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 489
         content:
-        - model: TextElement
-          source_line: 489
-          content:
-          - 'retired once '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 489
-          content:
-          - model: TextElement
-            source_line: 489
-            content:
-            - ruby/setup-ruby
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 489
-          content:
-          - " shipped stable 4.1.0, so the assertions now run"
-          line_break: ''
+        - daily (rake-compiler/rake-compiler-dock#222 for the cross-build image) and
         line_break: "\n"
       - model: TextElement
         source_line: 490
         content:
-        - on every leg. The 3.0.31 release was the first through it — `ruby 4.1.0
+        - opens an issue the day the workaround can be dropped.
         line_break: "\n"
-      - model: TextElement
-        source_line: 491
-        content:
-        - model: TextElement
-          source_line: 491
-          content:
-          - "(2026-12-25 revision 149c31e378)`, "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 491
-          content:
-          - model: TextElement
-            source_line: 491
-            content:
-            - 'backend: magnus (CeradocNative)'
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 491
-          content:
-          - ","
-          line_break: ''
-        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 492
+      content:
       - model: TextElement
         source_line: 492
         content:
@@ -14426,13 +14421,13 @@ sections:
           - model: TextElement
             source_line: 492
             content:
-            - lib/ceradoc/4.1/ceradoc_native.so
+            - smoke-linux-ruby41
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 492
           content:
-          - ", "
+          - " and "
           line_break: ''
         - model: Inline::Monospace
           source_line: 492
@@ -14440,17 +14435,169 @@ sections:
           - model: TextElement
             source_line: 492
             content:
-            - 'PASS: per-ABI 4.1 extension loaded'
+            - smoke-macos-ruby41
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 492
           content:
-          - ", then"
+          - " (in "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 492
+          content:
+          - model: TextElement
+            source_line: 492
+            content:
+            - gem-build.yml
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 492
+          content:
+          - " and"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 493
+        content:
+        - model: Inline::Monospace
+          source_line: 493
+          content:
+          - model: TextElement
+            source_line: 493
+            content:
+            - release.yml
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 493
+          content:
+          - ") run unconditionally on "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 493
+          content:
+          - model: TextElement
+            source_line: 493
+            content:
+            - 'ruby-version: "4.1"'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 493
+          content:
+          - " and assert the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 494
+        content:
+        - model: TextElement
+          source_line: 494
+          content:
+          - 'per-ABI '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 494
+          content:
+          - model: TextElement
+            source_line: 494
+            content:
+            - lib/ceradoc/4.1/
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 494
+          content:
+          - " binary loads. The prerelease guard is gone: it"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 495
+        content:
+        - model: TextElement
+          source_line: 495
+          content:
+          - 'retired once '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 495
+          content:
+          - model: TextElement
+            source_line: 495
+            content:
+            - ruby/setup-ruby
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 495
+          content:
+          - " shipped stable 4.1.0, so the assertions now run"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 496
+        content:
+        - on every leg. The 3.0.31 release was the first through it — `ruby 4.1.0
+        line_break: "\n"
+      - model: TextElement
+        source_line: 497
+        content:
+        - model: TextElement
+          source_line: 497
+          content:
+          - "(2026-12-25 revision 149c31e378)`, "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 497
+          content:
+          - model: TextElement
+            source_line: 497
+            content:
+            - 'backend: magnus (CeradocNative)'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 497
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 498
+        content:
+        - model: Inline::Monospace
+          source_line: 498
+          content:
+          - model: TextElement
+            source_line: 498
+            content:
+            - lib/ceradoc/4.1/ceradoc_native.so
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 498
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 498
+          content:
+          - model: TextElement
+            source_line: 498
+            content:
+            - 'PASS: per-ABI 4.1 extension loaded'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 498
+          content:
+          - ", then"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 499
         content:
         - parse, serialize and Markdown parity.
         line_break: "\n"
@@ -14458,22 +14605,22 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Paragraph
-      source_line: 495
+      source_line: 501
       content:
       - model: TextElement
-        source_line: 495
+        source_line: 501
         content:
         - 'Stable 4.1.0 is also verified locally: the full suite runs green (ceradoc
           2019,'
         line_break: "\n"
       - model: TextElement
-        source_line: 496
+        source_line: 502
         content:
         - ceradoc-adoc 728, ceradoc-markdown 466, ceradoc-html 860, ceradoc-mirror
           260
         line_break: "\n"
       - model: TextElement
-        source_line: 497
+        source_line: 503
         content:
         - examples).
         line_break: "\n"
@@ -14483,160 +14630,22 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 499
+    source_line: 505
     title:
       model: Title
-      source_line: 499
+      source_line: 505
       content: Ruby 4.1 on macOS
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 501
+      source_line: 507
       content:
-      - model: TextElement
-        source_line: 501
-        content:
-        - The darwin platform gems ship a working 4.1 binary on the magnus lane
-        line_break: "\n"
-      - model: TextElement
-        source_line: 502
-        content:
-        - model: TextElement
-          source_line: 502
-          content:
-          - "("
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 502
-          content:
-          - model: TextElement
-            source_line: 502
-            content:
-            - "::CeradocNative"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 502
-          content:
-          - "). rb-sys 0.9.130 has no Rust implementation of the Ruby 4.1"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 503
-        content:
-        - model: TextElement
-          source_line: 503
-          content:
-          - '"stable API" ('
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 503
-          content:
-          - model: TextElement
-            source_line: 503
-            content:
-            - src/stable_api/ruby_4_1.rs
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 503
-          content:
-          - "), so its build compiles the C shim"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 504
-        content:
-        - model: Inline::Monospace
-          source_line: 504
-          content:
-          - model: TextElement
-            source_line: 504
-            content:
-            - src/stable_api/compiled.c
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 504
-          content:
-          - " into a static archive defining "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 504
-          content:
-          - model: TextElement
-            source_line: 504
-            content:
-            - impl_rstring_len
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 504
-          content:
-          - ","
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 505
-        content:
-        - model: Inline::Monospace
-          source_line: 505
-          content:
-          - model: TextElement
-            source_line: 505
-            content:
-            - impl_rstring_ptr
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 505
-          content:
-          - " and the other "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 505
-          content:
-          - model: TextElement
-            source_line: 505
-            content:
-            - impl_*
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 505
-          content:
-          - " helpers and links it into the rb-sys"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 506
-        content:
-        - model: TextElement
-          source_line: 506
-          content:
-          - 'rlib. rb-sys also passes '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 506
-          content:
-          - model: TextElement
-            source_line: 506
-            content:
-            - "-Wl,-undefined,dynamic_lookup"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 506
-          content:
-          - " on macOS, so a shim"
-          line_break: ''
-        line_break: "\n"
       - model: TextElement
         source_line: 507
         content:
-        - symbol the link does not pull from that rlib stays undefined; released Ruby
+        - The darwin platform gems ship a working 4.1 binary on the magnus lane
         line_break: "\n"
       - model: TextElement
         source_line: 508
@@ -14644,7 +14653,7 @@ sections:
         - model: TextElement
           source_line: 508
           content:
-          - '4.1.0 exports none of them, and '
+          - "("
           line_break: ''
         - model: Inline::Monospace
           source_line: 508
@@ -14652,17 +14661,155 @@ sections:
           - model: TextElement
             source_line: 508
             content:
-            - dyld
+            - "::CeradocNative"
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 508
           content:
-          - " aborted the whole VM at the first call"
+          - "). rb-sys 0.9.130 has no Rust implementation of the Ruby 4.1"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 509
+        content:
+        - model: TextElement
+          source_line: 509
+          content:
+          - '"stable API" ('
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 509
+          content:
+          - model: TextElement
+            source_line: 509
+            content:
+            - src/stable_api/ruby_4_1.rs
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 509
+          content:
+          - "), so its build compiles the C shim"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 510
+        content:
+        - model: Inline::Monospace
+          source_line: 510
+          content:
+          - model: TextElement
+            source_line: 510
+            content:
+            - src/stable_api/compiled.c
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 510
+          content:
+          - " into a static archive defining "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 510
+          content:
+          - model: TextElement
+            source_line: 510
+            content:
+            - impl_rstring_len
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 510
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 511
+        content:
+        - model: Inline::Monospace
+          source_line: 511
+          content:
+          - model: TextElement
+            source_line: 511
+            content:
+            - impl_rstring_ptr
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 511
+          content:
+          - " and the other "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 511
+          content:
+          - model: TextElement
+            source_line: 511
+            content:
+            - impl_*
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 511
+          content:
+          - " helpers and links it into the rb-sys"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 512
+        content:
+        - model: TextElement
+          source_line: 512
+          content:
+          - 'rlib. rb-sys also passes '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 512
+          content:
+          - model: TextElement
+            source_line: 512
+            content:
+            - "-Wl,-undefined,dynamic_lookup"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 512
+          content:
+          - " on macOS, so a shim"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 513
+        content:
+        - symbol the link does not pull from that rlib stays undefined; released Ruby
+        line_break: "\n"
+      - model: TextElement
+        source_line: 514
+        content:
+        - model: TextElement
+          source_line: 514
+          content:
+          - '4.1.0 exports none of them, and '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 514
+          content:
+          - model: TextElement
+            source_line: 514
+            content:
+            - dyld
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 514
+          content:
+          - " aborted the whole VM at the first call"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 515
         content:
         - 'that reads a Ruby String:'
         line_break: "\n"
@@ -14670,132 +14817,32 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 511
+      source_line: 517
       title:
       attributes:
       lines:
       - model: TextElement
-        source_line: 512
+        source_line: 518
         content:
         - 'dyld[...]: missing symbol called'
         line_break: "\n"
       - model: TextElement
-        source_line: 513
+        source_line: 519
         content:
         - "<call site>: [BUG] Aborted at 0x..."
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 516
+      source_line: 522
       content:
-      - model: TextElement
-        source_line: 516
-        content:
-        - model: TextElement
-          source_line: 516
-          content:
-          - 'An abort is not a '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 516
-          content:
-          - model: TextElement
-            source_line: 516
-            content:
-            - LoadError
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 516
-          content:
-          - ", so it cannot be rescued. #677 named the shim"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 517
-        content:
-        - model: TextElement
-          source_line: 517
-          content:
-          - 'symbols with '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 517
-          content:
-          - model: TextElement
-            source_line: 517
-            content:
-            - "-Wl,-u,_impl_*"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 517
-          content:
-          - " and "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 517
-          content:
-          - model: TextElement
-            source_line: 517
-            content:
-            - "-Wl,-exported_symbol"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 517
-          content:
-          - ", which fixes the local"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 518
-        content:
-        - macOS build (the rlib member is a mach-o arm64 object and resolves) but
-          not
-        line_break: "\n"
-      - model: TextElement
-        source_line: 519
-        content:
-        - 'the rake-compiler-dock cross build: the dock image exposes its osxcross
-          C'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 520
-        content:
-        - compiler only as shebang-less driver scripts
-        line_break: "\n"
-      - model: TextElement
-        source_line: 521
-        content:
-        - model: TextElement
-          source_line: 521
-          content:
-          - "("
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 521
-          content:
-          - model: TextElement
-            source_line: 521
-            content:
-            - CC_aarch64_apple_darwin=aarch64-apple-darwin-cc
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 521
-          content:
-          - "), rb-sys-build's compiler"
-          line_break: ''
-        line_break: "\n"
       - model: TextElement
         source_line: 522
         content:
         - model: TextElement
           source_line: 522
           content:
-          - 'probe fell back to the host '
+          - 'An abort is not a '
           line_break: ''
         - model: Inline::Monospace
           source_line: 522
@@ -14803,48 +14850,148 @@ sections:
           - model: TextElement
             source_line: 522
             content:
-            - cc
+            - LoadError
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 522
           content:
-          - ", and the rb-sys archive carried an x86_64"
+          - ", so it cannot be rescued. #677 named the shim"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 523
         content:
-        - ELF object that ld64 ignores. The cross-built bundle therefore shipped with
+        - model: TextElement
+          source_line: 523
+          content:
+          - 'symbols with '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 523
+          content:
+          - model: TextElement
+            source_line: 523
+            content:
+            - "-Wl,-u,_impl_*"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 523
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 523
+          content:
+          - model: TextElement
+            source_line: 523
+            content:
+            - "-Wl,-exported_symbol"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 523
+          content:
+          - ", which fixes the local"
+          line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 524
         content:
+        - macOS build (the rlib member is a mach-o arm64 object and resolves) but
+          not
+        line_break: "\n"
+      - model: TextElement
+        source_line: 525
+        content:
+        - 'the rake-compiler-dock cross build: the dock image exposes its osxcross
+          C'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 526
+        content:
+        - compiler only as shebang-less driver scripts
+        line_break: "\n"
+      - model: TextElement
+        source_line: 527
+        content:
+        - model: TextElement
+          source_line: 527
+          content:
+          - "("
+          line_break: ''
         - model: Inline::Monospace
-          source_line: 524
+          source_line: 527
           content:
           - model: TextElement
-            source_line: 524
+            source_line: 527
+            content:
+            - CC_aarch64_apple_darwin=aarch64-apple-darwin-cc
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 527
+          content:
+          - "), rb-sys-build's compiler"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 528
+        content:
+        - model: TextElement
+          source_line: 528
+          content:
+          - 'probe fell back to the host '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 528
+          content:
+          - model: TextElement
+            source_line: 528
+            content:
+            - cc
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 528
+          content:
+          - ", and the rb-sys archive carried an x86_64"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 529
+        content:
+        - ELF object that ld64 ignores. The cross-built bundle therefore shipped with
+        line_break: "\n"
+      - model: TextElement
+        source_line: 530
+        content:
+        - model: Inline::Monospace
+          source_line: 530
+          content:
+          - model: TextElement
+            source_line: 530
             content:
             - impl_*
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 524
+          source_line: 530
           content:
           - " still undefined and failed "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 524
+          source_line: 530
           content:
           - model: TextElement
-            source_line: 524
+            source_line: 530
             content:
             - dlopen
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 524
+          source_line: 530
           content:
           - " with"
           line_break: ''
@@ -14853,136 +15000,33 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 526
+      source_line: 532
       title:
       attributes:
       lines:
       - model: TextElement
-        source_line: 527
+        source_line: 533
         content:
         - 'dlopen(.../lib/ceradoc/4.1/ceradoc_native.bundle, 0x0009): re-export ordinal
           -2'
         line_break: "\n"
       - model: TextElement
-        source_line: 528
+        source_line: 534
         content:
         - in .../lib/ceradoc/4.1/ceradoc_native.bundle out of range for _impl_rstring_len
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 531
+      source_line: 537
       content:
-      - model: TextElement
-        source_line: 531
-        content:
-        - model: TextElement
-          source_line: 531
-          content:
-          - "— ld64 records a malformed indirect export for a "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 531
-          content:
-          - model: TextElement
-            source_line: 531
-            content:
-            - "-exported_symbol"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 531
-          content:
-          - " symbol that"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 532
-        content:
-        - stays undefined.
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Paragraph
-      source_line: 534
-      content:
-      - model: TextElement
-        source_line: 534
-        content:
-        - model: TextElement
-          source_line: 534
-          content:
-          - "#679 fixes this in "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 534
-          content:
-          - model: TextElement
-            source_line: 534
-            content:
-            - ceradoc/ext/ceradoc_native/build.rs
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 534
-          content:
-          - ": on macOS for Ruby"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 535
-        content:
-        - model: TextElement
-          source_line: 535
-          content:
-          - '4.1 and later it compiles rb-sys''s own '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 535
-          content:
-          - model: TextElement
-            source_line: 535
-            content:
-            - compiled.c
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 535
-          content:
-          - " with the target Ruby's C"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 536
-        content:
-        - model: TextElement
-          source_line: 536
-          content:
-          - 'compiler (through a '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 536
-          content:
-          - model: TextElement
-            source_line: 536
-            content:
-            - "/bin/sh"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 536
-          content:
-          - " wrapper script, so the dock's shebang-less"
-          line_break: ''
-        line_break: "\n"
       - model: TextElement
         source_line: 537
         content:
         - model: TextElement
           source_line: 537
           content:
-          - 'driver script still runs) into '
+          - "— ld64 records a malformed indirect export for a "
           line_break: ''
         - model: Inline::Monospace
           source_line: 537
@@ -14990,46 +15034,56 @@ sections:
           - model: TextElement
             source_line: 537
             content:
-            - libceradoc_stable_api_shim.a
+            - "-exported_symbol"
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 537
           content:
-          - " and links it"
+          - " symbol that"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 538
         content:
-        - beside the rb-sys rlib. Static-archive semantics keep the local build
+        - stays undefined.
         line_break: "\n"
-      - model: TextElement
-        source_line: 539
-        content:
-        - unchanged (the rlib member already defines the symbols, so the archive is
-        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 540
+      content:
       - model: TextElement
         source_line: 540
         content:
-        - never read) while the cross build pulls the member in. The
+        - model: TextElement
+          source_line: 540
+          content:
+          - "#679 fixes this in "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 540
+          content:
+          - model: TextElement
+            source_line: 540
+            content:
+            - ceradoc/ext/ceradoc_native/build.rs
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 540
+          content:
+          - ": on macOS for Ruby"
+          line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 541
         content:
-        - model: Inline::Monospace
-          source_line: 541
-          content:
-          - model: TextElement
-            source_line: 541
-            content:
-            - "-u"
-            line_break: ''
-          unconstrained: false
         - model: TextElement
           source_line: 541
           content:
-          - "/"
+          - '4.1 and later it compiles rb-sys''s own '
           line_break: ''
         - model: Inline::Monospace
           source_line: 541
@@ -15037,48 +15091,37 @@ sections:
           - model: TextElement
             source_line: 541
             content:
-            - "-exported_symbol"
+            - compiled.c
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 541
           content:
-          - " flags are gone, "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 541
-          content:
-          - model: TextElement
-            source_line: 541
-            content:
-            - nm -u
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 541
-          content:
-          - " lists no "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 541
-          content:
-          - model: TextElement
-            source_line: 541
-            content:
-            - impl_*
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 541
-          content:
-          - " symbol, and"
+          - " with the target Ruby's C"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 542
         content:
-        - a Ruby 4.1.0 parse runs without abort. Every platform now loads its own
-          4.1
+        - model: TextElement
+          source_line: 542
+          content:
+          - 'compiler (through a '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 542
+          content:
+          - model: TextElement
+            source_line: 542
+            content:
+            - "/bin/sh"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 542
+          content:
+          - " wrapper script, so the dock's shebang-less"
+          line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 543
@@ -15086,7 +15129,7 @@ sections:
         - model: TextElement
           source_line: 543
           content:
-          - 'binary, and '
+          - 'driver script still runs) into '
           line_break: ''
         - model: Inline::Monospace
           source_line: 543
@@ -15094,88 +15137,117 @@ sections:
           - model: TextElement
             source_line: 543
             content:
-            - smoke-macos-ruby41
+            - libceradoc_stable_api_shim.a
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 543
           content:
-          - " — the leg that catches a broken cross-built"
+          - " and links it"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 544
         content:
-        - model: TextElement
-          source_line: 544
-          content:
-          - 'bundle — gates '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 544
-          content:
-          - model: TextElement
-            source_line: 544
-            content:
-            - release.yml
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 544
-          content:
-          - "'s publish job."
-          line_break: ''
+        - beside the rb-sys rlib. Static-archive semantics keep the local build
         line_break: "\n"
       - model: TextElement
         source_line: 545
         content:
-        - model: Inline::Monospace
-          source_line: 545
-          content:
-          - model: TextElement
-            source_line: 545
-            content:
-            - Ceradoc::Native::UNSAFE_VERSIONED_EXTENSIONS
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 545
-          content:
-          - " stays as an empty map so a"
-          line_break: ''
+        - unchanged (the rlib member already defines the symbols, so the archive is
         line_break: "\n"
       - model: TextElement
         source_line: 546
         content:
-        - future (host, ABI) binary that loads and then aborts the VM can still be
+        - never read) while the cross build pulls the member in. The
         line_break: "\n"
       - model: TextElement
         source_line: 547
         content:
-        - blocked by name.
+        - model: Inline::Monospace
+          source_line: 547
+          content:
+          - model: TextElement
+            source_line: 547
+            content:
+            - "-u"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 547
+          content:
+          - "/"
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 547
+          content:
+          - model: TextElement
+            source_line: 547
+            content:
+            - "-exported_symbol"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 547
+          content:
+          - " flags are gone, "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 547
+          content:
+          - model: TextElement
+            source_line: 547
+            content:
+            - nm -u
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 547
+          content:
+          - " lists no "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 547
+          content:
+          - model: TextElement
+            source_line: 547
+            content:
+            - impl_*
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 547
+          content:
+          - " symbol, and"
+          line_break: ''
         line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Paragraph
-      source_line: 549
-      content:
+      - model: TextElement
+        source_line: 548
+        content:
+        - a Ruby 4.1.0 parse runs without abort. Every platform now loads its own
+          4.1
+        line_break: "\n"
       - model: TextElement
         source_line: 549
         content:
+        - model: TextElement
+          source_line: 549
+          content:
+          - 'binary, and '
+          line_break: ''
         - model: Inline::Monospace
           source_line: 549
           content:
           - model: TextElement
             source_line: 549
             content:
-            - lutaml
+            - smoke-macos-ruby41
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 549
           content:
-          - " 0.12.49 ships the matching fixed darwin 4.1 binary; the gem floor"
+          - " — the leg that catches a broken cross-built"
           line_break: ''
         line_break: "\n"
       - model: TextElement
@@ -15184,7 +15256,7 @@ sections:
         - model: TextElement
           source_line: 550
           content:
-          - "("
+          - 'bundle — gates '
           line_break: ''
         - model: Inline::Monospace
           source_line: 550
@@ -15192,17 +15264,92 @@ sections:
           - model: TextElement
             source_line: 550
             content:
-            - "~> 0.12.48"
+            - release.yml
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 550
           content:
-          - ") resolves it. On an older lutaml, route its KV lane to the"
+          - "'s publish job."
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 551
+        content:
+        - model: Inline::Monospace
+          source_line: 551
+          content:
+          - model: TextElement
+            source_line: 551
+            content:
+            - Ceradoc::Native::UNSAFE_VERSIONED_EXTENSIONS
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 551
+          content:
+          - " stays as an empty map so a"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 552
+        content:
+        - future (host, ABI) binary that loads and then aborts the VM can still be
+        line_break: "\n"
+      - model: TextElement
+        source_line: 553
+        content:
+        - blocked by name.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 555
+      content:
+      - model: TextElement
+        source_line: 555
+        content:
+        - model: Inline::Monospace
+          source_line: 555
+          content:
+          - model: TextElement
+            source_line: 555
+            content:
+            - lutaml
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 555
+          content:
+          - " 0.12.49 ships the matching fixed darwin 4.1 binary; the gem floor"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 556
+        content:
+        - model: TextElement
+          source_line: 556
+          content:
+          - "("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 556
+          content:
+          - model: TextElement
+            source_line: 556
+            content:
+            - "~> 0.12.48"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 556
+          content:
+          - ") resolves it. On an older lutaml, route its KV lane to the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 557
         content:
         - 'pure-Ruby implementation before any conversion:'
         line_break: "\n"
@@ -15210,11 +15357,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 553
+      source_line: 559
       title:
       attributes:
         model: AttributeList
-        source_line: 553
+        source_line: 559
         positional:
         - model: AttributeListAttribute
           value: source
@@ -15225,12 +15372,12 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 555
+        source_line: 561
         content:
         - require 'lutaml'
         line_break: "\n"
       - model: TextElement
-        source_line: 556
+        source_line: 562
         content:
         - Lutaml::Model::Config.native_kv_lane = :ruby
         line_break: "\n"

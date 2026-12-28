@@ -1,0 +1,1282 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Language Server",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 22",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Language Server",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": [
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc lsp"
+                  }
+                ]
+              },
+              {
+                "text": " runs a Language Server Protocol server on stdio, so an editor"
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "text": "shows lint findings while the author types, formats with the "
+              },
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc fmt"
+                  }
+                ]
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": "semantics, and lists the section outline — for every syntax Ceradoc reads.",
+            "line_break": "\n"
+          },
+          {
+            "text": "The server owns only the protocol: its diagnostics are the model-driven rule",
+            "line_break": "\n"
+          },
+          {
+            "text": "sets published through the lint LSP channel, its formatting is the canonical",
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "text": "formatter, its outline is the CoreModel — the same calls that "
+              },
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc lint"
+                  }
+                ]
+              },
+              {
+                "text": ","
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc fmt"
+                  }
+                ]
+              },
+              {
+                "text": " and "
+              },
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc parse"
+                  }
+                ]
+              },
+              {
+                "text": " make, with nothing implemented twice."
+              }
+            ],
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "Issue: ceradoc/ceradoc-ruby#710.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Running the server",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "An editor starts the server as a subprocess and talks to it over its standard",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "streams: JSON-RPC 2.0, each message framed with a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Content-Length"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " header (LSP"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "3.17). There is nothing to configure beyond the command.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "bash"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "ceradoc lsp",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Replies and notifications go to stdout; a handler fault in a notification goes",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "to stderr, never onto the protocol stream. The server ends on the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "exit"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "notification — status 0 after a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "shutdown"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " request, 1 when the client ended"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the session without one.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "What the server provides",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "attribute_list": {
+                "attribute_array": [
+                  {
+                    "positional": "horizontal"
+                  }
+                ]
+              },
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`textDocument/publishDiagnostics`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The findings of the document's rule set"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ADOC001"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "MD025"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "LATEX003"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "RST002"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "SEL001"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ") — published on"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "didOpen"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", on every "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "didChange"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " and on "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "didSave"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", cleared on "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "didClose"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "Each diagnostic is the lint channel's own document: range, severity number,"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "rule code and source, exactly as "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc lint --format lsp"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " writes them."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`textDocument/formatting`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "One whole-document "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "TextEdit"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " carrying the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "canonical text — the "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc fmt"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " result — or an empty list when the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "document is already canonical or its format has no formatter."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`textDocument/documentSymbol`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The section outline: one "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "DocumentSymbol"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " per"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "section (kind 3, Namespace), named by its title, ranging from the heading's"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "source line to the next section at the same or a shallower level, with the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "subsections nested under it."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "initialize"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " advertises full-document text sync ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "textDocumentSync: 1"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "),"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "documentFormattingProvider"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "documentSymbolProvider"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", and reports"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " with its version as the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "serverInfo"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". Every method runs"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "synchronously on the message it arrived in; a document of editor size lints,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "formats and outlines in milliseconds.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Supported languages",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "A document's format is its editor language id, mapped through the same alias",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "table the CLI uses ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "adoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " to "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "asciidoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "md"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " to "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "markdown"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "); when the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "language id names nothing this install reads, the extension of the document",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "URI is tried instead. A format this install cannot parse gets no diagnostics,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "no formatting and no symbols.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "table": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "named": {
+                          "named_key": "cols",
+                          "named_value": "\"1,2,2\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delim_char": "|",
+              "rows": [
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Format"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Language ids"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Extensions\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " AsciiDoc"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `asciidoc`, `adoc`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `.adoc`, `.asciidoc`\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Markdown"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `markdown`, `md`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `.md`, `.markdown`, `.mdown`, `.mkd`\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " reStructuredText"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `rst`, `restructuredtext`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `.rst`\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " LaTeX"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `latex`, `tex`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `.tex`, `.latex`\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Selagraph"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `selagraph`, `sel`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `.sel`"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "These are the formats with a canonical formatter, so they are also the formats",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "textDocument/formatting"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " answers for. The rule catalogue each one is linted"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "with is in "
+                    },
+                    {
+                      "link": {
+                        "path": "/ceradoc/references/formatting-linting/",
+                        "text": "Formatting and\nLinting"
+                      }
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Editor configuration",
+          "line_break": "\n\n"
+        },
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Neovim",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Neovim's built-in client starts the server per buffer with "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "vim.lsp.start"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ":"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "lua"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "vim.api.nvim_create_autocmd(\"FileType\", {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  pattern = { \"asciidoc\", \"markdown\", \"rst\", \"tex\", \"sel\" },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  callback = function()",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    vim.lsp.start({",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      name = \"ceradoc\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      cmd = { \"ceradoc\", \"lsp\" },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "      root_dir = vim.fs.dirname(vim.fs.find({ \".git\" }, { upward = true })[1]),",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    })",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  end,",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "})",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "With "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "nvim-lspconfig"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", the same server is declared once and enabled:"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "lua"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "vim.lsp.config(\"ceradoc\", {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  cmd = { \"ceradoc\", \"lsp\" },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  filetypes = { \"asciidoc\", \"markdown\", \"rst\", \"tex\", \"sel\" },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  root_markers = { \".git\" },",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "})",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "vim.lsp.enable(\"ceradoc\")",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Clients that launch servers from a configuration entry",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Any client that starts a language server from a command entry runs the same",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "one; nothing else is installed.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "positional": "source"
+                            },
+                            {
+                              "positional": "json"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delimiter": "----",
+                    "lines": [
+                      {
+                        "text": "{",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  \"ceradoc\": {",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"command\": \"ceradoc\",",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"args\": [\"lsp\"],",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "    \"filetypes\": [\"asciidoc\", \"markdown\", \"rst\", \"tex\", \"sel\"]",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "  }",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "}",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Limits of this server",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Rules that carry no source line report at the top of the document — the same",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "translation every lint channel makes. Symbol ranges are exact where the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "format's CoreModel records source lines (AsciiDoc does); the Markdown",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "CoreModel records none today, so its outline nests correctly but every symbol",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "spans the whole document. Character offsets count UTF-16 code units, the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "protocol's default position encoding.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

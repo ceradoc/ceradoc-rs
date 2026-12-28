@@ -1,0 +1,1478 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Round-trip Fuzzing",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 45",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Round-trip Fuzzing Reference",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The sealed corpus and the adversarial vectors pin the inputs people thought",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "of. The mutation fuzzer probes the space "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "between"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " them: it takes each corpus"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "case as a seed, applies a chain of small seeded mutations, and runs every",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "mutant through the round-trip "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Checker"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip/CANONICAL_FORM.md"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "). A"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "mutant that raises, that changes the CoreModel on re-parse, or whose",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "serialized output is not a fixed point of parse+serialize is a finding.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Method",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "For a seed case "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "S"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and a master seed "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "s"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ":"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "T0    = S.text",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Ti+1  = mutate(Ti, Random(derive(s, S.id, i)))    # i = 0 .. MUTATIONS-1",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Checker.call(Case[S.id, S.format, Ti+1])",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The generator of each mutation step is seeded by (master seed, case id, step",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "index), so a fixed seed replays the identical chain: "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Fuzz.derive"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is an"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "FNV-1a fold of its tokens, never "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "String#hash"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", which is salted per process."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The operators ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Roundtrip::Mutator"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ") are the small local edits a"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "person could make by hand:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "table": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "named": {
+                          "named_key": "cols",
+                          "named_value": "\"1,3\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delim_char": "|",
+              "rows": [
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Operator"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Effect\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`insert_line`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "inserts a plain text line at a random line position\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`delete_line`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "deletes a random line\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`duplicate_line`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "duplicates a random line next to itself\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`reorder_lines`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "swaps a random adjacent pair of differing lines\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`markup_punctuation`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "inserts a 1-3 character run of markup punctuation (`*`, `_`, `"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`, `=`, `-`,\n`+`, `:` or a backtick) at a random offset\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`indentation`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "strips the leading whitespace of an indented line, or indents an unindented\nline by two spaces\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`block_attribute`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "inserts a block attribute line (`[source,ruby]`, `[NOTE]`, `[cols=\"1,1\"]`,\n`[quote]`, `[example]`) at a random line position\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`list_marker`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "prefixes a non-blank line with a list marker\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`table_row`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "inserts a `"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`-delimited table row line at a random line position\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`unicode_punctuation`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "replaces one unicode punctuation character with its ASCII spelling, or\ninserts one when the text has none\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`truncate_block`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "deletes a random block delimiter line and every line after it"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "An operator that cannot apply to a text is skipped and the next operator of",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the seeded rotation is tried; an applied mutation always changes the text.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Findings",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "A failure is classified into one of three kinds",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Roundtrip::Fuzz::Finding::KINDS"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "):"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "table": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "named": {
+                          "named_key": "cols",
+                          "named_value": "\"1,3\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delim_char": "|",
+              "rows": [
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Kind"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Meaning\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`crash`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "an exception in parse, serialize or re-parse, or a timeout\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`model_changed`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "the CoreModel differs on re-parse of the serialized output\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`serialize_error`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "the serialized output is not a fixed point of parse+serialize"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Every finding carries a signature, "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "format:kind:mutation:stage:path"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", where"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "path"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is the first differing path from "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Diff"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " for a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "model_changed"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "finding and the failure locator otherwise. Findings are deduplicated by",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "signature and minimized: mutation steps that do not contribute to the failure",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "are dropped, and the minimized mutant is the finding's "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "mutated_input"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The findings document is a lutaml model",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Roundtrip::Fuzz::Findings"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "); "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rake roundtrip:fuzz"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " writes it to"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "tmp/fuzz/findings.json"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and prints one line per finding."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A mutant the grammar rejects on the "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "first"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " parse ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Parsanol::ParseFailed"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", or"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "a Ruby lane's "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ParseError"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ") is counted as "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rejected"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and is not a finding: it"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "is no longer a document of that format, so it carries no round-trip property.",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "A rejection of the serialized output on re-parse is not a rejection — that is",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "exactly the property — and stays a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "crash"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Budget",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "BUDGET"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is a wall-clock budget in seconds, checked before each mutation and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "before each seed. Seeds are visited with the generated edge cases and the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "adversarial vectors first, so a short budget covers the small constructed",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "inputs deterministically before it reaches the file corpus. A seed that",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "already fails the round-trip harness is skipped: its mutants say nothing new",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip/known_failures.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " owns it."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The library's "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "budget_seconds: nil"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " fuzzes the whole seed list, and the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "findings JSON then depends on the seed alone.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "The ledger",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip/fuzz_findings.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is the hand-triaged ledger of non-crash"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "findings. Each entry is keyed by signature and names the source case, the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "minimized input that reproduces it, a note, and either the follow-up "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "issue:"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "or "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "fixed-in: <rev>"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ":"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "yaml"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "'asciidoc:model_changed:list_marker:model:list_block[1]/list_item[1]':",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  case: 'asciidoc:adversarial/inline-escapes'",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  input: |-",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    - Not bold: \\*text\\* and \\_underline\\_ stay literal.",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  note: 'literal inline markup inside a list item is not escaped on serialize (issue 721)'",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  issue: 'https://github.com/ceradoc/ceradoc-ruby/issues/721'",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The ledger is written by people only; a run never adds to it, and it cannot",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "rot: the fuzz spec and the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip:fuzz"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " task re-check every entry from"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "its recorded input — an active entry must still reproduce its signature, a",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "fixed-in:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " entry must not."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "A non-crash finding a run produces that the ledger does not record is",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "reported as untriaged for a person to file and add; it does not fail the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "job (a bounded run's reach depends on machine speed, so absence of an entry",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "is not evidence of a missed bug).",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Reproduce a finding locally",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# the CI seed and budget",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "bundle exec rake roundtrip:fuzz",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# one format, a longer budget, more mutations per seed",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "FORMAT=asciidoc BUDGET=300 MUTATIONS=8 bundle exec rake roundtrip:fuzz",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# re-check the ledger",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "bundle exec rspec roundtrip/spec/fuzz_spec.rb",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A crash finding is a bug: reproduce it from "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "mutated_input"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " (the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "mutations"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "list names the operators), fix it, or file an issue with that exact input. A",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "model_changed"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " finding is triaged into the ledger together with the issue"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "that owns it.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "CI",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "fuzz"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " job of "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": ".github/workflows/roundtrip.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " runs the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip:fuzz"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "task and the fuzz spec with a fixed seed and a 60-second budget. It fails on",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "crash"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " findings only, and on ledger drift: an active entry whose recorded"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "input no longer reproduces, or a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "fixed-in:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " entry that does. Untriaged"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "model_changed"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " findings are reported for hand triage, never added"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "automatically.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

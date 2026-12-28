@@ -1,0 +1,188 @@
+---
+title: Semantic Diff
+parent: References
+nav_order: 22
+---
+
+= Semantic Diff
+
+`ceradoc diff OLD NEW` compares two documents by meaning, not bytes. Both
+sides are parsed to the canonical CoreModel first, so reformatting or
+converting a document is not by itself a change, and the two documents may
+even be in different formats.
+
+Issue: ceradoc/ceradoc-ruby#707
+
+== What it compares
+
+Diff is a walk over two CoreModel trees, not a comparison of source text.
+Every construct both formats can express lands on the same model, so
+a spelling difference (`*` versus `-` list markers, a blank-line run, a
+wrapped line) is invisible, while a meaning change is located exactly.
+
+One `Ceradoc::Diff::Change` is recorded per difference:
+
+[horizontal]
+`path`:: The structural path of the element (see the path grammar below).
+`kind`:: `added`, `removed`, `changed` or `moved`.
+`element_class`:: The CoreModel class — `ParagraphBlock`, `TableRow`, `ListItem`.
+`before`, `after`:: The element's summary text before and after the change (text where the element has text).
+`from_path`:: For a `moved` element, the path it had on the old side.
+
+=== How elements are matched
+
+The children of each container — sections and blocks of a structural
+element, items of a list, rows of a table, cells of a row — are aligned
+with a longest-common-subsequence over a cheap key: the element class plus
+its text, plus the number of its container children.
+
+. An aligned pair (same key) is the same element: it recurses.
+. The same key left unmatched on both sides is the same element reordered: it is reported as `moved`.
+. The remaining pair of the same class, in order, is `changed`.
+. What is left over is `removed` (old side) or `added` (new side).
+
+"Changed" is the element's own declared attributes compared with the
+CoreModel's generated model equality. The volatile `source_line` attribute
+is excluded, which is why a reformatted document diffs to nothing. Inline
+content — the text runs and inline markup inside a paragraph or a cell — is
+part of its parent's own attributes, so a changed paragraph is one change
+at the paragraph path, never a change per text run.
+
+== Path grammar
+
+A path is `/`-separated segments, each `name[n]`:
+
+`name`:: The selector spelling `Ceradoc::Query` uses for the element: its `element_type` where the model declares one (`document`, `header`, `section`, `preamble`, `paragraph`), otherwise the snake-cased class name (`list_block`, `list_item`, `table_row`, `table_cell`). It is the same name `ceradoc query FILE NAME` matches.
+`n`:: The 1-based ordinal among like-named siblings.
+
+Examples:
+
+[cols="1,3"]
+|===
+| Path | Addresses
+
+| `section[1]`
+| The first section of the document
+
+| `section[1]/paragraph[2]`
+| The second paragraph of the first section
+
+| `list_block[1]/list_item[3]`
+| The third item of the first list
+
+| `table[1]/table_row[2]`
+| The second row of the first table
+
+| `table[1]/table_row[2]/table_cell[1]`
+| The first cell of that row
+
+| `document`
+| The root element itself (its own title or metadata changed)
+|===
+
+A change's `path` indexes the NEW document for `added`, `changed` and
+`moved`, and the OLD document for `removed`. A `moved` change carries the
+old path as `from_path`.
+
+`Ceradoc::Diff.resolve(document, path)` returns the element a path
+addresses, so a path can be turned back into the model node it names.
+
+== Text and JSON output
+
+`ceradoc diff OLD NEW` prints one line per change — `~` changed, `+` added,
+`-` removed, `>` moved:
+
+----
+~ section[1]: "Old Title" → "New Title"
++ list_block[1]/list_item[3] (ListItem) "three"
+- table[1]/table_row[3] (TableRow) "b | 2"
+> list_block[1]/list_item[2] (ListItem) "one" (from list_block[1]/list_item[1])
+----
+
+Nothing is printed when the documents are semantically equal. A `changed`
+element whose text is identical on both sides (it was another attribute
+that moved) prints its class instead of the text, for example
+`~ document (DocumentElement): attributes differ`.
+`--format json` emits the typed report instead — a `Ceradoc::Diff::Report`
+whose `changes` collection always appears on the wire, empty included:
+
+[source,json]
+----
+{
+  "changes": [
+    {
+      "path": "section[1]",
+      "kind": "changed",
+      "element_class": "SectionElement",
+      "before": "Old Title",
+      "after": "New Title"
+    }
+  ]
+}
+----
+
+The JSON parses back into the model
+(`Ceradoc::Diff::Report.from_json(report.to_json) == report`).
+
+== Ruby API
+
+[source,ruby]
+----
+# Two CoreModels
+report = Ceradoc::Diff.compare(old_doc, new_doc)
+
+# Source text, both sides parsed in the given format
+report = Ceradoc.diff(old_text, new_text,
+                      from_a: :asciidoc, from_b: :asciidoc)
+
+# File paths: the format is detected from the extension when not given
+report = Ceradoc.diff("old.adoc", "new.md")
+
+report.changed?   # => true
+report.changes    # => [Ceradoc::Diff::Change, ...]
+report.to_json    # => the generated JSON document
+----
+
+`Ceradoc::Diff.compare` (and the `Ceradoc.diff` façade) accept a CoreModel,
+source text with `from_a:` / `from_b:`, or a file path; a path is parsed by
+its detected format unless a format is given.
+
+== Cross-format comparison
+
+Because both sides land on CoreModel, an AsciiDoc source and its Markdown
+conversion compare directly:
+
+----
+ceradoc diff manual.adoc manual.md
+----
+
+The conversion's format-induced differences are reported, not hidden. A
+construct the target format cannot carry appears as a change: an AsciiDoc
+document header has no Markdown counterpart and the conversion downgrades
+it to a level-1 section, so the header is reported as removed. Comparing
+across formats therefore also measures what a conversion downgraded.
+
+== CI usage
+
+`--exit-code` makes the command a gate: it exits 1 when the documents
+differ semantically and 0 when they are equal.
+
+----
+ceradoc diff --exit-code old.adoc new.adoc
+----
+
+[source,yaml]
+----
+- name: Semantic diff
+  run: ceradoc diff --exit-code --from-a asciidoc --from-b markdown manual.adoc manual.md
+----
+
+== Limitations
+
+* Matching is structural and positional: duplicated identical constructs
+  align in order, and `moved` covers an identical-key reordering.
+* A changed element is reported as one change at its own path; its
+  summaries are whole-element text bounded to 80 characters, not a
+  word-level text diff.
+* Only the CoreModel is compared, so a construct a format's parser drops is
+  not visible to the diff.
