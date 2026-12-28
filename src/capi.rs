@@ -848,6 +848,142 @@ pub extern "C" fn ceradoc_diff_core(
     })
 }
 
+fn bytes_input(ptr: *const u8, len: usize) -> Result<Vec<u8>, String> {
+    if len == 0 {
+        return Ok(Vec::new());
+    }
+    if ptr.is_null() {
+        return Err("null input pointer".to_string());
+    }
+    let bytes = unsafe { std::slice::from_raw_parts(ptr, len) };
+    Ok(bytes.to_vec())
+}
+
+fn guard_bytes(
+    out_len: *mut usize,
+    func: impl FnOnce() -> Result<Vec<u8>, String>,
+) -> *mut u8 {
+    if !out_len.is_null() {
+        unsafe {
+            *out_len = 0;
+        }
+    }
+    match catch_unwind(AssertUnwindSafe(func)) {
+        Ok(Ok(bytes)) => {
+            let boxed = bytes.into_boxed_slice();
+            let len = boxed.len();
+            unsafe {
+                if !out_len.is_null() {
+                    *out_len = len;
+                }
+            }
+            Box::into_raw(boxed) as *mut u8
+        }
+        Ok(Err(error)) => {
+            set_error(&error);
+            ptr::null_mut()
+        }
+        Err(_) => {
+            set_error("engine panic");
+            ptr::null_mut()
+        }
+    }
+}
+
+/// Parse an ODT package (ZIP bytes) into CoreModel hub JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_odt_to_core(
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let input = bytes_input(input_ptr, input_len)?;
+        let value = crate::odt_core::odt_to_core(&input)?;
+        json_text(&value)
+    })
+}
+
+/// Parse a DOCX package (ZIP bytes) into CoreModel hub JSON text.
+#[no_mangle]
+pub extern "C" fn ceradoc_docx_to_core(
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let input = bytes_input(input_ptr, input_len)?;
+        let value = crate::docx_core::docx_to_core(&input)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize CoreModel hub JSON text to DOCX package bytes.
+#[no_mangle]
+pub extern "C" fn ceradoc_core_to_docx(
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard_bytes(out_len, || {
+        let text = parse_input(core_ptr, core_len)?;
+        let core: Value = serde_json::from_str(&text).map_err(|e| format!("core json: {e}"))?;
+        crate::docx_core::core_to_docx(&core)
+    })
+}
+
+/// Parse ODT package bytes into CoreModel hub JSON through the handle's
+/// engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_odt_to_core(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = bytes_input(input_ptr, input_len)?;
+        let value = engine.parse_odt_to_core(&input)?;
+        json_text(&value)
+    })
+}
+
+/// Parse DOCX package bytes into CoreModel hub JSON through the handle's
+/// engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_parse_docx_to_core(
+    handle: u64,
+    input_ptr: *const u8,
+    input_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let engine = engine_for(handle)?;
+        let input = bytes_input(input_ptr, input_len)?;
+        let value = engine.parse_docx_to_core(&input)?;
+        json_text(&value)
+    })
+}
+
+/// Serialize CoreModel hub JSON to DOCX package bytes through the
+/// handle's engine.
+#[no_mangle]
+pub extern "C" fn ceradoc_engine_serialize_core_to_docx(
+    handle: u64,
+    core_ptr: *const u8,
+    core_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard_bytes(out_len, || {
+        let engine = engine_for(handle)?;
+        let core_text = parse_input(core_ptr, core_len)?;
+        let core: Value =
+            serde_json::from_str(&core_text).map_err(|e| format!("core json: {e}"))?;
+        engine.serialize_core_to_docx(&core)
+    })
+}
+
 /// Release a result buffer returned by any FFI function.
 #[no_mangle]
 pub extern "C" fn ceradoc_string_free(ptr: *mut u8, len: usize) {

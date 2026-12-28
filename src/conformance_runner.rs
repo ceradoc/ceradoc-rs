@@ -3,7 +3,8 @@
 //!
 //! Replays every vector whose (format, layer) has a native lane
 //! (`native_reach` in the corpus manifest) through this crate's public
-//! parse/serialize entry points:
+//! parse/serialize entry points (the binary ODT/DOCX hub lanes read the
+//! vector input as package bytes):
 //!
 //! - `model`       the materialized model equals the sealed `.json`
 //!                 (a failure names the vector id and the diverging node path);
@@ -213,15 +214,17 @@ pub fn evaluate(runtime: &str, dir: &Path) -> Result<RunReport, String> {
 
     for entry in &manifest.entries {
         let mut messages: Vec<String> = Vec::new();
-        let input = read_text(dir, &entry.input);
+        // The input is read as raw bytes: ODT and DOCX vectors are ZIP
+        // packages, not UTF-8 text.
+        let input = fs::read(dir.join(&entry.input)).map_err(|e| e.to_string());
         let sealed_json = read_text(dir, &entry.sealed.json);
         let sealed_yaml = fs::read(dir.join(&entry.sealed.yaml));
         match &input {
-            Ok(text) => check_checksum(
+            Ok(bytes) => check_checksum(
                 &mut messages,
                 "input",
                 &entry.input,
-                text.as_bytes(),
+                bytes,
                 &entry.sha256.input,
             ),
             Err(error) => messages.push(format!(
@@ -356,7 +359,7 @@ impl Engines {
 fn check_model(
     engines: &mut Engines,
     entry: &VectorEntry,
-    input: &str,
+    input: &[u8],
     sealed_text: &str,
     messages: &mut Vec<String>,
 ) {
@@ -434,20 +437,21 @@ fn parse_hub(engines: &mut Engines, format: &str, input: &str) -> Result<Value, 
 fn parse_model(
     engines: &mut Engines,
     entry: &VectorEntry,
-    input: &str,
+    input: &[u8],
 ) -> Result<Value, String> {
     match entry.layer.as_str() {
         // The Mirror layer is serializer-side: the source format parses to
         // the CoreModel hub, which the engine projects to Mirror JSON.
         "mirror" => {
-            let core = parse_hub(engines, &entry.format, input)?;
+            let core = parse_hub_bytes(engines, &entry.format, input)?;
             crate::mirror::core_to_mirror(&core)
         }
-        "hub" => parse_hub(engines, &entry.format, input),
+        "hub" => parse_hub_bytes(engines, &entry.format, input),
         // The format-model lane: the artifact's bindings table inflates
         // the parse tree into the format's typed model nodes (Markdown runs
         // the dedicated parser).
         "format-model" => {
+            let input = text_input(input)?;
             if entry.format == "markdown" {
                 return crate::parse_markdown(input);
             }
@@ -456,6 +460,25 @@ fn parse_model(
         }
         layer => Err(format!("no native lane parse for {layer}/{}", entry.format)),
     }
+}
+
+/// The hub parse over raw vector input bytes: ODT and DOCX vectors are
+/// ZIP packages, not UTF-8 text; every other lane is text.
+fn parse_hub_bytes(
+    engines: &mut Engines,
+    format: &str,
+    input: &[u8],
+) -> Result<Value, String> {
+    match format {
+        "odt" => return crate::odt_core::odt_to_core(input),
+        "docx" => return crate::docx_core::docx_to_core(input),
+        _ => {}
+    }
+    parse_hub(engines, format, text_input(input)?)
+}
+
+fn text_input(input: &[u8]) -> Result<&str, String> {
+    std::str::from_utf8(input).map_err(|e| format!("not UTF-8: {e}"))
 }
 
 fn check_checksum(

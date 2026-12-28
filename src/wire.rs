@@ -181,3 +181,78 @@ pub fn materialize(layer_id: &str, model: &str, attrs: &Map<String, Value>) -> V
     }
     Value::Object(object)
 }
+
+// ---------------------------------------------------------------------------
+// CoreModel `flat_text` over wire JSON (ChildrenContent / Base)
+// ---------------------------------------------------------------------------
+
+fn value_type(value: &Value) -> &str {
+    value
+        .get("type")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+}
+
+fn value_str(value: &Value, key: &str) -> Option<String> {
+    match value.get(key) {
+        Some(Value::String(text)) => Some(text.clone()),
+        Some(Value::Null) | None => None,
+        Some(other) => Some(other.to_string()),
+    }
+}
+
+fn value_array<'a>(value: &'a Value, key: &str) -> &'a [Value] {
+    value
+        .get(key)
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[])
+}
+
+/// `CoreModel::Base#flat_text` — the ChildrenContent flattening for the
+/// models that carry mixed content; models without it flatten to ''.
+pub(crate) fn core_flat_text(value: &Value) -> String {
+    match value_type(value) {
+        "TextContent" => value_str(value, "text").unwrap_or_default(),
+        "LinkElement" => {
+            let content = value_str(value, "content").unwrap_or_default();
+            let target = value_str(value, "target").unwrap_or_default();
+            format!("{content}{target}")
+        }
+        "Image" => {
+            let alt = value_str(value, "alt").unwrap_or_default();
+            let src = value_str(value, "src").unwrap_or_default();
+            format!("{alt}{src}")
+        }
+        "ParagraphBlock"
+        | "Block"
+        | "BoldElement"
+        | "ItalicElement"
+        | "UnderlineElement"
+        | "MonospaceElement"
+        | "StrikethroughElement"
+        | "HighlightElement"
+        | "SubscriptElement"
+        | "SuperscriptElement"
+        | "HardLineBreakElement"
+        | "InlineElement"
+        | "ListItem"
+        | "TableCell" => children_content_flat_text(value),
+        _ => String::new(),
+    }
+}
+
+fn children_content_flat_text(value: &Value) -> String {
+    let children = value_array(value, "children");
+    let content = value_str(value, "content");
+    if children.is_empty() {
+        return content.unwrap_or_default();
+    }
+    if content.is_some() && children.iter().all(|child| value_type(child) == "TextContent") {
+        return content.unwrap_or_default();
+    }
+    children
+        .iter()
+        .map(core_flat_text)
+        .collect::<String>()
+}
