@@ -1203,7 +1203,11 @@ fn anchor_of(node: &Value) -> Option<String> {
 
 fn frame_and_children(engine: &crate::Engine, document_element: &Value) -> Result<Vec<Value>, String> {
     let mut nodes = frame_nodes(document_element);
-    if document_title_p(document_element) {
+    // A document title is always written: a CoreModel that carries it on the
+    // document element *and* as a same-titled section keeps two nodes, and
+    // dropping the title to avoid the duplicated line loses the document
+    // title on the next parse (ceradoc/ceradoc-ruby#733).
+    if !text_of(document_element, "title").is_empty() {
         nodes.push(title_section(document_element));
     }
     nodes.extend(convert_all(
@@ -1222,18 +1226,6 @@ fn title_section(document_element: &Value) -> Value {
             ("title", sopt(opt_scalar(document_element, "title"))),
         ],
     )
-}
-
-/// Several formats record the document title on the document element AND as
-/// a level-1 section; emitting both would duplicate it.
-fn document_title_p(document_element: &Value) -> bool {
-    let title = text_of(document_element, "title");
-    if title.is_empty() {
-        return false;
-    }
-    !items_of(document_element, "children").iter().any(|child| {
-        core_is(child, "SectionElement") && text_of(child, "title") == title
-    })
 }
 
 fn shebang_of(document_element: &Value) -> Option<Value> {

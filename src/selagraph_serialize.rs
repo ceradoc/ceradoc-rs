@@ -694,21 +694,44 @@ fn serialize_inline(node: &Value) -> Result<String, String> {
         )),
         "Entity" => Ok(format!("&{};", text_field(node, "name"))),
         "Escape" => Ok(format!("\\{}", text_field(node, "text"))),
-        "Bold" => wrap(node, '*'),
-        "Italic" => wrap(node, '_'),
-        "Monospace" => wrap(node, '`'),
-        "Superscript" => wrap(node, '^'),
-        "Subscript" => wrap(node, '~'),
+        "Bold" => wrap(node, "*"),
+        "Italic" => italic(node),
+        "Monospace" => wrap(node, "`"),
+        "Superscript" => wrap(node, "^"),
+        "Subscript" => wrap(node, "~"),
         "Link" => Ok(to_s(get(node, "target"))),
         other => Err(format!("unknown Selagraph inline: {other}")),
     }
 }
 
-fn wrap(node: &Value, marker: char) -> Result<String, String> {
-    Ok(format!(
-        "{marker}{}{marker}",
-        serialize_inlines(items_of(node, "children"))?
-    ))
+fn wrap(node: &Value, marker: &str) -> Result<String, String> {
+    let text = serialize_inlines(items_of(node, "children"))?;
+    Ok(format!("{marker}{text}{marker}"))
+}
+
+/// Italic has two spellings and the grammar reads both, but only `__text__`
+/// (unconstrained) reads back regardless of what it wraps: `_text_` refuses
+/// a run that starts with an underscore or a space, or that holds an
+/// underscore or a blank line. Writing the constrained form where it does not
+/// apply shifts the pairing of an adjacent underscore run, so the delimiters
+/// lose a character on every serialize pass and the output is never a fixed
+/// point (ceradoc/ceradoc-ruby#733).
+fn italic(node: &Value) -> Result<String, String> {
+    let text = serialize_inlines(items_of(node, "children"))?;
+    let marker = if constrained_italic(&text) {
+        "_"
+    } else {
+        "__"
+    };
+    Ok(format!("{marker}{text}{marker}"))
+}
+
+fn constrained_italic(text: &str) -> bool {
+    !text.is_empty()
+        && !text.starts_with('_')
+        && !text.starts_with(' ')
+        && !text.contains('_')
+        && !text.contains("\n\n")
 }
 
 // ---------------------------------------------------------------------------

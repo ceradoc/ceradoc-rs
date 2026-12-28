@@ -170,6 +170,36 @@ fn present(text: String) -> Value {
     }
 }
 
+/// Ruby `Parser#plain_text`: the plain-text projection of a capture that
+/// also carries inline markup.
+///
+/// The block rules capture a line verbatim — backslash escapes included —
+/// while the inline entry reads `\|` as `|`. `text`, which the serializers
+/// that escape inline markup write back, must carry the text the escapes
+/// spell: keeping the backslashes there makes every serialize pass escape
+/// them again and the output stops being a fixed point
+/// (ceradoc/ceradoc-ruby#731, #732). Only the nodes whose serializer
+/// re-escapes `children` unescape.
+fn plain_text(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut chars = raw.chars();
+    while let Some(char) = chars.next() {
+        if char == '\\' {
+            if let Some(escaped) = chars.next() {
+                out.push(escaped);
+                continue;
+            }
+        }
+        out.push(char);
+    }
+    out
+}
+
+/// Ruby `Parser#fold_lines`: reStructuredText has no inline hard break.
+fn fold_lines(text: &str) -> String {
+    text.replace("\r\n", " ").replace('\n', " ")
+}
+
 /// Ruby `String#[]` at index 0: the first character, or nothing.
 fn first_char(text: &str) -> Value {
     match text.chars().next() {
@@ -306,8 +336,13 @@ impl Hooks {
     // -- blocks ------------------------------------------------------------
 
     fn paragraph(&self, payload: &Value, env: &HookEnv) -> Result<Value, crate::Error> {
-        let text = ruby_strip(&lines(payload).join("\n"));
-        let children = self.parse_inlines(env, &text)?;
+        let raw = ruby_strip(&lines(payload).join("\n"));
+        // The plain-text projection folds the line endings exactly as the
+        // inline entry does: the serializer writes the folded run, so a
+        // `content` that still held the source's line breaks would differ
+        // from it on every re-parse (ceradoc/ceradoc-ruby#731).
+        let text = plain_text(&fold_lines(&raw));
+        let children = self.parse_inlines(env, &raw)?;
         Ok(self.mat(
             "Paragraph",
             [
@@ -356,8 +391,8 @@ impl Hooks {
     }
 
     fn list_item(&self, payload: &Value, env: &HookEnv) -> Result<Value, crate::Error> {
-        let text = ruby_strip(&text_of(field(payload, "text").unwrap_or(&Value::Null)));
-        let children = self.parse_inlines(env, &text)?;
+        let raw = ruby_strip(&text_of(field(payload, "text").unwrap_or(&Value::Null)));
+        let children = self.parse_inlines(env, &raw)?;
         let blocks = self.parse_body(env, field(payload, "body").unwrap_or(&Value::Null))?;
         Ok(self.mat(
             "ListItem",
@@ -366,7 +401,7 @@ impl Hooks {
                     "marker",
                     present(text_of(field(payload, "marker").unwrap_or(&Value::Null))),
                 ),
-                ("text", Value::String(text)),
+                ("text", Value::String(plain_text(&raw))),
                 ("children", Value::Array(children)),
                 ("blocks", Value::Array(blocks)),
             ],
@@ -376,14 +411,14 @@ impl Hooks {
     /// One definition-list entry: a term and the single definition the
     /// grammar attaches to it (`build_definition_list`).
     fn definition_term(&self, payload: &Value, env: &HookEnv) -> Result<Value, crate::Error> {
-        let term = ruby_strip(&text_of(field(payload, "term").unwrap_or(&Value::Null)));
-        let children = self.parse_inlines(env, &term)?;
+        let raw = ruby_strip(&text_of(field(payload, "term").unwrap_or(&Value::Null)));
+        let children = self.parse_inlines(env, &raw)?;
         let blocks = self.parse_body(env, field(payload, "definition").unwrap_or(&Value::Null))?;
         let definition = self.mat("Definition", [("blocks", Value::Array(blocks))]);
         Ok(self.mat(
             "DefinitionTerm",
             [
-                ("text", Value::String(term)),
+                ("text", Value::String(plain_text(&raw))),
                 ("children", Value::Array(children)),
                 ("definitions", Value::Array(vec![definition])),
             ],
@@ -452,7 +487,7 @@ impl Hooks {
                 "LineBlockLine",
                 [
                     ("indent", Value::Number((indent as i64).into())),
-                    ("text", Value::String(text)),
+                    ("text", Value::String(plain_text(&text))),
                     ("children", Value::Array(children)),
                 ],
             ));

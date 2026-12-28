@@ -183,13 +183,20 @@ grammar CeradocSelagraph version "0.1.0" {
   document_attribute = (":" (dotted_name as key) ":" spaces [(config_value) as value] line_ending) as document_attribute
 
   # ---- headings ----
-  # 2..6 tildes = heading, level = the number of tildes. A heading carries
+  # 1..6 tildes = heading, level = the number of tildes. A heading carries
   # either a title or, when it is bare, an attribute block on the very
   # next line — that lookahead is what tells the bare `~~` at rice.sel:175
   # (a title-less typed section) apart from the bare `~~~~` at rice.sel:677
   # (a delimited block), which is always followed by a blank line.
+  #
+  # A *titled* heading may be a single tilde: the serializer spells a level-1
+  # section `~ Title`, and a marker the grammar refuses to read back turns
+  # that section into a paragraph on the next parse
+  # (ceradoc/ceradoc-ruby#733). A bare run stays at two or more, because a
+  # lone `~` on its own line is not a heading but a fence candidate.
   tilde_run = ((2*6"~") !"~")
-  heading = ((tilde_run as level) spaces (line_text as title) line_ending) as heading
+  titled_run = ((1*6"~") !"~")
+  heading = ((titled_run as level) spaces (line_text as title) line_ending) as heading
   bare_heading = ((tilde_run as level) line_ending &(attribute_line)) as heading
   # `= Title` — the document title. Selagraph's heading marker is `~`, but
   # the corpus (sample.sel) writes the document title the AsciiDoc way,
@@ -270,7 +277,17 @@ grammar CeradocSelagraph version "0.1.0" {
   # A row may be preceded by blank lines and comments (rice.sel separates
   # the header group from the body with a blank line and carries a `//`
   # note between rows).
-  table_rows = (1*(!table_close ((*(blank_line / comment_line)) (table_row as row))))
+  #
+  # A `//` note is its own repetition item, never a prefix of the row item:
+  # `comment_line` is a labeled capture, so an item holding both the note
+  # and the row carries two labeled captures, and the two PARG engines read
+  # that shape differently — the Rust engine emits the note as one item and
+  # the row as the next, the Ruby engine emits one item whose `comment`
+  # capture wins and drops the row, so a table silently loses the row that
+  # follows a comment (ceradoc/ceradoc-ruby#669). One labeled capture per
+  # item makes both engines emit the same tree; the table model carries rows
+  # only, so the note items are skipped by the builder.
+  table_rows = (1*(!table_close ((*(blank_line)) (comment_line / (table_row as row)))))
 
   # ---- lists ----
   ulist_marker_1 = ("*" !("*"))

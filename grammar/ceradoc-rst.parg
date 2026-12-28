@@ -126,7 +126,12 @@ grammar CeradocRst version "0.1.0" {
   bullet_item = ((((bullet_marker) as marker) 1*" " ((1*line_char) as text) line_ending [nested_body]) as item)
   bullet_list = ((bullet_item *((*blank_line bullet_item))) as bullet_list)
 
-  enum_marker = (((1*DIGIT) / (1*ALPHA) / "#") ("." / ")"))
+  # An enumerator is one of docutils' formats — an arabic numeral, a roman
+  # numeral, a single letter or the auto-enumerator `#`. Anything wider
+  # reads prose like `Text. \[cols="1,1"]` as a list item, so the escape a
+  # serializer writes turns a paragraph into a list on re-parse
+  # (ceradoc/ceradoc-ruby#731).
+  enum_marker = (((1*DIGIT) / (1*("i" / "v" / "x" / "l" / "c" / "d" / "m")) / (1*("I" / "V" / "X" / "L" / "C" / "D" / "M")) / ALPHA / "#") ("." / ")"))
   enum_item = ((((enum_marker) as marker) 1*" " ((1*line_char) as text) line_ending [nested_body]) as item)
   enumerated_list = ((enum_item *((*blank_line enum_item))) as enumerated_list)
 

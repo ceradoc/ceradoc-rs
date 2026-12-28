@@ -102,9 +102,15 @@ grammar CeradocLatex version "0.2.0" {
 
   # ── block level ──────────────────────────────────────────────────────
 
-  block = (section_block / display_math / environment / image_block / caption_block / label_block / skipped_command / comment / blank_line / paragraph)
+  block = (section_block / display_math / environment / image_block / caption_block / label_block / skipped_command / comment / blank_line / indent_layout / paragraph)
 
   paragraph = ((1*(!block_interrupt inline)) as paragraph)
+
+  # Indentation in front of a structural marker (`\end{…}`, `\item`, …) is
+  # layout, not text: without this rule `  \end{document}` leaves a
+  # whitespace-only paragraph behind that the serializer writes back as a
+  # blank line, so the model changes on re-parse (ceradoc/ceradoc-ruby#730).
+  indent_layout = ((1*space) &(block_interrupt / eof))
 
   section_command = ("\\" (("chapter" / "section" / "subsection" / "subsubsection" / "paragraph")) as command)
   label_command = (("\\" "label" raw_argument) as label)
@@ -194,7 +200,11 @@ grammar CeradocLatex version "0.2.0" {
   date_command = (("\\" "date" [optional_argument] (raw_argument as value)) as date)
   metadata_command = (documentclass_command / title_command / author_command / date_command)
 
-  document_begin = ("\\" "begin{document}")
+  # The marker may be indented: `\begin{document}` is a structural line
+  # wherever its own indentation puts it, and reading an indented one as
+  # preamble text would swallow the body's opening delimiter (the preamble
+  # is then written twice; ceradoc/ceradoc-ruby#730).
+  document_begin = ( *space "\\" "begin{document}")
   preamble_text = (!document_begin (1*line_char) line_ending_or_eof)
   preamble_noise = (skipped_command / comment / blank_line / preamble_text)
   preamble_item = (metadata_command / preamble_noise)

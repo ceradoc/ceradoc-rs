@@ -271,14 +271,14 @@ fn engine_to_rst_matches_ruby_canonical_bytes() {
 /// `definitions` strings back, and a definition body whose source spelling
 /// contains markup characters is re-escaped on the way out.
 ///
-/// Ruby behaves identically over the wire — `DocumentElement.from_json(...)`
-/// then `Ceradoc::Rst.serialize` diverges on exactly this case too — so this
-/// is the lane's actual contract, not a port defect. The exception is listed
-/// so it acts as a ratchet: if the case starts holding, the entry must go.
-const WIREFORM_FIXED_POINT_EXCEPTIONS: [&str; 1] = ["ceradoc/spec/fixtures/rst/document.rst"];
+/// The one case that used to diverge (`ceradoc/spec/fixtures/rst/document.rst`)
+/// now holds: the parse keeps the plain text the escapes spell, so the
+/// serializer's escape of it is read back as the same text
+/// (ceradoc/ceradoc-ruby#731, #732). No case is exempt any more; the list
+/// stays as the ratchet's handle.
+const WIREFORM_FIXED_POINT_EXCEPTIONS: [&str; 0] = [];
 
-/// The RST lane's canonical form is a fixed point through the wire, modulo
-/// the documented `DefinitionItem` gap above.
+/// The RST lane's canonical form is a fixed point through the wire.
 #[test]
 fn to_rst_is_a_canonical_fixed_point_over_the_wire() {
     let engine = ceradoc::Engine::new(ceradoc::RST_ARTIFACT).expect("engine loads");
