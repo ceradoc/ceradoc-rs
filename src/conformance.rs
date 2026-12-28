@@ -26,26 +26,39 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 
 /// The layer names a vector may pin (`Ceradoc::Roundtrip::Vector::Capabilities`).
-pub const LAYERS: [&str; 2] = ["hub", "format-model"];
+pub const LAYERS: [&str; 3] = ["hub", "format-model", "mirror"];
 
 /// The reach key that names each layer of `native_reach`, in the order the
 /// coverage statement lists them: `parse` is the format-model lane, `hub`
-/// the CoreModel lane it feeds.
-pub const REACH_LAYERS: [(&str, &str); 2] = [("parse", "format-model"), ("hub", "hub")];
+/// the CoreModel lane it feeds, `mirror` the CoreModel -> Mirror serializer
+/// lane (serializer-side only — there is no Mirror parse lane).
+pub const REACH_LAYERS: [(&str, &str); 3] = [
+    ("parse", "format-model"),
+    ("hub", "hub"),
+    ("mirror", "mirror"),
+];
 
 /// One format's native reach: whether the engine reaches each layer.
+///
+/// `mirror` is optional so a manifest sealed before the Mirror lane existed
+/// still reads: an absent key means the corpus declares no Mirror layer for
+/// the format (it is not reported and does not block `full`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct LayerReach {
     pub parse: bool,
     pub hub: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mirror: Option<bool>,
 }
 
 impl LayerReach {
-    /// The reach of one layer by its layer name (`hub`, `format-model`).
+    /// The reach of one layer by its layer name (`hub`, `format-model`,
+    /// `mirror`).
     pub fn layer(&self, layer: &str) -> bool {
         match layer {
             "hub" => self.hub,
             "format-model" => self.parse,
+            "mirror" => self.mirror.unwrap_or(false),
             _ => false,
         }
     }
@@ -53,7 +66,7 @@ impl LayerReach {
     /// Whether every layer has a native lane (the derived
     /// `native_lane_formats` view of the reach).
     pub fn full(&self) -> bool {
-        self.parse && self.hub
+        self.parse && self.hub && self.mirror.unwrap_or(true)
     }
 }
 
@@ -314,6 +327,7 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
                 match key {
                     "parse" => reach.parse = native,
                     "hub" => reach.hub = native,
+                    "mirror" => reach.mirror = Some(native),
                     _ => return Err(error(format!("native_reach.{format}: unknown layer `{key}`"))),
                 }
             }
@@ -372,6 +386,7 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, String> {
                 LayerReach {
                     parse: true,
                     hub: true,
+                    mirror: None,
                 },
             );
         }
@@ -431,14 +446,26 @@ fn lane_coverage(
     let mut lanes: Vec<LaneCoverage> = native_reach
         .iter()
         .flat_map(|(format, reach)| {
-            REACH_LAYERS.iter().map(move |(key, layer)| LaneCoverage {
-                format: format.clone(),
-                layer: layer.to_string(),
-                covered: match *key {
-                    "parse" => reach.parse,
-                    _ => reach.hub,
-                },
-                vectors: vectors(format, layer),
+            REACH_LAYERS.iter().filter_map(move |(key, layer)| {
+                let count = vectors(format, layer);
+                // The Mirror lane is stated only for formats that seal a
+                // Mirror vector: a manifest that predates the lane (no
+                // `mirror` key) or a format with no Mirror vectors emits no
+                // line, and the Ruby coverage statement skips zero-count
+                // Mirror lanes the same way.
+                if *key == "mirror" && (reach.mirror.is_none() || count == 0) {
+                    return None;
+                }
+                Some(LaneCoverage {
+                    format: format.clone(),
+                    layer: layer.to_string(),
+                    covered: match *key {
+                        "parse" => reach.parse,
+                        "hub" => reach.hub,
+                        _ => reach.mirror.unwrap_or(false),
+                    },
+                    vectors: count,
+                })
             })
         })
         .collect();
@@ -450,11 +477,17 @@ fn lane_coverage(
     }
     others.sort();
     lanes.extend(others.into_iter().flat_map(|format| {
-        REACH_LAYERS.iter().map(move |(_, layer)| LaneCoverage {
-            vectors: vectors(&format, layer),
-            format: format.clone(),
-            layer: layer.to_string(),
-            covered: false,
+        REACH_LAYERS.iter().filter_map(move |(key, layer)| {
+            let count = vectors(&format, layer);
+            if *key == "mirror" && count == 0 {
+                return None;
+            }
+            Some(LaneCoverage {
+                vectors: count,
+                format: format.clone(),
+                layer: layer.to_string(),
+                covered: false,
+            })
         })
     }));
     lanes
@@ -723,21 +756,24 @@ entries:
                     "asciidoc".to_string(),
                     LayerReach {
                         parse: true,
-                        hub: true
+                        hub: true,
+                        mirror: None,
                     }
                 ),
                 (
                     "latex".to_string(),
                     LayerReach {
                         parse: true,
-                        hub: false
+                        hub: false,
+                        mirror: None,
                     }
                 ),
                 (
                     "markdown".to_string(),
                     LayerReach {
                         parse: true,
-                        hub: true
+                        hub: true,
+                        mirror: None,
                     }
                 ),
             ]

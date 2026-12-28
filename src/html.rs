@@ -590,7 +590,14 @@ pub fn core_to_html(core: &Value) -> Result<String, String> {
 }
 
 // ---------------------------------------------------------------------------
-// HTML -> CoreModel
+// HTML -> CoreModel (the Rust port of Ruby's Ceradoc::Html converters)
+//
+// The shape follows the Ruby lane (`Ceradoc::Html.parse_to_core`) exactly:
+// inline runs are `TextElement` nodes (flat `content` plus a
+// `nested_elements` subtree for styled runs), headings are `SectionElement`
+// nodes with a title-generated id, and a leading h1 is lifted to the
+// document title. The handler behavior mirrors the Ruby converter classes
+// (p, h, ul/ol/li, pre, table/tr/td/th, blockquote, strong/em/code, a).
 // ---------------------------------------------------------------------------
 
 fn attr_of<'a>(row: &'a ElementRow, name: &str) -> Option<&'a str> {
@@ -639,22 +646,169 @@ fn row_plain_text(rows: &[ElementRow], row: &ElementRow) -> String {
     out
 }
 
-fn inline_children(rows: &[ElementRow], row: &ElementRow) -> Vec<Value> {
+/// `Handlers::Inline`-style text extraction over a built CoreModel wire node
+/// (`CoreModel::InlineContent.text_of`).
+fn inline_text_of(value: &Value) -> String {
+    match value {
+        Value::String(s) => s.clone(),
+        Value::Object(_) => {
+            let ty = type_of(value);
+            match ty {
+                "TextContent" => str_field(value, "text"),
+                "DocumentElement" | "SectionElement" | "PreambleElement" | "HeaderElement" => {
+                    array_field(value, "children")
+                        .iter()
+                        .map(inline_text_of)
+                        .collect::<Vec<_>>()
+                        .join("")
+                }
+                t if t.ends_with("Element") => {
+                    let content = str_field(value, "content");
+                    if !content.is_empty() {
+                        return content;
+                    }
+                    let nested = array_field(value, "nested_elements");
+                    if !nested.is_empty() {
+                        return nested.iter().map(inline_text_of).collect::<Vec<_>>().join("");
+                    }
+                    array_field(value, "children")
+                        .iter()
+                        .map(inline_text_of)
+                        .collect::<Vec<_>>()
+                        .join("")
+                }
+                t if t.ends_with("Block") => {
+                    let children = array_field(value, "children");
+                    if !children.is_empty() {
+                        children.iter().map(inline_text_of).collect::<Vec<_>>().join("")
+                    } else {
+                        str_field(value, "content")
+                    }
+                }
+                _ => {
+                    let content = str_field(value, "content");
+                    if !content.is_empty() {
+                        content
+                    } else {
+                        str_field(value, "title")
+                    }
+                }
+            }
+        }
+        other => other.to_string(),
+    }
+}
+
+fn is_inline_model(type_name: &str) -> bool {
+    type_name.ends_with("Element")
+        && !matches!(
+            type_name,
+            "DocumentElement" | "SectionElement" | "PreambleElement" | "HeaderElement"
+        )
+}
+
+fn escape_link_markers(text: &str) -> String {
+    if !text.contains("<<") {
+        return text.to_string();
+    }
+    use regex::Regex;
+    use std::sync::OnceLock;
+    static RE: OnceLock<Regex> = OnceLock::new();
+    let re = RE.get_or_init(|| Regex::new(r"<<([^ ][^>]*)>>").expect("regex"));
+    re.replace_all(text, "\\<<$1>>").to_string()
+}
+
+/// The Ruby Text converter's `cleanup_html_text`.
+fn clean_text(text: &str) -> String {
+    let text = text.replace('\u{A0}', "&nbsp;");
+    let text = text.trim_matches('\n');
+    let mut inner = String::new();
+    for ch in text.chars() {
+        let c = if ch == '\n' || ch == '\t' { ' ' } else { ch };
+        if c == ' ' && inner.ends_with(' ') {
+            continue;
+        }
+        inner.push(c);
+    }
+    escape_link_markers(&inner)
+}
+
+fn text_element(content: &str) -> Value {
+    core_node(
+        "TextElement",
+        vec![("content", Value::String(content.to_string()))],
+    )
+}
+
+fn text_value(text: &str) -> Option<Value> {
+    if text.trim().is_empty() {
+        return None;
+    }
+    Some(text_element(&clean_text(text)))
+}
+
+fn bypass_tag(tag: &str) -> bool {
+    matches!(
+        tag,
+        "html"
+            | "body"
+            | "document"
+            | "span"
+            | "thead"
+            | "tbody"
+            | "tfoot"
+            | "abbr"
+            | "acronym"
+            | "address"
+            | "main"
+            | "header"
+            | "footer"
+            | "nav"
+            | "section"
+            | "article"
+            | "small"
+            | "big"
+            | "del"
+            | "ins"
+            | "s"
+            | "strike"
+            | "details"
+            | "summary"
+            | "figure"
+            | "form"
+            | "label"
+            | "fieldset"
+            | "legend"
+            | "option"
+            | "optgroup"
+            | "select"
+            | "dialog"
+            | "dl-menu"
+    )
+}
+
+fn convert_children(
+    rows: &[ElementRow],
+    row: &ElementRow,
+    ancestors: &[String],
+    skip_a: bool,
+) -> Vec<Value> {
     let mut out = Vec::new();
     for item in &row.content {
         match item {
             ContentRow::Text(text) | ContentRow::CData(text) => {
-                if !text.is_empty() {
-                    out.push(core_node(
-                        "TextContent",
-                        vec![("text", Value::String(text.clone()))],
-                    ));
+                if let Some(node) = text_value(text) {
+                    out.push(node);
                 }
             }
             ContentRow::Element(ordinal) => {
-                if let Some(child) = rows.get(*ordinal) {
-                    out.push(inline_node(rows, child));
+                let Some(child) = rows.get(*ordinal) else {
+                    continue;
+                };
+                if skip_a && child.name.local == "a" {
+                    continue;
                 }
+                out.extend(convert_element(rows, child, ancestors));
             }
             _ => {}
         }
@@ -662,287 +816,757 @@ fn inline_children(rows: &[ElementRow], row: &ElementRow) -> Vec<Value> {
     out
 }
 
-fn inline_node(rows: &[ElementRow], row: &ElementRow) -> Value {
+fn convert_element(
+    rows: &[ElementRow],
+    row: &ElementRow,
+    ancestors: &[String],
+) -> Vec<Value> {
     let tag = row.name.local.as_str();
-    let text = row_plain_text(rows, row);
-    let children = inline_children(rows, row);
-    let with_children = |model: &str, mut attrs: Vec<(&str, Value)>| -> Value {
-        if !children.is_empty() {
-            attrs.push(("children", Value::Array(children.clone())));
-        }
-        if !text.is_empty() {
-            attrs.push(("content", Value::String(text.clone())));
-        }
-        core_node(model, attrs)
-    };
     match tag {
-        "strong" | "b" => with_children("BoldElement", vec![]),
-        "em" | "i" => with_children("ItalicElement", vec![]),
-        "code" => with_children("MonospaceElement", vec![]),
-        "mark" => with_children("HighlightElement", vec![]),
-        "del" | "s" => with_children("StrikethroughElement", vec![]),
-        "sub" => with_children("SubscriptElement", vec![]),
-        "sup" => with_children("SuperscriptElement", vec![]),
-        "br" => core_node("HardLineBreakElement", vec![]),
-        "img" => core_node(
-            "Image",
-            vec![
-                (
-                    "src",
-                    Value::String(attr_of(row, "src").unwrap_or_default().into()),
-                ),
-                (
-                    "alt",
-                    Value::String(attr_of(row, "alt").unwrap_or_default().into()),
-                ),
-                ("inline", Value::Bool(true)),
-            ],
-        ),
-        "a" => {
-            let href = attr_of(row, "href").unwrap_or_default();
-            if let Some(target) = href.strip_prefix('#') {
-                with_children(
-                    "CrossReferenceElement",
-                    vec![("target", Value::String(target.to_string()))],
-                )
-            } else {
-                with_children(
-                    "LinkElement",
-                    vec![("target", Value::String(href.to_string()))],
-                )
-            }
+        "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => vec![heading(rows, row, ancestors)],
+        "p" => vec![paragraph(rows, row, ancestors)],
+        "ul" | "ol" | "dir" => vec![list_block(rows, row, ancestors, tag)],
+        "li" => vec![list_item(rows, row, ancestors)],
+        "pre" => vec![pre_block(rows, row)],
+        "table" => vec![table_block(rows, row, ancestors)],
+        "blockquote" => vec![quote_block(rows, row, ancestors)],
+        "strong" | "b" => {
+            markup(rows, row, ancestors, "BoldElement", &["strong", "b"])
         }
-        _ => with_children(
-            "InlineElement",
-            vec![("format_type", Value::String(tag.to_string()))],
+        "em" | "i" | "cite" => {
+            markup(rows, row, ancestors, "ItalicElement", &["em", "i", "cite"])
+        }
+        "code" | "tt" | "kbd" | "samp" | "var" => markup(
+            rows,
+            row,
+            ancestors,
+            "MonospaceElement",
+            &["code", "tt", "kbd", "samp", "var"],
         ),
+        "a" => link(rows, row, ancestors),
+        "br" => vec![core_node("HardLineBreakElement", vec![])],
+        "hr" => vec![core_node("HorizontalRuleBlock", vec![])],
+        "div" => vec![open_block(rows, row, ancestors)],
+        "aside" => vec![sidebar_block(rows, row, ancestors)],
+        _ if bypass_tag(tag) => convert_children(rows, row, ancestors, false),
+        _ => convert_children(rows, row, ancestors, false),
     }
 }
 
-fn list_item_node(rows: &[ElementRow], row: &ElementRow) -> Value {
-    let children = inline_children(rows, row);
-    let text = row_plain_text(rows, row);
-    let mut attrs = vec![("content", Value::String(text))];
-    if !children.is_empty() {
-        attrs.push(("children", Value::Array(children)));
+fn heading(rows: &[ElementRow], row: &ElementRow, ancestors: &[String]) -> Value {
+    let level_int: i64 = row
+        .name
+        .local
+        .as_str()
+        .get(1..)
+        .and_then(|n| n.parse().ok())
+        .unwrap_or(1);
+    let content = convert_children(rows, row, ancestors, true);
+    let title = content
+        .iter()
+        .map(inline_text_of)
+        .collect::<String>()
+        .trim()
+        .to_string();
+    // CoreModel section levels are 0-based for the markup heading number:
+    // h1 (document title) is level 0, h2 the first body section is level 1.
+    let level = (level_int - 1).max(0);
+    let mut attrs = vec![
+        ("title", Value::String(title)),
+        ("level", Value::Number(level.into())),
+        ("children", Value::Array(vec![])),
+    ];
+    if let Some(id) = attr_of(row, "id") {
+        if !id.is_empty() {
+            attrs.push(("id", Value::String(id.to_string())));
+        }
+    }
+    core_node("SectionElement", attrs)
+}
+
+fn paragraph(rows: &[ElementRow], row: &ElementRow, ancestors: &[String]) -> Value {
+    let mut children = convert_children(rows, row, ancestors, false);
+    children = strip_fullwidth(children);
+    children = strip_edges(children);
+    children = reject_empty_inline(children);
+    let mut attrs = vec![("children", Value::Array(children))];
+    if let Some(id) = attr_of(row, "id") {
+        if !id.is_empty() {
+            attrs.push(("id", Value::String(id.to_string())));
+        }
+    }
+    core_node("ParagraphBlock", attrs)
+}
+
+/// P converter's `strip_fullwidth_per_element`: trim CJK fullwidth spaces at
+/// the edges of an inline element's content.
+fn strip_fullwidth(children: Vec<Value>) -> Vec<Value> {
+    children
+        .into_iter()
+        .map(|mut child| {
+            if is_inline_model(type_of(&child)) {
+                let content = str_field(&child, "content");
+                if !content.is_empty() {
+                    let stripped = content
+                        .trim_matches('\u{3000}')
+                        .to_string();
+                    if stripped != content {
+                        if let Some(map) = child.as_object_mut() {
+                            map.insert("content".to_string(), Value::String(stripped));
+                        }
+                    }
+                }
+            }
+            child
+        })
+        .collect()
+}
+
+/// `CoreModel::InlineContent.strip_edges`: strip leading whitespace from the
+/// first text carrier and trailing from the last.
+fn strip_edges(mut children: Vec<Value>) -> Vec<Value> {
+    // InlineContent.text_carrier?: a String or any InlineElement (styled
+    // runs carry a flat `content` string too).
+    let carriers: Vec<usize> = children
+        .iter()
+        .enumerate()
+        .filter(|(_, child)| matches!(child, Value::String(_)) || is_inline_model(type_of(child)))
+        .map(|(index, _)| index)
+        .collect();
+    let (Some(&first), Some(&last)) = (carriers.first(), carriers.last()) else {
+        return children;
+    };
+    strip_text_edge(&mut children[first], true);
+    if last != first {
+        strip_text_edge(&mut children[last], false);
+    } else {
+        strip_text_edge(&mut children[last], false);
+    }
+    children
+}
+
+fn strip_text_edge(node: &mut Value, leading: bool) {
+    match node {
+        Value::String(text) => {
+            *text = if leading {
+                text.trim_start().to_string()
+            } else {
+                text.trim_end().to_string()
+            };
+        }
+        Value::Object(map) => {
+            if let Some(Value::String(text)) = map.get("content").cloned() {
+                let stripped = if leading {
+                    text.trim_start().to_string()
+                } else {
+                    text.trim_end().to_string()
+                };
+                map.insert("content".to_string(), Value::String(stripped));
+            }
+        }
+        _ => {}
+    }
+}
+
+fn reject_empty_inline(children: Vec<Value>) -> Vec<Value> {
+    children
+        .into_iter()
+        .filter(|child| match child {
+            Value::String(text) => !text.is_empty(),
+            Value::Object(_) if is_inline_model(type_of(child)) => {
+                let has_content = !str_field(child, "content").is_empty();
+                let has_nested = !array_field(child, "nested_elements").is_empty()
+                    || !array_field(child, "children").is_empty();
+                has_content || has_nested
+            }
+            _ => true,
+        })
+        .collect()
+}
+
+fn list_block(
+    rows: &[ElementRow],
+    row: &ElementRow,
+    ancestors: &[String],
+    tag: &str,
+) -> Value {
+    let items = convert_children(rows, row, ancestors, false);
+    let marker_type = if tag == "ol" { "ordered" } else { "unordered" };
+    let mut attrs = vec![
+        ("marker_type", Value::String(marker_type.to_string())),
+        ("items", Value::Array(items)),
+    ];
+    if let Some(id) = attr_of(row, "id") {
+        if !id.is_empty() {
+            attrs.push(("id", Value::String(id.to_string())));
+        }
+    }
+    if let Some(start) = attr_of(row, "start") {
+        let value: i64 = start.trim().parse().unwrap_or(0);
+        attrs.push(("start", Value::Number(value.into())));
+    }
+    core_node("ListBlock", attrs)
+}
+
+fn list_item(rows: &[ElementRow], row: &ElementRow, ancestors: &[String]) -> Value {
+    // Li converter: a single <p> child is unwrapped to its inline children.
+    let p_children: Vec<&ElementRow> = child_rows(rows, row)
+        .into_iter()
+        .filter(|child| child.name.local == "p")
+        .collect();
+    let non_empty_children: Vec<&ElementRow> = child_rows(rows, row)
+        .into_iter()
+        .filter(|child| !(row_plain_text(rows, child).trim().is_empty() && child.content.is_empty()))
+        .collect();
+    let content = if p_children.len() == 1 && p_children.len() == non_empty_children.len() {
+        convert_children(rows, p_children[0], ancestors, false)
+    } else {
+        convert_children(rows, row, ancestors, false)
+    };
+    let mut nested: Option<Value> = None;
+    let mut children = Vec::new();
+    for value in content {
+        if nested.is_none() && type_of(&value) == "ListBlock" {
+            nested = Some(value);
+        } else {
+            children.push(value);
+        }
+    }
+    let mut attrs = vec![("children", Value::Array(children))];
+    if let Some(nested) = nested {
+        attrs.push(("nested_list", nested));
+    }
+    if let Some(id) = attr_of(row, "id") {
+        if !id.is_empty() {
+            attrs.push(("id", Value::String(id.to_string())));
+        }
     }
     core_node("ListItem", attrs)
 }
 
-fn table_rows<'a>(rows: &'a [ElementRow], table: &ElementRow) -> Vec<&'a ElementRow> {
-    let mut out = Vec::new();
-    for child in child_rows(rows, table) {
-        match child.name.local.as_str() {
-            "thead" | "tbody" | "tfoot" => out.extend(table_rows(rows, child)),
-            "tr" => out.push(child),
+fn source_language(rows: &[ElementRow], row: &ElementRow, tag: &str) -> Option<String> {
+    let _ = tag;
+    // parent class highlight-<lang>
+    if let Some(parent_ordinal) = row.parent {
+        if let Some(parent) = rows.get(parent_ordinal) {
+            if let Some(class) = attr_of(parent, "class") {
+                if let Some(lang) = highlight_class_language(class) {
+                    return Some(lang);
+                }
+            }
+        }
+    }
+    if let Some(class) = attr_of(row, "class") {
+        if let Some(index) = class.find("brush:") {
+            let rest = &class[index + "brush:".len()..];
+            let trimmed = rest.trim_start();
+            if let Some(end) = trimmed.find(';') {
+                let lang = trimmed[..end].trim();
+                if !lang.is_empty() {
+                    return Some(lang.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+fn highlight_class_language(class: &str) -> Option<String> {
+    let index = class.find("highlight-")?;
+    let rest = &class[index + "highlight-".len()..];
+    let lang: String = rest
+        .chars()
+        .take_while(|c| c.is_ascii_alphanumeric())
+        .collect();
+    if lang.is_empty() {
+        None
+    } else {
+        Some(lang)
+    }
+}
+
+fn pre_block(rows: &[ElementRow], row: &ElementRow) -> Value {
+    let text = row_plain_text(rows, row);
+    let language = source_language(rows, row, "pre");
+    let mut attrs = vec![("content", Value::String(text))];
+    if let Some(id) = attr_of(row, "id") {
+        if !id.is_empty() {
+            attrs.push(("id", Value::String(id.to_string())));
+        }
+    }
+    match language {
+        Some(language) => {
+            attrs.push(("language", Value::String(language)));
+            core_node("SourceBlock", attrs)
+        }
+        None => core_node("LiteralBlock", attrs),
+    }
+}
+
+fn table_block(rows: &[ElementRow], row: &ElementRow, ancestors: &[String]) -> Value {
+    let mut title: Option<String> = None;
+    let mut table_rows: Vec<Value> = Vec::new();
+    let mut tr_index = 0usize;
+    for item in &row.content {
+        let ContentRow::Element(ordinal) = item else {
+            continue;
+        };
+        let Some(child) = rows.get(*ordinal) else {
+            continue;
+        };
+        let tag = child.name.local.as_str();
+        match tag {
+            "caption" => {
+                let text = row_plain_text(rows, child).trim().to_string();
+                if !text.is_empty() {
+                    title = Some(text);
+                }
+            }
+            "tr" => {
+                table_rows.push(table_row(rows, child, ancestors, tr_index == 0));
+                tr_index += 1;
+            }
+            "thead" | "tbody" | "tfoot" => {
+                let mut inner_index = 0usize;
+                for inner in &child.content {
+                    let ContentRow::Element(inner_ordinal) = inner else {
+                        continue;
+                    };
+                    let Some(tr) = rows.get(*inner_ordinal) else {
+                        continue;
+                    };
+                    if tr.name.local == "tr" {
+                        table_rows.push(table_row(rows, tr, ancestors, inner_index == 0));
+                        inner_index += 1;
+                    }
+                }
+            }
             _ => {}
+        }
+    }
+    let mut attrs = vec![("rows", Value::Array(table_rows))];
+    if let Some(title) = title {
+        attrs.push(("title", Value::String(title)));
+    }
+    if let Some(id) = attr_of(row, "id") {
+        if !id.is_empty() {
+            attrs.push(("id", Value::String(id.to_string())));
+        }
+    }
+    core_node("Table", attrs)
+}
+
+fn table_row(
+    rows: &[ElementRow],
+    row: &ElementRow,
+    ancestors: &[String],
+    header: bool,
+) -> Value {
+    let mut cells = Vec::new();
+    for item in &row.content {
+        let ContentRow::Element(ordinal) = item else {
+            continue;
+        };
+        let Some(child) = rows.get(*ordinal) else {
+            continue;
+        };
+        let tag = child.name.local.as_str();
+        if tag == "td" || tag == "th" {
+            cells.push(table_cell(rows, child, ancestors, tag == "th"));
+        }
+    }
+    let attrs = vec![
+        ("cells", Value::Array(cells)),
+        ("header", Value::Bool(header)),
+    ];
+    core_node("TableRow", attrs)
+}
+
+fn table_cell(
+    rows: &[ElementRow],
+    row: &ElementRow,
+    ancestors: &[String],
+    header: bool,
+) -> Value {
+    let children = convert_children(rows, row, ancestors, false);
+    let text = children
+        .iter()
+        .map(inline_text_of)
+        .collect::<String>();
+    let alignment = match attr_of(row, "align") {
+        Some("left") => Some("left"),
+        Some("center") => Some("center"),
+        Some("right") => Some("right"),
+        _ => None,
+    };
+    let colspan = attr_of(row, "colspan")
+        .and_then(|v| v.trim().parse::<i64>().ok())
+        .filter(|n| *n > 1);
+    let rowspan = attr_of(row, "rowspan")
+        .and_then(|v| v.trim().parse::<i64>().ok())
+        .filter(|n| *n > 1);
+    let mut attrs = vec![
+        ("content", Value::String(text)),
+        ("header", Value::Bool(header)),
+    ];
+    if let Some(alignment) = alignment {
+        attrs.push(("alignment", Value::String(alignment.to_string())));
+    }
+    if let Some(colspan) = colspan {
+        attrs.push(("colspan", Value::Number(colspan.into())));
+    }
+    if let Some(rowspan) = rowspan {
+        attrs.push(("rowspan", Value::Number(rowspan.into())));
+    }
+    core_node("TableCell", attrs)
+}
+
+fn quote_block(rows: &[ElementRow], row: &ElementRow, ancestors: &[String]) -> Value {
+    let children = convert_children(rows, row, ancestors, false);
+    let mut attrs = vec![("children", Value::Array(children))];
+    if let Some(cite) = attr_of(row, "cite") {
+        if !cite.is_empty() {
+            attrs.push(("attribution", Value::String(cite.to_string())));
+        }
+    }
+    if let Some(id) = attr_of(row, "id") {
+        if !id.is_empty() {
+            attrs.push(("id", Value::String(id.to_string())));
+        }
+    }
+    core_node("QuoteBlock", attrs)
+}
+
+fn open_block(rows: &[ElementRow], row: &ElementRow, ancestors: &[String]) -> Value {
+    let children = convert_children(rows, row, ancestors, false);
+    let mut attrs = vec![("children", Value::Array(children))];
+    if let Some(id) = attr_of(row, "id") {
+        if !id.is_empty() {
+            attrs.push(("id", Value::String(id.to_string())));
+        }
+    }
+    core_node("OpenBlock", attrs)
+}
+
+fn sidebar_block(rows: &[ElementRow], row: &ElementRow, ancestors: &[String]) -> Value {
+    let children = convert_children(rows, row, ancestors, false);
+    core_node("SidebarBlock", vec![("children", Value::Array(children))])
+}
+
+fn markup(
+    rows: &[ElementRow],
+    row: &ElementRow,
+    ancestors: &[String],
+    model: &str,
+    same_tags: &[&str],
+) -> Vec<Value> {
+    let raw = row_plain_text(rows, row);
+    let leading = raw
+        .chars()
+        .next()
+        .is_some_and(|c| c.is_whitespace());
+    let trailing = raw
+        .chars()
+        .last()
+        .is_some_and(|c| c.is_whitespace());
+
+    let mut next_ancestors = ancestors.to_vec();
+    next_ancestors.push(row.name.local.clone());
+    let mut content = convert_children(rows, row, &next_ancestors, false);
+    if leading {
+        if let Some(first) = content.iter_mut().find(|child| {
+            matches!(type_of(child), "TextElement" | "TextContent")
+        }) {
+            strip_text_leading(first);
+        }
+    }
+    if trailing {
+        if let Some(last) = content.iter_mut().rev().find(|child| {
+            matches!(type_of(child), "TextElement" | "TextContent")
+        }) {
+            strip_text_trailing(last);
+        }
+    }
+
+    if ancestors
+        .iter()
+        .any(|ancestor| same_tags.contains(&ancestor.as_str()))
+    {
+        return content;
+    }
+
+    if row.content.is_empty() {
+        return if leading {
+            vec![text_element(" ")]
+        } else {
+            vec![]
+        };
+    }
+
+    let text: String = content.iter().map(inline_text_of).collect();
+    let mut nested = Vec::new();
+    for child in &content {
+        if is_inline_model(type_of(child)) {
+            nested.push(child.clone());
+        }
+    }
+    let mut attrs = vec![("content", Value::String(text))];
+    if !nested.is_empty() {
+        attrs.push(("nested_elements", Value::Array(nested)));
+    }
+    let element = core_node(model, attrs);
+
+    let mut result = Vec::new();
+    if leading {
+        result.push(text_element(" "));
+    }
+    result.push(element);
+    if trailing {
+        result.push(text_element(" "));
+    }
+    result
+}
+
+fn strip_text_leading(node: &mut Value) {
+    if let Value::Object(map) = node {
+        if let Some(Value::String(text)) = map.get("content").cloned() {
+            map.insert(
+                "content".to_string(),
+                Value::String(text.trim_start().to_string()),
+            );
+        }
+    }
+}
+
+fn strip_text_trailing(node: &mut Value) {
+    if let Value::Object(map) = node {
+        if let Some(Value::String(text)) = map.get("content").cloned() {
+            map.insert(
+                "content".to_string(),
+                Value::String(text.trim_end().to_string()),
+            );
+        }
+    }
+}
+
+fn is_ambiguous_char(c: char) -> bool {
+    c.is_ascii_alphanumeric()
+        || c == '_'
+        || matches!(c, '?' | '&' | '#' | '=' | '%' | ';' | '[' | '.')
+        || (c as u32) >= 0xff
+}
+
+fn previous_text_ends_with_word(rows: &[ElementRow], row: &ElementRow) -> bool {
+    let Some(parent_ordinal) = row.parent else {
+        return false;
+    };
+    let Some(parent) = rows.get(parent_ordinal) else {
+        return false;
+    };
+    let mut previous: Option<&ContentRow> = None;
+    for item in &parent.content {
+        match item {
+            ContentRow::Element(ordinal) if *ordinal == row.ordinal => break,
+            other => previous = Some(other),
+        }
+    }
+    match previous {
+        Some(ContentRow::Text(text)) | Some(ContentRow::CData(text)) => {
+            text.chars().last().is_some_and(is_ambiguous_char)
+        }
+        _ => false,
+    }
+}
+
+fn link(rows: &[ElementRow], row: &ElementRow, ancestors: &[String]) -> Vec<Value> {
+    let content = convert_children(rows, row, ancestors, false);
+    let href = attr_of(row, "href").unwrap_or("").to_string();
+    let mut id = attr_of(row, "id")
+        .or_else(|| attr_of(row, "name"))
+        .unwrap_or("")
+        .to_string();
+    if !id.is_empty() {
+        id = id.chars().filter(|c| !c.is_whitespace()).collect();
+        while id.contains("__") {
+            id = id.replace("__", "_");
+        }
+    }
+    if id == "_GoBack"
+        || (id.starts_with("_Toc")
+            && id.len() > 4
+            && id[4..].chars().all(|c| c.is_ascii_digit()))
+    {
+        return vec![];
+    }
+    if !id.is_empty() {
+        // Inline anchor: a generic InlineElement with format_type anchor.
+        return vec![core_node(
+            "InlineElement",
+            vec![
+                ("format_type", Value::String("anchor".to_string())),
+                ("target", Value::String(id)),
+            ],
+        )];
+    }
+    if let Some(fragment) = href.strip_prefix('#') {
+        let ref_id: String = fragment
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>()
+            .replace("__", "_");
+        let text = content
+            .iter()
+            .map(inline_text_of)
+            .collect::<String>()
+            .trim()
+            .to_string();
+        let mut attrs = vec![("target", Value::String(ref_id.clone()))];
+        if !text.is_empty() {
+            attrs.push(("content", Value::String(text.clone())));
+        }
+        let edges = crate::md_transform::derive_xref_edges(&ref_id, &text);
+        if !edges.is_empty() {
+            attrs.push(("edges", Value::Array(edges)));
+        }
+        return vec![core_node("CrossReferenceElement", attrs)];
+    }
+    if href.is_empty() {
+        return vec![];
+    }
+    let text = content
+        .iter()
+        .map(inline_text_of)
+        .collect::<String>()
+        .trim()
+        .to_string();
+    let mut out = Vec::new();
+    if previous_text_ends_with_word(rows, row) {
+        out.push(text_element(" "));
+    }
+    let mut attrs = vec![
+        ("content", Value::String(text.clone())),
+        ("target", Value::String(href.clone())),
+    ];
+    let edges = crate::md_transform::derive_link_edges(Some(&Value::String(href)), &text);
+    if !edges.is_empty() {
+        attrs.push(("edges", Value::Array(edges)));
+    }
+    out.push(core_node("LinkElement", attrs));
+    out
+}
+
+// ---------------------------------------------------------------------------
+// normalize_top_level + parse_to_core
+// ---------------------------------------------------------------------------
+
+fn normalize_top_level(children: Vec<Value>) -> Vec<Value> {
+    let mut seen_ids: std::collections::HashMap<String, bool> = std::collections::HashMap::new();
+    let mut out = Vec::new();
+    for child in children {
+        match type_of(&child) {
+            "TextElement" => {
+                let trimmed = str_field(&child, "content")
+                    .trim_matches(|c: char| matches!(c, ' ' | '\t' | '\r' | '\n'))
+                    .to_string();
+                if trimmed.is_empty() {
+                    continue;
+                }
+                let mut node = child;
+                if let Some(map) = node.as_object_mut() {
+                    map.insert("content".to_string(), Value::String(trimmed));
+                }
+                out.push(node);
+            }
+            "SectionElement" => {
+                let mut node = child;
+                normalize_section(&mut node, &mut seen_ids);
+                out.push(node);
+            }
+            _ => out.push(child),
         }
     }
     out
 }
 
-fn convert_block(rows: &[ElementRow], row: &ElementRow) -> Vec<Value> {
-    let tag = row.name.local.as_str();
-    match tag {
-        "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
-            let n: i64 = tag[1..].parse().unwrap_or(1);
-            let text = row_plain_text(rows, row);
-            let mut attrs = vec![
-                ("title", Value::String(text)),
-                (
-                    "level",
-                    Value::Number(serde_json::Number::from((n - 1).max(0))),
-                ),
-            ];
-            if let Some(id) = attr_of(row, "id") {
-                attrs.push(("id", Value::String(id.to_string())));
-            }
-            vec![core_node("SectionElement", attrs)]
+fn slug_from_title(title: &str) -> String {
+    let lowered = title.to_lowercase();
+    let cleaned: String = lowered
+        .chars()
+        .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c.is_whitespace())
+        .collect();
+    cleaned.split_whitespace().collect::<Vec<_>>().join("_")
+}
+
+fn normalize_section(section: &mut Value, seen_ids: &mut std::collections::HashMap<String, bool>) {
+    let title = str_field(section, "title");
+    let mut id = str_field(section, "id").trim().to_string();
+    if id.is_empty() {
+        id = slug_from_title(&title);
+    }
+    if id.is_empty() {
+        if let Some(map) = section.as_object_mut() {
+            map.remove("id");
         }
-        "p" => {
-            let children = inline_children(rows, row);
-            let text = row_plain_text(rows, row);
-            let mut attrs = vec![("content", Value::String(text))];
-            if !children.is_empty() {
-                attrs.push(("children", Value::Array(children)));
-            }
-            vec![core_node("ParagraphBlock", attrs)]
+    } else {
+        let original = id.clone();
+        let mut counter = 1;
+        while seen_ids.contains_key(&id) {
+            id = format!("{original}_{counter}");
+            counter += 1;
         }
-        "ul" | "ol" => {
-            let items: Vec<Value> = child_rows(rows, row)
-                .into_iter()
-                .filter(|r| r.name.local == "li")
-                .map(|r| list_item_node(rows, r))
-                .collect();
-            let marker = if tag == "ol" { "ordered" } else { "unordered" };
-            vec![core_node(
-                "ListBlock",
-                vec![
-                    ("marker_type", Value::String(marker.to_string())),
-                    ("items", Value::Array(items)),
-                ],
-            )]
+        if let Some(map) = section.as_object_mut() {
+            map.insert("id".to_string(), Value::String(id.clone()));
         }
-        "dl" => {
-            let mut items = Vec::new();
-            let mut current_term: Option<String> = None;
-            for child in child_rows(rows, row) {
-                match child.name.local.as_str() {
-                    "dt" => current_term = Some(row_plain_text(rows, child)),
-                    "dd" => {
-                        let term = current_term.take().unwrap_or_default();
-                        let definition = row_plain_text(rows, child);
-                        items.push(core_node(
-                            "DefinitionItem",
-                            vec![
-                                ("term", Value::String(term)),
-                                ("definitions", Value::Array(vec![Value::String(definition)])),
-                            ],
-                        ));
-                    }
-                    _ => {}
+        seen_ids.insert(id, true);
+    }
+    if let Some(map) = section.as_object_mut() {
+        if let Some(Value::Array(children)) = map.get_mut("children") {
+            for child in children.iter_mut() {
+                if type_of(child) == "SectionElement" {
+                    normalize_section(child, seen_ids);
                 }
             }
-            vec![core_node(
-                "DefinitionList",
-                vec![("items", Value::Array(items))],
-            )]
-        }
-        "table" => {
-            let mut rows_out = Vec::new();
-            for tr in table_rows(rows, row) {
-                let mut cells = Vec::new();
-                let mut header_row = true;
-                let mut saw_cell = false;
-                for cell in child_rows(rows, tr) {
-                    let is_header = cell.name.local == "th";
-                    saw_cell = true;
-                    header_row &= is_header;
-                    cells.push(core_node(
-                        "TableCell",
-                        vec![
-                            ("header", Value::Bool(is_header)),
-                            ("content", Value::String(row_plain_text(rows, cell))),
-                        ],
-                    ));
-                }
-                if saw_cell {
-                    rows_out.push(core_node(
-                        "TableRow",
-                        vec![
-                            ("header", Value::Bool(header_row)),
-                            ("cells", Value::Array(cells)),
-                        ],
-                    ));
-                }
-            }
-            vec![core_node("Table", vec![("rows", Value::Array(rows_out))])]
-        }
-        "pre" => {
-            let language = child_rows(rows, row)
-                .iter()
-                .find(|r| r.name.local == "code")
-                .and_then(|r| attr_of(r, "data-lang"))
-                .unwrap_or_default()
-                .to_string();
-            let content = row_plain_text(rows, row);
-            let mut attrs = vec![
-                ("content", Value::String(content)),
-                ("language", Value::String(language)),
-            ];
-            if let Some(id) = attr_of(row, "id") {
-                attrs.push(("id", Value::String(id.to_string())));
-            }
-            vec![core_node("SourceBlock", attrs)]
-        }
-        "blockquote" => vec![core_node(
-            "QuoteBlock",
-            vec![("content", Value::String(row_plain_text(rows, row)))],
-        )],
-        "figure" => {
-            let img = child_rows(rows, row)
-                .into_iter()
-                .find(|r| r.name.local == "img");
-            let caption = child_rows(rows, row)
-                .into_iter()
-                .find(|r| r.name.local == "figcaption")
-                .map(|r| row_plain_text(rows, r))
-                .unwrap_or_default();
-            let (src, alt) = match img {
-                Some(img) => (
-                    attr_of(img, "src").unwrap_or_default().to_string(),
-                    attr_of(img, "alt").unwrap_or_default().to_string(),
-                ),
-                None => (String::new(), String::new()),
-            };
-            vec![core_node(
-                "Image",
-                vec![
-                    ("src", Value::String(src)),
-                    ("alt", Value::String(alt)),
-                    ("caption", Value::String(caption)),
-                    ("inline", Value::Bool(false)),
-                ],
-            )]
-        }
-        "img" => vec![core_node(
-            "Image",
-            vec![
-                (
-                    "src",
-                    Value::String(attr_of(row, "src").unwrap_or_default().into()),
-                ),
-                (
-                    "alt",
-                    Value::String(attr_of(row, "alt").unwrap_or_default().into()),
-                ),
-                ("inline", Value::Bool(true)),
-            ],
-        )],
-        "hr" => vec![core_node("HorizontalRuleBlock", vec![])],
-        "html" | "body" | "div" | "main" | "article" | "section" | "header" | "footer" | "nav"
-        | "aside" | "thead" | "tbody" | "tfoot" => {
-            let mut out = Vec::new();
-            for child in child_rows(rows, row) {
-                out.extend(convert_block(rows, child));
-            }
-            out
-        }
-        _ => {
-            let children = inline_children(rows, row);
-            let text = row_plain_text(rows, row);
-            let mut attrs = vec![("content", Value::String(text))];
-            if !children.is_empty() {
-                attrs.push(("children", Value::Array(children)));
-            }
-            vec![core_node("ParagraphBlock", attrs)]
         }
     }
 }
 
-/// Parse HTML through moxml-rs + leptris-rs into CoreModel wire JSON.
+/// Parse HTML through moxml-rs + leptris-rs into CoreModel wire JSON — the
+/// Rust counterpart of Ruby `Ceradoc::Html.parse_to_core`.
 pub fn html_to_core(html: &str) -> Result<Value, String> {
+    let empty = || {
+        core_node(
+            "DocumentElement",
+            vec![("children", Value::Array(vec![]))],
+        )
+    };
+    if html.trim().is_empty() {
+        return Ok(empty());
+    }
     let doc = Document::parse_html4(html.as_bytes()).map_err(|e| format!("html parse: {e}"))?;
     let rows = doc.element_rows();
     if rows.is_empty() {
-        return Ok(core_node("DocumentElement", vec![]));
+        return Ok(empty());
     }
     let body_ordinal = find_row(&rows, 0, "body").unwrap_or(0);
     let body = &rows[body_ordinal];
-    let mut children = Vec::new();
-    for child in child_rows(&rows, body) {
-        children.extend(convert_block(&rows, child));
+    let children = normalize_top_level(convert_children(&rows, body, &[], false));
+
+    // Html.parse_to_core lifts a leading h1 section (CoreModel level 0) to
+    // the document title and splices its children into the body.
+    let mut out_children = children;
+    let mut title: Option<String> = None;
+    if let Some(first) = out_children.first() {
+        if type_of(first) == "SectionElement" && int_field(first, "level") == Some(0) {
+            title = Some(str_field(first, "title"));
+            let first_children = array_field(first, "children").to_vec();
+            let rest = out_children[1..].to_vec();
+            out_children = first_children;
+            out_children.extend(rest);
+        }
     }
-    let title = children
-        .first()
-        .filter(|n| type_of(n) == "SectionElement" && int_field(n, "level") == Some(0))
-        .map(|n| str_field(n, "title"))
-        .unwrap_or_default();
-    Ok(core_node(
-        "DocumentElement",
-        vec![
-            ("title", Value::String(title)),
-            ("children", Value::Array(children)),
-        ],
-    ))
+    let mut attrs: Vec<(&str, Value)> = vec![("children", Value::Array(out_children))];
+    if let Some(title) = title {
+        attrs.push(("title", Value::String(title)));
+    }
+    Ok(core_node("DocumentElement", attrs))
 }

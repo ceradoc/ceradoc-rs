@@ -403,6 +403,31 @@ fn check_model(
     }
 }
 
+/// The hub (CoreModel) parse for one source format: every lane the manifest
+/// may declare native has an arm here, so declaring a lane is what turns its
+/// vectors into a cross-runtime check.
+fn parse_hub(engines: &mut Engines, format: &str, input: &str) -> Result<Value, String> {
+    // Markdown runs the crate's dedicated parser; no artifact engine is
+    // built for it.
+    if format == "markdown" {
+        let model = crate::parse_markdown(input)?;
+        return crate::md_transform::md_to_core(&model);
+    }
+    // HTML goes through moxml-rs + leptris-rs; no artifact engine either.
+    #[cfg(not(target_os = "windows"))]
+    if format == "html" {
+        return crate::html::html_to_core(input);
+    }
+    let engine = engines.for_format(format)?;
+    match format {
+        "asciidoc" => engine.parse_to_core(input),
+        "latex" => engine.parse_latex_to_core(input),
+        "selagraph" => engine.parse_selagraph_to_core(input),
+        "rst" => engine.parse_rst_to_core(input),
+        other => Err(format!("no native lane parse for hub/{other}")),
+    }
+}
+
 /// The lane's parse for one (layer, format): every lane the manifest may
 /// declare native has an arm here, so declaring a lane is what turns its
 /// vectors into a cross-runtime check.
@@ -411,25 +436,25 @@ fn parse_model(
     entry: &VectorEntry,
     input: &str,
 ) -> Result<Value, String> {
-    // Markdown runs the crate's dedicated parser on both layers; no
-    // artifact engine is built for it.
-    match (entry.layer.as_str(), entry.format.as_str()) {
-        ("format-model", "markdown") => return crate::parse_markdown(input),
-        ("hub", "markdown") => {
-            return crate::parse_markdown(input).and_then(|model| crate::md_transform::md_to_core(&model))
+    match entry.layer.as_str() {
+        // The Mirror layer is serializer-side: the source format parses to
+        // the CoreModel hub, which the engine projects to Mirror JSON.
+        "mirror" => {
+            let core = parse_hub(engines, &entry.format, input)?;
+            crate::mirror::core_to_mirror(&core)
         }
-        _ => {}
-    }
-    let engine = engines.for_format(&entry.format)?;
-    match (entry.layer.as_str(), entry.format.as_str()) {
-        ("hub", "asciidoc") => engine.parse_to_core(input),
-        ("hub", "latex") => engine.parse_latex_to_core(input),
-        ("hub", "selagraph") => engine.parse_selagraph_to_core(input),
-        ("hub", "rst") => engine.parse_rst_to_core(input),
+        "hub" => parse_hub(engines, &entry.format, input),
         // The format-model lane: the artifact's bindings table inflates
-        // the parse tree into the format's typed model nodes.
-        ("format-model", _) => engine.parse("document", input),
-        (layer, format) => Err(format!("no native lane parse for {layer}/{format}")),
+        // the parse tree into the format's typed model nodes (Markdown runs
+        // the dedicated parser).
+        "format-model" => {
+            if entry.format == "markdown" {
+                return crate::parse_markdown(input);
+            }
+            let engine = engines.for_format(&entry.format)?;
+            engine.parse("document", input)
+        }
+        layer => Err(format!("no native lane parse for {layer}/{}", entry.format)),
     }
 }
 
@@ -479,8 +504,12 @@ pub fn print_report(report: &RunReport) {
     );
     println!("native_reach ({}):", report.native_lane_formats.join(", "));
     for (format, reach) in &report.native_reach {
+        let mirror = match reach.mirror {
+            Some(flag) => format!(" mirror={}", yes_no(flag)),
+            None => String::new(),
+        };
         println!(
-            "  {format}: parse={} hub={}",
+            "  {format}: parse={} hub={}{mirror}",
             yes_no(reach.parse),
             yes_no(reach.hub)
         );

@@ -367,3 +367,122 @@ fn a_parse_only_format_runs_its_format_model_vectors_and_reports_the_hub_not_cov
     );
     assert!(report.native_lane_formats.is_empty());
 }
+
+/// A one-entry corpus for a single (format, layer) lane with the reach the
+/// manifest states. The sealed bytes are checksummed but otherwise opaque.
+fn write_lane_corpus(
+    root: &Path,
+    id: &str,
+    layer: &str,
+    format: &str,
+    input_rel: &str,
+    input: &[u8],
+    sealed: &[u8],
+    reach_yaml: &str,
+) {
+    let json_rel = format!("{}/{}/{}.json", format, layer, id.rsplit('/').next().unwrap_or("case"));
+    let yaml_rel = format!("{}/{}/{}.yaml", format, layer, id.rsplit('/').next().unwrap_or("case"));
+    write_file(root, input_rel, input);
+    write_file(root, &json_rel, sealed);
+    write_file(root, &yaml_rel, b"---\n{}\n");
+    let manifest = format!(
+        "---\n\
+         generated_by: conformance runner test\n\
+         schema: 1\n\
+         native_reach:\n\
+         {reach_yaml}\
+         native_lane_formats: []\n\
+         counts:\n\
+         \x20 {layer}/{format}: 1\n\
+         entry_total: 1\n\
+         entries:\n\
+         \x20 {id}:\n\
+         \x20   layer: {layer}\n\
+         \x20   format: {format}\n\
+         \x20   input: {input_rel}\n\
+         \x20   sealed:\n\
+         \x20     json: {json_rel}\n\
+         \x20     yaml: {yaml_rel}\n\
+         \x20   sha256:\n\
+         \x20     input: {}\n\
+         \x20     json: {}\n\
+         \x20     yaml: {}\n",
+        sha256_hex(input),
+        sha256_hex(sealed),
+        sha256_hex(b"---\n{}\n"),
+    );
+    write_file(root, "manifest.yml", manifest.as_bytes());
+}
+
+#[test]
+fn a_mirror_lane_vector_runs_the_engine_serializer_and_is_covered() {
+    let temp = Temp::new();
+    let text = b"Some *bold* and _italic_.\n";
+    let core = ceradoc::Engine::new(ceradoc::ADOC_ARTIFACT)
+        .expect("engine")
+        .parse_to_core(std::str::from_utf8(text).unwrap())
+        .expect("parse_to_core");
+    let mirror = ceradoc::mirror::core_to_mirror(&core).expect("core_to_mirror");
+    let sealed = serde_json::to_string(&mirror).expect("json").into_bytes();
+    write_lane_corpus(
+        temp.path(),
+        "asciidoc:edge/mirror@mirror",
+        "mirror",
+        "asciidoc",
+        "asciidoc/mirror/edge/mirror.input",
+        text,
+        &sealed,
+        " \x20asciidoc:\n \x20  parse: false\n \x20  hub: false\n \x20  mirror: true\n",
+    );
+    let report = evaluate("test-runtime", temp.path()).expect("evaluate");
+    assert_eq!(report.result, "pass", "{report:?}");
+    assert_eq!((report.covered, report.passed, report.failed), (1, 1, 0));
+    let lane = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "asciidoc/mirror")
+        .expect("mirror lane reported");
+    assert_eq!((lane.covered, lane.vectors, lane.passed), (true, 1, 1));
+    assert!(
+        report
+            .coverage
+            .contains(&"asciidoc/mirror: covered (native lane; 1 vectors)".to_string()),
+        "{:?}",
+        report.coverage
+    );
+    assert_eq!(report.native_reach["asciidoc"].mirror, Some(true));
+}
+
+#[cfg(not(target_os = "windows"))]
+#[test]
+fn an_html_hub_vector_runs_the_moxml_lane_and_is_covered() {
+    let temp = Temp::new();
+    let html = b"<h1>Title</h1><p>Hello <strong>world</strong>.</p>";
+    let core = ceradoc::html::html_to_core(std::str::from_utf8(html).unwrap()).expect("html");
+    let sealed = serde_json::to_string(&core).expect("json").into_bytes();
+    write_lane_corpus(
+        temp.path(),
+        "html:edge/sample@hub",
+        "hub",
+        "html",
+        "html/hub/edge/sample.input",
+        html,
+        &sealed,
+        " \x20html:\n \x20  parse: false\n \x20  hub: true\n",
+    );
+    let report = evaluate("test-runtime", temp.path()).expect("evaluate");
+    assert_eq!(report.result, "pass", "{report:?}");
+    assert_eq!((report.covered, report.passed, report.failed), (1, 1, 0));
+    let lane = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "html/hub")
+        .expect("html hub lane reported");
+    assert_eq!((lane.covered, lane.vectors, lane.passed), (true, 1, 1));
+    let parse_lane = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "html/format-model")
+        .expect("html format-model lane reported");
+    assert!(!parse_lane.covered);
+}
