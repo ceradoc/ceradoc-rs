@@ -24,7 +24,7 @@ pub mod conformance;
 pub mod conformance_runner;
 pub mod diff;
 pub mod hooks;
-#[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+#[cfg(not(target_os = "windows"))]
 pub mod html;
 pub mod latex_core;
 mod latex_hooks;
@@ -37,6 +37,7 @@ mod md_inflate;
 pub mod md_parse;
 pub mod md_serializer;
 pub mod md_transform;
+pub mod mirror;
 pub mod models_gen;
 pub mod needs_provides;
 pub mod rst_core;
@@ -373,7 +374,7 @@ impl Engine {
 
     /// Bytes-in → bytes-out Selagraph to HTML conversion through the shared
     /// engine and the moxml HTML serializer.
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     pub fn convert_selagraph_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_selagraph_to_core(input)?;
         crate::html::core_to_html(&core)
@@ -416,7 +417,7 @@ impl Engine {
 
     /// Bytes-in → bytes-out LaTeX to HTML conversion through the shared
     /// engine and the moxml HTML serializer.
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     pub fn convert_latex_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_latex_to_core(input)?;
         crate::html::core_to_html(&core)
@@ -466,27 +467,27 @@ impl Engine {
 
     /// Bytes-in → bytes-out reStructuredText to HTML conversion through the
     /// shared engine and the moxml HTML serializer.
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     pub fn convert_rst_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_rst_to_core(input)?;
         crate::html::core_to_html(&core)
     }
 
     /// Parse HTML to CoreModel wire JSON through moxml-rs + leptris-rs.
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     pub fn parse_html_to_core(&self, input: &str) -> Result<Value, Error> {
         crate::html::html_to_core(input)
     }
 
     /// Serialize CoreModel wire JSON to HTML through moxml-rs + leptris-rs.
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     pub fn core_to_html(&self, core: &Value) -> Result<String, Error> {
         crate::html::core_to_html(core)
     }
 
     /// Bytes-in → bytes-out AsciiDoc to HTML conversion through the shared
     /// engine and the moxml HTML serializer.
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     pub fn convert_asciidoc_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_to_core(input)?;
         crate::html::core_to_html(&core)
@@ -494,10 +495,16 @@ impl Engine {
 
     /// Bytes-in → bytes-out Markdown to HTML conversion through the shared
     /// engine and the moxml HTML serializer.
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     pub fn convert_markdown_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_markdown_to_core(input)?;
         crate::html::core_to_html(&core)
+    }
+
+    /// Serialize a CoreModel hub JSON document to the Mirror node wire
+    /// JSON — the Rust port of Ruby's `Ceradoc::Mirror.transform(core)`.
+    pub fn core_to_mirror(&self, core: &Value) -> Result<Value, Error> {
+        crate::mirror::core_to_mirror(core)
     }
 
     /// Needs/provides view over a CoreModel hub JSON document.

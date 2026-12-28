@@ -81,6 +81,9 @@ cargo run --example quickstart
 | `convert_many(requests)` | batch conversion: one result per request, in request order |
 | `convert_many_with_artifact(requests, artifact)` | batch conversion with an AsciiDoc artifact override |
 | `diff_core(a_core, b_core)` / `Engine::diff_core(a, b)` | semantic diff of two CoreModel documents, the Ruby `Ceradoc::Diff` report |
+| `Engine::parse_html_to_core(input)` / `html::html_to_core(input)` | HTML → CoreModel hub (moxml-rs + leptris-rs) |
+| `Engine::core_to_html(core)` / `html::core_to_html(core)` | CoreModel hub → HTML (moxml-rs + leptris-rs) |
+| `Engine::core_to_mirror(core)` / `mirror::core_to_mirror(core)` | CoreModel hub → Mirror (ProseMirror-compatible JSON), the Ruby `Ceradoc::Mirror.transform` port |
 | `lml_import(lml_text)` (feature `lml`) | compile LML schema text into the sealed vocabulary table |
 | `lml_describe(import_json, class_name)` (feature `lml`) | one class's definition from the vocabulary table |
 | `lml_fill(import_json, class_name, data_json)` (feature `lml`) | hydrate an instance from a data JSON as the runtime's JSON wire |

@@ -537,7 +537,7 @@ pub(crate) fn derive_link_edges(target: Option<&Value>, content: &str) -> Vec<Va
     )]
 }
 
-fn derive_xref_edges(target: &str, content: &str) -> Vec<Value> {
+pub(crate) fn derive_xref_edges(target: &str, content: &str) -> Vec<Value> {
     if target.is_empty() {
         return Vec::new();
     }
