@@ -16,6 +16,15 @@ include = ["src/**/*", "schema/**/*", "grammar/**/*", "README.md", "LICENSE", "C
 members = [".", "conformance"]
 resolver = "2"
 
+[features]
+# LML model-schema import and fill-in through lutaml-rs (ceradoc/ceradoc-rs#33).
+# The optional `lutaml-rs` dependency is intentionally not declared yet: every
+# published release (0.1.6) exact-pins parsanol 1.8.14 / moxml 0.1.10 /
+# leptris 1.10.3 (lutaml/lutaml-rs#176), which cannot resolve beside this
+# crate's pins. Enable the lane with `lutaml-rs = { version = "<widened
+# release>", optional = true }` and `lml = ["dep:lutaml-rs"]` once it exists.
+lml = []
+
 [dependencies]
 parsanol = "1.8.17"
 serde = { version = "1.0", features = ["derive"] }

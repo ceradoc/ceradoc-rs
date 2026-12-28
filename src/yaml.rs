@@ -67,10 +67,49 @@ fn yaml_value_to_json(value: yeptris::Value) -> Result<Value, String> {
     }
 }
 
+/// Convert a JSON `Value` into yeptris's YAML value model directly.
+///
+/// Walking the `Value` tree instead of going through `yeptris::to_value`
+/// (the serde serialization bridge) keeps the conversion independent of
+/// serde_json's number representation: with `serde_json`'s
+/// `arbitrary_precision` feature selected by another crate in the graph
+/// (the opt-in `lml` feature pulls lutaml-rs, which selects it), a
+/// `Number` serializes through a private struct a foreign serializer
+/// sees as a mapping instead of a scalar.
+fn json_to_yaml_value(value: &Value) -> Result<yeptris::Value, String> {
+    use yeptris::Value as Y;
+    Ok(match value {
+        Value::Null => Y::Null,
+        Value::Bool(flag) => Y::Bool(*flag),
+        Value::Number(number) => Y::Number(if let Some(n) = number.as_i64() {
+            yeptris::Number::I64(n)
+        } else if let Some(n) = number.as_u64() {
+            yeptris::Number::U64(n)
+        } else if let Some(n) = number.as_f64() {
+            yeptris::Number::F64(n)
+        } else {
+            return Err(format!("yaml number {number} is not representable"));
+        }),
+        Value::String(text) => Y::String(text.clone()),
+        Value::Array(items) => Y::Sequence(
+            items
+                .iter()
+                .map(json_to_yaml_value)
+                .collect::<Result<Vec<_>, _>>()?,
+        ),
+        Value::Object(map) => {
+            let mut mapping = yeptris::Mapping::new();
+            for (key, item) in map {
+                mapping.insert(Y::String(key.clone()), json_to_yaml_value(item)?);
+            }
+            Y::Mapping(mapping)
+        }
+    })
+}
+
 /// Emit a JSON `Value` as YAML 1.2 text.
 pub fn to_yaml(value: &Value) -> Result<String, String> {
-    let yaml_value =
-        yeptris::to_value(value).map_err(|e| format!("yaml value: {e}"))?;
+    let yaml_value = json_to_yaml_value(value)?;
     yeptris::to_string(&yaml_value).map_err(|e| format!("yaml emit: {e}"))
 }
 
