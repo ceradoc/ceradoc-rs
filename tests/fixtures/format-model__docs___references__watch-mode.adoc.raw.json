@@ -1,0 +1,1216 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Watch Mode",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 23",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Watch Mode",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": [
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc watch GLOB... --to FORMAT"
+                  }
+                ]
+              },
+              {
+                "text": " keeps converted outputs up to date while"
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": "documents are edited: on every save it rebuilds the edited files and the",
+            "line_break": "\n"
+          },
+          {
+            "text": "documents that include them, and nothing else. A docs pipeline or static site",
+            "line_break": "\n"
+          },
+          {
+            "text": "stops rebuilding everything on every save.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "Issue: ceradoc/ceradoc-ruby#716.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "What a pass rebuilds",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Saving a file can change every document that pulls it in, so the rebuild set",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "is not the saved file alone. The watcher keeps a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "SourceGraph"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " twin of the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "watched set — the include graph its parsers derive — and on each pass asks",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Incremental.plan"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " for the minimal reparse set: the changed files"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "plus their transitive includers, according to the include edges recorded at",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "the last parse. Nothing else is touched: an unrelated page costs one "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "stat"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "per sweep and is reported as reused.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Editing "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "part.adoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", included by "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "manual.adoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", rebuilds "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "part.adoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "manual.adoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". Editing a page nothing includes rebuilds that page alone. A"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "fragment the globs do not match joins the polled set once the twin discovers",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "it as an include target, so editing it still rebuilds its includers.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The twin lives for the session only: it is never persisted to the user's",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "cache, and the first pass is a cold build that converts everything the globs",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "match. The include edges the next plan closes over are refreshed from the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "changed files after each pass.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Polling and debounce",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Change detection is an mtime poll — stdlib only, no filesystem-event library",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "and no new dependency. Every "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--interval"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " seconds (default 0.5) the watcher"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "stats the watched files and compares each one's signature (mtime and size)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "against the last snapshot; a file that appeared, disappeared or changed is a",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "change.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "A save is rarely one write: an editor may truncate, write and rename within",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "milliseconds. Once a change is seen, the watcher keeps sweeping until a full",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--debounce"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " window (default 0.1 seconds) passes with no further write, and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "folds everything the burst touched into one pass.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Outputs",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "With "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--output-dir DIR"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", each rebuilt file is converted with the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "convert"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "code path — parse, include resolution, serialize — and written at its source",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "path relative to the watched set's root, with the target extension swapped",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "in:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# docs/guide.adoc and docs/notes/part.adoc, watching docs/**/*.adoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc watch 'docs/**/*.adoc' --to html --output-dir build",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# writes build/guide.html and build/notes/part.html",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "A file outside the watched set's root (an included fragment the globs do not",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "match) writes under its own name. Without "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--output-dir"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", files are converted"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "and reported but not written.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Include directives are resolved inline by default, unlike "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc convert"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "(where "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--resolve-includes"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is opt-in): the point of rebuilding an includer"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "is that its output carries the changed content. Pass "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--no-resolve-includes"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "to leave include link nodes as "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "convert"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " does — a target format that cannot"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "represent them then reports the file as failed.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Each pass prints one line per rebuilt file:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "rebuilt docs/guide.adoc -> build/guide.html",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "2 rebuilt, 1 reused (0.03s)",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--lint"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " prints the lint diagnostics of every rebuilt file — the same rules"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Diagnostic"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " model "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc lint"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " reports. "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--fmt-check"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " names rebuilt"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "files that are not canonically formatted, applying the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc fmt --check"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "rule, and never rewrites them. A conversion failure is data, not a crash: the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "file is reported on stderr, the rest of the pass completes, and the watch",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "keeps running. A format without a canonical formatter (HTML, for example)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "fails under "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--fmt-check"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", as it does under "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc fmt"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "One pass in CI: --once",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--once"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " runs a single cold pass over everything the globs match and exits:"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint --fail-on error",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The exit status is non-zero when a conversion failed, when "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--fmt-check"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "found a non-canonical file, or when a lint diagnostic is at or above",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--fail-on"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " — the rule "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc lint --fail-on"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " applies ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "error"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "warning"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ","
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "info"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "hint"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "; the default for watch is "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "error"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "). Without "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--once"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "watch loop ignores "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--fail-on"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and keeps running. Ctrl-C exits 0."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Ruby API",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The CLI is a thin shell over "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Watch"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ":"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# One cold pass",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "result = Ceradoc::Watch.run_once(['docs/**/*.adoc'], to: :html,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                                 output_dir: 'build', lint: true)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "result.rebuilt        # => the files converted",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "result.reparse        # => the planned set: changed files + includers",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "result.diagnostics    # => Lint::Diagnostic findings (with lint: true)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "result.failed?('error') # => the --once gate",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# The loop; the block receives each pass's Result",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Ceradoc::Watch.run(['docs/**/*.adoc'], to: :html, output_dir: 'build',",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                   passes: 3, stop: -> { done? }) { |result| p result.rebuilt }",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Watch::Session"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " owns the loop, "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Watch::Poller"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " owns mtime"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "change detection and the debounce, and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Watch::Builder"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " owns one"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "pass. Time is injected ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "clock:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "sleeper:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "), so a spec drives passes with"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "scripted edits and no sleeping.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Caveats",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Polling, not filesystem events: a save is noticed at the next sweep, so"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "latency is up to "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "--interval"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " seconds plus the debounce window. Lower"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "--interval"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " for a snappier loop, raise it for a very large tree or a"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "network mount."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The signature is mtime and size: a write that preserves both is invisible"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "to the poll."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The first pass of a session is a full build (the include graph starts"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "cold); incremental work starts with the first save."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "A rebuilt file is parsed once for the conversion and once to refresh the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "twin's include edges."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc lsp"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " is the editor-side complement: it lints and formats one open"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "document in memory, while "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc watch"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " rebuilds files on disk and"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "follows the include graph between them."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

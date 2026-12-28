@@ -1,0 +1,1751 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Semantic Diff",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 22",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Semantic Diff",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": [
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc diff OLD NEW"
+                  }
+                ]
+              },
+              {
+                "text": " compares two documents by meaning, not bytes. Both"
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": "sides are parsed to the canonical CoreModel first, so reformatting or",
+            "line_break": "\n"
+          },
+          {
+            "text": "converting a document is not by itself a change, and the two documents may",
+            "line_break": "\n"
+          },
+          {
+            "text": "even be in different formats.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "Issue: ceradoc/ceradoc-ruby#707",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "What it compares",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Diff is a walk over two CoreModel trees, not a comparison of source text.",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Every construct both formats can express lands on the same model, so",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "a spelling difference ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "*"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " versus "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "-"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " list markers, a blank-line run, a"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "wrapped line) is invisible, while a meaning change is located exactly.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "One "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Diff::Change"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is recorded per difference:"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "attribute_list": {
+                "attribute_array": [
+                  {
+                    "positional": "horizontal"
+                  }
+                ]
+              },
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`path`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "The structural path of the element (see the path grammar below)."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`kind`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "added"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "removed"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "changed"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " or "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "moved"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`element_class`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "The CoreModel class — "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "ParagraphBlock"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "TableRow"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "ListItem"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`before`, `after`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "The element's summary text before and after the change (text where the element has text)."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`from_path`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "For a "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "moved"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " element, the path it had on the old side."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "How elements are matched",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The children of each container — sections and blocks of a structural",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "element, items of a list, rows of a table, cells of a row — are aligned",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "with a longest-common-subsequence over a cheap key: the element class plus",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "its text, plus the number of its container children.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": ".",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "An aligned pair (same key) is the same element: it recurses."
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": ".",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "The same key left unmatched on both sides is the same element reordered: it is reported as "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "moved"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": "."
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": ".",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "The remaining pair of the same class, in order, is "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "changed"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": "."
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": ".",
+                          "lines": {
+                            "text": [
+                              {
+                                "text": "What is left over is "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "removed"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (old side) or "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "added"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": " (new side)."
+                              }
+                            ],
+                            "line_break": "\n"
+                          },
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "\"Changed\" is the element's own declared attributes compared with the",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "CoreModel's generated model equality. The volatile "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "source_line"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " attribute"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "is excluded, which is why a reformatted document diffs to nothing. Inline",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "content — the text runs and inline markup inside a paragraph or a cell — is",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "part of its parent's own attributes, so a changed paragraph is one change",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "at the paragraph path, never a change per text run.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Path grammar",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A path is "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "-separated segments, each "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "name[n]"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ":"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`name`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "The selector spelling "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "Ceradoc::Query"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " uses for the element: its "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "element_type"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " where the model declares one ("
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "document"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "header"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "section"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "preamble"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "paragraph"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "), otherwise the snake-cased class name ("
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "list_block"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "list_item"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "table_row"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "table_cell"
+                            }
+                          ]
+                        },
+                        {
+                          "text": "). It is the same name "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "ceradoc query FILE NAME"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " matches."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`n`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "The 1-based ordinal among like-named siblings."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Examples:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "table": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "named": {
+                          "named_key": "cols",
+                          "named_value": "\"1,3\""
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delim_char": "|",
+              "rows": [
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Path"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " Addresses\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `section[1]`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " The first section of the document\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `section[1]/paragraph[2]`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " The second paragraph of the first section\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `list_block[1]/list_item[3]`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " The third item of the first list\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `table[1]/table_row[2]`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " The second row of the first table\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `table[1]/table_row[2]/table_cell[1]`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " The first cell of that row\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " `document`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": " The root element itself (its own title or metadata changed)"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A change's "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "path"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " indexes the NEW document for "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "added"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "changed"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "moved"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", and the OLD document for "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "removed"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". A "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "moved"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " change carries the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "old path as "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "from_path"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Diff.resolve(document, path)"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " returns the element a path"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "addresses, so a path can be turned back into the model node it names.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Text and JSON output",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc diff OLD NEW"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " prints one line per change — "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "~"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " changed, "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "+"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " added,"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "-"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " removed, "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": ">"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " moved:"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "~ section[1]: \"Old Title\" → \"New Title\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "+ list_block[1]/list_item[3] (ListItem) \"three\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "- table[1]/table_row[3] (TableRow) \"b | 2\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "> list_block[1]/list_item[2] (ListItem) \"one\" (from list_block[1]/list_item[1])",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Nothing is printed when the documents are semantically equal. A "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "changed"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "element whose text is identical on both sides (it was another attribute",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "that moved) prints its class instead of the text, for example",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "~ document (DocumentElement): attributes differ"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--format json"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " emits the typed report instead — a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Diff::Report"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "whose "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "changes"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " collection always appears on the wire, empty included:"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "json"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "{",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  \"changes\": [",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    {",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"path\": \"section[1]\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"kind\": \"changed\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"element_class\": \"SectionElement\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"before\": \"Old Title\",",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "      \"after\": \"New Title\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "    }",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  ]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "}",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The JSON parses back into the model",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Diff::Report.from_json(report.to_json) == report"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ")."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Ruby API",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "ruby"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Two CoreModels",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report = Ceradoc::Diff.compare(old_doc, new_doc)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Source text, both sides parsed in the given format",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report = Ceradoc.diff(old_text, new_text,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "                      from_a: :asciidoc, from_b: :asciidoc)",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# File paths: the format is detected from the extension when not given",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report = Ceradoc.diff(\"old.adoc\", \"new.md\")",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report.changed?   # => true",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report.changes    # => [Ceradoc::Diff::Change, ...]",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "report.to_json    # => the generated JSON document",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc::Diff.compare"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " (and the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Ceradoc.diff"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " façade) accept a CoreModel,"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "source text with "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "from_a:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " / "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "from_b:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", or a file path; a path is parsed by"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "its detected format unless a format is given.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Cross-format comparison",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Because both sides land on CoreModel, an AsciiDoc source and its Markdown",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "conversion compare directly:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "ceradoc diff manual.adoc manual.md",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The conversion's format-induced differences are reported, not hidden. A",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "construct the target format cannot carry appears as a change: an AsciiDoc",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "document header has no Markdown counterpart and the conversion downgrades",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "it to a level-1 section, so the header is reported as removed. Comparing",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "across formats therefore also measures what a conversion downgraded.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "CI usage",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--exit-code"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " makes the command a gate: it exits 1 when the documents"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "differ semantically and 0 when they are equal.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "ceradoc diff --exit-code old.adoc new.adoc",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "yaml"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "- name: Semantic diff",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "  run: ceradoc diff --exit-code --from-a asciidoc --from-b markdown manual.adoc manual.md",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Limitations",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Matching is structural and positional: duplicated identical constructs"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "align in order, and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "moved"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " covers an identical-key reordering."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "A changed element is reported as one change at its own path; its"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "summaries are whole-element text bounded to 80 characters, not a"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "word-level text diff."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Only the CoreModel is compared, so a construct a format's parser drops is"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "not visible to the diff."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

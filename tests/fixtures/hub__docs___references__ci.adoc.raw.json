@@ -1,0 +1,813 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Continuous Integration",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 43",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Continuous Integration",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Purpose",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "How this repository's GitHub Actions lanes are organised, what a red check means,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "and how to tell a runner-capacity cancellation from a test failure.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Lanes",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The pull-request lanes are the workflows under "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": ".github/workflows/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ": the "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rake"
+                        }
+                      ]
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "matrix ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rake.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ") runs the gem suites on Ruby 3.3, 3.4, 4.0 and 4.1 on Linux"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "and macOS and on 3.3, 3.4 and 4.0 on Windows; "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " runs the sealed"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "vector suite; "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rubocop.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ","
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "docs.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "links.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "markdown-generated.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "full-pipeline-parity.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ","
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "engine-differential.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "performance.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "bundle-audit.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ceradoc-native.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " cover their named areas. "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "gem-build.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " builds the native"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "gem matrix and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "release.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " cuts a release; "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ruby-41-readiness.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " is the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "daily check of the upstream facts listed under \"Ruby 4.1\" below.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "The only required check is "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "cla/ribose"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". Everything else is a signal a reviewer"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "reads; a cancelled job on a hosted runner is not a verdict on the change.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "macOS hosted-runner capacity",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "macos-latest"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " jobs share a small hosted pool. Under load they queue for"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "15–30 minutes and are then "
+                    },
+                    {
+                      "bold_unconstrained": [
+                        {
+                          "text": "cancelled"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ":"
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "delimiter": "```",
+              "lines": [
+                {
+                  "text": "The job was not acquired by Runner of type hosted even after multiple attempts",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "A cancelled job has conclusion "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "cancelled"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " — not "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "failure"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " — in"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "gh run view <run-id> --json jobs"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and in "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "gh pr checks"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". A PR whose only red"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "check is a cancelled macOS job is mergeable; the Linux and Windows lanes cover",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the same code.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "To re-run failed and cancelled jobs of a run:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "console"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "gh run rerun <run-id> --failed",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "gh run rerun <run-id> --failed"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " re-runs both "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "failure"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "cancelled"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " jobs;"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "gh pr checks <number>"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " shows the run ids."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Ruby 4.1",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Ruby 4.1 lanes exercise the per-ABI native binary ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "lib/ceradoc/4.1/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "),"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "including the macOS "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "smoke-macos-ruby41"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " legs in "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "gem-build.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "release.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". The Ruby 4.1 smoke legs run unconditionally on stable 4.1.0 (the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "prerelease skip guard was removed once "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ruby/setup-ruby"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " shipped it); in"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "release.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "smoke-macos-ruby41"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " gates the publish job, because it is the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "leg that loads the cross-built arm64-darwin 4.1 bundle — the one a broken dock",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "cross link escaped through in 3.0.36 (#679). See the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "Ruby Version Support table and the \"Ruby 4.1 in CI\" and \"Ruby 4.1 on macOS\"",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "sections in the Feature Matrix ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "feature-matrix.adoc"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ") for what each platform"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "loads, and the workaround the daily "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "ruby-41-readiness"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " check still watches"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rake-compiler-dock#222"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " for the cross-build image)."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Dependency resolution",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "There is no committed "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Gemfile.lock"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "; each job resolves the bundle fresh from"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "rubygems.org. A gem in the test group whose gemspec constrains another gem",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "(an obsolete reporter pinning "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "simplecov <= 0.13"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", say) therefore resolves"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "differently per Ruby version — the drift that broke the Ruby 3.3 "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "rake"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " jobs"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "until #649. Prefer removing a dead test dependency over pinning around it.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

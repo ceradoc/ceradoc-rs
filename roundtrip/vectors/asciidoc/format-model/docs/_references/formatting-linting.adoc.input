@@ -1,0 +1,294 @@
+---
+title: Formatting and Linting
+parent: References
+nav_order: 21
+---
+
+= Formatting and Linting
+
+Canonical formatting and model-driven linting across every format Ceradoc
+reads. `ceradoc fmt` rewrites a document into the one spelling Ceradoc
+considers canonical; `ceradoc lint` reports what is wrong with a document
+without changing it. Both are model-driven: each format's own parser,
+serializer and model do the work, never a text scan.
+
+Issue: ceradoc/ceradoc-ruby#671 (the AsciiDoc formatter and the lint
+framework it builds on are #110, #165, #289 and #290).
+
+== What "canonical" means
+
+Canonicalization is a property of a FORMAT, not of the hub. A formatter
+parses to the format model, serializes that model with the format's own
+serializer, and then applies a stable layout policy. It never routes through
+CoreModel, and it never invents a second spelling of a construct the
+serializer already owns.
+
+Two properties define the contract, and both are enforced by specs and by CI:
+
+[horizontal]
+`fmt(fmt(x)) == fmt(x)`:: Formatting is a fixed point — a second pass changes nothing.
+`parse(fmt(x))` model preserved:: Beyond what the serializer's canonical output already does, the layout policy changes no model.
+
+Identity is deliberately NOT `fmt(x) == x`. Source text has many spellings of
+one construct (`_x_` and `*x_`, `*`/`-`/`+` list markers, blank-line runs),
+so byte equality with the input would fail every normalization the serializer
+legitimately performs. See `roundtrip/CANONICAL_FORM.md` for the same policy
+as the round-trip harness states it.
+
+=== Who owns what
+
+[cols="1,3,3"]
+|===
+| Concern | Owner | Why
+
+| Attribute order, marker choice, table widths, title underline length
+| The format serializer
+| The serializer is the single spelling of the model; a formatter that
+  re-ordered attributes would be a second one.
+
+| Blank-line runs between blocks
+| The layout policy ({file}`ceradoc/lib/ceradoc/formatter/base.rb`)
+| No serializer can express "collapse this run" without lying about its
+  model, and the layout is the same idea in every format.
+
+| The file's trailing newline
+| The layout policy
+| Exactly one, never a trailing blank line — the same idea in every format.
+
+| Blank lines inside a verbatim region
+| The format's own declaration
+| There the blanks are the author's content, not layout.
+|===
+
+The layout policy is exactly two rules: a run of blank lines between blocks
+becomes one blank line, and the file ends with one newline. Both are
+idempotent, which is what makes the whole pipeline a fixed point.
+
+=== What each format declares as verbatim
+
+Each formatter declares the regions whose blank lines are content, and that
+declaration is the only thing it adds to the shared policy.
+
+[cols="1,3"]
+|===
+| Format | Blank runs ride through untouched inside
+
+| Markdown (`ceradoc/lib/ceradoc/formatter/markdown.rb`)
+| A backtick or tilde fence, an indented code block, and any run beside a
+  list item — this parser reads one blank line between items as a tight list
+  and a run of them as a loose one, so collapsing the run would change the
+  model.
+
+| LaTeX (`ceradoc/lib/ceradoc/formatter/latex.rb`)
+| A `verbatim`, `Verbatim`, `lstlisting`, `minted`, `alltt` or `comment`
+  environment. LaTeX is the format that needs the policy most: raw
+  serialization is not a fixed point, so the layout layer is what makes `fmt`
+  stable.
+
+| reStructuredText (`ceradoc/lib/ceradoc/formatter/rst.rb`)
+| An indented block — a literal block, a directive body, a comment. RST's
+  verbatim regions are delimited by indentation, so the formatter declares no
+  fence at all and reads the neighbours.
+
+| Selagraph (`ceradoc/lib/ceradoc/formatter/selagraph.rb`)
+| A delimited block (`--`, `++++`, `_____`, `====`, `~~~~`).
+|===
+
+== The CLI contract
+
+One contract, every format — the same one the AsciiDoc formatter established.
+
+[source,bash]
+----
+# Canonical text of a file, to stdout
+ceradoc fmt document.md
+
+# Several files of several formats in one run
+ceradoc fmt README.adoc notes.md paper.tex index.rst module.sel
+
+# Rewrite in place
+ceradoc fmt --write docs/**/*.md
+
+# CI: never rewrite, name what is not canonical, exit 1
+ceradoc fmt --check $(git ls-files '*.md' '*.tex' '*.rst' '*.sel')
+
+# A shell filter: stdin -> stdout (--format is required, there being no
+# extension to detect)
+cat notes.md | ceradoc fmt --format markdown
+----
+
+[horizontal]
+`FILES...`:: Files to format. The format is detected from each extension.
+`--format`, `-f FORMAT`:: Force the format instead of detecting it.
+`--check`:: Exit 1 when a file is not canonically formatted. Never rewrites.
+`--write`, `-w`:: Rewrite the files in place.
+`--`:: With no files, or with `-`, read stdin and write stdout.
+
+`--check` and `--write` are mutually exclusive: a check that could rewrite
+would not be a check.
+
+Lint uses the same format detection:
+
+[source,bash]
+----
+# Findings of every rule set, by extension
+ceradoc lint document.adoc document.md paper.tex index.rst module.sel
+
+# Gate on errors only, while a corpus still carries warnings
+ceradoc lint --fail_on error docs/
+
+# Restrict or skip rules; the codes are stable and namespaced
+ceradoc lint --only ADOC001 MD001 --except MD024 document.adoc document.md
+----
+
+[horizontal]
+`--fail_on SEVERITY`:: The lowest severity that fails the run: `error`,
+`warning`, `info`, `hint` or `any` (the default, and the behaviour the
+command always had). Every finding is still reported; the option only moves
+the exit code.
+`-f`, `--source_format FORMAT`:: Force the source format instead of detecting
+it. (`--format` on `lint` names the OUTPUT channel — `text`, `json`, `sarif`,
+`lsp` — which is why the source format has its own flag.)
+`--only` / `--except`:: Run or skip individual rule codes.
+
+== Rule sets
+
+A rule checks the FORMAT model tree, so a rule the model cannot observe is not
+written at all rather than faked with a text scan; those gaps are recorded in
+link:/ceradoc/references/limitations/[Known Limitations]. Severities are the
+defaults a rule declares — a policy layer may override them.
+
+=== AsciiDoc
+
+`ADOC001` a section may be at most one level deeper than its parent (warning) ·
+`ADOC002` the document needs a title (warning) · `ADOC003` a section needs
+content (warning) · `ADOC005` section ids are unique (warning)
+
+=== Markdown
+
+[cols="1,4,1"]
+|===
+| Code | Finding | Severity
+
+| `MD001`
+| A heading may be at most one level deeper than the previous heading.
+| warning
+
+| `MD024`
+| Headings at the same level carry unique text.
+| warning
+
+| `MD025`
+| A document carries one level-1 heading.
+| warning
+
+| `MD040`
+| A fenced code block names its language.
+| warning
+|===
+
+=== LaTeX
+
+[cols="1,4,1"]
+|===
+| Code | Finding | Severity
+
+| `LATEX001`
+| A `\ref` / `\eqref` / `\autoref` targets no `\label` of the document — it
+typesets as `??`.
+| warning
+
+| `LATEX002`
+| A `\cite` key is not defined by a `\bibitem` of the document's
+`thebibliography` environment. Checked only when the document carries one: a
+document reading an external `.bib` keeps its keys outside the file.
+| warning
+
+| `LATEX003`
+| A float contains a float. LaTeX refuses to typeset it ("Not in outer par
+mode"), so the document does not build.
+| error
+|===
+
+=== reStructuredText
+
+[cols="1,4,1"]
+|===
+| Code | Finding | Severity
+
+| `RST001`
+| A directive's argument is missing when the directive requires one, or
+present when it takes none. The vocabulary is the docutils directive table in
+`ceradoc/lib/ceradoc/rst/lint/directive_table.rb`; a directive it does not
+name is never guessed at.
+| warning
+
+| `RST002`
+| A directive carries an option it does not accept — docutils ignores it, so
+the author's intent silently does not happen.
+| warning
+
+| `RST003`
+| A section reuses the document title's adornment, or one level mixes two
+adornments.
+| warning
+
+| `RST004`
+| A substitution reference has no definition of its name, or a name is
+defined twice. The reference and the definition are both typed model nodes.
+| warning
+|===
+
+=== Selagraph
+
+The vocabulary a document is checked against is the one its own `module`
+blocks declare. A module a document only `use`s is opaque — it may be authored
+in another file — so no rule guesses at its contents.
+
+[cols="1,4,1"]
+|===
+| Code | Finding | Severity
+
+| `SEL001`
+| A block's `type:` is not declared by any module of the document.
+| error
+
+| `SEL002`
+| A typed block's slots disagree with the type's cardinality: a `requires:`
+slot is unfilled, or a filled slot is not one the type `allows:`.
+| error
+
+| `SEL003`
+| A `{ path }` interpolation does not resolve against the vocabulary — an
+unresolved interpolation evaluates to nothing, so the text disappears.
+| error
+|===
+
+== Adding a formatter or a rule
+
+Both are additive: one file, one registration, nothing else changes.
+
+* A formatter is one class under `ceradoc/lib/ceradoc/formatter/` declaring
+its format module, plus one entry in `Ceradoc::Formatter::FORMATTERS`.
+* A rule is one class under the format's `lint/` directory declaring `rule_id`
+and `applies_to`, plus one entry in that format's `Lint::RULES`. Reuse the
+shared invariant templates (`Ceradoc::Lint::Template`) and the shared model
+walk (`Ceradoc::Lint::Walker`) instead of writing a third traversal.
+
+== CI gates
+
+`.github/workflows/formatting-lint.yml` runs three checks on every pull
+request:
+
+. `ceradoc fmt --check` over the canonical corpus
+(`ceradoc/spec/fixtures/canonical/`), so the committed corpus cannot drift
+away from the formatters and a formatter change that alters its output cannot
+land unnoticed.
+. `ceradoc lint --fail_on error` over the same corpus.
+. The formatter and lint spec suites, which pin the fixed-point property and
+every rule with real model instances.
+
+The canonical corpus is the set of files the formatters themselves wrote; the
+other fixtures are deliberately non-canonical parser inputs, and the wider
+committed corpus is recorded as a gap rather than silently excluded — see
+link:/ceradoc/references/limitations/[Known Limitations].

@@ -1,0 +1,287 @@
+---
+title: Performance Ledger
+parent: References
+nav_order: 44
+---
+
+= Performance Ledger
+
+== Purpose
+
+This page is the public performance ledger: measured throughput of the Ceradoc
+runtimes across three corpora, compared with Asciidoctor, commonmarker and
+Pandoc where each tool exists for the pair, with the regression budgets the
+pull-request performance job enforces.
+
+Nothing here is hand-edited. The data is `docs/_data/performance/current.json`,
+a dated copy is kept under `docs/_data/performance/history/`, and this page is
+generated from it by `scripts/render_performance.rb`. Each run of
+`.github/workflows/performance.yml` writes the merged ledger as a CI artifact
+and `docs.yml` fails when this page drifts from the data.
+
+== Environment
+
+[cols="1,3"]
+|===
+|Field |Value
+
+|Measured |2026-12-26T12:18:45Z
+|Runner |local
+|OS |Darwin arm64
+|CPU |Apple M1 Max
+|Ruby |4.0.7
+|Rust |rustc 1.98.0 (88d9e12ae 2026-08-18) (Homebrew)
+|Node |—
+|Python |—
+|ceradoc gem |3.0.35
+|Engine (`ceradoc-rs` rev) |1be60b279d472259018c9758d95b023dfa85280c
+|Comparator: asciidoctor |2.0.26
+|Comparator: commonmarker |3.1.0
+|Comparator: pandoc |3.11
+|Calibration |0.00899 s for `sha256_1mb_x20`
+|Corpus commit |6c86df6708b5afa22ca79781301371e49a67dbbe
+|===
+
+The calibration workload is a fixed CPU-bound loop (SHA-256 of a fixed 1 MiB buffer, 20 rounds, best of 3) measured on the same runner as the benchmarks; the budget gate scales the committed baseline by the ratio of calibration times so a slower runner does not read as a regression.
+
+== Corpora
+
+[%header,cols="1,1,1,1,2"]
+|===
+|Format |Corpus |Documents |Bytes |SHA-256
+
+|asciidoc |fixtures |98 |513036 |`1242481a5aa308429fc1348fc8e2d35fa6bbd4de2aa6155983688b2ae9933504`
+|asciidoc |vectors |116 |478029 |`30826ce50e42c7b6a7d27292082ab0193caf961347746d1d0e902d4d98eb4951`
+|asciidoc |synthetic-1mb |1 |1049800 |`fce1d7a2d5bf14acac51151693914b5f8cdee9ddf8eb92eb48fa78b452e2cc3d`
+|markdown |fixtures |231 |88202 |`9f111bfcfd40f89aa749571844c4e93140e9c608f789d6df04f232f46d7d022f`
+|markdown |vectors |250 |87357 |`f48adfcd54bb848a7d397c8448dd2e190f24a933d74ff6e1620d1cfcdb892eb9`
+|markdown |synthetic-1mb |1 |1049526 |`c12f2e41bd26fa8405e495ce68051dba47eb4fc37555be063b227b66659b3efd`
+|===
+
+Every runtime measures these exact bytes (the merge step checks each fragment's manifest hash and records a finding when one differs). Reproduce the corpus with `ruby bench/perf/corpus.rb --out tmp/perf-corpus`.
+
+== How the numbers are measured
+
+* Throughput is total corpus bytes divided by the median wall-clock time of one
+  full pass over the corpus; MB/s means 1,000,000 bytes per second.
+* A pass is repeated until at least 0.5 s has elapsed (at most 5 passes) after
+  an untimed warm-up pass; the reported time is the median pass.
+* `parse` is text to the binding's format model (Ruby model object, JSON text
+  for Python/TypeScript, serde value for Rust); `parse → CoreModel` is text to
+  CoreModel; `serialize` is CoreModel to the source format's text;
+  `convert` is bytes-in/bytes-out to the other text format; `convert → HTML`
+  is text to HTML where the runtime exposes it.
+* Each runtime uses its own public binding surface. The TypeScript/WASM
+  AsciiDoc calls receive the sealed artifact string (308 KB) per call, which
+  is part of the measured cost; the Python and WASM bindings expose no HTML
+  conversion, so that row is absent for them.
+* The pure-Ruby lane is `CERADOC_NATIVE=0`; its parse stages still run through
+  the native engine because the Ruby parsers were removed in #543.
+
+== Reproduction
+
+[source,bash]
+----
+bundle install
+cd ceradoc && bundle exec rake compile:dev && cd ..
+ruby bench/perf/corpus.rb --out tmp/perf-corpus
+bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json
+cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json
+python bench/perf/python/harness.py --corpus tmp/perf-corpus --out tmp/perf-results/python.json
+node bench/perf/node/harness.mjs --corpus tmp/perf-corpus --wasm tmp/ceradoc-ts/pkg --out tmp/perf-results/typescript-wasm.json
+ruby bench/perf/comparators.rb --corpus tmp/perf-corpus --out tmp/perf-results/comparators.json
+bundle exec ruby bench/perf/merge.rb --fragments tmp/perf-results \
+  --corpus tmp/perf-corpus --baseline docs/_data/performance/current.json \
+  --budgets docs/_data/performance/budgets.json \
+  --out docs/_data/performance/current.json
+bundle exec ruby scripts/render_performance.rb \
+  --data docs/_data/performance/current.json \
+  --out docs/_references/performance.adoc
+----
+
+The Rust, Python and TypeScript lanes need the sibling checkouts: ceradoc-rs
+at the engine revision pinned by `bench/perf/rust/Cargo.toml`, a ceradoc-py
+wheel built with maturin, and a ceradoc-ts wasm-pack build under Node.
+
+== Asciidoc
+
+=== fixtures — 98 documents, 513036 bytes
+
+[%header,cols="2,2,1,1,1,3"]
+|===
+|Runtime |Stage |MB/s |Budget |Verdict |Notes
+
+|===
+
+[small]#Reproduce: `ruby bench/perf/corpus.rb --out tmp/perf-corpus` then `bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json` (Ruby lanes), `cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json` (Rust), `python bench/perf/python/harness.py --corpus tmp/perf-corpus --out tmp/perf-results/python.json` (Python), `node bench/perf/node/harness.mjs --corpus tmp/perf-corpus --wasm tmp/ceradoc-ts/pkg --out tmp/perf-results/typescript-wasm.json` (TypeScript/WASM). CI: `.github/workflows/performance.yml`.#
+
+=== vectors — 116 documents, 478029 bytes
+
+[%header,cols="2,2,1,1,1,3"]
+|===
+|Runtime |Stage |MB/s |Budget |Verdict |Notes
+
+|===
+
+[small]#Reproduce: `ruby bench/perf/corpus.rb --out tmp/perf-corpus` then `bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json` (Ruby lanes), `cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json` (Rust), `python bench/perf/python/harness.py --corpus tmp/perf-corpus --out tmp/perf-results/python.json` (Python), `node bench/perf/node/harness.mjs --corpus tmp/perf-corpus --wasm tmp/ceradoc-ts/pkg --out tmp/perf-results/typescript-wasm.json` (TypeScript/WASM). CI: `.github/workflows/performance.yml`.#
+
+=== synthetic-1mb — 1 documents, 1049800 bytes
+
+[%header,cols="2,2,1,1,1,3"]
+|===
+|Runtime |Stage |MB/s |Budget |Verdict |Notes
+
+|===
+
+[small]#Reproduce: `ruby bench/perf/corpus.rb --out tmp/perf-corpus` then `bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json` (Ruby lanes), `cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json` (Rust), `python bench/perf/python/harness.py --corpus tmp/perf-corpus --out tmp/perf-results/python.json` (Python), `node bench/perf/node/harness.mjs --corpus tmp/perf-corpus --wasm tmp/ceradoc-ts/pkg --out tmp/perf-results/typescript-wasm.json` (TypeScript/WASM). CI: `.github/workflows/performance.yml`.#
+
+== Markdown
+
+=== fixtures — 231 documents, 88202 bytes
+
+[%header,cols="2,2,1,1,1,3"]
+|===
+|Runtime |Stage |MB/s |Budget |Verdict |Notes
+
+|===
+
+[small]#Reproduce: `ruby bench/perf/corpus.rb --out tmp/perf-corpus` then `bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json` (Ruby lanes), `cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json` (Rust), `python bench/perf/python/harness.py --corpus tmp/perf-corpus --out tmp/perf-results/python.json` (Python), `node bench/perf/node/harness.mjs --corpus tmp/perf-corpus --wasm tmp/ceradoc-ts/pkg --out tmp/perf-results/typescript-wasm.json` (TypeScript/WASM). CI: `.github/workflows/performance.yml`.#
+
+=== vectors — 250 documents, 87357 bytes
+
+[%header,cols="2,2,1,1,1,3"]
+|===
+|Runtime |Stage |MB/s |Budget |Verdict |Notes
+
+|===
+
+[small]#Reproduce: `ruby bench/perf/corpus.rb --out tmp/perf-corpus` then `bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json` (Ruby lanes), `cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json` (Rust), `python bench/perf/python/harness.py --corpus tmp/perf-corpus --out tmp/perf-results/python.json` (Python), `node bench/perf/node/harness.mjs --corpus tmp/perf-corpus --wasm tmp/ceradoc-ts/pkg --out tmp/perf-results/typescript-wasm.json` (TypeScript/WASM). CI: `.github/workflows/performance.yml`.#
+
+=== synthetic-1mb — 1 documents, 1049526 bytes
+
+[%header,cols="2,2,1,1,1,3"]
+|===
+|Runtime |Stage |MB/s |Budget |Verdict |Notes
+
+|===
+
+[small]#Reproduce: `ruby bench/perf/corpus.rb --out tmp/perf-corpus` then `bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json` (Ruby lanes), `cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json` (Rust), `python bench/perf/python/harness.py --corpus tmp/perf-corpus --out tmp/perf-results/python.json` (Python), `node bench/perf/node/harness.mjs --corpus tmp/perf-corpus --wasm tmp/ceradoc-ts/pkg --out tmp/perf-results/typescript-wasm.json` (TypeScript/WASM). CI: `.github/workflows/performance.yml`.#
+
+== Ruby native lane vs Rust core
+
+Same engine revision, same corpus bytes. The ratio is Ruby native throughput divided by Rust throughput; a ratio of 2x or more (or 0.5x or less) is flagged as a finding below rather than left as a footnote.
+
+[%header,cols="1,1,2,1,1,1"]
+|===
+|Format |Corpus |Stage |Ruby native MB/s |Rust MB/s |Ratio
+
+|asciidoc |fixtures |parse |0.06 |0.26 |0.22x
+|asciidoc |fixtures |parse → CoreModel |0.06 |0.14 |0.42x
+|asciidoc |fixtures |serialize |0.39 |1.32 |0.29x
+|asciidoc |fixtures |convert → Markdown |0.06 |0.20 |0.29x
+|asciidoc |vectors |parse |0.06 |0.21 |0.29x
+|asciidoc |vectors |parse → CoreModel |0.06 |0.22 |0.29x
+|asciidoc |vectors |serialize |0.46 |2.77 |0.17x
+|asciidoc |vectors |convert → Markdown |0.15 |0.19 |0.79x
+|asciidoc |synthetic-1mb |parse |0.03 |0.07 |0.41x
+|asciidoc |synthetic-1mb |parse → CoreModel |0.04 |0.06 |0.69x
+|asciidoc |synthetic-1mb |serialize |0.37 |3.61 |0.10x
+|asciidoc |synthetic-1mb |convert → Markdown |0.05 |0.06 |0.80x
+|markdown |fixtures |parse |0.05 |0.25 |0.21x
+|markdown |fixtures |parse → CoreModel |0.01 |0.27 |0.03x
+|markdown |fixtures |serialize |0.05 |7.50 |0.01x
+|markdown |fixtures |convert → AsciiDoc |0.11 |0.22 |0.50x
+|markdown |vectors |parse |0.06 |0.30 |0.21x
+|markdown |vectors |parse → CoreModel |0.02 |0.27 |0.06x
+|markdown |vectors |serialize |0.07 |7.57 |0.01x
+|markdown |vectors |convert → AsciiDoc |0.13 |0.21 |0.61x
+|markdown |synthetic-1mb |parse |0.10 |0.24 |0.41x
+|markdown |synthetic-1mb |parse → CoreModel |0.03 |0.26 |0.10x
+|markdown |synthetic-1mb |serialize |0.15 |11.25 |0.01x
+|markdown |synthetic-1mb |convert → AsciiDoc |0.10 |0.20 |0.47x
+|===
+
+[small]#Reproduce: `bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json` and `cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json`.#
+
+== Comparison with other converters
+
+All tools convert the same corpus bytes to HTML: Asciidoctor and commonmarker per document, Pandoc in one invocation per corpus over the concatenated documents, and the Ceradoc runtimes through their `convert → HTML` lane.
+
+=== Asciidoc → HTML
+
+[%header,cols="2,1,1,1,1"]
+|===
+|Tool |Version |fixtures |vectors |synthetic-1mb
+
+|Ceradoc Ruby (native) |3.0.35 |0.04 | 0.07 | 0.03
+|Ceradoc Rust |engine 1be60b279d47 |0.20 | 0.13 | 0.06
+|asciidoctor |2.0.26 |1.60 | 2.29 | 2.19
+|pandoc (`--from asciidoc`) |3.11 |0.00 | 0.00 | 0.20
+|===
+
+[small]#Reproduce: `ruby bench/perf/comparators.rb --corpus tmp/perf-corpus --out tmp/perf-results/comparators.json` (Asciidoctor, commonmarker, Pandoc), `bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json` and `cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json` (Ceradoc). Versions are pinned in `.github/workflows/performance.yml`.#
+
+=== Markdown → HTML
+
+[%header,cols="2,1,1,1,1"]
+|===
+|Tool |Version |fixtures |vectors |synthetic-1mb
+
+|Ceradoc Ruby (native) |3.0.35 |0.02 | 0.02 | 0.03
+|Ceradoc Rust |engine 1be60b279d47 |0.28 | 0.26 | 0.25
+|commonmarker |3.1.0 |34.31 | 45.78 | 78.26
+|pandoc (`--from markdown`) |3.11 |0.13 | 0.00 | 0.53
+|===
+
+[small]#Reproduce: `ruby bench/perf/comparators.rb --corpus tmp/perf-corpus --out tmp/perf-results/comparators.json` (Asciidoctor, commonmarker, Pandoc), `bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-native --out tmp/perf-results/ruby-native.json; CERADOC_NATIVE=0 bundle exec ruby bench/perf/ruby_harness.rb --corpus tmp/perf-corpus --runtime ruby-pure --out tmp/perf-results/ruby-pure.json` and `cargo run --release --locked --manifest-path bench/perf/rust/Cargo.toml -- --corpus tmp/perf-corpus --out tmp/perf-results/rust.json` (Ceradoc). Versions are pinned in `.github/workflows/performance.yml`.#
+
+== Regression budgets
+
+The pull-request performance job fails when a gated convert throughput falls more than *30%* below the committed baseline (`docs/_data/performance/current.json`), after scaling the baseline by the calibration ratio (`sha256_1mb_x20`). A failing gate names the runtime, format, corpus and the delta.
+
+The reproduction command is `bundle exec ruby bench/perf/budget.rb --baseline docs/_data/performance/current.json --current tmp/performance/current.json --budgets docs/_data/performance/budgets.json`.
+
+[%header,cols="2,1,1,2,1,1,1,1"]
+|===
+|Runtime |Format |Corpus |Stage |Baseline MB/s |Current MB/s |Δ |Status
+
+|ruby-native |asciidoc |fixtures |convert → Markdown |— |0.06 |— |seed
+|ruby-native |asciidoc |fixtures |convert → HTML |— |0.04 |— |seed
+|ruby-native |asciidoc |vectors |convert → Markdown |— |0.15 |— |seed
+|ruby-native |asciidoc |vectors |convert → HTML |— |0.07 |— |seed
+|ruby-native |asciidoc |synthetic-1mb |convert → Markdown |— |0.05 |— |seed
+|ruby-native |asciidoc |synthetic-1mb |convert → HTML |— |0.03 |— |seed
+|ruby-native |markdown |fixtures |convert → AsciiDoc |— |0.11 |— |seed
+|ruby-native |markdown |fixtures |convert → HTML |— |0.02 |— |seed
+|ruby-native |markdown |vectors |convert → AsciiDoc |— |0.13 |— |seed
+|ruby-native |markdown |vectors |convert → HTML |— |0.02 |— |seed
+|ruby-native |markdown |synthetic-1mb |convert → AsciiDoc |— |0.10 |— |seed
+|ruby-native |markdown |synthetic-1mb |convert → HTML |— |0.03 |— |seed
+|===
+
+`seed` means the ledger had no committed baseline to compare the measurement against (the first ledger); `ok` is within budget; `REGRESSED` is beyond it; `missing` means the current run has no measurement for that entry.
+
+== Findings
+
+* *output-mismatch* — asciidoc/fixtures convert: runtimes produced different output (3cf9197e, 4f0c20aa, 7151e673)
+* *output-mismatch* — asciidoc/fixtures convert_html: runtimes produced different output (1092d285, 4c508c9e, ea27ba56)
+* *output-mismatch* — asciidoc/vectors convert: runtimes produced different output (166f33ec, 9fc60e73, cff30a0f)
+* *output-mismatch* — asciidoc/vectors convert_html: runtimes produced different output (0eb50484, 56b482e8, d8a9614f)
+* *output-mismatch* — asciidoc/synthetic-1mb convert_html: runtimes produced different output (227c6341, 4757a332)
+* *output-mismatch* — markdown/fixtures serialize: runtimes produced different output (c518f508, d8f7bdd3)
+* *output-mismatch* — markdown/fixtures convert: runtimes produced different output (45e8b122, e32f9b4e)
+* *output-mismatch* — markdown/fixtures convert_html: runtimes produced different output (0b7a4d61, 4301cac7, ea0f2d77)
+* *output-mismatch* — markdown/vectors serialize: runtimes produced different output (7b09ebd1, ce37a465)
+* *output-mismatch* — markdown/vectors convert: runtimes produced different output (c47e6107, e9edfa76)
+* *output-mismatch* — markdown/vectors convert_html: runtimes produced different output (5dd04dac, 7e8ef171, 82540dec)
+* *output-mismatch* — markdown/synthetic-1mb convert_html: runtimes produced different output (a9b4b1c2, e042c03d)
+* *document-errors* — ruby-native / : 34 document error(s) (first: roundtrip__corpus__iso__rice2023.adoc — Ceradoc::UnresolvedIncludesError: Document has 17 unresolved include directive(s): sections-en/00-foreword.adoc, sections-en/00-introduction.adoc, sections-en/01-scope.adoc, sections-en/02-normref.adoc, sections-en/03-termdef.adoc, se)
+* *document-errors* — ruby-pure / : 34 document error(s) (first: roundtrip__corpus__iso__rice2023.adoc — Ceradoc::UnresolvedIncludesError: Document has 17 unresolved include directive(s): sections-en/00-foreword.adoc, sections-en/00-introduction.adoc, sections-en/01-scope.adoc, sections-en/02-normref.adoc, sections-en/03-termdef.adoc, se)
+* *document-errors* — rust markdown/fixtures convert: 5 document error(s) (first: ceradoc-markdown__spec__fixtures__kramdown__block__01_blank_line__spaces.text — unknown AsciiDoc model value: {"type":"TextContent","text":""})
+* *document-errors* — rust markdown/vectors convert: 7 document error(s) (first: ceradoc-markdown__spec__fixtures__kramdown__block__01_blank_line__spaces.text.input — unknown AsciiDoc model value: {"type":"TextContent","text":""})
+* *document-errors* — comparator asciidoc/fixtures : 1 document error(s) (first: asciidoc/fixtures — RuntimeError: pandoc failed (64))
+* *document-errors* — comparator asciidoc/vectors : 1 document error(s) (first: asciidoc/vectors — RuntimeError: pandoc failed (64))
+* *document-errors* — comparator markdown/vectors : 1 document error(s) (first: markdown/vectors — RuntimeError: pandoc failed (64))
+
+== Lane notes
+

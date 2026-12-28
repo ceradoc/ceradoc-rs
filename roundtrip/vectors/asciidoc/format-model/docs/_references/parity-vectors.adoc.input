@@ -1,0 +1,262 @@
+---
+title: Parity Vectors
+parent: References
+nav_order: 42
+---
+
+= Parity Vectors Reference
+
+== Purpose
+
+The sealed vector corpus under `roundtrip/vectors/` is what gives a format a
+*parity lane*: the same input, checked against a sealed baseline, so a
+divergence is a failure rather than a silent drift. This page records the
+layout, the ledgers, and — plainly — which formats have a native parity leg
+and which do not.
+
+The round-trip harness (`roundtrip/CANONICAL_FORM.md`) *checks* properties and
+throws the answer away. The vector corpus *stores* the answer: it pins the
+exact bytes each layer's generated serialization produced when the vector was
+sealed.
+
+== What a vector is
+
+One vector is one input text at one layer, pinned to the bytes its generated
+serialization produced at seal time.
+
+[cols="1,3"]
+|===
+|Layer |The model the vector pins
+
+|`hub`
+|CoreModel — `Ceradoc.parse(text, format:)`
+
+|`format-model`
+|The grammar's own output model, before the transform to CoreModel —
+`Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,
+`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`
+|===
+
+Each vector is sealed in two serialization formats (`json`, `yaml`), produced
+only by lutaml-generated serialization and reloaded only by the
+lutaml-generated loader. No hand-rolled data shaping enters a vector.
+
+A vector id is `<case-id>@<layer>`, where `<case-id>` is
+`<format>:<path relative to the format>`.
+
+== Layout
+
+[source]
+----
+roundtrip/vectors/
+  manifest.yml                     checksum manifest (generated)
+  loader_gaps.yml                  generated-loader ratchet (generated)
+  producer_gaps.yml                generated-serializer ratchet (generated)
+  expected_downgrades.yml          documented-loss ledger (hand-maintained)
+  <format>/<layer>/<case>.input    the input text
+  <format>/<layer>/<case>.json     sealed serialization
+  <format>/<layer>/<case>.yaml     sealed serialization
+----
+
+Five format trees, one per sealed format: `asciidoc/`, `latex/`, `markdown/`,
+`rst/` and `selagraph/`, each with a `hub/` and a `format-model/` sub-tree.
+The corpus each tree is sealed from is `roundtrip/corpus.yml` (fixture files)
+plus the generated edge cases (`Ceradoc::Roundtrip::EdgeCases`) and the
+adversarial cases (`Ceradoc::Roundtrip::Vector::Adversarial`).
+
+Everything in the directory is written by the sealer and checksummed by the
+manifest, except `expected_downgrades.yml`. Hand edits anywhere else are
+caught by `rake roundtrip:vectors:verify`.
+
+== Native reach, per (format, layer)
+
+Reach is recorded per *layer*, not per format: a format whose artifact
+carries a `model_bindings` table has a native parse (format-model) lane
+long before its hub (CoreModel transform + serializer) lane is pinned, and
+a per-format switch would either over-claim the hub lane or understate the
+parse lane.
+
+// BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake roundtrip:vectors:reach` — do not edit)
+
+[cols="1,1,1,4",options="header"]
+|===
+|Format |Parse (format model) |Hub (CoreModel) |What a vector for it proves
+
+|AsciiDoc
+|✓
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`asciidoc/format-model`: covered (native lane; 124 vectors) +
+`asciidoc/hub`: covered (native lane; 124 vectors)
+
+|LaTeX
+|✓
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`latex/format-model`: covered (native lane; 27 vectors) +
+`latex/hub`: covered (native lane; 27 vectors)
+
+|Markdown
+|✓
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`markdown/format-model`: covered (native lane; 250 vectors) +
+`markdown/hub`: covered (native lane; 250 vectors)
+
+|RST
+|✓
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`rst/format-model`: covered (native lane; 38 vectors) +
+`rst/hub`: covered (native lane; 38 vectors)
+
+|Selagraph
+|✓
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`selagraph/format-model`: covered (native lane; 28 vectors) +
+`selagraph/hub`: covered (native lane; 28 vectors)
+
+|===
+// END native reach
+
+Today every layer is ✓: all five carrier syntaxes carry a `model_bindings`
+table and the engine carries their CoreModel transform and serializer
+(ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub lanes). A layer
+marked — would have **one** implementation, so there would be no second
+runtime to agree with: its vectors would be a regression net — "the Ruby
+lane still produces these bytes" — and must never be read as "native agrees
+with Ruby". A mark is a statement about this repository's engine pin, not
+about the engine's source tree: a lane the engine carries but the pin
+predates is reported as not covered until the pin and the Ruby shadow lane
+land (as RST's hub lane was between ceradoc-rs#42 and ceradoc-ruby#695).
+
+The manifest records reach as `native_reach` (a `parse` and a `hub` flag
+per format), so the statement travels with the sealed data. The table
+above is generated from it — `rake roundtrip:vectors:reach` rewrites the
+block, `rake roundtrip:vectors:reach:check` fails when the page has
+drifted — and the vector spec fails if the manifest drifts from
+`Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_REACH`. The manifest
+also carries `native_lane_formats`, a derived one-release view listing the
+formats whose every layer is native, for runners that predate the
+per-layer statement.
+
+== Sealing is deliberate
+
+[source]
+----
+bundle exec rake roundtrip:vectors:seal     # rewrite the sealed set
+bundle exec rake roundtrip:vectors:verify   # roundtrip/spec/vector_spec.rb
+----
+
+Nothing seals automatically. A change to a parser, a transform or a serializer
+changes the bytes, the suite fails on the sealed baseline, and a person
+decides whether the new bytes are correct — then re-seals and commits them
+with the reason.
+
+The sealer refuses to seal a corpus that does not round-trip
+(`vector corpus must round-trip; unstable cases: …`), with one deliberate
+exception: a case listed in `expected_downgrades.yml`.
+
+== The three ledgers
+
+[cols="2,1,3"]
+|===
+|Ledger |Written by |Role
+
+|`loader_gaps.yml`
+|the sealer
+|Bistable ratchet. `(vector, serialization)` pairs whose generated loader
+cannot reload the sealed bytes. The spec `pending`s a listed gap and fails on
+an unlisted one, so the list can only shrink.
+
+|`producer_gaps.yml`
+|the sealer
+|Bistable ratchet. Pairs whose generated serializer raises. A serialization
+that cannot generate is recorded, never silently omitted.
+
+|`expected_downgrades.yml`
+|a person
+|Cases whose *current* output is sealed on purpose, because a documented
+format limitation or a filed defect makes it lossy today. Hand-maintained:
+an entry says "this output is expected and someone wrote down why".
+|===
+
+An expected-downgrade entry names a corpus case, not a vector: the sealer
+records its reason next to *every* vector it seals for that case
+(`expected_downgrade` in `manifest.yml`), so a reader of the sealed tree never
+has to guess whether a shape is intended.
+
+Two rules keep that ledger truthful, both enforced by the vector spec: every
+entry names a corpus case and has a sealed vector, and every entry whose case
+the round-trip harness still fails is also listed in
+`roundtrip/known_failures.yml` — that is where the harness pends it.
+
+Retiring an entry is how a fix is recorded: the case must then round-trip like
+any other, and the vectors are re-sealed.
+
+== Expected downgrades sealed today
+
+[cols="3,2"]
+|===
+|Case |Reason
+
+|`latex:…/tables.tex`
+|`\hline`, `\toprule`, `\midrule` and `\bottomrule` rules are not modelled
+(the `\multicolumn` span is carried as the cell's `colspan`); the `tabular`
+preamble survives as `cols` (documented)
+
+|`rst:…/document.rst`, `rst:edge/simple-table`
+|A simple table is `CoreModel::Table` too, so it comes back as a grid table
+(documented)
+
+|`rst:edge/field-list`, `rst:…/document.rst`
+|A non-docinfo field list is a `CoreModel::DefinitionList` and comes back as
+one (documented)
+
+|`rst:…/directives.rst`, `rst:…/document.rst`
+|The `figure` directive's `:alt:` option is read but not written back
+(documented)
+
+|===
+
+"Documented" means `docs/_references/feature-matrix.adoc` already records the
+loss under that format's limitations; the other entries reference a filed
+issue.
+
+== Running one format
+
+[source]
+----
+ROUNDTRIP_FORMAT=rst bundle exec rspec roundtrip/spec/vector_spec.rb
+bundle exec rake roundtrip:vectors:verify
+----
+
+== Running the conformance runners
+
+The same corpus is replayed outside Ruby by the `conformance` runners of
+ceradoc-rs (`cargo run -p conformance -- --vectors roundtrip/vectors`),
+ceradoc-py (`python tests/conformance.py --vectors roundtrip/vectors`) and
+ceradoc-ts (`node examples/conformance-node.mjs --vectors
+roundtrip/vectors`). Each runner parses every vector at both layers,
+compares the materialized model with the sealed `.json` (a failure names
+the vector id and the diverging node path), checks the canonical
+serialization, and verifies the manifest checksums.
+
+Coverage is not declared by the runners: it comes from the manifest's
+`native_reach`, decided per (format, layer), so the reach table above and
+every runner's "covered / not covered" statement are generated from the same
+sealed data. A layer without a native lane is reported as *not covered*,
+never as a pass — a vector for a parse-only format runs its format-model
+comparison and the runner reports the hub layer as not covered. The
+`conformance-runtimes` workflow replays this repository's corpus through the
+three runtimes on every pull request that touches `roundtrip/vectors/`; each
+binding's nightly workflow pulls the corpus at a pinned ref and uploads its
+JSON report as a drift artifact.
+
+== Related Documentation
+
+* link:/ceradoc/references/feature-matrix/[Feature Matrix] — the per-format
+limitations the "documented" entries point at
+* link:/ceradoc/references/limitations/[Limitations] — format limitations in
+prose
