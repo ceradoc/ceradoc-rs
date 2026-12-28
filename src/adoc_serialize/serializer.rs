@@ -308,6 +308,10 @@ fn serialize_document(v: &Value, ctx: &Ctx) -> Result<String, String> {
     if let Some(Value::String(fm)) = get(v, "frontmatter") {
         if !ruby_strip(fm).is_empty() {
             parts.push_str(&format!("---\n{}\n---\n\n", ruby_chomp(fm)));
+        } else {
+            // An empty block still writes its delimiters, otherwise the
+            // re-parse loses the block (ceradoc-ruby#723).
+            parts.push_str("---\n---\n\n");
         }
     }
 
@@ -528,7 +532,14 @@ fn serialize_paragraph(v: &Value, ctx: &Ctx) -> Result<String, String> {
 
     // content line
     let content = attr_value(v, "content");
-    out.push_str(&serialize_content(&content)?);
+    let mut text = serialize_content(&content)?;
+    // A paragraph line starting with `=` markers is read back as a section
+    // title (ceradoc-ruby#720). Escape the first `=` so the text stays a
+    // paragraph; `\=` is the AsciiDoc one-character escape.
+    if text.starts_with('=') {
+        text.insert(0, '\\');
+    }
+    out.push_str(&text);
 
     // spacing policy :paragraph
     if single_line || ctx.last_element {
@@ -696,7 +707,13 @@ fn serialize_link(v: &Value) -> String {
     let title_empty = title.as_deref().map(str::is_empty).unwrap_or(true);
     let right_constrain = attr_bool(v, "right_constrain");
     let valid_empty_name_link = link.starts_with("http://") || link.starts_with("https://");
-    if name_empty && !title_empty {
+    // A link whose text is its own target is the canonical bare-URL form:
+    // writing `URL[URL]` repeats the address and rewrites `span:uri[URL]`
+    // into `span:uri[URL[URL]]` (ceradoc-ruby#727).
+    let name_is_bare_url = name.as_deref() == Some(path.as_str()) && path_matches_uri(&path);
+    if name_is_bare_url && !right_constrain {
+        // bare URL
+    } else if name_empty && !title_empty {
         link.push_str(&format!("[{}]", title.unwrap_or_default()));
     } else if !name_empty {
         link.push_str(&format!("[{}]", name.unwrap_or_default()));
@@ -1473,8 +1490,12 @@ fn serialize_list_item(v: &Value) -> Result<String, String> {
     let mut out = String::new();
     let mut prev = InlineKind::Init;
     for (idx, subitem) in content.iter().enumerate() {
+        // A bare String is plain text: it carries no inline models, so its
+        // markup characters are literal and must be escaped exactly as the
+        // TextElement serializer escapes its own plain content
+        // (ceradoc-ruby#721).
         let mut subcontent = match subitem {
-            Value::String(s) => s.clone(),
+            Value::String(s) => escape_text_delimiters(s),
             Value::Object(_) => {
                 let m = model_of(subitem)
                     .ok_or_else(|| format!("cannot serialize list item content: {subitem}"))?;

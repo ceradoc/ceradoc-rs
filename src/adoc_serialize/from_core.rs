@@ -377,11 +377,10 @@ fn extract_frontmatter(children: &[Value]) -> Result<(Vec<Value>, Option<String>
     };
     let yaml = core_frontmatter_to_yaml(first)?;
     let remaining = children[1..].to_vec();
-    if yaml.is_empty() {
-        Ok((remaining, None))
-    } else {
-        Ok((remaining, Some(yaml)))
-    }
+    // The block's presence is the information: an empty block (frontmatter
+    // whose YAML is not a mapping) still writes its `---` delimiters, so the
+    // re-parse yields the same block (ceradoc-ruby#723).
+    Ok((remaining, Some(yaml)))
 }
 
 fn extract_title_heading(children: Vec<Value>, fallback_title: Value) -> (Vec<Value>, Value) {
@@ -564,10 +563,13 @@ fn transform_block(block: &Value) -> Result<Value, String> {
     match semantic.as_deref() {
         Some("paragraph") => {
             let id = get(block, "id").cloned().unwrap_or(Value::Null);
+            // The block title (`.Foreword`) rides on CoreModel::Base#title
+            // (ceradoc-ruby#727).
+            let title = get(block, "title").cloned().unwrap_or(Value::Null);
             let text_elems = create_text_elements(&content)?;
             let model = adoc_model(
                 "Paragraph",
-                vec![("id", id), ("content", text_elems)],
+                vec![("id", id), ("title", title), ("content", text_elems)],
             );
             return Ok(attach_block_attribute_list(block, model));
         }
@@ -1084,10 +1086,29 @@ fn transform_table(table: &Value) -> Result<Value, String> {
     }
     let id = get(table, "id").cloned().unwrap_or(Value::Null);
     let title = get(table, "title").cloned().unwrap_or(Value::Null);
-    Ok(adoc_model(
-        "Table",
-        vec![("id", id), ("title", title), ("rows", Value::Array(rows))],
-    ))
+    // Rebuild the block attribute list from the column specification
+    // (ceradoc-ruby#727).
+    let cols: Vec<String> = ruby_array(get(table, "cols"))
+        .iter()
+        .map(value_to_s)
+        .filter(|c| !c.is_empty())
+        .collect();
+    let mut pairs: Vec<(&str, Value)> =
+        vec![("id", id), ("title", title), ("rows", Value::Array(rows))];
+    if !cols.is_empty() {
+        // An unquoted attribute value cannot carry a comma
+        // (`named_value_noquote`), and the model keeps the quoting it was
+        // written with — so a multi-column spec is written quoted.
+        let joined = cols.join(",");
+        let spec = if joined.contains(',') {
+            sv(&format!("\"{joined}\""))
+        } else {
+            sv(&joined)
+        };
+        let attrs = attribute_list_value(Vec::new(), vec![("cols".to_string(), vec![spec])]);
+        pairs.push(("attrs", attrs));
+    }
+    Ok(adoc_model("Table", pairs))
 }
 
 fn transform_list_item(item: &Value) -> Result<Value, String> {
