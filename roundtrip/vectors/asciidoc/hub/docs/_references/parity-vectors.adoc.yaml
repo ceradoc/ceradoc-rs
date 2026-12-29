@@ -113,28 +113,31 @@ children:
     source_line: 18
     children:
     - type: TextContent
-      text: One vector is one input text at one layer, pinned to the bytes its generated
-        serialization produced at seal time.
-    content: One vector is one input text at one layer, pinned to the bytes its generated
-      serialization produced at seal time.
+      text: One vector is one input at one layer, pinned to the bytes its generated
+        serialization produced at seal time. The input is text for the markup syntaxes
+        and raw OPC package bytes for the container formats ODT and DOCX.
+    content: One vector is one input at one layer, pinned to the bytes its generated
+      serialization produced at seal time. The input is text for the markup syntaxes
+      and raw OPC package bytes for the container formats ODT and DOCX.
     lines:
-    - One vector is one input text at one layer, pinned to the bytes its generated
-      serialization produced at seal time.
+    - One vector is one input at one layer, pinned to the bytes its generated serialization
+      produced at seal time. The input is text for the markup syntaxes and raw OPC
+      package bytes for the container formats ODT and DOCX.
     callouts: []
   - type: Table
-    source_line: 21
+    source_line: 22
     rows:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 23
+        source_line: 24
         children:
         - type: TextContent
           text: Layer
         content: Layer
         header: false
       - type: TableCell
-        source_line: 23
+        source_line: 24
         children:
         - type: TextContent
           text: The model the vector pins
@@ -144,7 +147,7 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 25
+        source_line: 26
         children:
         - type: MonospaceElement
           source_line: 1
@@ -154,22 +157,23 @@ children:
         content: hub
         header: false
       - type: TableCell
-        source_line: 26
+        source_line: 27
         children:
         - type: TextContent
-          text: 'CoreModel — '
-        - type: MonospaceElement
-          source_line: 1
-          children: []
-          content: Ceradoc.parse(text, format:)
-          constraint: constrained
-        content: CoreModel — Ceradoc.parse(text, format:)
+          text: |-
+            CoreModel — `Ceradoc.parse(text, format:)`; for the container formats the
+            package bytes through `Ceradoc.parse(bytes, format: :odt)` /
+            `Ceradoc::Docx.parse_to_core`
+        content: |-
+          CoreModel — `Ceradoc.parse(text, format:)`; for the container formats the
+          package bytes through `Ceradoc.parse(bytes, format: :odt)` /
+          `Ceradoc::Docx.parse_to_core`
         header: false
       header: false
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 28
+        source_line: 31
         children:
         - type: MonospaceElement
           source_line: 1
@@ -179,36 +183,72 @@ children:
         content: format-model
         header: false
       - type: TableCell
-        source_line: 29
+        source_line: 32
         children:
         - type: TextContent
           text: |-
             The grammar's own output model, before the transform to CoreModel —
             `Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,
-            `Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`
+            `Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`,
+            `Ceradoc::Cham.parse`
+            (HTML has no format-model layer; nor do ODT and DOCX, which have no `.parg`
+            grammar)
         content: |-
           The grammar's own output model, before the transform to CoreModel —
           `Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,
-          `Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`
+          `Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`,
+          `Ceradoc::Cham.parse`
+          (HTML has no format-model layer; nor do ODT and DOCX, which have no `.parg`
+          grammar)
+        header: false
+      header: false
+    - type: TableRow
+      cells:
+      - type: TableCell
+        source_line: 39
+        children:
+        - type: MonospaceElement
+          source_line: 1
+          children: []
+          content: mirror
+          constraint: constrained
+        content: mirror
+        header: false
+      - type: TableCell
+        source_line: 40
+        children:
+        - type: TextContent
+          text: |-
+            The serializer-side projection of the CoreModel hub —
+            `Ceradoc::Mirror.transform(Ceradoc.parse(text, format:))`, the
+            ProseMirror-compatible Mirror node tree. There is no Mirror parse lane; the
+            layer is sealed for the formats whose Mirror vectors are listed in
+            `Ceradoc::Roundtrip::Vector::Capabilities::LAYERS`
+        content: |-
+          The serializer-side projection of the CoreModel hub —
+          `Ceradoc::Mirror.transform(Ceradoc.parse(text, format:))`, the
+          ProseMirror-compatible Mirror node tree. There is no Mirror parse lane; the
+          layer is sealed for the formats whose Mirror vectors are listed in
+          `Ceradoc::Roundtrip::Vector::Capabilities::LAYERS`
         header: false
       header: false
     cols:
     - '1'
     - '3'
   - type: ParagraphBlock
-    source_line: 34
+    source_line: 47
     children:
     - type: TextContent
       text: Each vector is sealed in two serialization formats (
     - type: MonospaceElement
-      source_line: 34
+      source_line: 47
       children: []
       content: json
       constraint: constrained
     - type: TextContent
       text: ", "
     - type: MonospaceElement
-      source_line: 34
+      source_line: 47
       children: []
       content: yaml
       constraint: constrained
@@ -224,26 +264,26 @@ children:
       loader. No hand-rolled data shaping enters a vector.
     callouts: []
   - type: ParagraphBlock
-    source_line: 38
+    source_line: 51
     children:
     - type: TextContent
       text: 'A vector id is '
     - type: MonospaceElement
-      source_line: 38
+      source_line: 51
       children: []
       content: "<case-id>@<layer>"
       constraint: constrained
     - type: TextContent
       text: ", where "
     - type: MonospaceElement
-      source_line: 38
+      source_line: 51
       children: []
       content: "<case-id>"
       constraint: constrained
     - type: TextContent
       text: " is "
     - type: MonospaceElement
-      source_line: 39
+      source_line: 52
       children: []
       content: "<format>:<path relative to the format>"
       constraint: constrained
@@ -258,11 +298,11 @@ children:
 - type: SectionElement
   id: _layout
   title: Layout
-  source_line: 41
+  source_line: 54
   level: 1
   children:
   - type: SourceBlock
-    source_line: 43
+    source_line: 56
     children: []
     content: |-
       roundtrip/vectors/
@@ -270,7 +310,7 @@ children:
         loader_gaps.yml                  generated-loader ratchet (generated)
         producer_gaps.yml                generated-serializer ratchet (generated)
         expected_downgrades.yml          documented-loss ledger (hand-maintained)
-        <format>/<layer>/<case>.input    the input text
+        <format>/<layer>/<case>.input    the input bytes (text, or package bytes for ODT/DOCX)
         <format>/<layer>/<case>.json     sealed serialization
         <format>/<layer>/<case>.yaml     sealed serialization
     lines:
@@ -279,110 +319,226 @@ children:
     - "  loader_gaps.yml                  generated-loader ratchet (generated)"
     - "  producer_gaps.yml                generated-serializer ratchet (generated)"
     - "  expected_downgrades.yml          documented-loss ledger (hand-maintained)"
-    - "  <format>/<layer>/<case>.input    the input text"
+    - "  <format>/<layer>/<case>.input    the input bytes (text, or package bytes
+      for ODT/DOCX)"
     - "  <format>/<layer>/<case>.json     sealed serialization"
     - "  <format>/<layer>/<case>.yaml     sealed serialization"
     callouts: []
   - type: ParagraphBlock
-    source_line: 55
+    source_line: 68
     children:
     - type: TextContent
-      text: 'Five format trees, one per sealed format: '
+      text: 'Nine format trees, one per sealed format: '
     - type: MonospaceElement
-      source_line: 55
+      source_line: 68
       children: []
       content: asciidoc/
       constraint: constrained
     - type: TextContent
       text: ", "
     - type: MonospaceElement
-      source_line: 55
+      source_line: 68
+      children: []
+      content: cham/
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 68
+      children: []
+      content: docx/
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 69
+      children: []
+      content: html/
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 69
       children: []
       content: latex/
       constraint: constrained
     - type: TextContent
       text: ", "
     - type: MonospaceElement
-      source_line: 55
+      source_line: 69
       children: []
       content: markdown/
       constraint: constrained
     - type: TextContent
       text: ", "
     - type: MonospaceElement
-      source_line: 56
+      source_line: 69
+      children: []
+      content: odt/
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 69
       children: []
       content: rst/
       constraint: constrained
     - type: TextContent
       text: " and "
     - type: MonospaceElement
-      source_line: 56
+      source_line: 69
       children: []
       content: selagraph/
       constraint: constrained
     - type: TextContent
-      text: ", each with a "
+      text: ". The six carrier syntaxes carry a "
     - type: MonospaceElement
-      source_line: 56
+      source_line: 70
       children: []
       content: hub/
       constraint: constrained
     - type: TextContent
       text: " and a "
     - type: MonospaceElement
-      source_line: 56
+      source_line: 70
       children: []
       content: format-model/
       constraint: constrained
     - type: TextContent
+      text: " sub-tree; "
+    - type: MonospaceElement
+      source_line: 70
+      children: []
+      content: html/
+      constraint: constrained
+    - type: TextContent
+      text: " carries a "
+    - type: MonospaceElement
+      source_line: 71
+      children: []
+      content: hub/
+      constraint: constrained
+    - type: TextContent
+      text: " sub-tree only (HTML has no PARG artifact lane), and the container formats "
+    - type: MonospaceElement
+      source_line: 72
+      children: []
+      content: docx/
+      constraint: constrained
+    - type: TextContent
+      text: " and "
+    - type: MonospaceElement
+      source_line: 72
+      children: []
+      content: odt/
+      constraint: constrained
+    - type: TextContent
+      text: " carry a "
+    - type: MonospaceElement
+      source_line: 72
+      children: []
+      content: hub/
+      constraint: constrained
+    - type: TextContent
+      text: " sub-tree only (they have no format-model grammar). The formats that
+        seal Mirror vectors — "
+    - type: MonospaceElement
+      source_line: 74
+      children: []
+      content: asciidoc/
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 74
+      children: []
+      content: markdown/
+      constraint: constrained
+    - type: TextContent
+      text: " and "
+    - type: MonospaceElement
+      source_line: 74
+      children: []
+      content: html/
+      constraint: constrained
+    - type: TextContent
+      text: " — also carry a "
+    - type: MonospaceElement
+      source_line: 74
+      children: []
+      content: mirror/
+      constraint: constrained
+    - type: TextContent
       text: " sub-tree. The corpus each tree is sealed from is "
     - type: MonospaceElement
-      source_line: 57
+      source_line: 75
       children: []
       content: roundtrip/corpus.yml
       constraint: constrained
     - type: TextContent
       text: " (fixture files) plus the generated edge cases ("
     - type: MonospaceElement
-      source_line: 58
+      source_line: 76
       children: []
       content: Ceradoc::Roundtrip::EdgeCases
       constraint: constrained
     - type: TextContent
       text: ") and the adversarial cases ("
     - type: MonospaceElement
-      source_line: 59
+      source_line: 77
       children: []
       content: Ceradoc::Roundtrip::Vector::Adversarial
       constraint: constrained
     - type: TextContent
-      text: ")."
-    content: 'Five format trees, one per sealed format: asciidoc/, latex/, markdown/,
-      rst/ and selagraph/, each with a hub/ and a format-model/ sub-tree. The corpus
-      each tree is sealed from is roundtrip/corpus.yml (fixture files) plus the generated
-      edge cases (Ceradoc::Roundtrip::EdgeCases) and the adversarial cases (Ceradoc::Roundtrip::Vector::Adversarial).'
+      text: "). The binary container cases are read as raw bytes and are not in "
+    - type: MonospaceElement
+      source_line: 78
+      children: []
+      content: Roundtrip::FORMATS
+      constraint: constrained
+    - type: TextContent
+      text: ": they have no text round-trip form (ODT has no writer; DOCX writes an
+        OPC package), so the round-trip Checker does not gate them."
+    content: 'Nine format trees, one per sealed format: asciidoc/, cham/, docx/, html/,
+      latex/, markdown/, odt/, rst/ and selagraph/. The six carrier syntaxes carry
+      a hub/ and a format-model/ sub-tree; html/ carries a hub/ sub-tree only (HTML
+      has no PARG artifact lane), and the container formats docx/ and odt/ carry a
+      hub/ sub-tree only (they have no format-model grammar). The formats that seal
+      Mirror vectors — asciidoc/, markdown/ and html/ — also carry a mirror/ sub-tree.
+      The corpus each tree is sealed from is roundtrip/corpus.yml (fixture files)
+      plus the generated edge cases (Ceradoc::Roundtrip::EdgeCases) and the adversarial
+      cases (Ceradoc::Roundtrip::Vector::Adversarial). The binary container cases
+      are read as raw bytes and are not in Roundtrip::FORMATS: they have no text round-trip
+      form (ODT has no writer; DOCX writes an OPC package), so the round-trip Checker
+      does not gate them.'
     lines:
-    - 'Five format trees, one per sealed format: asciidoc/, latex/, markdown/, rst/
-      and selagraph/, each with a hub/ and a format-model/ sub-tree. The corpus each
-      tree is sealed from is roundtrip/corpus.yml (fixture files) plus the generated
-      edge cases (Ceradoc::Roundtrip::EdgeCases) and the adversarial cases (Ceradoc::Roundtrip::Vector::Adversarial).'
+    - 'Nine format trees, one per sealed format: asciidoc/, cham/, docx/, html/, latex/,
+      markdown/, odt/, rst/ and selagraph/. The six carrier syntaxes carry a hub/
+      and a format-model/ sub-tree; html/ carries a hub/ sub-tree only (HTML has no
+      PARG artifact lane), and the container formats docx/ and odt/ carry a hub/ sub-tree
+      only (they have no format-model grammar). The formats that seal Mirror vectors
+      — asciidoc/, markdown/ and html/ — also carry a mirror/ sub-tree. The corpus
+      each tree is sealed from is roundtrip/corpus.yml (fixture files) plus the generated
+      edge cases (Ceradoc::Roundtrip::EdgeCases) and the adversarial cases (Ceradoc::Roundtrip::Vector::Adversarial).
+      The binary container cases are read as raw bytes and are not in Roundtrip::FORMATS:
+      they have no text round-trip form (ODT has no writer; DOCX writes an OPC package),
+      so the round-trip Checker does not gate them.'
     callouts: []
   - type: ParagraphBlock
-    source_line: 61
+    source_line: 82
     children:
     - type: TextContent
       text: 'Everything in the directory is written by the sealer and checksummed
         by the manifest, except '
     - type: MonospaceElement
-      source_line: 62
+      source_line: 83
       children: []
       content: expected_downgrades.yml
       constraint: constrained
     - type: TextContent
       text: ". Hand edits anywhere else are caught by "
     - type: MonospaceElement
-      source_line: 63
+      source_line: 84
       children: []
       content: rake roundtrip:vectors:verify
       constraint: constrained
@@ -399,71 +555,121 @@ children:
 - type: SectionElement
   id: _native_reach_per_format_layer
   title: Native reach, per (format, layer)
-  source_line: 65
+  source_line: 86
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 67
+    source_line: 88
     children:
     - type: TextContent
       text: 'Reach is recorded per '
     - type: BoldElement
-      source_line: 67
+      source_line: 88
       children: []
       content: layer
       constraint: constrained
     - type: TextContent
       text: ", not per format: a format whose artifact carries a "
     - type: MonospaceElement
-      source_line: 68
+      source_line: 89
       children: []
       content: model_bindings
       constraint: constrained
     - type: TextContent
       text: " table has a native parse (format-model) lane long before its hub (CoreModel
         transform + serializer) lane is pinned, and a per-format switch would either
-        over-claim the hub lane or understate the parse lane."
+        over-claim the hub lane or understate the parse lane. A third, serializer-only
+        layer — "
+    - type: MonospaceElement
+      source_line: 92
+      children: []
+      content: mirror
+      constraint: constrained
+    - type: TextContent
+      text: " — records the engine's CoreModel → Mirror projection: there is no Mirror
+        parse lane, and the key is stated only for the formats that seal Mirror vectors."
     content: 'Reach is recorded per layer, not per format: a format whose artifact
       carries a model_bindings table has a native parse (format-model) lane long before
       its hub (CoreModel transform + serializer) lane is pinned, and a per-format
-      switch would either over-claim the hub lane or understate the parse lane.'
+      switch would either over-claim the hub lane or understate the parse lane. A
+      third, serializer-only layer — mirror — records the engine''s CoreModel → Mirror
+      projection: there is no Mirror parse lane, and the key is stated only for the
+      formats that seal Mirror vectors.'
     lines:
     - 'Reach is recorded per layer, not per format: a format whose artifact carries
       a model_bindings table has a native parse (format-model) lane long before its
       hub (CoreModel transform + serializer) lane is pinned, and a per-format switch
-      would either over-claim the hub lane or understate the parse lane.'
+      would either over-claim the hub lane or understate the parse lane. A third,
+      serializer-only layer — mirror — records the engine''s CoreModel → Mirror projection:
+      there is no Mirror parse lane, and the key is stated only for the formats that
+      seal Mirror vectors.'
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 96
+    children:
+    - type: TextContent
+      text: 'OSCAL is serializer-only: it has no parse lane and seals no corpus vectors.
+        The manifest still records its reach honestly as `oscal: { parse: false, hub:
+        true }`, and the shared OSCAL fixture in '
+    - type: MonospaceElement
+      source_line: 98
+      children: []
+      content: native_shadow_spec.rb
+      constraint: constrained
+    - type: TextContent
+      text: " proves the engine's CoreModel to OSCAL serializer."
+    content: 'OSCAL is serializer-only: it has no parse lane and seals no corpus vectors.
+      The manifest still records its reach honestly as `oscal: { parse: false, hub:
+      true }`, and the shared OSCAL fixture in native_shadow_spec.rb proves the engine''s
+      CoreModel to OSCAL serializer.'
+    lines:
+    - 'OSCAL is serializer-only: it has no parse lane and seals no corpus vectors.
+      The manifest still records its reach honestly as `oscal: { parse: false, hub:
+      true }`, and the shared OSCAL fixture in native_shadow_spec.rb proves the engine''s
+      CoreModel to OSCAL serializer.'
     callouts: []
   - type: CommentLine
     text: BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake
       roundtrip:vectors:reach` — do not edit)
   - type: Table
-    source_line: 75
+    source_line: 103
+    element_attributes:
+    - type: ElementAttribute
+      name: options
+      value: header
     rows:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 77
+        source_line: 105
         children:
         - type: TextContent
           text: Format
         content: Format
         header: false
       - type: TableCell
-        source_line: 77
+        source_line: 105
         children:
         - type: TextContent
           text: Parse (format model)
         content: Parse (format model)
         header: false
       - type: TableCell
-        source_line: 77
+        source_line: 105
         children:
         - type: TextContent
           text: Hub (CoreModel)
         content: Hub (CoreModel)
         header: false
       - type: TableCell
-        source_line: 77
+        source_line: 105
+        children:
+        - type: TextContent
+          text: Mirror (serializer)
+        content: Mirror (serializer)
+        header: false
+      - type: TableCell
+        source_line: 105
         children:
         - type: TextContent
           text: What a vector for it proves
@@ -473,33 +679,41 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 79
+        source_line: 107
         children:
         - type: TextContent
           text: AsciiDoc
         content: AsciiDoc
         header: false
       - type: TableCell
-        source_line: 80
+        source_line: 108
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 81
+        source_line: 109
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 82
+        source_line: 110
+        children:
+        - type: TextContent
+          text: "✓"
+        content: "✓"
+        header: false
+      - type: TableCell
+        source_line: 111
         children:
         - type: TextContent
           text: 'Cross-runtime parity at both layers: the engine''s parse and its
             CoreModel transform + serializer are compared with the Ruby lane, vector
-            by vector.'
+            by vector. The mirror layer compares the engine''s CoreModel -> Mirror
+            serializer with the Ruby lane.'
         - type: HardLineBreakElement
           children: []
           content: ''
@@ -520,37 +734,256 @@ children:
           constraint: constrained
         - type: TextContent
           text: ": covered (native lane; 124 vectors)"
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 4
+          children: []
+          content: asciidoc/mirror
+          constraint: constrained
+        - type: TextContent
+          text: ": covered (native lane; 12 vectors)"
         content: 'Cross-runtime parity at both layers: the engine''s parse and its
           CoreModel transform + serializer are compared with the Ruby lane, vector
-          by vector.asciidoc/format-model: covered (native lane; 124 vectors)asciidoc/hub:
-          covered (native lane; 124 vectors)'
+          by vector. The mirror layer compares the engine''s CoreModel -> Mirror serializer
+          with the Ruby lane.asciidoc/format-model: covered (native lane; 124 vectors)asciidoc/hub:
+          covered (native lane; 124 vectors)asciidoc/mirror: covered (native lane;
+          12 vectors)'
         header: false
       header: false
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 86
+        source_line: 116
+        children:
+        - type: TextContent
+          text: CHAM
+        content: CHAM
+        header: false
+      - type: TableCell
+        source_line: 117
+        children:
+        - type: TextContent
+          text: "✓"
+        content: "✓"
+        header: false
+      - type: TableCell
+        source_line: 118
+        children:
+        - type: TextContent
+          text: "✓"
+        content: "✓"
+        header: false
+      - type: TableCell
+        source_line: 119
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 120
+        children:
+        - type: TextContent
+          text: 'Cross-runtime parity at both layers: the engine''s parse and its
+            CoreModel transform + serializer are compared with the Ruby lane, vector
+            by vector.'
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 2
+          children: []
+          content: cham/format-model
+          constraint: constrained
+        - type: TextContent
+          text: ": covered (native lane; 19 vectors)"
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 3
+          children: []
+          content: cham/hub
+          constraint: constrained
+        - type: TextContent
+          text: ": covered (native lane; 19 vectors)"
+        content: 'Cross-runtime parity at both layers: the engine''s parse and its
+          CoreModel transform + serializer are compared with the Ruby lane, vector
+          by vector.cham/format-model: covered (native lane; 19 vectors)cham/hub:
+          covered (native lane; 19 vectors)'
+        header: false
+      header: false
+    - type: TableRow
+      cells:
+      - type: TableCell
+        source_line: 124
+        children:
+        - type: TextContent
+          text: DOCX
+        content: DOCX
+        header: false
+      - type: TableCell
+        source_line: 125
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 126
+        children:
+        - type: TextContent
+          text: "✓"
+        content: "✓"
+        header: false
+      - type: TableCell
+        source_line: 127
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 128
+        children:
+        - type: TextContent
+          text: 'Cross-runtime parity for the hub layer only (a container format with
+            no format-model grammar: the engine reads the package bytes to CoreModel
+            and serializes CoreModel back to a package).'
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 2
+          children: []
+          content: docx/format-model
+          constraint: constrained
+        - type: TextContent
+          text: ": not covered (no native lane; 0 vectors)"
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 3
+          children: []
+          content: docx/hub
+          constraint: constrained
+        - type: TextContent
+          text: ": covered (native lane; 10 vectors)"
+        content: 'Cross-runtime parity for the hub layer only (a container format
+          with no format-model grammar: the engine reads the package bytes to CoreModel
+          and serializes CoreModel back to a package).docx/format-model: not covered
+          (no native lane; 0 vectors)docx/hub: covered (native lane; 10 vectors)'
+        header: false
+      header: false
+    - type: TableRow
+      cells:
+      - type: TableCell
+        source_line: 132
+        children:
+        - type: TextContent
+          text: HTML
+        content: HTML
+        header: false
+      - type: TableCell
+        source_line: 133
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 134
+        children:
+        - type: TextContent
+          text: "✓"
+        content: "✓"
+        header: false
+      - type: TableCell
+        source_line: 135
+        children:
+        - type: TextContent
+          text: "✓"
+        content: "✓"
+        header: false
+      - type: TableCell
+        source_line: 136
+        children:
+        - type: TextContent
+          text: Cross-runtime parity for the hub layer only; there is no format-model
+            lane for it. The mirror layer compares the engine's CoreModel -> Mirror
+            serializer with the Ruby lane.
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 2
+          children: []
+          content: html/format-model
+          constraint: constrained
+        - type: TextContent
+          text: ": not covered (no native lane; 0 vectors)"
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 3
+          children: []
+          content: html/hub
+          constraint: constrained
+        - type: TextContent
+          text: ": covered (native lane; 6 vectors)"
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 4
+          children: []
+          content: html/mirror
+          constraint: constrained
+        - type: TextContent
+          text: ": covered (native lane; 5 vectors)"
+        content: 'Cross-runtime parity for the hub layer only; there is no format-model
+          lane for it. The mirror layer compares the engine''s CoreModel -> Mirror
+          serializer with the Ruby lane.html/format-model: not covered (no native
+          lane; 0 vectors)html/hub: covered (native lane; 6 vectors)html/mirror: covered
+          (native lane; 5 vectors)'
+        header: false
+      header: false
+    - type: TableRow
+      cells:
+      - type: TableCell
+        source_line: 141
         children:
         - type: TextContent
           text: LaTeX
         content: LaTeX
         header: false
       - type: TableCell
-        source_line: 87
+        source_line: 142
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 88
+        source_line: 143
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 89
+        source_line: 144
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 145
         children:
         - type: TextContent
           text: 'Cross-runtime parity at both layers: the engine''s parse and its
@@ -585,33 +1018,41 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 93
+        source_line: 149
         children:
         - type: TextContent
           text: Markdown
         content: Markdown
         header: false
       - type: TableCell
-        source_line: 94
+        source_line: 150
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 95
+        source_line: 151
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 96
+        source_line: 152
+        children:
+        - type: TextContent
+          text: "✓"
+        content: "✓"
+        header: false
+      - type: TableCell
+        source_line: 153
         children:
         - type: TextContent
           text: 'Cross-runtime parity at both layers: the engine''s parse and its
             CoreModel transform + serializer are compared with the Ruby lane, vector
-            by vector.'
+            by vector. The mirror layer compares the engine''s CoreModel -> Mirror
+            serializer with the Ruby lane.'
         - type: HardLineBreakElement
           children: []
           content: ''
@@ -632,37 +1073,182 @@ children:
           constraint: constrained
         - type: TextContent
           text: ": covered (native lane; 250 vectors)"
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 4
+          children: []
+          content: markdown/mirror
+          constraint: constrained
+        - type: TextContent
+          text: ": covered (native lane; 13 vectors)"
         content: 'Cross-runtime parity at both layers: the engine''s parse and its
           CoreModel transform + serializer are compared with the Ruby lane, vector
-          by vector.markdown/format-model: covered (native lane; 250 vectors)markdown/hub:
-          covered (native lane; 250 vectors)'
+          by vector. The mirror layer compares the engine''s CoreModel -> Mirror serializer
+          with the Ruby lane.markdown/format-model: covered (native lane; 250 vectors)markdown/hub:
+          covered (native lane; 250 vectors)markdown/mirror: covered (native lane;
+          13 vectors)'
         header: false
       header: false
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 100
+        source_line: 158
+        children:
+        - type: TextContent
+          text: ODT
+        content: ODT
+        header: false
+      - type: TableCell
+        source_line: 159
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 160
+        children:
+        - type: TextContent
+          text: "✓"
+        content: "✓"
+        header: false
+      - type: TableCell
+        source_line: 161
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 162
+        children:
+        - type: TextContent
+          text: 'Cross-runtime parity for the hub layer only (a container format with
+            no format-model grammar: the engine reads the package bytes to CoreModel;
+            ODT is input-only).'
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 2
+          children: []
+          content: odt/format-model
+          constraint: constrained
+        - type: TextContent
+          text: ": not covered (no native lane; 0 vectors)"
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 3
+          children: []
+          content: odt/hub
+          constraint: constrained
+        - type: TextContent
+          text: ": covered (native lane; 2 vectors)"
+        content: 'Cross-runtime parity for the hub layer only (a container format
+          with no format-model grammar: the engine reads the package bytes to CoreModel;
+          ODT is input-only).odt/format-model: not covered (no native lane; 0 vectors)odt/hub:
+          covered (native lane; 2 vectors)'
+        header: false
+      header: false
+    - type: TableRow
+      cells:
+      - type: TableCell
+        source_line: 166
+        children:
+        - type: TextContent
+          text: OSCAL
+        content: OSCAL
+        header: false
+      - type: TableCell
+        source_line: 167
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 168
+        children:
+        - type: TextContent
+          text: "✓"
+        content: "✓"
+        header: false
+      - type: TableCell
+        source_line: 169
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 170
+        children:
+        - type: TextContent
+          text: 'Serializer-only lane: the engine serializes the CoreModel hub to
+            OSCAL catalog output (no parse lane). Proven by the shared OSCAL fixture
+            in the shadow lane, not by corpus vectors.'
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 2
+          children: []
+          content: oscal/format-model
+          constraint: constrained
+        - type: TextContent
+          text: ": not covered (no native lane; 0 vectors)"
+        - type: HardLineBreakElement
+          children: []
+          content: ''
+        - type: MonospaceElement
+          source_line: 3
+          children: []
+          content: oscal/hub
+          constraint: constrained
+        - type: TextContent
+          text: ": covered (native lane; 0 vectors)"
+        content: 'Serializer-only lane: the engine serializes the CoreModel hub to
+          OSCAL catalog output (no parse lane). Proven by the shared OSCAL fixture
+          in the shadow lane, not by corpus vectors.oscal/format-model: not covered
+          (no native lane; 0 vectors)oscal/hub: covered (native lane; 0 vectors)'
+        header: false
+      header: false
+    - type: TableRow
+      cells:
+      - type: TableCell
+        source_line: 174
         children:
         - type: TextContent
           text: RST
         content: RST
         header: false
       - type: TableCell
-        source_line: 101
+        source_line: 175
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 102
+        source_line: 176
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 103
+        source_line: 177
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 178
         children:
         - type: TextContent
           text: 'Cross-runtime parity at both layers: the engine''s parse and its
@@ -697,28 +1283,35 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 107
+        source_line: 182
         children:
         - type: TextContent
           text: Selagraph
         content: Selagraph
         header: false
       - type: TableCell
-        source_line: 108
+        source_line: 183
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 109
+        source_line: 184
         children:
         - type: TextContent
           text: "✓"
         content: "✓"
         header: false
       - type: TableCell
-        source_line: 110
+        source_line: 185
+        children:
+        - type: TextContent
+          text: "—"
+        content: "—"
+        header: false
+      - type: TableCell
+        source_line: 186
         children:
         - type: TextContent
           text: 'Cross-runtime parity at both layers: the engine''s parse and its
@@ -754,25 +1347,75 @@ children:
     - '1'
     - '1'
     - '1'
+    - '1'
     - '4'
   - type: CommentLine
     text: END native reach
   - type: ParagraphBlock
-    source_line: 117
+    source_line: 193
     children:
     - type: TextContent
-      text: 'Today every layer is ✓: all five carrier syntaxes carry a '
+      text: 'Every carrier syntax reaches its layers: all six carrier syntaxes carry
+        a '
     - type: MonospaceElement
-      source_line: 117
+      source_line: 194
       children: []
       content: model_bindings
       constraint: constrained
     - type: TextContent
       text: " table and the engine carries their CoreModel transform and serializer
-        (ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub lanes). A layer
-        marked — would have "
+        (ceradoc-rs#40/#675 for the parse lanes, #41/#42/#58 for the hub lanes); HTML
+        has a hub lane only — it parses through moxml-rs + leptris-rs rather than
+        a PARG artifact, so it has no format-model layer — and the engine carries
+        the CoreModel → Mirror serializer for the three formats that seal Mirror vectors
+        (ceradoc-rs#31). The container formats are hub-only: their "
+    - type: MonospaceElement
+      source_line: 200
+      children: []
+      content: parse
+      constraint: constrained
+    - type: TextContent
+      text: " column is —, because there is no "
+    - type: MonospaceElement
+      source_line: 200
+      children: []
+      content: ".parg"
+      constraint: constrained
+    - type: TextContent
+      text: " format-model layer, while their "
+    - type: MonospaceElement
+      source_line: 201
+      children: []
+      content: hub
+      constraint: constrained
+    - type: TextContent
+      text: " column is ✓ — ODT's hub lane is parse-to-CoreModel (input-only), DOCX's
+        is parse and package serialization — with the Ruby lane (ceradoc-rs#57). OSCAL
+        is serializer-only — it has no parse lane and seals no vectors, so its reach
+        is stated as "
+    - type: MonospaceElement
+      source_line: 204
+      children: []
+      content: 'parse: false'
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 204
+      children: []
+      content: 'hub: true'
+      constraint: constrained
+    - type: TextContent
+      text: " and proved by the shared OSCAL fixture in "
+    - type: MonospaceElement
+      source_line: 205
+      children: []
+      content: native_shadow_spec.rb
+      constraint: constrained
+    - type: TextContent
+      text: ". A layer marked — would have "
     - type: BoldElement
-      source_line: 120
+      source_line: 206
       children: []
       content: one
       constraint: unconstrained
@@ -784,64 +1427,88 @@ children:
         a lane the engine carries but the pin predates is reported as not covered
         until the pin and the Ruby shadow lane land (as RST''s hub lane was between
         ceradoc-rs#42 and ceradoc-ruby#695).'
-    content: 'Today every layer is ✓: all five carrier syntaxes carry a model_bindings
-      table and the engine carries their CoreModel transform and serializer (ceradoc-rs#40/#675
-      for the parse lanes, #41/#42 for the hub lanes). A layer marked — would have
-      one implementation, so there would be no second runtime to agree with: its vectors
-      would be a regression net — "the Ruby lane still produces these bytes" — and
-      must never be read as "native agrees with Ruby". A mark is a statement about
-      this repository''s engine pin, not about the engine''s source tree: a lane the
-      engine carries but the pin predates is reported as not covered until the pin
-      and the Ruby shadow lane land (as RST''s hub lane was between ceradoc-rs#42
-      and ceradoc-ruby#695).'
+    content: 'Every carrier syntax reaches its layers: all six carrier syntaxes carry
+      a model_bindings table and the engine carries their CoreModel transform and
+      serializer (ceradoc-rs#40/#675 for the parse lanes, #41/#42/#58 for the hub
+      lanes); HTML has a hub lane only — it parses through moxml-rs + leptris-rs rather
+      than a PARG artifact, so it has no format-model layer — and the engine carries
+      the CoreModel → Mirror serializer for the three formats that seal Mirror vectors
+      (ceradoc-rs#31). The container formats are hub-only: their parse column is —,
+      because there is no .parg format-model layer, while their hub column is ✓ —
+      ODT''s hub lane is parse-to-CoreModel (input-only), DOCX''s is parse and package
+      serialization — with the Ruby lane (ceradoc-rs#57). OSCAL is serializer-only
+      — it has no parse lane and seals no vectors, so its reach is stated as parse:
+      false, hub: true and proved by the shared OSCAL fixture in native_shadow_spec.rb.
+      A layer marked — would have one implementation, so there would be no second
+      runtime to agree with: its vectors would be a regression net — "the Ruby lane
+      still produces these bytes" — and must never be read as "native agrees with
+      Ruby". A mark is a statement about this repository''s engine pin, not about
+      the engine''s source tree: a lane the engine carries but the pin predates is
+      reported as not covered until the pin and the Ruby shadow lane land (as RST''s
+      hub lane was between ceradoc-rs#42 and ceradoc-ruby#695).'
     lines:
-    - 'Today every layer is ✓: all five carrier syntaxes carry a model_bindings table
-      and the engine carries their CoreModel transform and serializer (ceradoc-rs#40/#675
-      for the parse lanes, #41/#42 for the hub lanes). A layer marked — would have
-      one implementation, so there would be no second runtime to agree with: its vectors
-      would be a regression net — "the Ruby lane still produces these bytes" — and
-      must never be read as "native agrees with Ruby". A mark is a statement about
-      this repository''s engine pin, not about the engine''s source tree: a lane the
-      engine carries but the pin predates is reported as not covered until the pin
-      and the Ruby shadow lane land (as RST''s hub lane was between ceradoc-rs#42
-      and ceradoc-ruby#695).'
+    - 'Every carrier syntax reaches its layers: all six carrier syntaxes carry a model_bindings
+      table and the engine carries their CoreModel transform and serializer (ceradoc-rs#40/#675
+      for the parse lanes, #41/#42/#58 for the hub lanes); HTML has a hub lane only
+      — it parses through moxml-rs + leptris-rs rather than a PARG artifact, so it
+      has no format-model layer — and the engine carries the CoreModel → Mirror serializer
+      for the three formats that seal Mirror vectors (ceradoc-rs#31). The container
+      formats are hub-only: their parse column is —, because there is no .parg format-model
+      layer, while their hub column is ✓ — ODT''s hub lane is parse-to-CoreModel (input-only),
+      DOCX''s is parse and package serialization — with the Ruby lane (ceradoc-rs#57).
+      OSCAL is serializer-only — it has no parse lane and seals no vectors, so its
+      reach is stated as parse: false, hub: true and proved by the shared OSCAL fixture
+      in native_shadow_spec.rb. A layer marked — would have one implementation, so
+      there would be no second runtime to agree with: its vectors would be a regression
+      net — "the Ruby lane still produces these bytes" — and must never be read as
+      "native agrees with Ruby". A mark is a statement about this repository''s engine
+      pin, not about the engine''s source tree: a lane the engine carries but the
+      pin predates is reported as not covered until the pin and the Ruby shadow lane
+      land (as RST''s hub lane was between ceradoc-rs#42 and ceradoc-ruby#695).'
     callouts: []
   - type: ParagraphBlock
-    source_line: 128
+    source_line: 214
     children:
     - type: TextContent
       text: 'The manifest records reach as '
     - type: MonospaceElement
-      source_line: 128
+      source_line: 214
       children: []
       content: native_reach
       constraint: constrained
     - type: TextContent
       text: " (a "
     - type: MonospaceElement
-      source_line: 128
+      source_line: 214
       children: []
       content: parse
       constraint: constrained
     - type: TextContent
       text: " and a "
     - type: MonospaceElement
-      source_line: 128
+      source_line: 214
       children: []
       content: hub
       constraint: constrained
     - type: TextContent
-      text: " flag per format), so the statement travels with the sealed data. The
-        table above is generated from it — "
+      text: " flag per format, plus a "
     - type: MonospaceElement
-      source_line: 130
+      source_line: 215
+      children: []
+      content: mirror
+      constraint: constrained
+    - type: TextContent
+      text: " flag for the formats that seal Mirror vectors), so the statement travels
+        with the sealed data. The table above is generated from it — "
+    - type: MonospaceElement
+      source_line: 217
       children: []
       content: rake roundtrip:vectors:reach
       constraint: constrained
     - type: TextContent
       text: " rewrites the block, "
     - type: MonospaceElement
-      source_line: 131
+      source_line: 218
       children: []
       content: rake roundtrip:vectors:reach:check
       constraint: constrained
@@ -849,14 +1516,14 @@ children:
       text: " fails when the page has drifted — and the vector spec fails if the manifest
         drifts from "
     - type: MonospaceElement
-      source_line: 133
+      source_line: 220
       children: []
       content: Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_REACH
       constraint: constrained
     - type: TextContent
       text: ". The manifest also carries "
     - type: MonospaceElement
-      source_line: 134
+      source_line: 221
       children: []
       content: native_lane_formats
       constraint: constrained
@@ -864,29 +1531,31 @@ children:
       text: ", a derived one-release view listing the formats whose every layer is
         native, for runners that predate the per-layer statement."
     content: The manifest records reach as native_reach (a parse and a hub flag per
-      format), so the statement travels with the sealed data. The table above is generated
-      from it — rake roundtrip:vectors:reach rewrites the block, rake roundtrip:vectors:reach:check
+      format, plus a mirror flag for the formats that seal Mirror vectors), so the
+      statement travels with the sealed data. The table above is generated from it
+      — rake roundtrip:vectors:reach rewrites the block, rake roundtrip:vectors:reach:check
       fails when the page has drifted — and the vector spec fails if the manifest
       drifts from Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_REACH. The manifest
       also carries native_lane_formats, a derived one-release view listing the formats
       whose every layer is native, for runners that predate the per-layer statement.
     lines:
-    - The manifest records reach as native_reach (a parse and a hub flag per format),
-      so the statement travels with the sealed data. The table above is generated
-      from it — rake roundtrip:vectors:reach rewrites the block, rake roundtrip:vectors:reach:check
-      fails when the page has drifted — and the vector spec fails if the manifest
-      drifts from Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_REACH. The manifest
-      also carries native_lane_formats, a derived one-release view listing the formats
-      whose every layer is native, for runners that predate the per-layer statement.
+    - The manifest records reach as native_reach (a parse and a hub flag per format,
+      plus a mirror flag for the formats that seal Mirror vectors), so the statement
+      travels with the sealed data. The table above is generated from it — rake roundtrip:vectors:reach
+      rewrites the block, rake roundtrip:vectors:reach:check fails when the page has
+      drifted — and the vector spec fails if the manifest drifts from Ceradoc::Roundtrip::Vector::Capabilities::NATIVE_REACH.
+      The manifest also carries native_lane_formats, a derived one-release view listing
+      the formats whose every layer is native, for runners that predate the per-layer
+      statement.
     callouts: []
 - type: SectionElement
   id: _sealing_is_deliberate
   title: Sealing is deliberate
-  source_line: 138
+  source_line: 225
   level: 1
   children:
   - type: SourceBlock
-    source_line: 140
+    source_line: 227
     children: []
     content: |-
       bundle exec rake roundtrip:vectors:seal     # rewrite the sealed set
@@ -896,7 +1565,7 @@ children:
     - 'bundle exec rake roundtrip:vectors:verify   # roundtrip/spec/vector_spec.rb'
     callouts: []
   - type: ParagraphBlock
-    source_line: 146
+    source_line: 233
     children:
     - type: TextContent
       text: Nothing seals automatically. A change to a parser, a transform or a serializer
@@ -914,19 +1583,19 @@ children:
       reason.
     callouts: []
   - type: ParagraphBlock
-    source_line: 151
+    source_line: 238
     children:
     - type: TextContent
       text: The sealer refuses to seal a corpus that does not round-trip (
     - type: MonospaceElement
-      source_line: 152
+      source_line: 239
       children: []
       content: 'vector corpus must round-trip; unstable cases: …'
       constraint: constrained
     - type: TextContent
       text: "), with one deliberate exception: a case listed in "
     - type: MonospaceElement
-      source_line: 153
+      source_line: 240
       children: []
       content: expected_downgrades.yml
       constraint: constrained
@@ -943,30 +1612,30 @@ children:
 - type: SectionElement
   id: _the_three_ledgers
   title: The three ledgers
-  source_line: 155
+  source_line: 242
   level: 1
   children:
   - type: Table
-    source_line: 157
+    source_line: 244
     rows:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 159
+        source_line: 246
         children:
         - type: TextContent
           text: Ledger
         content: Ledger
         header: false
       - type: TableCell
-        source_line: 159
+        source_line: 246
         children:
         - type: TextContent
           text: Written by
         content: Written by
         header: false
       - type: TableCell
-        source_line: 159
+        source_line: 246
         children:
         - type: TextContent
           text: Role
@@ -976,7 +1645,7 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 161
+        source_line: 248
         children:
         - type: MonospaceElement
           source_line: 1
@@ -986,14 +1655,14 @@ children:
         content: loader_gaps.yml
         header: false
       - type: TableCell
-        source_line: 162
+        source_line: 249
         children:
         - type: TextContent
           text: the sealer
         content: the sealer
         header: false
       - type: TableCell
-        source_line: 163
+        source_line: 250
         children:
         - type: TextContent
           text: |-
@@ -1009,7 +1678,7 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 167
+        source_line: 254
         children:
         - type: MonospaceElement
           source_line: 1
@@ -1019,14 +1688,14 @@ children:
         content: producer_gaps.yml
         header: false
       - type: TableCell
-        source_line: 168
+        source_line: 255
         children:
         - type: TextContent
           text: the sealer
         content: the sealer
         header: false
       - type: TableCell
-        source_line: 169
+        source_line: 256
         children:
         - type: TextContent
           text: |-
@@ -1040,7 +1709,7 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 172
+        source_line: 259
         children:
         - type: MonospaceElement
           source_line: 1
@@ -1050,14 +1719,14 @@ children:
         content: expected_downgrades.yml
         header: false
       - type: TableCell
-        source_line: 173
+        source_line: 260
         children:
         - type: TextContent
           text: a person
         content: a person
         header: false
       - type: TableCell
-        source_line: 174
+        source_line: 261
         children:
         - type: TextContent
           text: |-
@@ -1075,27 +1744,27 @@ children:
     - '1'
     - '3'
   - type: ParagraphBlock
-    source_line: 179
+    source_line: 266
     children:
     - type: TextContent
       text: 'An expected-downgrade entry names a corpus case, not a vector: the sealer
         records its reason next to '
     - type: BoldElement
-      source_line: 180
+      source_line: 267
       children: []
       content: every
       constraint: constrained
     - type: TextContent
       text: " vector it seals for that case ("
     - type: MonospaceElement
-      source_line: 181
+      source_line: 268
       children: []
       content: expected_downgrade
       constraint: constrained
     - type: TextContent
       text: " in "
     - type: MonospaceElement
-      source_line: 181
+      source_line: 268
       children: []
       content: manifest.yml
       constraint: constrained
@@ -1113,14 +1782,14 @@ children:
       is intended.'
     callouts: []
   - type: ParagraphBlock
-    source_line: 184
+    source_line: 271
     children:
     - type: TextContent
       text: 'Two rules keep that ledger truthful, both enforced by the vector spec:
         every entry names a corpus case and has a sealed vector, and every entry whose
         case the round-trip harness still fails is also listed in '
     - type: MonospaceElement
-      source_line: 187
+      source_line: 274
       children: []
       content: roundtrip/known_failures.yml
       constraint: constrained
@@ -1137,7 +1806,7 @@ children:
       — that is where the harness pends it.'
     callouts: []
   - type: ParagraphBlock
-    source_line: 189
+    source_line: 276
     children:
     - type: TextContent
       text: 'Retiring an entry is how a fix is recorded: the case must then round-trip
@@ -1151,23 +1820,23 @@ children:
 - type: SectionElement
   id: _expected_downgrades_sealed_today
   title: Expected downgrades sealed today
-  source_line: 192
+  source_line: 279
   level: 1
   children:
   - type: Table
-    source_line: 194
+    source_line: 281
     rows:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 196
+        source_line: 283
         children:
         - type: TextContent
           text: Case
         content: Case
         header: false
       - type: TableCell
-        source_line: 196
+        source_line: 283
         children:
         - type: TextContent
           text: Reason
@@ -1177,7 +1846,7 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 198
+        source_line: 285
         children:
         - type: MonospaceElement
           source_line: 1
@@ -1187,7 +1856,7 @@ children:
         content: latex:…/tables.tex
         header: false
       - type: TableCell
-        source_line: 199
+        source_line: 286
         children:
         - type: TextContent
           text: |-
@@ -1203,7 +1872,7 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 203
+        source_line: 290
         children:
         - type: MonospaceElement
           source_line: 1
@@ -1220,7 +1889,7 @@ children:
         content: rst:…/document.rst, rst:edge/simple-table
         header: false
       - type: TableCell
-        source_line: 204
+        source_line: 291
         children:
         - type: TextContent
           text: |-
@@ -1234,7 +1903,7 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 207
+        source_line: 294
         children:
         - type: MonospaceElement
           source_line: 1
@@ -1251,7 +1920,7 @@ children:
         content: rst:edge/field-list, rst:…/document.rst
         header: false
       - type: TableCell
-        source_line: 208
+        source_line: 295
         children:
         - type: TextContent
           text: |-
@@ -1265,7 +1934,7 @@ children:
     - type: TableRow
       cells:
       - type: TableCell
-        source_line: 211
+        source_line: 298
         children:
         - type: MonospaceElement
           source_line: 1
@@ -1282,7 +1951,7 @@ children:
         content: rst:…/directives.rst, rst:…/document.rst
         header: false
       - type: TableCell
-        source_line: 212
+        source_line: 299
         children:
         - type: TextContent
           text: |-
@@ -1297,12 +1966,12 @@ children:
     - '3'
     - '2'
   - type: ParagraphBlock
-    source_line: 217
+    source_line: 304
     children:
     - type: TextContent
       text: '"Documented" means '
     - type: MonospaceElement
-      source_line: 217
+      source_line: 304
       children: []
       content: docs/_references/feature-matrix.adoc
       constraint: constrained
@@ -1319,11 +1988,11 @@ children:
 - type: SectionElement
   id: _running_one_format
   title: Running one format
-  source_line: 221
+  source_line: 308
   level: 1
   children:
   - type: SourceBlock
-    source_line: 223
+    source_line: 310
     children: []
     content: |-
       ROUNDTRIP_FORMAT=rst bundle exec rspec roundtrip/spec/vector_spec.rb
@@ -1335,68 +2004,88 @@ children:
 - type: SectionElement
   id: _running_the_conformance_runners
   title: Running the conformance runners
-  source_line: 229
+  source_line: 316
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 231
+    source_line: 318
     children:
     - type: TextContent
       text: 'The same corpus is replayed outside Ruby by the '
     - type: MonospaceElement
-      source_line: 231
+      source_line: 318
       children: []
       content: conformance
       constraint: constrained
     - type: TextContent
       text: " runners of ceradoc-rs ("
     - type: MonospaceElement
-      source_line: 232
+      source_line: 319
       children: []
       content: cargo run -p conformance -- --vectors roundtrip/vectors
       constraint: constrained
     - type: TextContent
       text: "), ceradoc-py ("
     - type: MonospaceElement
-      source_line: 233
+      source_line: 320
       children: []
       content: python tests/conformance.py --vectors roundtrip/vectors
       constraint: constrained
     - type: TextContent
       text: ") and ceradoc-ts (`node examples/conformance-node.mjs --vectors roundtrip/vectors`).
-        Each runner parses every vector at both layers, compares the materialized
-        model with the sealed "
+        Each runner parses every vector at its layer, compares the materialized model
+        with the sealed "
     - type: MonospaceElement
-      source_line: 236
+      source_line: 323
       children: []
       content: ".json"
       constraint: constrained
     - type: TextContent
       text: " (a failure names the vector id and the diverging node path), checks
-        the canonical serialization, and verifies the manifest checksums."
+        the canonical serialization, and verifies the manifest checksums. A "
+    - type: MonospaceElement
+      source_line: 325
+      children: []
+      content: mirror
+      constraint: constrained
+    - type: TextContent
+      text: " vector is replayed by parsing the source format to the hub and projecting
+        the CoreModel through the engine's Mirror serializer; an HTML "
+    - type: MonospaceElement
+      source_line: 327
+      children: []
+      content: hub
+      constraint: constrained
+    - type: TextContent
+      text: " vector runs the engine's moxml/leptris lane."
     content: The same corpus is replayed outside Ruby by the conformance runners of
       ceradoc-rs (cargo run -p conformance -- --vectors roundtrip/vectors), ceradoc-py
       (python tests/conformance.py --vectors roundtrip/vectors) and ceradoc-ts (`node
       examples/conformance-node.mjs --vectors roundtrip/vectors`). Each runner parses
-      every vector at both layers, compares the materialized model with the sealed
-      .json (a failure names the vector id and the diverging node path), checks the
-      canonical serialization, and verifies the manifest checksums.
+      every vector at its layer, compares the materialized model with the sealed .json
+      (a failure names the vector id and the diverging node path), checks the canonical
+      serialization, and verifies the manifest checksums. A mirror vector is replayed
+      by parsing the source format to the hub and projecting the CoreModel through
+      the engine's Mirror serializer; an HTML hub vector runs the engine's moxml/leptris
+      lane.
     lines:
     - The same corpus is replayed outside Ruby by the conformance runners of ceradoc-rs
       (cargo run -p conformance -- --vectors roundtrip/vectors), ceradoc-py (python
       tests/conformance.py --vectors roundtrip/vectors) and ceradoc-ts (`node examples/conformance-node.mjs
-      --vectors roundtrip/vectors`). Each runner parses every vector at both layers,
+      --vectors roundtrip/vectors`). Each runner parses every vector at its layer,
       compares the materialized model with the sealed .json (a failure names the vector
       id and the diverging node path), checks the canonical serialization, and verifies
-      the manifest checksums.
+      the manifest checksums. A mirror vector is replayed by parsing the source format
+      to the hub and projecting the CoreModel through the engine's Mirror serializer;
+      an HTML hub vector runs the engine's moxml/leptris lane.
     callouts: []
   - type: ParagraphBlock
-    source_line: 240
+    source_line: 330
     children:
     - type: TextContent
       text: 'Coverage is not declared by the runners: it comes from the manifest''s '
     - type: MonospaceElement
-      source_line: 241
+      source_line: 331
       children: []
       content: native_reach
       constraint: constrained
@@ -1405,15 +2094,17 @@ children:
         "covered / not covered" statement are generated from the same sealed data.
         A layer without a native lane is reported as '
     - type: BoldElement
-      source_line: 243
+      source_line: 333
       children: []
       content: not covered
       constraint: constrained
     - type: TextContent
-      text: ", never as a pass — a vector for a parse-only format runs its format-model
-        comparison and the runner reports the hub layer as not covered. The "
+      text: ", never as a pass — a vector for a format with only a format-model lane
+        runs its format-model comparison and the runner reports the hub layer as not
+        covered, and a container format's hub vectors run while its absent format-model
+        layer is reported with zero vectors (ODT and DOCX). The "
     - type: MonospaceElement
-      source_line: 246
+      source_line: 338
       children: []
       content: conformance-runtimes
       constraint: constrained
@@ -1421,7 +2112,7 @@ children:
       text: " workflow replays this repository's corpus through the three runtimes
         on every pull request that touches "
     - type: MonospaceElement
-      source_line: 247
+      source_line: 339
       children: []
       content: roundtrip/vectors/
       constraint: constrained
@@ -1432,38 +2123,42 @@ children:
       native_reach, decided per (format, layer), so the reach table above and every
       runner''s "covered / not covered" statement are generated from the same sealed
       data. A layer without a native lane is reported as not covered, never as a pass
-      — a vector for a parse-only format runs its format-model comparison and the
-      runner reports the hub layer as not covered. The conformance-runtimes workflow
-      replays this repository''s corpus through the three runtimes on every pull request
-      that touches roundtrip/vectors/; each binding''s nightly workflow pulls the
-      corpus at a pinned ref and uploads its JSON report as a drift artifact.'
+      — a vector for a format with only a format-model lane runs its format-model
+      comparison and the runner reports the hub layer as not covered, and a container
+      format''s hub vectors run while its absent format-model layer is reported with
+      zero vectors (ODT and DOCX). The conformance-runtimes workflow replays this
+      repository''s corpus through the three runtimes on every pull request that touches
+      roundtrip/vectors/; each binding''s nightly workflow pulls the corpus at a pinned
+      ref and uploads its JSON report as a drift artifact.'
     lines:
     - 'Coverage is not declared by the runners: it comes from the manifest''s native_reach,
       decided per (format, layer), so the reach table above and every runner''s "covered
       / not covered" statement are generated from the same sealed data. A layer without
-      a native lane is reported as not covered, never as a pass — a vector for a parse-only
-      format runs its format-model comparison and the runner reports the hub layer
-      as not covered. The conformance-runtimes workflow replays this repository''s
-      corpus through the three runtimes on every pull request that touches roundtrip/vectors/;
-      each binding''s nightly workflow pulls the corpus at a pinned ref and uploads
-      its JSON report as a drift artifact.'
+      a native lane is reported as not covered, never as a pass — a vector for a format
+      with only a format-model lane runs its format-model comparison and the runner
+      reports the hub layer as not covered, and a container format''s hub vectors
+      run while its absent format-model layer is reported with zero vectors (ODT and
+      DOCX). The conformance-runtimes workflow replays this repository''s corpus through
+      the three runtimes on every pull request that touches roundtrip/vectors/; each
+      binding''s nightly workflow pulls the corpus at a pinned ref and uploads its
+      JSON report as a drift artifact.'
     callouts: []
 - type: SectionElement
   id: _related_documentation
   title: Related Documentation
-  source_line: 251
+  source_line: 343
   level: 1
   children:
   - type: ListBlock
-    source_line: 253
+    source_line: 345
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 253
+      source_line: 345
       children:
       - type: LinkElement
-        source_line: 253
+        source_line: 345
         children: []
         content: Feature Matrix
         target: "/ceradoc/references/feature-matrix/"
@@ -1481,10 +2176,10 @@ children:
       content: Feature Matrix — the per-format limitations the "documented" entries
         point at
     - type: ListItem
-      source_line: 255
+      source_line: 347
       children:
       - type: LinkElement
-        source_line: 255
+        source_line: 347
         children: []
         content: Limitations
         target: "/ceradoc/references/limitations/"

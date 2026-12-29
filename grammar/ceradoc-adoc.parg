@@ -93,7 +93,7 @@ grammar CeradocAdoc version "0.2.0" {
 
   comment_block = (("////" line_ending (*(!((line_ending "////")) any_char)) as comment_text line_ending "////")) as comment_block
 
-  page_break = ("<<<" line_ending)
+  page_break = ("<<<" (*literal_space) (line_ending / !(any_char)))
 
   include_directive = (("include::" file_path as path attribute_list [newline] as line_break)) as include
 
@@ -153,7 +153,15 @@ grammar CeradocAdoc version "0.2.0" {
 
   uri_char = (%x41-5A / %x61-7A / %x30-39 / "_" / "." / "-" / ":" / "/" / "&" / "?" / "=" / "+" / "," / "%" / "#" / "~" / ";")
 
-  link_tail = (((1*uri_char)) as path [("[" ((1*(!("]") any_char))) as text "]")])
+  # A bare URL target excludes the trailing sentence punctuation Asciidoctor
+  # leaves outside the link (`.` `,` `?`: `InlineLinkRx` ends the target on a
+  # character outside its punctuation class, ceradoc-ruby#756). Internal
+  # punctuation stays: the path is a run of chunks `punctuation* non-punctuation`.
+  uri_punct_char = ("." / "," / "?")
+  uri_end_char = (%x41-5A / %x61-7A / %x30-39 / "_" / "-" / ":" / "/" / "&" / "=" / "+" / "%" / "#" / "~" / ";")
+  uri_path_chunk = (0*uri_punct_char uri_end_char)
+  link_path = ((1*uri_path_chunk) as path)
+  link_tail = (link_path [("[" ((1*(!("]") any_char))) as text "]")])
   link = ((&(("http" / "https" / "ftp")) link_tail) as link / (&("link:") "link:" link_tail) as link)
 
   inline_image = (&("image:") "image:" !(":") ((1*uri_char)) as path [attribute_list]) as inline_image
@@ -179,7 +187,11 @@ grammar CeradocAdoc version "0.2.0" {
 
   macro_kw = ("term" / "admitted" / "preferred" / "alt" / "deprecated" / "domain" / "stem" / "latexmath" / "asciimath")
   macro_content = 1*((!(macro_kw) !("]") any_char) / (macro_kw ":" "[" macro_content "]"))
-  footnote = ("footnote:" [(keyword) as id] "[" ((macro_content)) as footnote "]")
+  # `footnote:name[]` references an already-defined named footnote
+  # (ceradoc-ruby#756); the empty bracket is only a footnote marker when the
+  # name is present, so an anonymous `footnote:[]` stays literal text.
+  macro_content_opt = *((!(macro_kw) !("]") any_char) / (macro_kw ":" "[" macro_content "]"))
+  footnote = ("footnote:" ((keyword) as id) "[" ((macro_content_opt) as footnote) "]" / "footnote:" "[" ((macro_content)) as footnote "]")
 
   citation = ("cite:[" ((*((!("]" / "\n") any_char))) as citation) "]")
 
@@ -230,13 +242,13 @@ grammar CeradocAdoc version "0.2.0" {
   list_prefix = ((("*" 1*5("*")) / ("." 1*5("."))) " ")
   # Any-depth list markers stop continuation text: a nested list
   # (`** b` under `* a`) attaches as `nested`, not continuation.
-  line_not_text = (!(ulist_head_1 / olist_head_1 / dlist_exact) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
-  line_not_text_h = (!(ulist_head_1 / olist_head_1 / dlist_head) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
+  line_not_text = (!(ulist_head_1 / olist_head_1 / dlist_exact) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(page_break) !(section_prefix))
+  line_not_text_h = (!(ulist_head_1 / olist_head_1 / dlist_head) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(page_break) !(section_prefix))
   # line_not_text with no definition-list detection at all. Only a
   # definition-list item's own first body line uses it: the text after a
   # term's delimiter is that item's definition and is never re-scanned for
   # terms (#703), so a `::` in it must not read as a new list head.
-  line_not_text_nd = (!(ulist_head_1 / olist_head_1) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
+  line_not_text_nd = (!(ulist_head_1 / olist_head_1) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(page_break) !(section_prefix))
   asciidoc_char = ("*" / "_" / ":" / "+" / "=" / "-")
   asciidoc_char_with_id = (asciidoc_char / ("[" "#") / ("[" "["))
   element_id_inline = (("[" "[" (keyword) as id "]" "]") / ("[" "#" (keyword) as id "]"))
@@ -295,16 +307,16 @@ grammar CeradocAdoc version "0.2.0" {
 
   empty_ulist_item_1 = (&(ulist_marker_1) (((ulist_marker_1 as marker) !(" [[[") ("\n" as lines)) as list_item))
 
-  ulist_item_1_nonempty = (&(ulist_marker_1) (((ulist_marker_1 as marker) !(" [[[") !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_2) list_2)) as nested)) as list_item))
-  olist_item_1 = (&(olist_marker_1) (((olist_marker_1 as marker) !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_2) list_2)) as nested)) as list_item))
-  ulist_item_2 = (&(ulist_marker_2) (((ulist_marker_2 as marker) !(" [[[") !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_3) list_3)) as nested)) as list_item))
-  olist_item_2 = (&(olist_marker_2) (((olist_marker_2 as marker) !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_3) list_3)) as nested)) as list_item))
-  ulist_item_3 = (&(ulist_marker_3) (((ulist_marker_3 as marker) !(" [[[") !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_4) list_4)) as nested)) as list_item))
-  olist_item_3 = (&(olist_marker_3) (((olist_marker_3 as marker) !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_4) list_4)) as nested)) as list_item))
-  ulist_item_4 = (&(ulist_marker_4) (((ulist_marker_4 as marker) !(" [[[") !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_5) list_5)) as nested)) as list_item))
-  olist_item_4 = (&(olist_marker_4) (((olist_marker_4 as marker) !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_5) list_5)) as nested)) as list_item))
-  ulist_item_5 = (&(ulist_marker_5) (((ulist_marker_5 as marker) !(" [[[") !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ) as list_item))
-  olist_item_5 = (&(olist_marker_5) (((olist_marker_5 as marker) !("\n") space ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ) as list_item))
+  ulist_item_1_nonempty = (&(ulist_marker_1) (((ulist_marker_1 as marker) !(" [[[") !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_2) list_2)) as nested)) as list_item))
+  olist_item_1 = (&(olist_marker_1) (((olist_marker_1 as marker) !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_2) list_2)) as nested)) as list_item))
+  ulist_item_2 = (&(ulist_marker_2) (((ulist_marker_2 as marker) !(" [[[") !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_3) list_3)) as nested)) as list_item))
+  olist_item_2 = (&(olist_marker_2) (((olist_marker_2 as marker) !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_3) list_3)) as nested)) as list_item))
+  ulist_item_3 = (&(ulist_marker_3) (((ulist_marker_3 as marker) !(" [[[") !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_4) list_4)) as nested)) as list_item))
+  olist_item_3 = (&(olist_marker_3) (((olist_marker_3 as marker) !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_4) list_4)) as nested)) as list_item))
+  ulist_item_4 = (&(ulist_marker_4) (((ulist_marker_4 as marker) !(" [[[") !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_5) list_5)) as nested)) as list_item))
+  olist_item_4 = (&(olist_marker_4) (((olist_marker_4 as marker) !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ((*(&(list_marker_5) list_5)) as nested)) as list_item))
+  ulist_item_5 = (&(ulist_marker_5) (((ulist_marker_5 as marker) !(" [[[") !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ) as list_item))
+  olist_item_5 = (&(olist_marker_5) (((olist_marker_5 as marker) !("\n") space [element_id_inline] ((list_body_text_line list_item_continuation_lines) as lines) [list_item_attached] ) as list_item))
   unordered_list_1 = ([(block_title)] [(attribute_list line_ending)] ((1*(list_item_separator ulist_item_1)) as unordered))
   ordered_list_1 = ([(block_title)] [(attribute_list line_ending)] ((1*(list_item_separator olist_item_1)) as ordered))
   # A list that starts deeper than level 1 (`** b`) is still a list: the
@@ -489,9 +501,21 @@ grammar CeradocAdoc version "0.2.0" {
   # ---- block.rb block_container_content (non-verbatim block bodies) ----
   # text_line(false, unguarded: true): no guards, text_any body
   text_line_u = ([*literal_space] (text_any as text) ((newline_single as line_break) / !(any_char)))
-  container_3 = ((table as table) / block_image / block_2 / list_1 / text_line_u / (empty_line as line_break))
-  container_2 = ((table as table) / block_image / block_1 / list_1 / text_line_u / (empty_line as line_break))
-  container_1 = ((table as table) / block_image / list_1 / text_line_u / (empty_line as line_break))
+  # A list needs a blank line before it inside a delimited block: a
+  # paragraph run consumes following non-block lines (list markers included)
+  # as text until a blank line or another block starts (ceradoc-ruby#756).
+  # A list at the start of the container or after a blank line is matched by
+  # the list_1 alternative before the paragraph run.
+  fence_close = ((state eq_fence) newline / (state dash_fence) newline / (state us_fence) newline / (state ast_fence) newline / (state plus_fence) newline / (state dot_fence) newline / (state open_fence) newline / (state md_fence) newline)
+  container_para_line_3 = (!(table) !(block_image) !(block_2) !(empty_line) !(fence_close) !(page_break) text_line_u)
+  container_para_line_2 = (!(table) !(block_image) !(block_1) !(empty_line) !(fence_close) !(page_break) text_line_u)
+  container_para_line_1 = (!(table) !(block_image) !(empty_line) !(fence_close) !(page_break) text_line_u)
+  container_para_3 = (text_line_u *(container_para_line_3))
+  container_para_2 = (text_line_u *(container_para_line_2))
+  container_para_1 = (text_line_u *(container_para_line_1))
+  container_3 = ((table as table) / block_image / block_2 / list_1 / (page_break as page_break) / container_para_3 / (empty_line as line_break))
+  container_2 = ((table as table) / block_image / block_1 / list_1 / (page_break as page_break) / container_para_2 / (empty_line as line_break))
+  container_1 = ((table as table) / block_image / list_1 / (page_break as page_break) / container_para_1 / (empty_line as line_break))
   example_block_3 = (block_header ((set eq_fence = (4*"=")) as delimiter) newline ((1*(!((state eq_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state eq_fence) newline])
   quote_block_3 = (block_header ((set us_fence = (4*"_")) as delimiter) newline ((1*(!((state us_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state us_fence) newline])
   sidebar_block_3 = (block_header ((set ast_fence = (4*"*")) as delimiter) newline ((1*(!((state ast_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state ast_fence) newline])

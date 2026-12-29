@@ -95,18 +95,36 @@ What differs between formats is the lane that runs the artifact.
 |`Ceradoc::Native::Engine` loads the artifact, and the `model_bindings` table embedded in it inflates raw-tree nodes straight into model classes. Each format declares a `NATIVE_LAYER_REGISTRATION` beside its `FORMAT_REGISTRATION`, so the native materializer is format-agnostic: adding a layer is adding a declaration, not editing the materializer.
 
 |Native engine, hub transform and serializer
-|LaTeX, Selagraph, reStructuredText
-|Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph` and `rst`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.
+|LaTeX, Selagraph, reStructuredText, CHAM
+|Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph`, `rst` and `cham`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.
 
-|Native engine, parse and bindings only
-|CHAM
-|This parses through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate; the CoreModel transform and serializer are engine work still to land.
+|Native engine, HTML lane (moxml/leptris)
+|HTML
+|HTML has no PARG artifact or format-model layer: the engine parses it straight to the CoreModel hub through moxml-rs + leptris-rs (`Ceradoc::Native::Engine#parse_html_to_core`) and serializes the hub back (`#core_to_html`). Both directions are pinned against the sealed hub vectors in `native_shadow_spec.rb`; the TS and Python bindings expose the same entry points.
+
+|Native engine, Mirror serializer
+|Mirror (CoreModel → Mirror JSON/YAML)
+|`Ceradoc::Native::Engine#core_to_mirror` projects the CoreModel hub to the ProseMirror-compatible Mirror node tree; there is no Mirror parse lane. Pinned against the sealed Mirror vectors in `native_shadow_spec.rb` for the formats that seal them (AsciiDoc, Markdown, HTML).
+
+|Native engine, container hub lane
+|ODT, DOCX
+|The Rust core reads the OPC ZIP package straight to CoreModel and the engine exposes the hub surface: `parse_odt_to_core` / `parse_docx_to_core` (package bytes to CoreModel JSON) and `serialize_core_to_docx` (CoreModel JSON to package bytes). Neither format has a `.parg` grammar, so there is no format-model (parse) layer; ODT is input-only, while DOCX's hub lane includes the package serializer. The sealed hub vectors are compared with the Ruby lane in `native_shadow_spec.rb`.
+
+|Native engine, serializer only
+|OSCAL
+|No parse lane: OSCAL is output-only. The engine projects a CoreModel hub to the OSCAL catalog model and serializes YAML, JSON or XML (`Ceradoc::Native::Engine#oscal_from_core` / `#core_to_oscal`), pinned against the shared OSCAL fixture in `native_shadow_spec.rb`. The corpus manifest records OSCAL as `parse: false`, `hub: true` in `native_reach`; it seals no corpus vectors.
+
+|Native engine, LML model-schema lane
+|LML (model schemas; no document format)
+|The engine's LML runtime (lutaml-rs) compiles an LML schema into a resolved vocabulary table and serves it through `Ceradoc::Native::Engine#lml_import` / `#lml_describe` / `#lml_fill` / `#lml_materialize` / `#lml_validate` / `#lml_schema_json` (and the same module functions on `Ceradoc::Native`). Selagraph's `use <module> from "<path>"` imports a schema through `lml_import`; the same vocabulary table feeds `types.available` and `model.describe`.
 |===
 
-CHAM therefore keeps the shape LaTeX, reStructuredText and Selagraph had
-before their hub lanes landed — a structural grammar, a typed model, one
-`ToCoreModel` and one `FromCoreModel` — and conversion to any other format is
-generic through CoreModel.
+CHAM's grammar is a line tokenizer: its `model_bindings` table wraps the token
+stream in one `document` rule whose `via:` hook hydrates the typed model, and
+its CoreModel transform and serializer are ported to the engine
+(ceradoc-rs#58), so both layers are pinned natively against the sealed
+vectors like the other PARG lanes. Conversion to any other format is generic
+through CoreModel.
 
 == Native-language Markup
 
@@ -140,8 +158,10 @@ so every existing document stays valid and inert.
 interpretive document and returns a result with the derived document, the
 diagnostics raised on the way, and the outcome of every `assert`. A `markup`
 document is returned untouched. Evaluation is a pure function of
-`(document, modules, options)` — no clock, no filesystem, no randomness — so
-it is repeatable and runs in any Ractor.
+`(document, modules, options)` — no clock, no randomness; the one file input
+is a schema named by `use <module> from "<path>"`, read relative to
+`options[:base_dir]` once when the vocabulary is resolved — so it is
+repeatable and runs in any Ractor.
 
 === Interpretive mode, implemented
 
@@ -163,6 +183,20 @@ it is repeatable and runs in any Ractor.
   outside it, and name resolution is lexical, innermost frame outward.
 * *Introspection* — `types.available`, `modules.loaded`, `this.path`,
   `this.type` and `model.describe(<type>)`.
+* *Model schema import* — `use <module> from "<path>"` imports the LML
+  (LutaML Model Language) schema at `<path>` through the engine's LML
+  runtime (`lml_import`, ceradoc-rs#33; the path resolves relative to the
+  document or `options[:base_dir]`): the schema's classes become the
+  module's semantic types, qualified `<module>.<kind-segment>` (the LML
+  name with its case boundaries hyphenated, `class Ceramic` →
+  `<module>.ceramic`), and its attributes become each type's slots with
+  their cardinality, admitted values, default and pattern. An unreadable
+  path or a document that is not an LML model is reported
+  (`import_failed`, naming the module and the path); a second import of one
+  module name is reported (`duplicate_import`) and the first governs. The
+  imported types are the types `types.available` lists and
+  `model.describe(<type>)` describes (`slots: location: String[1..1]; …`),
+  read off the one resolved vocabulary table.
 * *Rules* — `rule name { for s in … where … { … } }` splices its product
   after the rule as if authored, in declaration order, re-derived to a
   fixpoint. Recursion is bounded: a rule's `depth: <n>` slot states its own
@@ -176,8 +210,10 @@ it is repeatable and runs in any Ractor.
 
 === Interpretive mode, not implemented
 
-* *LML import* — importing an LML vocabulary into Selagraph is engine work
-  and is tracked in `ceradoc/ceradoc-rs#33`.
+* *LML materialization and validation* — importing an LML schema resolves
+  its vocabulary (types, slots, `types.available`, `model.describe`); a
+  document is not yet filled into, validated against or materialized as an
+  instance of the imported schema.
 * *`rice.sel` modernization* — the corpus document still uses the
   pre-module form and is tracked in `ceradoc-ruby#635`.
 * *Function bodies* — `fn` declares a signature only; a call to a declared
@@ -352,19 +388,37 @@ the reverse). What survives is bounded by what the target format can express:
 a LaTeX `\cite` becomes a cross-reference in AsciiDoc and Markdown, and a
 Selagraph `type:` attribute becomes a plain element attribute anywhere else.
 
-Every format in the matrix has a sealed round-trip vector corpus
-(link:/ceradoc/references/parity-vectors/[Parity Vectors]): the same input is
-pinned to the bytes its generated serialization produced at seal time, so a
-drift is a failure rather than a silent change. Native parity is recorded per
-*layer*: all five carrier syntaxes have a native *parse* (format-model) leg —
-a ceradoc-rs engine parse to compare the Ruby parse against — and all five
-also have a native *hub* leg (the engine's CoreModel transform and
-serializer). A layer without a native leg would seal the Ruby lane against
-itself — a regression net, not a cross-runtime claim. The generated table
-lives in link:/ceradoc/references/parity-vectors/[Parity Vectors], written
-from the sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
+Every format in the matrix has a sealed parity vector corpus
+(link:/ceradoc/references/parity-vectors/[Parity Vectors]): the same input (text,
+or OPC package bytes for ODT and DOCX) is pinned to the bytes its generated
+serialization produced at seal time, so a drift is a failure rather than a
+silent change. Native parity is recorded per *layer*: all six carrier syntaxes
+have a native *parse* (format-model) leg — a ceradoc-rs engine parse to compare
+the Ruby parse against — and all six also have a native *hub* leg (the
+engine's CoreModel transform and serializer). HTML has a native *hub* leg (the
+engine's moxml/leptris lane) and no format-model layer, and the engine carries
+the CoreModel → Mirror serializer, pinned against the sealed Mirror vectors for
+the formats that seal them. The container formats have no format-model
+grammar, so their native reach is the *hub* layer only: ODT is input-only and
+its hub vectors pin parse-to-CoreModel; DOCX's hub vectors pin parse to
+CoreModel and serialization back to a package. OSCAL has no parse lane; its
+serializer-only leg is recorded as `parse: false`, `hub: true` and proved by
+the shared OSCAL fixture rather than by corpus vectors. A layer without a
+native leg would seal the Ruby lane against itself — a regression net, not a
+cross-runtime claim. The generated table lives in
+link:/ceradoc/references/parity-vectors/[Parity Vectors], written from the
+sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
 
 == Known Limitations
+
+=== ODT Limitations
+
+1. **Input only** - there is no ODT writer in Ruby or in the engine; conversion
+   to any target goes through CoreModel
+2. **Native hub lane only** - the pinned engine parses an ODT package to
+   CoreModel (`odt_to_core` / `Ceradoc::Native::Engine#parse_odt_to_core`), but
+   ODT has no `.parg` format-model grammar, so `native_reach` records it as
+   `parse: false, hub: true`
 
 === DOCX Limitations
 
@@ -376,6 +430,13 @@ from the sealed manifest (`roundtrip/vectors/manifest.yml`, `native_reach`).
 4. **Complex fields** - Field characters (TOC, PAGE) are partially handled
 5. **Tracked changes** - Deleted text is currently skipped
 6. **VML shapes** - Only inline drawings are extracted
+7. **Native hub lane** - the pinned engine parses DOCX to CoreModel and
+   serializes CoreModel to a deterministic minimal DOCX package
+   (`docx_to_core` / `core_to_docx`, `Ceradoc::Native::Engine#parse_docx_to_core`
+   / `#serialize_core_to_docx`). The engine does not convert OMML math
+   (`m:oMath`) and does not lift headers or footers into document metadata;
+   serializer parity is checked by re-parsing the native package to the same
+   CoreModel, not byte-for-byte against Uniword's package (ceradoc-rs#57)
 
 === AsciiDoc Limitations
 
@@ -423,7 +484,7 @@ the sealed vectors.
 
 The corpus manifest now records reStructuredText at both layers
 (`native_reach`), so the cross-runtime conformance runners replay its
-vectors like the other four carrier syntaxes.
+vectors like the other five carrier syntaxes.
 
 === Selagraph Limitations
 
@@ -432,13 +493,24 @@ vectors like the other four carrier syntaxes.
 3. **Document title attributes** - An attribute line written directly under a `= Title` line is not carried: the title becomes the document element's own title and the blocks under it become the body
 4. **Tables** - The `cols=` attribute and the per-cell format specifiers are read but not written back
 5. **Delimiters** - Fences are normalized: a `----` listing comes back as `--`, and a `____` quote as `_____`
-6. **Interpretive mode** - Authored modules, evaluation, contexts, introspection, rules and assertions are implemented; LML import, function bodies and call-argument evaluation are not — see the Selagraph Modes section
+6. **Interpretive mode** - Authored modules, model schema import (LML `use … from`), evaluation, contexts, introspection, rules and assertions are implemented; function bodies and call-argument evaluation are not — see the Selagraph Modes section
 7. **Corpus** - The `rice.sel` corpus document still uses the pre-module form (`ceradoc-ruby#635`)
 
 The bindings lane is no longer a limitation: the Selagraph artifact carries
 a `model_bindings` table and the engine carries the Selagraph CoreModel
 transform and serializer (ceradoc-rs#41), so both layers are pinned natively
 against the sealed vectors.
+
+=== OSCAL Serializer Lane
+
+OSCAL is an output format with no parse lane: `Ceradoc::Oscal.parse_to_core`
+raises `UnsupportedFormatError`. `Ceradoc.serialize(core, to: :oscal)` projects
+CoreModel through the correspondence-driven transform to an OSCAL catalog and
+serializes YAML (default), JSON or XML, with a caller-supplied `uuid`
+overriding the deterministic one. The engine carries the same serializer
+(`core_to_oscal` / `oscal_from_core`, ceradoc-rs#58); the shared OSCAL fixture
+pins byte-equal JSON (compact and pretty), YAML, XML and the explicit-UUID
+override in `native_shadow_spec.rb`.
 
 == Performance Characteristics
 

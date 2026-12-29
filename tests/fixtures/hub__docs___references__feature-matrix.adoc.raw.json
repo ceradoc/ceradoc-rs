@@ -1075,7 +1075,7 @@
                       {
                         "cell": {
                           "cell_format": null,
-                          "text": "LaTeX, Selagraph, reStructuredText"
+                          "text": "LaTeX, Selagraph, reStructuredText, CHAM"
                         }
                       }
                     ]
@@ -1087,7 +1087,7 @@
                       {
                         "cell": {
                           "cell_format": null,
-                          "text": "Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph` and `rst`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.\n"
+                          "text": "Each artifact carries a `model_bindings` table the engine accepts, and the engine carries the lane's `ToCoreModel`, `FromCoreModel` and `Serializer`: `Ceradoc::Native::Engine#parse_to_core` / `#serialize_core_to_…` / `#to_…` for each of `latex`, `selagraph`, `rst` and `cham`. Both directions are pinned against the sealed vector corpus in `native_shadow_spec.rb`, which compares the native output to the Ruby lane vector by vector. Each lane's transform dispatches through the correspondence table the Ruby transformer reads, so the class-to-hook pairing is declared once.\n"
                         }
                       }
                     ]
@@ -1099,7 +1099,7 @@
                       {
                         "cell": {
                           "cell_format": null,
-                          "text": "Native engine, parse and bindings only"
+                          "text": "Native engine, HTML lane (moxml/leptris)"
                         }
                       }
                     ]
@@ -1111,7 +1111,7 @@
                       {
                         "cell": {
                           "cell_format": null,
-                          "text": "CHAM"
+                          "text": "HTML"
                         }
                       }
                     ]
@@ -1123,7 +1123,151 @@
                       {
                         "cell": {
                           "cell_format": null,
-                          "text": "This parses through the Parsanol artifact and a Ruby tree builder. The `via:` hooks the declarative lane needs live in the `ceradoc-rs` crate; the CoreModel transform and serializer are engine work still to land."
+                          "text": "HTML has no PARG artifact or format-model layer: the engine parses it straight to the CoreModel hub through moxml-rs + leptris-rs (`Ceradoc::Native::Engine#parse_html_to_core`) and serializes the hub back (`#core_to_html`). Both directions are pinned against the sealed hub vectors in `native_shadow_spec.rb`; the TS and Python bindings expose the same entry points.\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Native engine, Mirror serializer"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Mirror (CoreModel → Mirror JSON/YAML)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`Ceradoc::Native::Engine#core_to_mirror` projects the CoreModel hub to the ProseMirror-compatible Mirror node tree; there is no Mirror parse lane. Pinned against the sealed Mirror vectors in `native_shadow_spec.rb` for the formats that seal them (AsciiDoc, Markdown, HTML).\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Native engine, container hub lane"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "ODT, DOCX"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "The Rust core reads the OPC ZIP package straight to CoreModel and the engine exposes the hub surface: `parse_odt_to_core` / `parse_docx_to_core` (package bytes to CoreModel JSON) and `serialize_core_to_docx` (CoreModel JSON to package bytes). Neither format has a `.parg` grammar, so there is no format-model (parse) layer; ODT is input-only, while DOCX's hub lane includes the package serializer. The sealed hub vectors are compared with the Ruby lane in `native_shadow_spec.rb`.\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Native engine, serializer only"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "OSCAL"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "No parse lane: OSCAL is output-only. The engine projects a CoreModel hub to the OSCAL catalog model and serializes YAML, JSON or XML (`Ceradoc::Native::Engine#oscal_from_core` / `#core_to_oscal`), pinned against the shared OSCAL fixture in `native_shadow_spec.rb`. The corpus manifest records OSCAL as `parse: false`, `hub: true` in `native_reach`; it seals no corpus vectors.\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Native engine, LML model-schema lane"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "LML (model schemas; no document format)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "The engine's LML runtime (lutaml-rs) compiles an LML schema into a resolved vocabulary table and serves it through `Ceradoc::Native::Engine#lml_import` / `#lml_describe` / `#lml_fill` / `#lml_materialize` / `#lml_validate` / `#lml_schema_json` (and the same module functions on `Ceradoc::Native`). Selagraph's `use <module> from \"<path>\"` imports a schema through `lml_import`; the same vocabulary table feeds `types.available` and `model.describe`."
                         }
                       }
                     ]
@@ -1139,40 +1283,65 @@
             "paragraph": {
               "lines": [
                 {
-                  "text": "CHAM therefore keeps the shape LaTeX, reStructuredText and Selagraph had",
-                  "line_break": "\n"
-                },
-                {
-                  "text": "before their hub lanes landed — a structural grammar, a typed model, one",
-                  "line_break": "\n"
-                },
-                {
                   "text": [
                     {
-                      "monospace_constrained": [
-                        {
-                          "text": "ToCoreModel"
-                        }
-                      ]
-                    },
-                    {
-                      "text": " and one "
+                      "text": "CHAM's grammar is a line tokenizer: its "
                     },
                     {
                       "monospace_constrained": [
                         {
-                          "text": "FromCoreModel"
+                          "text": "model_bindings"
                         }
                       ]
                     },
                     {
-                      "text": " — and conversion to any other format is"
+                      "text": " table wraps the token"
                     }
                   ],
                   "line_break": "\n"
                 },
                 {
-                  "text": "generic through CoreModel.",
+                  "text": [
+                    {
+                      "text": "stream in one "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "document"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " rule whose "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "via:"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " hook hydrates the typed model, and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "its CoreModel transform and serializer are ported to the engine",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "(ceradoc-rs#58), so both layers are pinned natively against the sealed",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "vectors like the other PARG lanes. Conversion to any other format is generic",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "through CoreModel.",
                   "line_break": "\n"
                 }
               ]
@@ -1453,13 +1622,46 @@
                       ]
                     },
                     {
-                      "text": " — no clock, no filesystem, no randomness — so"
+                      "text": " — no clock, no randomness; the one file input"
                     }
                   ],
                   "line_break": "\n"
                 },
                 {
-                  "text": "it is repeatable and runs in any Ractor.",
+                  "text": [
+                    {
+                      "text": "is a schema named by "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "use <module> from \"<path>\""
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", read relative to"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "options[:base_dir]"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " once when the vocabulary is resolved — so it is"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "repeatable and runs in any Ractor.",
                   "line_break": "\n"
                 }
               ]
@@ -1970,6 +2172,248 @@
                                 {
                                   "bold_constrained": [
                                     {
+                                      "text": "Model schema import"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " — "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "use <module> from \"<path>\""
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " imports the LML"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "(LutaML Model Language) schema at "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "<path>"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " through the engine's LML"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "runtime ("
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "lml_import"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": ", ceradoc-rs#33; the path resolves relative to the"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "document or "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "options[:base_dir]"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": "): the schema's classes become the"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "module's semantic types, qualified "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "<module>.<kind-segment>"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " (the LML"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "name with its case boundaries hyphenated, "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "class Ceramic"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " →"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "<module>.ceramic"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": "), and its attributes become each type's slots with"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "their cardinality, admitted values, default and pattern. An unreadable"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "path or a document that is not an LML model is reported"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "("
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "import_failed"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": ", naming the module and the path); a second import of one"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "module name is reported ("
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "duplicate_import"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": ") and the first governs. The"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "imported types are the types "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "types.available"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " lists and"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "model.describe(<type>)"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " describes ("
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "slots: location: String[1..1]; …"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": "),"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "read off the one resolved vocabulary table."
+                                }
+                              ],
+                              "line_break": "\n"
+                            }
+                          ],
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "*",
+                          "lines": [
+                            {
+                              "text": [
+                                {
+                                  "bold_constrained": [
+                                    {
                                       "text": "Rules"
                                     }
                                   ]
@@ -2179,12 +2623,12 @@
                                 {
                                   "bold_constrained": [
                                     {
-                                      "text": "LML import"
+                                      "text": "LML materialization and validation"
                                     }
                                   ]
                                 },
                                 {
-                                  "text": " — importing an LML vocabulary into Selagraph is engine work"
+                                  "text": " — importing an LML schema resolves"
                                 }
                               ],
                               "line_break": "\n"
@@ -2192,17 +2636,43 @@
                             {
                               "text": [
                                 {
-                                  "text": "and is tracked in "
+                                  "text": "its vocabulary (types, slots, "
                                 },
                                 {
                                   "monospace_constrained": [
                                     {
-                                      "text": "ceradoc/ceradoc-rs#33"
+                                      "text": "types.available"
                                     }
                                   ]
                                 },
                                 {
-                                  "text": "."
+                                  "text": ", "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "model.describe"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": "); a"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "document is not yet filled into, validated against or materialized as an"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "instance of the imported schema."
                                 }
                               ],
                               "line_break": "\n"
@@ -7178,7 +7648,7 @@
             "paragraph": {
               "lines": [
                 {
-                  "text": "Every format in the matrix has a sealed round-trip vector corpus",
+                  "text": "Every format in the matrix has a sealed parity vector corpus",
                   "line_break": "\n"
                 },
                 {
@@ -7193,21 +7663,24 @@
                       }
                     },
                     {
-                      "text": "): the same input is"
+                      "text": "): the same input (text,"
                     }
                   ],
                   "line_break": "\n"
                 },
                 {
-                  "text": "pinned to the bytes its generated serialization produced at seal time, so a",
+                  "text": "or OPC package bytes for ODT and DOCX) is pinned to the bytes its generated",
                   "line_break": "\n"
                 },
                 {
-                  "text": "drift is a failure rather than a silent change. Native parity is recorded per",
+                  "text": "serialization produced at seal time, so a drift is a failure rather than a",
                   "line_break": "\n"
                 },
                 {
                   "text": [
+                    {
+                      "text": "silent change. Native parity is recorded per "
+                    },
                     {
                       "bold_constrained": [
                         {
@@ -7216,7 +7689,15 @@
                       ]
                     },
                     {
-                      "text": ": all five carrier syntaxes have a native "
+                      "text": ": all six carrier syntaxes"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "have a native "
                     },
                     {
                       "bold_constrained": [
@@ -7226,19 +7707,15 @@
                       ]
                     },
                     {
-                      "text": " (format-model) leg —"
+                      "text": " (format-model) leg — a ceradoc-rs engine parse to compare"
                     }
                   ],
                   "line_break": "\n"
                 },
                 {
-                  "text": "a ceradoc-rs engine parse to compare the Ruby parse against — and all five",
-                  "line_break": "\n"
-                },
-                {
                   "text": [
                     {
-                      "text": "also have a native "
+                      "text": "the Ruby parse against — and all six also have a native "
                     },
                     {
                       "bold_constrained": [
@@ -7248,24 +7725,109 @@
                       ]
                     },
                     {
-                      "text": " leg (the engine's CoreModel transform and"
+                      "text": " leg (the"
                     }
                   ],
                   "line_break": "\n"
                 },
                 {
-                  "text": "serializer). A layer without a native leg would seal the Ruby lane against",
+                  "text": [
+                    {
+                      "text": "engine's CoreModel transform and serializer). HTML has a native "
+                    },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "hub"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " leg (the"
+                    }
+                  ],
                   "line_break": "\n"
                 },
                 {
-                  "text": "itself — a regression net, not a cross-runtime claim. The generated table",
+                  "text": "engine's moxml/leptris lane) and no format-model layer, and the engine carries",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the CoreModel → Mirror serializer, pinned against the sealed Mirror vectors for",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the formats that seal them. The container formats have no format-model",
                   "line_break": "\n"
                 },
                 {
                   "text": [
                     {
-                      "text": "lives in "
+                      "text": "grammar, so their native reach is the "
                     },
+                    {
+                      "bold_constrained": [
+                        {
+                          "text": "hub"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " layer only: ODT is input-only and"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "its hub vectors pin parse-to-CoreModel; DOCX's hub vectors pin parse to",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "CoreModel and serialization back to a package. OSCAL has no parse lane; its",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "serializer-only leg is recorded as "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "parse: false"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "hub: true"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and proved by"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the shared OSCAL fixture rather than by corpus vectors. A layer without a",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "native leg would seal the Ruby lane against itself — a regression net, not a",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "cross-runtime claim. The generated table lives in",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
                     {
                       "link": {
                         "path": "/ceradoc/references/parity-vectors/",
@@ -7273,7 +7835,7 @@
                       }
                     },
                     {
-                      "text": ", written"
+                      "text": ", written from the"
                     }
                   ],
                   "line_break": "\n"
@@ -7281,7 +7843,7 @@
                 {
                   "text": [
                     {
-                      "text": "from the sealed manifest ("
+                      "text": "sealed manifest ("
                     },
                     {
                       "monospace_constrained": [
@@ -7321,6 +7883,151 @@
           "line_break": "\n\n"
         },
         "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "ODT Limitations",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "list": {
+                    "ordered": [
+                      {
+                        "list_item": {
+                          "marker": "1.",
+                          "lines": [
+                            {
+                              "text": [
+                                {
+                                  "bold_unconstrained": [
+                                    {
+                                      "text": "Input only"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " - there is no ODT writer in Ruby or in the engine; conversion"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "to any target goes through CoreModel"
+                                }
+                              ],
+                              "line_break": "\n"
+                            }
+                          ],
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "2.",
+                          "lines": [
+                            {
+                              "text": [
+                                {
+                                  "bold_unconstrained": [
+                                    {
+                                      "text": "Native hub lane only"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " - the pinned engine parses an ODT package to"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "CoreModel ("
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "odt_to_core"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " / "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "Ceradoc::Native::Engine#parse_odt_to_core"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": "), but"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "ODT has no "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": ".parg"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " format-model grammar, so "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "native_reach"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " records it as"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "parse: false, hub: true"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "line_break": "\n"
+                            }
+                          ],
+                          "attached": [],
+                          "nested": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
           {
             "section": {
               "title": {
@@ -7507,6 +8214,125 @@
                             ],
                             "line_break": "\n"
                           },
+                          "attached": [],
+                          "nested": []
+                        }
+                      },
+                      {
+                        "list_item": {
+                          "marker": "7.",
+                          "lines": [
+                            {
+                              "text": [
+                                {
+                                  "bold_unconstrained": [
+                                    {
+                                      "text": "Native hub lane"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " - the pinned engine parses DOCX to CoreModel and"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "serializes CoreModel to a deterministic minimal DOCX package"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "("
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "docx_to_core"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": " / "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "core_to_docx"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": ", "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "Ceradoc::Native::Engine#parse_docx_to_core"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "/ "
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "#serialize_core_to_docx"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": "). The engine does not convert OMML math"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "("
+                                },
+                                {
+                                  "monospace_constrained": [
+                                    {
+                                      "text": "m:oMath"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "text": ") and does not lift headers or footers into document metadata;"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "serializer parity is checked by re-parsing the native package to the same"
+                                }
+                              ],
+                              "line_break": "\n"
+                            },
+                            {
+                              "text": [
+                                {
+                                  "text": "CoreModel, not byte-for-byte against Uniword's package (ceradoc-rs#57)"
+                                }
+                              ],
+                              "line_break": "\n"
+                            }
+                          ],
                           "attached": [],
                           "nested": []
                         }
@@ -8403,7 +9229,7 @@
                         "line_break": "\n"
                       },
                       {
-                        "text": "vectors like the other four carrier syntaxes.",
+                        "text": "vectors like the other five carrier syntaxes.",
                         "line_break": "\n"
                       }
                     ]
@@ -8614,7 +9440,17 @@
                                 ]
                               },
                               {
-                                "text": " - Authored modules, evaluation, contexts, introspection, rules and assertions are implemented; LML import, function bodies and call-argument evaluation are not — see the Selagraph Modes section"
+                                "text": " - Authored modules, model schema import (LML "
+                              },
+                              {
+                                "monospace_constrained": [
+                                  {
+                                    "text": "use … from"
+                                  }
+                                ]
+                              },
+                              {
+                                "text": "), evaluation, contexts, introspection, rules and assertions are implemented; function bodies and call-argument evaluation are not — see the Selagraph Modes section"
                               }
                             ],
                             "line_break": "\n"
@@ -8702,6 +9538,140 @@
                       },
                       {
                         "text": "against the sealed vectors.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "OSCAL Serializer Lane",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "OSCAL is an output format with no parse lane: "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Oscal.parse_to_core"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "raises "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "UnsupportedFormatError"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ". "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc.serialize(core, to: :oscal)"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " projects"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "CoreModel through the correspondence-driven transform to an OSCAL catalog and",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "serializes YAML (default), JSON or XML, with a caller-supplied "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "uuid"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "overriding the deterministic one. The engine carries the same serializer",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "core_to_oscal"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " / "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "oscal_from_core"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", ceradoc-rs#58); the shared OSCAL fixture"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "pins byte-equal JSON (compact and pretty), YAML, XML and the explicit-UUID",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "override in "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "native_shadow_spec.rb"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
                         "line_break": "\n"
                       }
                     ]

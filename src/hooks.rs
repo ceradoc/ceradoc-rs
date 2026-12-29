@@ -963,6 +963,18 @@ fn cell_colspan(cell: &Value) -> Option<i64> {
     }
 }
 
+fn cell_rowspan(cell: &Value) -> Option<i64> {
+    if model_name(cell) == Some("TableCell") {
+        match field(cell, "rowspan") {
+            Some(Value::Number(number)) => number.as_i64(),
+            Some(Value::Null) | None => None,
+            Some(other) => Some(ruby_to_i(&ruby_to_s(other))),
+        }
+    } else {
+        None
+    }
+}
+
 fn normalize_cell(cell: &Value, env: &HookEnv) -> Result<Value, crate::Error> {
     if model_name(cell) == Some("TableCell") {
         return Ok(cell.clone());
@@ -1096,23 +1108,47 @@ fn group_cells_into_rows(
     if col_count.is_none() || col_count == Some(0) {
         col_count = Some(normalized.len() as i64);
     }
-    let col_count = col_count.unwrap_or(1);
+    let col_count = col_count.unwrap_or(1).max(1) as usize;
 
-    let mut rows = Vec::new();
+    // Row-spanning cells reserve their column slots in the rows below, so
+    // the cell stream groups into rows by column slots *accounting for the
+    // reservations*: a rowspan cell on row N leaves its columns occupied at
+    // the start of row N+1, and the row after holds only the remaining cells
+    // (ceradoc-ruby#756, the ISO directives tables).
+    let mut reserved: Vec<Vec<bool>> = vec![vec![false; col_count]];
+    let mut rows: Vec<Value> = Vec::new();
     let mut current_row: Vec<Value> = Vec::new();
-    let mut current_slots = 0i64;
     for cell in normalized {
-        let colspan = cell_colspan(&cell).unwrap_or(1);
-        current_row.push(cell);
-        current_slots += colspan;
-        if current_slots >= col_count {
+        // A row is complete once every column is filled or reserved by a
+        // rowspan from an earlier row; the next cell starts the next row,
+        // which inherits the still-active rowspan reservations.
+        if reserved[0].iter().all(|slot| *slot) {
             rows.push(mat(
                 "adoc",
                 "TableRow",
                 vec![("columns", Value::Array(std::mem::take(&mut current_row)))],
             ));
-            current_slots = 0;
+            reserved.remove(0);
+            if reserved.is_empty() {
+                reserved.push(vec![false; col_count]);
+            }
         }
+        let start = match (0..col_count).find(|col| !reserved[0][*col]) {
+            Some(col) => col,
+            None => continue,
+        };
+        let colspan = cell_colspan(&cell).unwrap_or(1).max(1) as usize;
+        let rowspan = cell_rowspan(&cell).unwrap_or(1).max(1) as usize;
+        while reserved.len() < rowspan {
+            reserved.push(vec![false; col_count]);
+        }
+        let end = (start + colspan).min(col_count);
+        for row_slots in reserved.iter_mut().take(rowspan) {
+            for slot in row_slots[start..end].iter_mut() {
+                *slot = true;
+            }
+        }
+        current_row.push(cell);
     }
     if !current_row.is_empty() {
         rows.push(mat(
