@@ -507,9 +507,12 @@ fn is_block_class(class: &str) -> bool {
 }
 
 /// The classes that include `ChildrenContent` (and so `HasChildren`):
-/// Block subclasses, ListItem, TableCell and InlineElement subclasses.
+/// Block subclasses, ListItem, TableCell, BibliographyEntry and
+/// InlineElement subclasses.
 fn includes_children_content(class: &str) -> bool {
-    is_block_class(class) || matches!(class, "ListItem" | "TableCell") || is_inline_class(class)
+    is_block_class(class)
+        || matches!(class, "ListItem" | "TableCell" | "BibliographyEntry")
+        || is_inline_class(class)
 }
 
 /// InlineElement and its typed subclasses (`is_a?(CoreModel::InlineElement)`).

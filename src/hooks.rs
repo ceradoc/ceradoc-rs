@@ -2033,9 +2033,9 @@ fn hook_section(attrs: &Map<String, Value>) -> HookResult {
 
 /// `[bibliography]` section: title text plus bulleted entries whose text
 /// starts with a bibliographic anchor (`* [[[anchor_name(,document_id)]]],
-/// ref text`). The entry's trailing inline text is flattened to the
-/// rendered `ref_text` (the leading separator comma stays part of it, as
-/// the serializers emit `ref_text` directly after `]]]`).
+/// ref text`). The entry's trailing inline text is kept both as the
+/// rendered `ref_text` and as its structured inline runs in `content`
+/// (ceradoc-ruby#750), so emphasis, links and spans survive the hub.
 fn hook_bibliography(attrs: &Map<String, Value>) -> HookResult {
     let raw = attrs.get("bibliography").cloned().unwrap_or(Value::Null);
     if !raw.is_object() || is_model(&raw) {
@@ -2061,10 +2061,9 @@ fn hook_bibliography(attrs: &Map<String, Value>) -> HookResult {
             let mut out = Map::new();
             out.insert("anchor_name".to_string(), field_clone(entry, "anchor_name"));
             out.insert("document_id".to_string(), field_clone(entry, "document_id"));
-            let ref_text = flatten_ref_text(entry.get("ref_text"));
-            let ref_text = ref_text.trim();
-            let ref_text = ref_text.strip_prefix(',').map(str::trim_start).unwrap_or(ref_text);
-            out.insert("ref_text".to_string(), Value::String(ref_text.to_string()));
+            let (ref_text, content) = bibliography_ref_text(entry.get("ref_text"));
+            out.insert("ref_text".to_string(), Value::String(ref_text));
+            out.insert("content".to_string(), Value::Array(content));
             out.insert("line_break".to_string(), Value::String(String::new()));
             mat_map("adoc", "BibliographyEntry", &out)
         })
@@ -2074,6 +2073,229 @@ fn hook_bibliography(attrs: &Map<String, Value>) -> HookResult {
     out.insert("title".to_string(), Value::String(title));
     out.insert("entries".to_string(), Value::Array(entries));
     Ok(mat_map("adoc", "Bibliography", &out))
+}
+
+/// The entry reference text as `(rendered_text, inline_runs)`: the flat
+/// string the pre-#750 hook produced, and the typed inline model runs
+/// (TextElement / Inline::* nodes) with the selector comma and the edge
+/// whitespace trimmed off the same way.
+fn bibliography_ref_text(raw: Option<&Value>) -> (String, Vec<Value>) {
+    let full = flatten_ref_text(raw);
+    // The flat trim: strip, then the optional selector comma, then
+    // leading whitespace again (`flat.trim()` / `strip_prefix(',')` /
+    // `trim_start()`).
+    let chars: Vec<char> = full.chars().collect();
+    let mut start = 0usize;
+    while start < chars.len() && chars[start].is_whitespace() {
+        start += 1;
+    }
+    let mut end = chars.len();
+    while end > start && chars[end - 1].is_whitespace() {
+        end -= 1;
+    }
+    if start < end && chars[start] == ',' {
+        start += 1;
+        while start < end && chars[start].is_whitespace() {
+            start += 1;
+        }
+    }
+    let flat: String = chars[start..end].iter().collect();
+
+    let mut items = match raw {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(items)) => normalize_inline_items(items.clone()),
+        Some(other) => normalize_inline_items(vec![other.clone()]),
+    };
+    let mut prefix = start;
+    let mut suffix = chars.len() - end;
+    let mut i = 0usize;
+    while prefix > 0 && i < items.len() {
+        if strip_leading_chars(&mut items[i], &mut prefix) {
+            i += 1;
+        } else {
+            items.remove(i);
+        }
+    }
+    let mut j = items.len();
+    while suffix > 0 && j > 0 {
+        if strip_trailing_chars(&mut items[j - 1], &mut suffix) {
+            j -= 1;
+        } else {
+            items.remove(j - 1);
+            j -= 1;
+        }
+    }
+    // An edge separator that lived inside inline markup (or a captured
+    // shape with no inline model) cannot be trimmed structurally: keep
+    // the rendered text as one plain run so `content` always flattens
+    // back to `ref_text`.
+    let content_flat = crate::adoc_core::extract_text(&Value::Array(items.clone()));
+    if content_flat != flat {
+        items = if flat.is_empty() {
+            Vec::new()
+        } else {
+            vec![text_element("adoc", Value::String(flat.clone()))]
+        };
+    }
+    (flat, items)
+}
+
+/// Flatten nested capture arrays and wrap any bare `{ text: … }` leaf as
+/// a TextElement (raw captures whose rule has no model binding do not
+/// reach the serializer).
+fn normalize_inline_items(items: Vec<Value>) -> Vec<Value> {
+    let mut out = Vec::new();
+    for item in items {
+        match item {
+            Value::Array(inner) => out.extend(normalize_inline_items(inner)),
+            Value::String(text) => out.push(text_element("adoc", Value::String(text))),
+            Value::Object(ref map) if !map.contains_key("model") => {
+                if let Some(Value::String(text)) = map.get("text") {
+                    out.push(text_element("adoc", Value::String(text.clone())));
+                }
+            }
+            other => out.push(other),
+        }
+    }
+    out
+}
+
+/// Consume up to `*remaining` characters from the front of the text
+/// projection of `value`; returns whether the item stays in the run.
+fn strip_leading_chars(value: &mut Value, remaining: &mut usize) -> bool {
+    match value {
+        Value::String(text) => trim_text_prefix(text, remaining),
+        Value::Array(items) => {
+            let mut i = 0usize;
+            while i < items.len() && *remaining > 0 {
+                if strip_leading_chars(&mut items[i], remaining) {
+                    i += 1;
+                } else {
+                    items.remove(i);
+                }
+            }
+            !items.is_empty()
+        }
+        Value::Null => false,
+        Value::Object(map) => strip_object_edge(map, remaining, true),
+        _ => true,
+    }
+}
+
+/// Consume up to `*remaining` characters from the back of the text
+/// projection of `value`; returns whether the item stays in the run.
+fn strip_trailing_chars(value: &mut Value, remaining: &mut usize) -> bool {
+    match value {
+        Value::String(text) => trim_text_suffix(text, remaining),
+        Value::Array(items) => {
+            let mut i = items.len();
+            while i > 0 && *remaining > 0 {
+                if strip_trailing_chars(&mut items[i - 1], remaining) {
+                    i -= 1;
+                } else {
+                    items.remove(i - 1);
+                    i -= 1;
+                }
+            }
+            !items.is_empty()
+        }
+        Value::Null => false,
+        Value::Object(map) => strip_object_edge(map, remaining, false),
+        _ => true,
+    }
+}
+
+fn trim_text_prefix(text: &mut String, remaining: &mut usize) -> bool {
+    if *remaining > 0 && !text.is_empty() {
+        let take = text.chars().count().min(*remaining);
+        let cut = text
+            .char_indices()
+            .nth(take)
+            .map(|(idx, _)| idx)
+            .unwrap_or(text.len());
+        text.replace_range(..cut, "");
+        *remaining -= take;
+    }
+    !text.is_empty()
+}
+
+fn trim_text_suffix(text: &mut String, remaining: &mut usize) -> bool {
+    if *remaining > 0 && !text.is_empty() {
+        let total = text.chars().count();
+        let take = total.min(*remaining);
+        let keep = total - take;
+        let cut = text
+            .char_indices()
+            .nth(keep)
+            .map(|(idx, _)| idx)
+            .unwrap_or(text.len());
+        text.truncate(cut);
+        *remaining -= take;
+    }
+    !text.is_empty()
+}
+
+/// Trim one model's text-carrying field — the same field
+/// `flatten_ref_text`/`extract_text` project the item's text from.
+fn strip_object_edge(map: &mut Map<String, Value>, remaining: &mut usize, leading: bool) -> bool {
+    let strip = |value: &mut Value, remaining: &mut usize| -> bool {
+        if leading {
+            strip_leading_chars(value, remaining)
+        } else {
+            strip_trailing_chars(value, remaining)
+        }
+    };
+    if let Some(text) = map.get_mut("text") {
+        if !text.is_null() {
+            return strip(text, remaining);
+        }
+    }
+    let model = map
+        .get("model")
+        .and_then(Value::as_str)
+        .map(str::to_string);
+    match model.as_deref() {
+        Some("Inline::Link") => {
+            if matches!(map.get("name"), Some(Value::String(_)) | Some(Value::Number(_))) {
+                if let Some(name) = map.get_mut("name") {
+                    return strip(name, remaining);
+                }
+                return true;
+            }
+            if let Some(path) = map.get_mut("path") {
+                return strip(path, remaining);
+            }
+            true
+        }
+        Some("Inline::CrossReference") => match map.get_mut("href") {
+            Some(href) => strip(href, remaining),
+            None => true,
+        },
+        Some("Term") => match map.get_mut("term") {
+            Some(term) => strip(term, remaining),
+            None => true,
+        },
+        Some("Image::Core") | Some("Image::BlockImage") | Some("Image::InlineImage") => {
+            if matches!(map.get("alt"), Some(Value::String(_))) {
+                if let Some(alt) = map.get_mut("alt") {
+                    return strip(alt, remaining);
+                }
+                return true;
+            }
+            match map.get_mut("src") {
+                Some(src) => strip(src, remaining),
+                None => true,
+            }
+        }
+        Some("Inline::Citation") | Some("Inline::AttributeReference") | Some("Inline::HardLineBreak") => true,
+        _ => match map.get_mut("content") {
+            Some(content) if !content.is_null() => strip(content, remaining),
+            _ => match map.get_mut("text") {
+                Some(text) => strip(text, remaining),
+                None => true,
+            },
+        },
+    }
 }
 
 /// Flatten an entry's trailing inline capture (`text_any`) to text.
