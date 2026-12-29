@@ -2148,6 +2148,7 @@ fn normalize_inline_items(items: Vec<Value>) -> Vec<Value> {
     for item in items {
         match item {
             Value::Array(inner) => out.extend(normalize_inline_items(inner)),
+            Value::String(text) => out.push(text_element("adoc", Value::String(text))),
             Value::Object(ref map) if !map.contains_key("model") => {
                 if let Some(Value::String(text)) = map.get("text") {
                     out.push(text_element("adoc", Value::String(text.clone())));
