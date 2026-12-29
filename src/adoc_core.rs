@@ -482,8 +482,112 @@ fn is_punct_char(c: char) -> bool {
     c.is_ascii_punctuation()
 }
 
+/// Escape plain-text `#` runs that could form AsciiDoc highlight markup
+/// on re-parse (ceradoc-ruby#719): a run of two or more pairs with a later
+/// `##` run on the same line (the unconstrained `##text##` form); a single
+/// `#` pairs with the next `#` on its line when the opener is not preceded
+/// by a word character, the content is not empty and the closer is not
+/// followed by a word character. A lone `#` with no partner (e.g. `#376`)
+/// stays untouched.
+fn escape_hash_delimiters(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut dangerous = vec![false; chars.len()];
+    let mut i = 0usize;
+    while i < chars.len() {
+        if chars[i] != '#' || (i > 0 && chars[i - 1] == '\\') {
+            i += 1;
+            continue;
+        }
+        let mut stop = i;
+        while stop < chars.len() && chars[stop] == '#' {
+            stop += 1;
+        }
+        if stop - i >= 2 {
+            if let Some(closing) = hash_unconstrained_close(&chars, stop) {
+                for flag in dangerous.iter_mut().take(stop).skip(i) {
+                    *flag = true;
+                }
+                let closing_end = hash_run_end(&chars, closing);
+                for flag in dangerous.iter_mut().take(closing_end).skip(closing) {
+                    *flag = true;
+                }
+            }
+        } else if i == 0 || !is_word_char(chars[i - 1]) {
+            if let Some(closer) = hash_pair_closer(&chars, i) {
+                dangerous[i] = true;
+                dangerous[closer] = true;
+            }
+        }
+        i = stop;
+    }
+    let mut out = String::with_capacity(text.len());
+    for (index, ch) in chars.iter().enumerate() {
+        if dangerous[index] {
+            out.push('\\');
+        }
+        out.push(*ch);
+    }
+    out
+}
+
+fn hash_pair_closer(chars: &[char], index: usize) -> Option<usize> {
+    let first = *chars.get(index + 1)?;
+    if first == '#' || first == '\n' {
+        return None;
+    }
+    let mut closer = index + 2;
+    while closer < chars.len() && chars[closer] != '\n' && chars[closer] != '#' {
+        closer += 1;
+    }
+    if closer >= chars.len() || chars[closer] != '#' {
+        return None;
+    }
+    if chars[closer - 1] == '\\' || closer <= index + 1 {
+        return None;
+    }
+    if let Some(&after) = chars.get(closer + 1) {
+        if after == '#' || is_word_char(after) {
+            return None;
+        }
+    }
+    Some(closer)
+}
+
+fn hash_run_end(chars: &[char], start: usize) -> usize {
+    let mut stop = start;
+    while stop < chars.len() && chars[stop] == '#' {
+        stop += 1;
+    }
+    stop
+}
+
+/// The start of the `##` run that closes the unconstrained highlight
+/// opened at the run ending at `stop`, or `None` when no closing run
+/// follows on the same line.
+fn hash_unconstrained_close(chars: &[char], stop: usize) -> Option<usize> {
+    let first = *chars.get(stop)?;
+    if first == '\n' {
+        return None;
+    }
+    let mut k = stop;
+    while k < chars.len() && chars[k] != '\n' && chars[k] != '#' {
+        k += 1;
+    }
+    if k >= chars.len() || chars[k] != '#' {
+        return None;
+    }
+    if k > 0 && chars[k - 1] == '\\' {
+        return None;
+    }
+    if hash_run_end(chars, k) - k < 2 {
+        return None;
+    }
+    Some(k)
+}
+
 /// Ruby `Ceradoc::Util::AsciiDoc.escape_text_delimiters`.
 fn escape_text_delimiters(text: &str) -> String {
+    let text = escape_hash_delimiters(text);
     let chars: Vec<char> = text.chars().collect();
     let mut out = String::new();
     let mut i = 0usize;
@@ -1836,6 +1940,55 @@ impl<'a> Xf<'a> {
             .collect()
     }
 
+    // A list's block attribute list (`[horizontal]`, `[quote]`, ...) has no
+    // dedicated CoreModel slot; keep every positional and named attribute
+    // in element_attributes so a re-parse of the serialized output sees the
+    // same list attributes and list boundaries (ceradoc-ruby#719).
+    fn list_attribute_entries(&self, list: &Value) -> Vec<Value> {
+        let Some(attrs) = as_attribute_list(get(list, "attrs")) else {
+            return Vec::new();
+        };
+        let mut entries: Vec<Value> = Vec::new();
+        if let Some(Value::Array(positional)) = get(attrs, "positional") {
+            for entry in positional {
+                let value = match get(entry, "value") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if !value.is_empty() {
+                    entries.push(block_element_attribute("positional", &value));
+                }
+            }
+        }
+        if let Some(Value::Array(named)) = get(attrs, "named") {
+            for entry in named {
+                let name = match get(entry, "name") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if name.is_empty() {
+                    continue;
+                }
+                let values: Vec<Value> = match get(entry, "value") {
+                    Some(Value::Array(items)) => items.clone(),
+                    Some(Value::Null) | None => vec![],
+                    Some(other) => vec![other.clone()],
+                };
+                for value in values {
+                    let text = match value {
+                        Value::String(s) => unquote_attribute_value(&s),
+                        Value::Null => String::new(),
+                        other => value_to_s(Some(&other)),
+                    };
+                    entries.push(block_element_attribute(&name, &text));
+                }
+            }
+        }
+        entries
+    }
+
     fn named_attribute_value(&self, block: &Value, name: &str) -> Option<String> {
         let attrs = as_attribute_list(get(block, "attributes"))?;
         let named = get(attrs, "named").and_then(Value::as_array)?;
@@ -2148,25 +2301,20 @@ impl<'a> Xf<'a> {
         }
         let title = field_or_null(list, "title");
         let source_line = field_or_null(list, "source_line");
+        let mut attrs: Vec<(&str, Value)> = vec![
+            ("title", title),
+            ("items", Value::Array(out)),
+            ("source_line", source_line),
+        ];
+        let entries = self.list_attribute_entries(list);
+        if !entries.is_empty() {
+            attrs.push(("element_attributes", Value::Array(entries)));
+        }
         if marker_type == "definition" {
-            Ok(core(
-                "DefinitionList",
-                vec![
-                    ("title", title),
-                    ("items", Value::Array(out)),
-                    ("source_line", source_line),
-                ],
-            ))
+            Ok(core("DefinitionList", attrs))
         } else {
-            Ok(core(
-                "ListBlock",
-                vec![
-                    ("title", title),
-                    ("marker_type", sv(marker_type)),
-                    ("items", Value::Array(out)),
-                    ("source_line", source_line),
-                ],
-            ))
+            attrs.push(("marker_type", sv(marker_type)));
+            Ok(core("ListBlock", attrs))
         }
     }
 

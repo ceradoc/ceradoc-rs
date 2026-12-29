@@ -1298,10 +1298,11 @@ fn transform_list(list: &Value, depth: usize) -> Result<Value, String> {
         Some("definition") => "List::Definition",
         _ => "List::Unordered",
     };
-    Ok(adoc_model(
-        model,
-        vec![("title", title), ("items", Value::Array(items))],
-    ))
+    let mut pairs: Vec<(&str, Value)> = vec![("title", title), ("items", Value::Array(items))];
+    if let Some(attrs) = block_attribute_list_value(list) {
+        pairs.push(("attrs", attrs));
+    }
+    Ok(adoc_model(model, pairs))
 }
 
 fn transform_definition_list(list: &Value, depth: usize) -> Result<Value, String> {
@@ -1311,14 +1312,15 @@ fn transform_definition_list(list: &Value, depth: usize) -> Result<Value, String
         items.push(transform_definition_item(&item, depth)?);
     }
     let title = get(list, "title").cloned().unwrap_or(Value::Null);
-    Ok(adoc_model(
-        "List::Definition",
-        vec![
-            ("title", title),
-            ("items", Value::Array(items)),
-            ("delimiter", sv(&delimiter)),
-        ],
-    ))
+    let mut pairs: Vec<(&str, Value)> = vec![
+        ("title", title),
+        ("items", Value::Array(items)),
+        ("delimiter", sv(&delimiter)),
+    ];
+    if let Some(attrs) = block_attribute_list_value(list) {
+        pairs.push(("attrs", attrs));
+    }
+    Ok(adoc_model("List::Definition", pairs))
 }
 
 fn terms_for(item: &Value) -> Vec<Value> {
