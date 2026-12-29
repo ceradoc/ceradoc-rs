@@ -39,7 +39,7 @@ pub fn adoc_to_core(format_model: &Value) -> Result<Value, String> {
 /// Transform a format-model document using an existing engine for inline
 /// re-parsing.
 pub fn transform_with_engine(engine: &Engine, format_model: &Value) -> Result<Value, String> {
-    Xf { engine, rich: false }.transform_document(format_model)
+    Xf { engine, rich: false, doc_attributes: None }.transform_document(format_model)
 }
 
 /// Transform a single AsciiDoc format-model node (or array) to its
@@ -47,7 +47,7 @@ pub fn transform_with_engine(engine: &Engine, format_model: &Value) -> Result<Va
 /// re-parsing. Documents route through the full document transform.
 pub fn adoc_element_to_core(format_model: &Value) -> Result<Value, String> {
     let engine = embedded_engine()?;
-    let xf = Xf { engine, rich: false };
+    let xf = Xf { engine, rich: false, doc_attributes: None };
     xf.transform_value(format_model)?
         .ok_or_else(|| "transform produced no value".to_string())
 }
@@ -61,7 +61,7 @@ pub fn transform_with_engine_rich(
     engine: &Engine,
     format_model: &Value,
 ) -> Result<Value, String> {
-    Xf { engine, rich: true }.transform_document(format_model)
+    Xf { engine, rich: true, doc_attributes: None }.transform_document(format_model)
 }
 
 static EMBEDDED_ENGINE: OnceLock<Result<Engine, String>> = OnceLock::new();
@@ -363,6 +363,20 @@ pub(crate) fn extract_text(v: &Value) -> String {
                     }
                     _ if is_adoc_image_core(m) => alt_or_src(v),
                     "Inline::Span" => value_to_s(get(v, "text")),
+                    "Inline::Macro" => {
+                        let name = str_field(v, "name").unwrap_or_default();
+                        let target = value_to_s(get(v, "target"));
+                        let text = value_to_s(get(v, "text"));
+                        if name == "term" && !target.is_empty() {
+                            if text.is_empty() {
+                                target
+                            } else {
+                                format!("{target},{text}")
+                            }
+                        } else {
+                            text
+                        }
+                    }
                     "List::Core" | "List::Unordered" | "List::Ordered" | "List::Definition" => {
                         match get(v, "items") {
                             Some(items) => extract_text(items),
@@ -647,6 +661,9 @@ fn escape_text_delimiters(text: &str) -> String {
 struct Xf<'a> {
     engine: &'a Engine,
     rich: bool,
+    /// Document attributes (`:stem:` and friends) for the block transforms
+    /// that resolve a format default from the document header.
+    doc_attributes: Option<&'a HashMap<String, String>>,
 }
 
 impl<'a> Xf<'a> {
@@ -775,7 +792,12 @@ impl<'a> Xf<'a> {
         // Title / header.
         let title_text = self.document_title(doc)?;
 
-        let mut children = self.transform_array(&sections_values)?;
+        let child_xf = Xf {
+            engine: self.engine,
+            rich: self.rich,
+            doc_attributes: Some(&attributes_map),
+        };
+        let mut children = child_xf.transform_array(&sections_values)?;
         children = callout_merge(children);
 
         // Prepend frontmatter block. A block that carries no mapping (a
@@ -1769,6 +1791,7 @@ impl<'a> Xf<'a> {
             "Inline::Passthrough" => Ok(Some(self.transform_passthrough(value)?)),
             "Inline::HardLineBreak" => Ok(Some(self.transform_hard_line_break(value)?)),
             "Inline::Span" => Ok(Some(self.transform_span(value)?)),
+            "Inline::Macro" => Ok(Some(self.transform_macro(value)?)),
             "Table" => Ok(Some(self.transform_table(value)?)),
             "TableRow" => Ok(Some(self.transform_table_row(value)?)),
             "TableCell" => Ok(Some(self.transform_table_cell(value)?)),
@@ -2048,24 +2071,157 @@ impl<'a> Xf<'a> {
         ))
     }
 
-    fn transform_stem_block(&self, block: &Value, style: &str) -> Result<Value, String> {
-        let lower = style.to_lowercase();
-        let language = if lower == "asciimath" {
-            "asciimath"
+    /// Split an AsciiDoc attribute-list style shorthand into its style and
+    /// `%option` shorthands: `stem%unnumbered` -> ("stem", ["unnumbered"]).
+    fn split_style_options(raw: &str) -> (&str, Vec<String>) {
+        match raw.find('%') {
+            Some(index) => {
+                let style = &raw[..index];
+                let options: Vec<String> = raw[index + 1..]
+                    .split('%')
+                    .map(|part| part.trim().to_string())
+                    .filter(|part| !part.is_empty())
+                    .collect();
+                (style, options)
+            }
+            None => (raw, Vec::new()),
+        }
+    }
+
+    fn is_stem_style(style: &str) -> bool {
+        matches!(
+            style.trim().to_lowercase().as_str(),
+            "stem" | "latexmath" | "asciimath"
+        )
+    }
+
+    /// The document's `:stem:` attribute value, lower-cased (nil when the
+    /// attribute is absent or empty).
+    fn stem_document_notation(&self) -> Option<String> {
+        let raw = self.doc_attributes?.get("stem")?;
+        let lower = raw.trim().to_lowercase();
+        if lower.is_empty() {
+            None
         } else {
-            "latex"
+            Some(lower)
+        }
+    }
+
+    /// The CoreModel `language` for a stem notation name: `latexmath` /
+    /// `latex` -> `latex`, `asciimath` -> `asciimath`. An explicit block
+    /// notation the model does not know is kept as written; a document
+    /// attribute falls back to the AsciiDoc default (AsciiMath).
+    fn stem_notation_name(raw: &str, preserve_unknown: bool) -> Option<String> {
+        let lower = raw.trim().to_lowercase();
+        match lower.as_str() {
+            "asciimath" => Some("asciimath".to_string()),
+            "latexmath" | "latex" => Some("latex".to_string()),
+            "" => None,
+            _ if preserve_unknown => Some(lower),
+            _ => None,
+        }
+    }
+
+    fn transform_stem_block(
+        &self,
+        block: &Value,
+        style: &str,
+        options: &[String],
+    ) -> Result<Value, String> {
+        let style_lower = style.trim().to_lowercase();
+        let language = if style_lower == "asciimath" {
+            "asciimath".to_string()
+        } else if style_lower == "latexmath" || style_lower == "latex" {
+            "latex".to_string()
+        } else {
+            // `[stem]`: an explicit positional notation wins, then the
+            // document's `:stem:` attribute, then default AsciiMath.
+            match self
+                .extract_block_language(block)
+                .and_then(|notation| Self::stem_notation_name(&notation, true))
+            {
+                Some(notation) => notation,
+                None => self
+                    .stem_document_notation()
+                    .and_then(|notation| Self::stem_notation_name(&notation, false))
+                    .unwrap_or_else(|| "asciimath".to_string()),
+            }
         };
-        self.transform_verbatim_block(block, "StemBlock", Some(language.to_string()))
+        let mut value = self.transform_verbatim_block(block, "StemBlock", Some(language))?;
+        if let Value::Object(map) = &mut value {
+            // The style is consumed into the StemBlock type (its notation is
+            // `language`); like the other structural styles it is not
+            // repeated as `block_semantic_type`. The residual block
+            // attributes (the `%option` shorthands, named attributes) stay on
+            // the node (ceradoc-rs#62, ceradoc-ruby#755).
+            let extras = self.stem_block_extras(block, options);
+            if !extras.is_empty() {
+                map.insert("element_attributes".to_string(), Value::Array(extras));
+            }
+        }
+        Ok(value)
+    }
+
+    /// The residual block attributes of a stem block: the `%option` shorthands
+    /// of the style token, the positionals after the notation, and the named
+    /// attributes (ceradoc-ruby#755, ceradoc-rs#62).
+    fn stem_block_extras(&self, block: &Value, options: &[String]) -> Vec<Value> {
+        let mut entries: Vec<Value> = Vec::new();
+        for option in options {
+            if !option.is_empty() {
+                entries.push(block_element_attribute("option", option));
+            }
+        }
+        let Some(attrs) = as_attribute_list(get(block, "attributes")) else {
+            return entries;
+        };
+        if let Some(Value::Array(positional)) = get(attrs, "positional") {
+            // positional[0] is the style/option shorthand; positional[1] is
+            // the notation promoted into `language`.
+            for entry in positional.iter().skip(2) {
+                let value = match get(entry, "value") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if !value.is_empty() {
+                    entries.push(block_element_attribute("positional", &value));
+                }
+            }
+        }
+        if let Some(Value::Array(named)) = get(attrs, "named") {
+            for entry in named {
+                let name = match get(entry, "name") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if name.is_empty() {
+                    continue;
+                }
+                let values: Vec<Value> = match get(entry, "value") {
+                    Some(Value::Array(items)) => items.clone(),
+                    Some(Value::Null) | None => vec![],
+                    Some(other) => vec![other.clone()],
+                };
+                for value in values {
+                    let text = match value {
+                        Value::String(s) => unquote_attribute_value(&s),
+                        Value::Null => String::new(),
+                        other => value_to_s(Some(&other)),
+                    };
+                    entries.push(block_element_attribute(&name, &text));
+                }
+            }
+        }
+        entries
     }
 
     fn transform_pass_block(&self, block: &Value) -> Result<Value, String> {
-        let style = self.first_positional_attr(block);
-        if let Some(style) = &style {
-            if matches!(
-                style.to_lowercase().as_str(),
-                "stem" | "latexmath" | "asciimath"
-            ) {
-                return self.transform_stem_block(block, style);
+        if let Some(raw) = self.first_positional_attr(block) {
+            let (style, options) = Self::split_style_options(&raw);
+            if Self::is_stem_style(style) {
+                return self.transform_stem_block(block, style, &options);
             }
         }
         self.transform_verbatim_block(block, "PassBlock", None)
@@ -2099,7 +2255,18 @@ impl<'a> Xf<'a> {
             Literal,
             Typed,
         }
-        let style_opt = self.first_positional_attr(block);
+        let raw_style_opt = self.first_positional_attr(block);
+        let (style_opt, style_options) = match &raw_style_opt {
+            Some(raw) => {
+                let (style, options) = Self::split_style_options(raw);
+                let style = style.trim().to_string();
+                (
+                    if style.is_empty() { None } else { Some(style) },
+                    options,
+                )
+            }
+            None => (None, Vec::new()),
+        };
         let semantic = match &style_opt {
             None => None,
             Some(style) => {
@@ -2128,9 +2295,11 @@ impl<'a> Xf<'a> {
             Some(Semantic::Admonition) => {
                 self.transform_admonition_block(block, style_opt.as_deref())
             }
-            Some(Semantic::Stem) => {
-                self.transform_stem_block(block, style_opt.as_deref().unwrap_or(""))
-            }
+            Some(Semantic::Stem) => self.transform_stem_block(
+                block,
+                style_opt.as_deref().unwrap_or(""),
+                &style_options,
+            ),
             Some(Semantic::Source) => self.transform_verbatim_block(block, "SourceBlock", None),
             Some(Semantic::Listing) => self.transform_verbatim_block(block, "ListingBlock", None),
             Some(Semantic::Literal) => self.transform_verbatim_block(block, "LiteralBlock", None),
@@ -2978,6 +3147,82 @@ impl<'a> Xf<'a> {
             attrs.push(("element_attributes", Value::Array(entries)));
         }
         Ok(core("SpanElement", attrs))
+    }
+
+    /// Metanorma inline macros (`span:`, `term:`, `index:`, designation
+    /// macros, `lang:`, `autonumber:`):
+    ///
+    /// - `span:class[text]` -> SpanElement carrying the class list in its
+    ///   `class` element attribute;
+    /// - `term:name[display]` -> TermElement with the `name,display`
+    ///   reference text (`term:[name, display]`'s shape);
+    /// - `alt:`/`admitted:`/`deprecated:`/`domain:`/`preferred:name[text]`
+    ///   -> TermElement whose `format_type` is the designation;
+    /// - `index:`/`lang:`/`autonumber:` -> InlineElement with that
+    ///   `format_type`, `target` and `content` (nested inline markup kept
+    ///   in `children`).
+    fn transform_macro(&self, mac: &Value) -> Result<Value, String> {
+        let name = str_or_empty(mac, "name").to_lowercase();
+        let target = str_or_empty(mac, "target");
+        let text = str_or_empty(mac, "text");
+        let source_line = field_or_null(mac, "source_line");
+        match name.as_str() {
+            "span" => {
+                let children = self.parse_nested_inline_children(&text)?;
+                let mut attrs: Vec<(&str, Value)> = vec![
+                    ("content", sv(&text)),
+                    (
+                        "element_attributes",
+                        Value::Array(vec![block_element_attribute("class", &target)]),
+                    ),
+                    ("source_line", source_line),
+                ];
+                if !children.is_empty() {
+                    attrs.push(("children", Value::Array(children)));
+                }
+                Ok(core("SpanElement", attrs))
+            }
+            "term" => {
+                let content = if text.is_empty() {
+                    target.clone()
+                } else {
+                    format!("{target},{text}")
+                };
+                Ok(core(
+                    "TermElement",
+                    vec![
+                        ("content", sv(&content)),
+                        ("format_type", sv("term")),
+                        ("source_line", source_line),
+                    ],
+                ))
+            }
+            "alt" | "admitted" | "deprecated" | "domain" | "preferred" => {
+                let mut attrs: Vec<(&str, Value)> = vec![
+                    ("content", sv(&text)),
+                    ("format_type", sv(&name)),
+                    ("source_line", source_line),
+                ];
+                if !target.is_empty() {
+                    attrs.push(("target", sv(&target)));
+                }
+                Ok(core("TermElement", attrs))
+            }
+            "index" | "lang" | "autonumber" => {
+                let children = self.parse_nested_inline_children(&text)?;
+                let mut attrs: Vec<(&str, Value)> = vec![
+                    ("format_type", sv(&name)),
+                    ("content", sv(&text)),
+                    ("target", sv(&target)),
+                    ("source_line", source_line),
+                ];
+                if !children.is_empty() {
+                    attrs.push(("children", Value::Array(children)));
+                }
+                Ok(core("InlineElement", attrs))
+            }
+            _ => Ok(text_content(&format!("{name}:{target}[{text}]"))),
+        }
     }
 
     // -- Other transformers -------------------------------------------------
