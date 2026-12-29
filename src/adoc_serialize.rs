@@ -269,8 +269,112 @@ fn is_punct_char(c: char) -> bool {
     re.is_match(c.encode_utf8(&mut buf))
 }
 
+/// Escape plain-text `#` runs that could form AsciiDoc highlight markup
+/// on re-parse (ceradoc-ruby#719): a run of two or more pairs with a later
+/// `##` run on the same line (the unconstrained `##text##` form); a single
+/// `#` pairs with the next `#` on its line when the opener is not preceded
+/// by a word character, the content is not empty and the closer is not
+/// followed by a word character. A lone `#` with no partner (e.g. `#376`)
+/// stays untouched.
+pub(crate) fn escape_hash_delimiters(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut dangerous = vec![false; chars.len()];
+    let mut i = 0usize;
+    while i < chars.len() {
+        if chars[i] != '#' || (i > 0 && chars[i - 1] == '\\') {
+            i += 1;
+            continue;
+        }
+        let mut stop = i;
+        while stop < chars.len() && chars[stop] == '#' {
+            stop += 1;
+        }
+        if stop - i >= 2 {
+            if let Some(closing) = hash_unconstrained_close(&chars, stop) {
+                for flag in dangerous.iter_mut().take(stop).skip(i) {
+                    *flag = true;
+                }
+                let closing_end = hash_run_end(&chars, closing);
+                for flag in dangerous.iter_mut().take(closing_end).skip(closing) {
+                    *flag = true;
+                }
+            }
+        } else if i == 0 || !is_word_char(chars[i - 1]) {
+            if let Some(closer) = hash_pair_closer(&chars, i) {
+                dangerous[i] = true;
+                dangerous[closer] = true;
+            }
+        }
+        i = stop;
+    }
+    let mut out = String::with_capacity(text.len());
+    for (index, ch) in chars.iter().enumerate() {
+        if dangerous[index] {
+            out.push('\\');
+        }
+        out.push(*ch);
+    }
+    out
+}
+
+fn hash_pair_closer(chars: &[char], index: usize) -> Option<usize> {
+    let first = *chars.get(index + 1)?;
+    if first == '#' || first == '\n' {
+        return None;
+    }
+    let mut closer = index + 2;
+    while closer < chars.len() && chars[closer] != '\n' && chars[closer] != '#' {
+        closer += 1;
+    }
+    if closer >= chars.len() || chars[closer] != '#' {
+        return None;
+    }
+    if chars[closer - 1] == '\\' || closer <= index + 1 {
+        return None;
+    }
+    if let Some(&after) = chars.get(closer + 1) {
+        if after == '#' || is_word_char(after) {
+            return None;
+        }
+    }
+    Some(closer)
+}
+
+fn hash_run_end(chars: &[char], start: usize) -> usize {
+    let mut stop = start;
+    while stop < chars.len() && chars[stop] == '#' {
+        stop += 1;
+    }
+    stop
+}
+
+/// The start of the `##` run that closes the unconstrained highlight
+/// opened at the run ending at `stop`, or `None` when no closing run
+/// follows on the same line.
+fn hash_unconstrained_close(chars: &[char], stop: usize) -> Option<usize> {
+    let first = *chars.get(stop)?;
+    if first == '\n' {
+        return None;
+    }
+    let mut k = stop;
+    while k < chars.len() && chars[k] != '\n' && chars[k] != '#' {
+        k += 1;
+    }
+    if k >= chars.len() || chars[k] != '#' {
+        return None;
+    }
+    if k > 0 && chars[k - 1] == '\\' {
+        return None;
+    }
+    if hash_run_end(chars, k) - k < 2 {
+        return None;
+    }
+    Some(k)
+}
+
 /// Ruby `Ceradoc::Util::AsciiDoc.escape_text_delimiters`.
 pub(crate) fn escape_text_delimiters(text: &str) -> String {
+    let text = escape_hash_delimiters(text);
     let chars: Vec<char> = text.chars().collect();
     let mut out = String::new();
     let mut i = 0usize;

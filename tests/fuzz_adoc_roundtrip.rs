@@ -209,3 +209,75 @@ fn bare_urls_are_not_repeated_as_link_text() {
         "See https://www.iso.org/standard/63534.html now\n\nspan:uri[https://pdfa.org/archival-pdf/]"
     );
 }
+
+// -- ceradoc-ruby#740 ------------------------------------------------------
+
+/// A bare `//` separator line inside a line comment block stays a comment
+/// line with empty text and consumes its line ending.
+#[test]
+fn bare_line_comment_round_trips() {
+    let engine = engine();
+    let (core, text) = assert_fixed_point(&engine, &fixture("740_bare_comment_line"));
+
+    let comments = nodes(&core, "CommentLine");
+    assert_eq!(comments.len(), 3, "{core}");
+    assert_eq!(comments[0]["text"], "a");
+    assert_eq!(comments[1]["text"], "");
+    assert_eq!(comments[2]["text"], "b");
+    assert_eq!(text, "// a\n//\n// b\n");
+}
+
+// -- ceradoc-ruby#719 (remaining ledger findings) --------------------------
+
+/// An attribute line left dangling at EOF has no block to attach to and
+/// reads back as paragraph text.
+#[test]
+fn dangling_attribute_line_at_eof_is_paragraph_text() {
+    let engine = engine();
+    let (core, text) = assert_fixed_point(&engine, &fixture("719_dangling_attribute"));
+
+    let paragraphs = nodes(&core, "ParagraphBlock");
+    assert_eq!(paragraphs.len(), 2, "{core}");
+    assert_eq!(paragraphs[1]["content"], "[cols=\"1,3\"]");
+    assert!(text.contains("[cols=\"1,3\"]"), "text lost the line: {text:?}");
+}
+
+/// Literal `#` markup in plain-text content is escaped so a highlight pair
+/// is not re-read on re-parse; a lone `#` or an unpaired `##` is unchanged.
+#[test]
+fn literal_hash_markup_is_escaped() {
+    let engine = engine();
+    let (core, text) = assert_fixed_point(&engine, &fixture("719_hash_markup"));
+
+    let paragraphs = nodes(&core, "ParagraphBlock");
+    assert_eq!(paragraphs.len(), 1, "{core}");
+    assert_eq!(paragraphs[0]["content"], "prose # one # two");
+    assert!(text.contains("\\# one \\#"), "hash pair stayed bare: {text:?}");
+
+    let (_, heading) = assert_fixed_point(&engine, "## Heading\n");
+    assert_eq!(heading, "## Heading", "an unpaired `##` was needlessly escaped");
+}
+
+/// A list's block attribute list rides `element_attributes`, so two
+/// definition lists split by an attribute line stay two lists.
+#[test]
+fn list_block_attributes_survive_the_round_trip() {
+    let engine = engine();
+    let (core, text) = assert_fixed_point(&engine, &fixture("719_list_attributes"));
+
+    let lists = nodes(&core, "DefinitionList");
+    assert_eq!(lists.len(), 2, "{core}");
+    for (list, style) in lists.iter().zip(["horizontal", "quote"]) {
+        assert_eq!(
+            list["element_attributes"],
+            serde_json::json!([{
+                "type": "ElementAttribute",
+                "name": "positional",
+                "value": style
+            }]),
+            "list attributes were dropped: {list}"
+        );
+    }
+    assert!(text.contains("[horizontal]\na:: one"), "missing attrs: {text:?}");
+    assert!(text.contains("[quote]\nc:: three"), "missing attrs: {text:?}");
+}
