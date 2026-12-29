@@ -15,6 +15,9 @@ pub mod adoc_serialize;
 pub mod artifact;
 pub mod batch;
 pub mod bindings;
+pub mod cham_core;
+mod cham_hooks;
+pub mod cham_serialize;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod capi;
 mod citation;
@@ -23,6 +26,7 @@ pub mod conformance;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod conformance_runner;
 pub mod diff;
+pub mod docx_core;
 pub mod hooks;
 #[cfg(not(target_os = "windows"))]
 pub mod html;
@@ -40,6 +44,9 @@ pub mod md_transform;
 pub mod mirror;
 pub mod models_gen;
 pub mod needs_provides;
+pub mod odt_core;
+pub mod oscal_core;
+pub mod oscal_serialize;
 pub mod rst_core;
 mod rst_hooks;
 pub mod rst_serialize;
@@ -47,7 +54,9 @@ pub mod selagraph_core;
 mod selagraph_expression;
 mod selagraph_hooks;
 pub mod selagraph_serialize;
+pub(crate) mod symbol_font;
 pub mod wire;
+pub(crate) mod zip;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod yaml;
 
@@ -66,12 +75,17 @@ pub const SELAGRAPH_ARTIFACT: &str = include_str!("../grammar/ceradoc-selagraph.
 /// The sealed reStructuredText grammar artifact shipped with the crate.
 pub const RST_ARTIFACT: &str = include_str!("../grammar/ceradoc-rst.artifact.json");
 
+/// The sealed CHAM grammar artifact shipped with the crate.
+pub const CHAM_ARTIFACT: &str = include_str!("../grammar/ceradoc-cham.artifact.json");
+
 pub use artifact::{load_artifact, ModelBindings};
 pub use batch::{
     convert_many, convert_many_with_artifact, ConvertError, ConvertRequest, ConvertResult,
     CONVERSION_FAILED, UNSUPPORTED_CONVERSION,
 };
 pub use bindings::{Binding, Inflater, Via};
+pub use cham_core::{cham_from_core, cham_to_core};
+pub use cham_serialize::serialize_cham_model;
 pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
 pub use diff::{compare_core, diff_core, diff_core_report, Change, Report, KINDS};
 pub use latex_core::{latex_from_core, latex_to_core};
@@ -83,7 +97,11 @@ pub use lml::{
 };
 pub use md_serializer::serialize_md_model;
 pub use md_transform::{md_from_core, md_to_core};
+pub use docx_core::{core_to_docx, docx_to_core};
 pub use needs_provides::{needs_provides, node_needs_provides};
+pub use odt_core::odt_to_core;
+pub use oscal_core::{oscal_from_core, oscal_from_core_with_uuid};
+pub use oscal_serialize::{core_to_oscal, serialize_oscal_model};
 pub use rst_core::{rst_from_core, rst_to_core};
 pub use rst_serialize::serialize_rst_model;
 pub use selagraph_core::{selagraph_from_core, selagraph_from_core_with_engine, selagraph_to_core};
@@ -473,6 +491,88 @@ impl Engine {
         crate::html::core_to_html(&core)
     }
 
+    /// Parse CHAM input from the `document` entry into the CHAM format-model
+    /// wire JSON (the Rust counterpart of Ruby `Ceradoc::Cham.parse(input)`).
+    pub fn parse_cham(&self, input: &str) -> Result<Value, Error> {
+        self.parse("document", input)
+    }
+
+    /// Parse CHAM input from the `document` entry and transform the
+    /// resulting format-model JSON into the CoreModel hub JSON (the Rust
+    /// port of Ruby's `Ceradoc.parse(input, format: :cham)`).
+    pub fn parse_cham_to_core(&self, input: &str) -> Result<Value, Error> {
+        let format_model = self.parse("document", input)?;
+        crate::cham_core::cham_to_core(&format_model)
+    }
+
+    /// Serialize CoreModel hub JSON to CHAM text.
+    pub fn serialize_core_to_cham(&self, core: &Value) -> Result<String, Error> {
+        let format_model = crate::cham_core::cham_from_core(core)?;
+        crate::cham_serialize::serialize_cham_model(&format_model)
+    }
+
+    /// Serialize CoreModel hub JSON to CHAM text in the requested
+    /// representation (`"markdown"` or `"adoc"`).
+    pub fn serialize_core_to_cham_with_representation(
+        &self,
+        core: &Value,
+        representation: &str,
+    ) -> Result<String, Error> {
+        let format_model = crate::cham_core::cham_from_core(core)?;
+        crate::cham_serialize::serialize_cham_model_with_representation(
+            &format_model,
+            Some(representation),
+        )
+    }
+
+    /// Parse CHAM input to the CoreModel hub JSON and serialize it back to
+    /// CHAM text.
+    pub fn to_cham(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_cham_to_core(input)?;
+        self.serialize_core_to_cham(&core)
+    }
+
+    /// Bytes-in → bytes-out CHAM to Markdown conversion through the shared
+    /// engine.
+    pub fn convert_cham_to_markdown(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_cham_to_core(input)?;
+        self.serialize_core_to_markdown(&core)
+    }
+
+    /// Bytes-in → bytes-out CHAM to AsciiDoc conversion through the shared
+    /// engine.
+    pub fn convert_cham_to_asciidoc(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_cham_to_core(input)?;
+        crate::adoc_serialize::adoc_to_adoc(&core)
+    }
+
+    /// Bytes-in → bytes-out CHAM to HTML conversion through the shared
+    /// engine and the moxml HTML serializer.
+    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    pub fn convert_cham_to_html(&self, input: &str) -> Result<String, Error> {
+        let core = self.parse_cham_to_core(input)?;
+        crate::html::core_to_html(&core)
+    }
+
+    /// Project a CoreModel hub JSON document to the OSCAL catalog model
+    /// wire (`Ceradoc::Oscal.to_catalog(core).to_hash`).
+    pub fn oscal_from_core(&self, core: &Value) -> Result<Value, Error> {
+        crate::oscal_core::oscal_from_core(core)
+    }
+
+    /// Serialize a CoreModel hub JSON document to OSCAL text in the
+    /// requested format (`"yaml"` default, `"json"` or `"xml"`), the Rust
+    /// port of `Ceradoc.serialize(core, to: :oscal, format:, pretty:, uuid:)`.
+    pub fn core_to_oscal(
+        &self,
+        core: &Value,
+        format: &str,
+        pretty: bool,
+        uuid: Option<&str>,
+    ) -> Result<String, Error> {
+        crate::oscal_serialize::core_to_oscal(core, format, pretty, uuid)
+    }
+
     /// Parse HTML to CoreModel wire JSON through moxml-rs + leptris-rs.
     #[cfg(not(target_os = "windows"))]
     pub fn parse_html_to_core(&self, input: &str) -> Result<Value, Error> {
@@ -505,6 +605,24 @@ impl Engine {
     /// JSON — the Rust port of Ruby's `Ceradoc::Mirror.transform(core)`.
     pub fn core_to_mirror(&self, core: &Value) -> Result<Value, Error> {
         crate::mirror::core_to_mirror(core)
+    }
+
+    /// Parse an ODT package (ZIP bytes) into the CoreModel hub JSON (the
+    /// Rust counterpart of Ruby `Ceradoc.parse(bytes, format: :odt)`).
+    pub fn parse_odt_to_core(&self, input: &[u8]) -> Result<Value, Error> {
+        crate::odt_core::odt_to_core(input)
+    }
+
+    /// Parse a DOCX package (ZIP bytes) into the CoreModel hub JSON (the
+    /// Rust counterpart of Ruby `Ceradoc::Docx.parse_to_core(input)`).
+    pub fn parse_docx_to_core(&self, input: &[u8]) -> Result<Value, Error> {
+        crate::docx_core::docx_to_core(input)
+    }
+
+    /// Serialize CoreModel hub JSON to DOCX package bytes (the Rust
+    /// counterpart of Ruby `Ceradoc::Docx.serialize(core, output_path: ...)`).
+    pub fn serialize_core_to_docx(&self, core: &Value) -> Result<Vec<u8>, Error> {
+        crate::docx_core::core_to_docx(core)
     }
 
     /// Needs/provides view over a CoreModel hub JSON document.
@@ -590,6 +708,7 @@ fn layer_of(artifact: &Value) -> &'static str {
         Some("CeradocLatex") => "latex",
         Some("CeradocSelagraph") => "selagraph",
         Some("CeradocRst") => "rst",
+        Some("CeradocCham") => "cham",
         _ => "adoc",
     }
 }

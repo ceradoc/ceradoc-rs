@@ -1,0 +1,73 @@
+---
+title: Continuous Integration
+parent: References
+nav_order: 43
+---
+
+= Continuous Integration
+
+== Purpose
+
+How this repository's GitHub Actions lanes are organised, what a red check means,
+and how to tell a runner-capacity cancellation from a test failure.
+
+== Lanes
+
+The pull-request lanes are the workflows under `.github/workflows/`: the `rake`
+matrix (`rake.yml`) runs the gem suites on Ruby 3.3, 3.4, 4.0 and 4.1 on Linux
+and macOS and on 3.3, 3.4 and 4.0 on Windows; `roundtrip.yml` runs the sealed
+vector suite; `rubocop.yml`,
+`docs.yml`, `links.yml`, `markdown-generated.yml`, `full-pipeline-parity.yml`,
+`engine-differential.yml`, `performance.yml`, `bundle-audit.yml` and
+`ceradoc-native.yml` cover their named areas. `gem-build.yml` builds the native
+gem matrix and `release.yml` cuts a release; `ruby-41-readiness.yml` is the
+daily check of the upstream facts listed under "Ruby 4.1" below.
+
+The only required check is `cla/ribose`. Everything else is a signal a reviewer
+reads; a cancelled job on a hosted runner is not a verdict on the change.
+
+== macOS hosted-runner capacity
+
+`macos-latest` jobs share a small hosted pool. Under load they queue for
+15–30 minutes and are then **cancelled**:
+
+```
+The job was not acquired by Runner of type hosted even after multiple attempts
+```
+
+A cancelled job has conclusion `cancelled` — not `failure` — in
+`gh run view <run-id> --json jobs` and in `gh pr checks`. A PR whose only red
+check is a cancelled macOS job is mergeable; the Linux and Windows lanes cover
+the same code.
+
+To re-run failed and cancelled jobs of a run:
+
+[source,console]
+----
+gh run rerun <run-id> --failed
+----
+
+`gh run rerun <run-id> --failed` re-runs both `failure` and `cancelled` jobs;
+`gh pr checks <number>` shows the run ids.
+
+== Ruby 4.1
+
+Ruby 4.1 lanes exercise the per-ABI native binary (`lib/ceradoc/4.1/`),
+including the macOS `smoke-macos-ruby41` legs in `gem-build.yml` and
+`release.yml`. The Ruby 4.1 smoke legs run unconditionally on stable 4.1.0 (the
+prerelease skip guard was removed once `ruby/setup-ruby` shipped it); in
+`release.yml` `smoke-macos-ruby41` gates the publish job, because it is the
+leg that loads the cross-built arm64-darwin 4.1 bundle — the one a broken dock
+cross link escaped through in 3.0.36 (#679). See the
+Ruby Version Support table and the "Ruby 4.1 in CI" and "Ruby 4.1 on macOS"
+sections in the Feature Matrix (`feature-matrix.adoc`) for what each platform
+loads, and the workaround the daily `ruby-41-readiness` check still watches
+(`rake-compiler-dock#222` for the cross-build image).
+
+== Dependency resolution
+
+There is no committed `Gemfile.lock`; each job resolves the bundle fresh from
+rubygems.org. A gem in the test group whose gemspec constrains another gem
+(an obsolete reporter pinning `simplecov <= 0.13`, say) therefore resolves
+differently per Ruby version — the drift that broke the Ruby 3.3 `rake` jobs
+until #649. Prefer removing a dead test dependency over pinning around it.

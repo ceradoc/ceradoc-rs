@@ -1,9 +1,10 @@
 # ceradoc-rs
 
 The Rust core for [Ceradoc](https://www.ceradoc.org): a sealed-PARG PEG
-engine executing the AsciiDoc, Markdown, LaTeX and Selagraph grammars through
-their embedded model-bindings tables, a typed wire IR, and the
-AsciiDoc/Markdown CoreModel transforms and serializers.
+engine executing the AsciiDoc, Markdown, LaTeX, Selagraph, reStructuredText
+and CHAM grammars through their embedded model-bindings tables, a typed wire
+IR, the per-format CoreModel transforms and serializers, the ODT/DOCX ZIP/XML
+container lanes, and the OSCAL catalog serializer.
 
 This crate is the single engine behind all Ceradoc runtime bindings:
 
@@ -61,6 +62,9 @@ cargo run --example quickstart
 | Function | Purpose |
 | --- | --- |
 | `ADOC_ARTIFACT` / `MARKDOWN_ARTIFACT` | bundled sealed grammar artifacts |
+| `LATEX_ARTIFACT` / `SELAGRAPH_ARTIFACT` / `RST_ARTIFACT` / `CHAM_ARTIFACT` | bundled sealed grammar artifacts |
+| `cham_to_core(model)` / `cham_from_core(core)` / `serialize_cham_model(model)` | CHAM format model ↔ CoreModel hub and CHAM serializer |
+| `oscal_from_core(core)` / `core_to_oscal(core, format, pretty, uuid)` | CoreModel → OSCAL catalog model and JSON/YAML/XML serializer |
 | `parse(artifact, entry, input)` | parse + inflate to format-model JSON |
 | `parse_shape(artifact, entry, input)` | raw capture tree (position-annotated terminals) |
 | `parse_with_groups(artifact, entry, input, groups)` | parse + inflate with a rule-group filter |
@@ -78,12 +82,18 @@ cargo run --example quickstart
 | `Engine::parse_markdown_to_core(input)` | Markdown → CoreModel hub |
 | `Engine::serialize_core_to_markdown(core)` | CoreModel hub → Markdown text |
 | `Engine::convert_markdown_to_asciidoc(input)` | bytes-in/bytes-out Markdown → AsciiDoc |
+| `Engine::parse_cham(input)` / `parse_cham_to_core(input)` | CHAM format-model JSON / CHAM → CoreModel hub |
+| `Engine::serialize_core_to_cham(core)` / `to_cham(input)` | CoreModel hub → CHAM text / CHAM → CHAM through CoreModel |
+| `Engine::oscal_from_core(core)` / `core_to_oscal(core, format, pretty, uuid)` | CoreModel hub → OSCAL catalog / OSCAL text |
 | `convert_many(requests)` | batch conversion: one result per request, in request order |
 | `convert_many_with_artifact(requests, artifact)` | batch conversion with an AsciiDoc artifact override |
 | `diff_core(a_core, b_core)` / `Engine::diff_core(a, b)` | semantic diff of two CoreModel documents, the Ruby `Ceradoc::Diff` report |
 | `Engine::parse_html_to_core(input)` / `html::html_to_core(input)` | HTML → CoreModel hub (moxml-rs + leptris-rs) |
 | `Engine::core_to_html(core)` / `html::core_to_html(core)` | CoreModel hub → HTML (moxml-rs + leptris-rs) |
 | `Engine::core_to_mirror(core)` / `mirror::core_to_mirror(core)` | CoreModel hub → Mirror (ProseMirror-compatible JSON), the Ruby `Ceradoc::Mirror.transform` port |
+| `odt_to_core(bytes)` / `Engine::parse_odt_to_core(bytes)` | ODT package (ZIP bytes) → CoreModel hub |
+| `docx_to_core(bytes)` / `Engine::parse_docx_to_core(bytes)` | DOCX package (ZIP bytes) → CoreModel hub |
+| `core_to_docx(core)` / `Engine::serialize_core_to_docx(core)` | CoreModel hub → DOCX package (ZIP bytes) |
 | `lml_import(lml_text)` (feature `lml`) | compile LML schema text into the sealed vocabulary table |
 | `lml_describe(import_json, class_name)` (feature `lml`) | one class's definition from the vocabulary table |
 | `lml_fill(import_json, class_name, data_json)` (feature `lml`) | hydrate an instance from a data JSON as the runtime's JSON wire |
@@ -94,6 +104,35 @@ cargo run --example quickstart
 The engine is pure Rust over JSON `Value`s and `String`s; the C ABI is exposed
 in `capi` for the Ruby FFI fallback, and the WASM/Python crates wrap the same
 functions.
+
+### ODT and DOCX
+
+ODT and DOCX are ZIP/XML container formats, not sealed-PARG grammar lanes:
+the engine reads the package in memory (central directory, raw-deflate
+entries) and parses `content.xml` / `styles.xml` / `meta.xml` (ODT) or
+`word/document.xml`, `word/styles.xml`, `word/numbering.xml` and
+`word/footnotes.xml` (DOCX) with moxml's dependency-free XML 1.0 reader.
+They are the Rust ports of the Ruby `Ceradoc::Odt` spoke
+(`Odt::Package` + `Odt::Parser` + `Odt::Transform::ToCoreModel`) and the Ruby
+`Ceradoc::Docx` spoke (`Docx::Transform::ToCoreModel` / `FromCoreModel` on
+Uniword).
+
+- **ODT** is an input format in both lanes: `odt_to_core` parses the package
+  into the CoreModel hub; there is no ODT writer.
+- **DOCX** parses and serializes: `docx_to_core` reads the package and
+  `core_to_docx` writes a minimal OPC package (document, styles, numbering,
+  footnotes, content types and relationships) deterministically. The
+  serializer mirrors `FromCoreModel`'s output structure — the document title
+  becomes `docProps/core.xml` (not a body heading), headings become
+  `w:pStyle` `HeadingN` paragraphs, lists become `w:numPr` paragraphs backed
+  by `word/numbering.xml`, table header rows carry `w:tblHeader`.
+
+Neither lane converts OMML math (`m:oMath`) to LaTeX, lifts header/footer
+text into document metadata, or reproduces the Ruby/Uniword `Object#to_s`
+fallback on inline images and footnote references (the Rust lanes flatten
+those nodes deterministically). The fixture set and expectations live in
+`tests/fixtures/odt_*` and `tests/fixtures/docx_*`, generated by the Ruby
+lane.
 
 ### Batch conversion
 

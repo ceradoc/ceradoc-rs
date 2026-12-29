@@ -486,3 +486,78 @@ fn an_html_hub_vector_runs_the_moxml_lane_and_is_covered() {
         .expect("html format-model lane reported");
     assert!(!parse_lane.covered);
 }
+
+/// The binary container lanes: ODT and DOCX vectors carry raw ZIP bytes
+/// as their input (not UTF-8 text); the runner reads the input as bytes
+/// and replays the hub lanes through the package parsers.
+fn write_binary_hub_corpus(root: &Path, format: &str, basename: &str, extension: &str) {
+    let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let input = fs::read(fixtures.join(format!("{basename}.{extension}"))).expect("fixture input");
+    let sealed = fs::read(fixtures.join(format!("{basename}.core.json"))).expect("fixture json");
+    write_lane_corpus(
+        root,
+        &format!("{format}:edge/{basename}@hub"),
+        "hub",
+        format,
+        &format!("{format}/hub/{basename}.input"),
+        &input,
+        &sealed,
+        &format!(" \x20{format}:\n \x20  parse: false\n \x20  hub: true\n"),
+    );
+}
+
+#[test]
+fn an_odt_hub_vector_parses_the_package_bytes() {
+    let temp = Temp::new();
+    write_binary_hub_corpus(temp.path(), "odt", "odt_rich", "odt");
+    let report = evaluate("test-runtime", temp.path()).expect("evaluate");
+    assert_eq!(report.result, "pass", "{report:?}");
+    assert_eq!((report.covered, report.passed, report.failed), (1, 1, 0));
+    let lane = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "odt/hub")
+        .expect("odt hub lane reported");
+    assert_eq!((lane.covered, lane.vectors, lane.passed), (true, 1, 1));
+    let parse_lane = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "odt/format-model")
+        .expect("odt format-model lane reported");
+    assert!(!parse_lane.covered);
+    assert!(
+        report
+            .coverage
+            .contains(&"odt/hub: covered (native lane; 1 vectors)".to_string()),
+        "{:?}",
+        report.coverage
+    );
+}
+
+#[test]
+fn a_docx_hub_vector_parses_the_package_bytes() {
+    let temp = Temp::new();
+    write_binary_hub_corpus(temp.path(), "docx", "docx_complex", "docx");
+    let report = evaluate("test-runtime", temp.path()).expect("evaluate");
+    assert_eq!(report.result, "pass", "{report:?}");
+    assert_eq!((report.covered, report.passed, report.failed), (1, 1, 0));
+    let lane = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "docx/hub")
+        .expect("docx hub lane reported");
+    assert_eq!((lane.covered, lane.vectors, lane.passed), (true, 1, 1));
+    let parse_lane = report
+        .lanes
+        .iter()
+        .find(|l| l.key() == "docx/format-model")
+        .expect("docx format-model lane reported");
+    assert!(!parse_lane.covered);
+    assert!(
+        report
+            .coverage
+            .contains(&"docx/hub: covered (native lane; 1 vectors)".to_string()),
+        "{:?}",
+        report.coverage
+    );
+}

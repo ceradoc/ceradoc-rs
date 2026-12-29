@@ -10,7 +10,7 @@ mod from_core;
 mod serializer;
 
 pub use from_core::from_core_model;
-pub(crate) use from_core::core_frontmatter_to_yaml;
+pub(crate) use from_core::{core_frontmatter_to_yaml, emit_yaml_map_to_string, FmVal};
 pub use serializer::serialize_adoc_model;
 
 use serde_json::{Map, Value};

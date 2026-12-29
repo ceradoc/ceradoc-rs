@@ -1,0 +1,2501 @@
+{
+  "document": [
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "---",
+            "line_break": "\n"
+          },
+          {
+            "text": "title: Formatting and Linting",
+            "line_break": "\n"
+          },
+          {
+            "text": "parent: References",
+            "line_break": "\n"
+          },
+          {
+            "text": "nav_order: 21",
+            "line_break": "\n"
+          },
+          {
+            "text": "---",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "header": {
+        "title": "Formatting and Linting",
+        "author": null,
+        "revision": null
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "Canonical formatting and model-driven linting across every format Ceradoc",
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "text": "reads. "
+              },
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc fmt"
+                  }
+                ]
+              },
+              {
+                "text": " rewrites a document into the one spelling Ceradoc"
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": [
+              {
+                "text": "considers canonical; "
+              },
+              {
+                "monospace_constrained": [
+                  {
+                    "text": "ceradoc lint"
+                  }
+                ]
+              },
+              {
+                "text": " reports what is wrong with a document"
+              }
+            ],
+            "line_break": "\n"
+          },
+          {
+            "text": "without changing it. Both are model-driven: each format's own parser,",
+            "line_break": "\n"
+          },
+          {
+            "text": "serializer and model do the work, never a text scan.",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "paragraph": {
+        "lines": [
+          {
+            "text": "Issue: ceradoc/ceradoc-ruby#671 (the AsciiDoc formatter and the lint",
+            "line_break": "\n"
+          },
+          {
+            "text": "framework it builds on are #110, #165, #289 and #290).",
+            "line_break": "\n"
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "What \"canonical\" means",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Canonicalization is a property of a FORMAT, not of the hub. A formatter",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "parses to the format model, serializes that model with the format's own",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "serializer, and then applies a stable layout policy. It never routes through",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "CoreModel, and it never invents a second spelling of a construct the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "serializer already owns.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Two properties define the contract, and both are enforced by specs and by CI:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "attribute_list": {
+                "attribute_array": [
+                  {
+                    "positional": "horizontal"
+                  }
+                ]
+              },
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`fmt(fmt(x)) == fmt(x)`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Formatting is a fixed point — a second pass changes nothing."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`parse(fmt(x))` model preserved"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Beyond what the serializer's canonical output already does, the layout policy changes no model."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "text": "Identity is deliberately NOT "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "fmt(x) == x"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". Source text has many spellings of"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "one construct ("
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "_x_"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "*x_"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "*"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "/"
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "-"
+                        }
+                      ]
+                    },
+                    {
+                      "text": "/"
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "+"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " list markers, blank-line runs),"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "so byte equality with the input would fail every normalization the serializer",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "legitimately performs. See "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "roundtrip/CANONICAL_FORM.md"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " for the same policy"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "as the round-trip harness states it.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Who owns what",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "table": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "named": {
+                                "named_key": "cols",
+                                "named_value": "\"1,3,3\""
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delim_char": "|",
+                    "rows": [
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Concern"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Owner"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Why\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Attribute order, marker choice, table widths, title underline length"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " The format serializer"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " The serializer is the single spelling of the model; a formatter that\n  re-ordered attributes would be a second one.\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Blank-line runs between blocks"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " The layout policy ({file}`ceradoc/lib/ceradoc/formatter/base.rb`)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " No serializer can express \"collapse this run\" without lying about its\n  model, and the layout is the same idea in every format.\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " The file's trailing newline"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " The layout policy"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Exactly one, never a trailing blank line — the same idea in every format.\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Blank lines inside a verbatim region"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " The format's own declaration"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " There the blanks are the author's content, not layout."
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "The layout policy is exactly two rules: a run of blank lines between blocks",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "becomes one blank line, and the file ends with one newline. Both are",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "idempotent, which is what makes the whole pipeline a fixed point.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "What each format declares as verbatim",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": "Each formatter declares the regions whose blank lines are content, and that",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "declaration is the only thing it adds to the shared policy.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "table": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "named": {
+                                "named_key": "cols",
+                                "named_value": "\"1,3\""
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delim_char": "|",
+                    "rows": [
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Format"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Blank runs ride through untouched inside\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Markdown (`ceradoc/lib/ceradoc/formatter/markdown.rb`)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A backtick or tilde fence, an indented code block, and any run beside a\n  list item — this parser reads one blank line between items as a tight list\n  and a run of them as a loose one, so collapsing the run would change the\n  model.\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " LaTeX (`ceradoc/lib/ceradoc/formatter/latex.rb`)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A `verbatim`, `Verbatim`, `lstlisting`, `minted`, `alltt` or `comment`\n  environment. LaTeX is the format that needs the policy most: raw\n  serialization is not a fixed point, so the layout layer is what makes `fmt`\n  stable.\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " reStructuredText (`ceradoc/lib/ceradoc/formatter/rst.rb`)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " An indented block — a literal block, a directive body, a comment. RST's\n  verbatim regions are delimited by indentation, so the formatter declares no\n  fence at all and reads the neighbours.\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Selagraph (`ceradoc/lib/ceradoc/formatter/selagraph.rb`)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A delimited block (`--`, `++++`, `_____`, `====`, `~~~~`)."
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "The CLI contract",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "One contract, every format — the same one the AsciiDoc formatter established.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "bash"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Canonical text of a file, to stdout",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc fmt document.md",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Several files of several formats in one run",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc fmt README.adoc notes.md paper.tex index.rst module.sel",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Rewrite in place",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc fmt --write docs/**/*.md",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# CI: never rewrite, name what is not canonical, exit 1",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc fmt --check $(git ls-files '*.md' '*.tex' '*.rst' '*.sel')",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# A shell filter: stdin -> stdout (--format is required, there being no",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# extension to detect)",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "cat notes.md | ceradoc fmt --format markdown",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "attribute_list": {
+                "attribute_array": [
+                  {
+                    "positional": "horizontal"
+                  }
+                ]
+              },
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`FILES...`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Files to format. The format is detected from each extension."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`--format`, `-f FORMAT`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Force the format instead of detecting it."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`--check`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Exit 1 when a file is not canonically formatted. Never rewrites."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`--write`, `-w`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Rewrite the files in place."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`--`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "With no files, or with "
+                        },
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "-"
+                            }
+                          ]
+                        },
+                        {
+                          "text": ", read stdin and write stdout."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--check"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "--write"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " are mutually exclusive: a check that could rewrite"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "would not be a check.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Lint uses the same format detection:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "block": {
+              "attribute_list": [
+                {
+                  "attribute_list": {
+                    "attribute_array": [
+                      {
+                        "positional": "source"
+                      },
+                      {
+                        "positional": "bash"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "delimiter": "----",
+              "lines": [
+                {
+                  "text": "# Findings of every rule set, by extension",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc lint document.adoc document.md paper.tex index.rst module.sel",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Gate on errors only, while a corpus still carries warnings",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc lint --fail_on error docs/",
+                  "line_break": "\n"
+                },
+                {
+                  "line_break": "\n"
+                },
+                {
+                  "text": "# Restrict or skip rules; the codes are stable and namespaced",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "ceradoc lint --only ADOC001 MD001 --except MD024 document.adoc document.md",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "attribute_list": {
+                "attribute_array": [
+                  {
+                    "positional": "horizontal"
+                  }
+                ]
+              },
+              "definition_list": [
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`--fail_on SEVERITY`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The lowest severity that fails the run: "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "error"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ","
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "warning"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "info"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "hint"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " or "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "any"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " (the default, and the behaviour the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "command always had). Every finding is still reported; the option only moves"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "the exit code."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`-f`, `--source_format FORMAT`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "Force the source format instead of detecting"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "it. ("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "--format"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " on "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lint"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " names the OUTPUT channel — "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "text"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "json"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "sarif"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ","
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lsp"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " — which is why the source format has its own flag.)"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": []
+                  }
+                },
+                {
+                  "definition_list_item": {
+                    "terms": [
+                      {
+                        "dlist_term": {
+                          "text": "`--only` / `--except`"
+                        },
+                        "delimiter": "::"
+                      }
+                    ],
+                    "lines": {
+                      "text": [
+                        {
+                          "text": "Run or skip individual rule codes."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": []
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Rule sets",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "A rule checks the FORMAT model tree, so a rule the model cannot observe is not",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "written at all rather than faked with a text scan; those gaps are recorded in",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "link": {
+                        "path": "/ceradoc/references/limitations/",
+                        "text": "Known Limitations"
+                      }
+                    },
+                    {
+                      "text": ". Severities are the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "defaults a rule declares — a policy layer may override them.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "AsciiDoc",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ADOC001"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " a section may be at most one level deeper than its parent (warning) ·"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ADOC002"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " the document needs a title (warning) · "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ADOC003"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " a section needs"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "content (warning) · "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ADOC005"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " section ids are unique (warning)"
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Markdown",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "table": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "named": {
+                                "named_key": "cols",
+                                "named_value": "\"1,4,1\""
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delim_char": "|",
+                    "rows": [
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Code"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Finding"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Severity\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `MD001`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A heading may be at most one level deeper than the previous heading."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `MD024`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Headings at the same level carry unique text."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `MD025`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A document carries one level-1 heading."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `MD040`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A fenced code block names its language."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "LaTeX",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "table": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "named": {
+                                "named_key": "cols",
+                                "named_value": "\"1,4,1\""
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delim_char": "|",
+                    "rows": [
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Code"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Finding"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Severity\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `LATEX001`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A `\\ref` / `\\eqref` / `\\autoref` targets no `\\label` of the document — it\ntypesets as `??`."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `LATEX002`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A `\\cite` key is not defined by a `\\bibitem` of the document's\n`thebibliography` environment. Checked only when the document carries one: a\ndocument reading an external `.bib` keeps its keys outside the file."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `LATEX003`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A float contains a float. LaTeX refuses to typeset it (\"Not in outer par\nmode\"), so the document does not build."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " error"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "reStructuredText",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "table": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "named": {
+                                "named_key": "cols",
+                                "named_value": "\"1,4,1\""
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delim_char": "|",
+                    "rows": [
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Code"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Finding"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Severity\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `RST001`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A directive's argument is missing when the directive requires one, or\npresent when it takes none. The vocabulary is the docutils directive table in\n`ceradoc/lib/ceradoc/rst/lint/directive_table.rb`; a directive it does not\nname is never guessed at."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `RST002`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A directive carries an option it does not accept — docutils ignores it, so\nthe author's intent silently does not happen."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `RST003`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A section reuses the document title's adornment, or one level mixes two\nadornments."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `RST004`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A substitution reference has no definition of its name, or a name is\ndefined twice. The reference and the definition are both typed model nodes."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " warning"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          },
+          {
+            "section": {
+              "title": {
+                "level": "===",
+                "text": "Selagraph",
+                "line_break": "\n\n"
+              },
+              "contents": [
+                {
+                  "paragraph": {
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The vocabulary a document is checked against is the one its own "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "module"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "blocks declare. A module a document only `use`s is opaque — it may be authored",
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": "in another file — so no rule guesses at its contents.",
+                        "line_break": "\n"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "table": {
+                    "attribute_list": [
+                      {
+                        "attribute_list": {
+                          "attribute_array": [
+                            {
+                              "named": {
+                                "named_key": "cols",
+                                "named_value": "\"1,4,1\""
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "delim_char": "|",
+                    "rows": [
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Code"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Finding"
+                              }
+                            },
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " Severity\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `SEL001`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A block's `type:` is not declared by any module of the document."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " error\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `SEL002`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A typed block's slots disagree with the type's cardinality: a `requires:`\nslot is unfilled, or a filled slot is not one the type `allows:`."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " error\n"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " `SEL003`"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " A `{ path }` interpolation does not resolve against the vocabulary — an\nunresolved interpolation evaluates to nothing, so the text disappears."
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "row": {
+                          "cells": [
+                            {
+                              "cell": {
+                                "cell_format": null,
+                                "text": " error"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "line_break": "\n"
+                }
+              ],
+              "sections": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "Adding a formatter or a rule",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "Both are additive: one file, one registration, nothing else changes.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "unordered": [
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "A formatter is one class under "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc/lib/ceradoc/formatter/"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " declaring"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "its format module, plus one entry in "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Formatter::FORMATTERS"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": "*",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "A rule is one class under the format's "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "lint/"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " directory declaring "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "rule_id"
+                              }
+                            ]
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "and "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "applies_to"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ", plus one entry in that format's "
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Lint::RULES"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ". Reuse the"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "shared invariant templates ("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Lint::Template"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ") and the shared model"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "walk ("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "Ceradoc::Lint::Walker"
+                              }
+                            ]
+                          },
+                          {
+                            "text": ") instead of writing a third traversal."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          }
+        ],
+        "sections": []
+      }
+    },
+    {
+      "section": {
+        "title": {
+          "level": "==",
+          "text": "CI gates",
+          "line_break": "\n\n"
+        },
+        "contents": [
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": ".github/workflows/formatting-lint.yml"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " runs three checks on every pull"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "request:",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "list": {
+              "ordered": [
+                {
+                  "list_item": {
+                    "marker": ".",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc fmt --check"
+                              }
+                            ]
+                          },
+                          {
+                            "text": " over the canonical corpus"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "("
+                          },
+                          {
+                            "monospace_constrained": [
+                              {
+                                "text": "ceradoc/spec/fixtures/canonical/"
+                              }
+                            ]
+                          },
+                          {
+                            "text": "), so the committed corpus cannot drift"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "away from the formatters and a formatter change that alters its output cannot"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "land unnoticed."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": ".",
+                    "lines": {
+                      "text": [
+                        {
+                          "monospace_constrained": [
+                            {
+                              "text": "ceradoc lint --fail_on error"
+                            }
+                          ]
+                        },
+                        {
+                          "text": " over the same corpus."
+                        }
+                      ],
+                      "line_break": "\n"
+                    },
+                    "attached": [],
+                    "nested": []
+                  }
+                },
+                {
+                  "list_item": {
+                    "marker": ".",
+                    "lines": [
+                      {
+                        "text": [
+                          {
+                            "text": "The formatter and lint spec suites, which pin the fixed-point property and"
+                          }
+                        ],
+                        "line_break": "\n"
+                      },
+                      {
+                        "text": [
+                          {
+                            "text": "every rule with real model instances."
+                          }
+                        ],
+                        "line_break": "\n"
+                      }
+                    ],
+                    "attached": [],
+                    "nested": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "line_break": "\n"
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "The canonical corpus is the set of files the formatters themselves wrote; the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "other fixtures are deliberately non-canonical parser inputs, and the wider",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "committed corpus is recorded as a gap rather than silently excluded — see",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "link": {
+                        "path": "/ceradoc/references/limitations/",
+                        "text": "Known Limitations"
+                      }
+                    },
+                    {
+                      "text": "."
+                    }
+                  ],
+                  "line_break": "\n"
+                }
+              ]
+            }
+          }
+        ],
+        "sections": []
+      }
+    }
+  ]
+}

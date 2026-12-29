@@ -1,0 +1,19 @@
+# Ceradoc CHAM tokenizer/PARG grammar (input parser only).
+# Produces a line-token stream for both CHAM syntax realizations
+# (cham.md and cham.adoc); Ceradoc::Cham::Parser hydrates the single
+# typed CHAM parsing model and never emits target formats.
+
+grammar CeradocCham version "0.1.0" {
+  any_char = %x00-10FFFF
+  line_char = (!("\r" / "\n") any_char)
+  line_ending = ("\r\n" / "\n" / "\r" / !any_char)
+  fence = (("---" line_ending) as fence)
+  structural = (("###" (*line_char) line_ending) as structural)
+  annotation_adoc = (("==" (*line_char) line_ending) as annotation_adoc)
+  annotation_md = (("##" (*line_char) line_ending) as annotation_md)
+  metadata = (("@" (*line_char) line_ending) as metadata)
+  line = (((*line_char) line_ending) as line)
+  token = (fence / structural / annotation_adoc / annotation_md / metadata / line)
+  document = ((1*token) as document)
+  entry document: document
+}

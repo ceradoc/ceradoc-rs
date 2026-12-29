@@ -465,7 +465,7 @@ against the sealed vectors.
 |3.3 |✓ Full |Primary target
 |3.4 |✓ Full |
 |4.0 |✓ Full |Ractor conformance lane
-|4.1 |✓ Full |Linux, macOS and Windows load the shipped 4.1 native binary; the release smokes prove the Linux x86_64 and macOS ARM64 ones on stable 4.1.0. Windows 4.1 is excluded from CI until a Windows 4.1 build exists in ruby/setup-ruby
+|4.1 |✓ Full |Linux, macOS and Windows load the shipped 4.1 native binary; the release smokes prove the Linux x86_64 and macOS ARM64 ones on stable 4.1.0. The `ceradoc-native` Windows leg runs on Ruby 4.1; the `rake` Windows leg still excludes it (see below)
 |3.2 and older |✗ |Not supported
 |===
 
@@ -481,13 +481,19 @@ stable `4.1.0` build. Before that its `ruby-builder-versions.json` listed only
 `4.1.0-preview1` and `4.1.0-preview2` for MRI, so a `4.1` lane — and a `4.1.0`
 lane, which resolves the same way — installed `ruby 4.1.0preview2`. Any 4.1
 result from before that date is a preview result, including the lanes that made
-#637 green. The Windows build is separate: `windows-versions.json` lists no
-4.1 yet, which is what keeps the Windows 4.1 exclusions in place.
+#637 green. The Windows manifest (`windows-versions.json`) was the exception:
+it listed no 4.1, so the `rake` and `ceradoc-native` Windows legs excluded 4.1.
+It lists 4.1.0 now, and the `ceradoc-native` Windows leg runs on 4.1: that
+job builds the extension through the gem's extconf, which enables the rb-sys
+stable-API compiled fallback. The `rake` Windows leg keeps its exclusion: its
+`rake native:build` task builds with plain cargo, and rb-sys 0.9.130's
+generated Ruby 4.1 bindings do not compile on Windows (`expected i64, found
+i32` in magnus). The exclusion goes once rb-sys compiles against Ruby 4.1
+there, or once `native:build` takes the extconf's fallback path (#714).
 
-`.github/workflows/ruby-41-readiness.yml` re-checks the remaining upstream
-facts daily (rake-compiler/rake-compiler-dock#222 for the cross-build image and
-`windows-versions.json` for Windows) and opens an issue the day a workaround
-can be dropped.
+`.github/workflows/ruby-41-readiness.yml` re-checks the remaining upstream fact
+daily (rake-compiler/rake-compiler-dock#222 for the cross-build image) and
+opens an issue the day the workaround can be dropped.
 
 `smoke-linux-ruby41` and `smoke-macos-ruby41` (in `gem-build.yml` and
 `release.yml`) run unconditionally on `ruby-version: "4.1"` and assert the
