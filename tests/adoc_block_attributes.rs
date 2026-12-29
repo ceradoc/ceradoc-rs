@@ -203,6 +203,42 @@ fn admonition_block_keeps_its_extra_attributes() {
     );
 }
 
+// The quote style's second positional is its attribution (which the model
+// also exposes as `language`); with extra positionals the full attribute
+// list must round-trip without duplicating the language.
+#[test]
+fn quote_block_keeps_its_positional_attribution() {
+    let engine = ceradoc::Engine::new(ceradoc::ADOC_ARTIFACT).expect("engine loads");
+    let input = "[quote, ISO, \"ISO7301,clause 1\"]\n____\nA quoted text.\n____\n";
+    let core = engine.parse_to_core(input).expect("parse_to_core");
+    let block = &core["children"][0];
+
+    assert_eq!(block["type"], "QuoteBlock");
+    assert_eq!(block["language"], "ISO");
+    assert_eq!(
+        attr_pairs(block),
+        vec![
+            ("positional".to_string(), "ISO".to_string()),
+            (
+                "positional".to_string(),
+                "\"ISO7301,clause 1\"".to_string()
+            ),
+        ]
+    );
+
+    let serialized = engine
+        .serialize_core_to_adoc(&core)
+        .expect("serialize");
+    assert!(
+        serialized.contains("[quote,ISO,\"ISO7301,clause 1\"]"),
+        "the quote attribute list must be re-emitted once:\n{serialized}"
+    );
+
+    let reparsed = engine.parse_to_core(&serialized).expect("reparse");
+    assert_eq!(reparsed["children"][0]["language"], "ISO");
+    assert_eq!(attr_pairs(&reparsed["children"][0]), attr_pairs(block));
+}
+
 // ceradoc-ruby#750 point 2: the reviewer annotation's reviewer/from/to/date
 // attributes ride on element_attributes and survive the round trip.
 #[test]

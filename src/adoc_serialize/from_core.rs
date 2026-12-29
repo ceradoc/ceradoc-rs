@@ -784,8 +784,20 @@ fn build_verbatim_block(
                 .filter(|value| !value.is_null())
                 .map(value_to_s)
                 .unwrap_or_default();
+            // The quote's language is the second positional of `[quote,...]`.
+            // When element_attributes already carries that positional (the
+            // engine's block_attribute_extras records every trailing
+            // positional, e.g. `[quote, ISO, "ISO7301,clause 1"]`), it merges
+            // through block_attribute_list_value; adding it again here would
+            // duplicate the positional.
+            let carried_by_extras = !language.is_empty()
+                && ruby_array(get(block, "element_attributes")).iter().any(|attr| {
+                    get(attr, "value").map(value_to_s).as_deref() == Some(language.as_str())
+                });
             let attributes = if language.is_empty() {
                 Value::Null
+            } else if carried_by_extras {
+                attribute_list_value(vec!["quote".to_string()], vec![])
             } else {
                 attribute_list_value(vec!["quote".to_string(), language], vec![])
             };
