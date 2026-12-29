@@ -1112,12 +1112,6 @@ fn serialize_bibliography(v: &Value) -> Result<String, String> {
 }
 
 fn serialize_bibliography_entry(v: &Value) -> String {
-    let ref_text = get(v, "ref_text");
-    let has_ref = match ref_text {
-        None | Some(Value::Null) => false,
-        Some(Value::Bool(false)) => false,
-        _ => true,
-    };
     let mut adoc = format!("* [[[{}", attr_string(v, "anchor_name"));
     if let Some(Value::String(doc_id)) = get(v, "document_id") {
         adoc.push_str(&format!(",{}", doc_id));
@@ -1127,12 +1121,33 @@ fn serialize_bibliography_entry(v: &Value) -> String {
         }
     }
     adoc.push_str("]]]");
-    if has_ref {
-        let text = serialize_children(ref_text.unwrap(), &Ctx::default()).unwrap_or_default();
-        if !text.is_empty() {
-            adoc.push_str(", ");
-            adoc.push_str(&text);
+    // The structured inline runs are the source when the format model
+    // carries them (#750); the plain `ref_text` stays the fallback.
+    let from_content = match get(v, "content") {
+        Some(Value::Array(items)) if !items.is_empty() => {
+            serialize_children(&Value::Array(items.clone()), &Ctx::default()).unwrap_or_default()
         }
+        Some(Value::String(text)) if !text.is_empty() => text.clone(),
+        _ => String::new(),
+    };
+    let text = if !from_content.is_empty() {
+        from_content
+    } else {
+        let ref_text = get(v, "ref_text");
+        let has_ref = match ref_text {
+            None | Some(Value::Null) => false,
+            Some(Value::Bool(false)) => false,
+            _ => true,
+        };
+        if has_ref {
+            serialize_children(ref_text.unwrap(), &Ctx::default()).unwrap_or_default()
+        } else {
+            String::new()
+        }
+    };
+    if !text.is_empty() {
+        adoc.push_str(", ");
+        adoc.push_str(&text);
     }
     let line_break = match attr_value(v, "line_break") {
         Value::Null => "\n".to_string(),

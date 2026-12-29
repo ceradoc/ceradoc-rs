@@ -244,6 +244,8 @@ pub struct CoreBibliographyEntry {
     #[serde(default)]
     pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
     #[serde(default)]
+    pub children: Option<Vec<CoreModel>>,
+    #[serde(default)]
     pub anchor_name: Option<String>,
     #[serde(default)]
     pub document_id: Option<String>,

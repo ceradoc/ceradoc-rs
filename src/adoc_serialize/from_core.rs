@@ -1920,6 +1920,15 @@ fn transform_bibliography(v: &Value) -> Result<Value, String> {
 }
 
 fn transform_bibliography_entry(v: &Value) -> Result<Value, String> {
+    let content = bibliography_entry_content(v)?;
+    let ref_text = match get(v, "ref_text") {
+        Some(Value::String(text)) => sv(text),
+        Some(Value::Null) | None => {
+            let children = children_of(v);
+            sv(&children.iter().map(flat_text).collect::<String>())
+        }
+        Some(other) => other.clone(),
+    };
     Ok(adoc_model(
         "BibliographyEntry",
         vec![
@@ -1931,12 +1940,33 @@ fn transform_bibliography_entry(v: &Value) -> Result<Value, String> {
                 "document_id",
                 get(v, "document_id").cloned().unwrap_or(Value::Null),
             ),
-            (
-                "ref_text",
-                get(v, "ref_text").cloned().unwrap_or(Value::Null),
-            ),
+            ("ref_text", ref_text),
+            ("content", content),
         ],
     ))
+}
+
+/// The AsciiDoc inline runs of a CoreModel bibliography entry: its
+/// inline `children` (TextContent / InlineElement nodes), or its
+/// `ref_text` wrapped as one plain TextElement when the entry carries
+/// no children (#750).
+fn bibliography_entry_content(v: &Value) -> Result<Value, String> {
+    let children = children_of(v);
+    if !children.is_empty() {
+        return create_text_elements(&Value::Array(children));
+    }
+    let ref_text = match get(v, "ref_text") {
+        Some(Value::String(text)) => text.clone(),
+        Some(Value::Null) | None => String::new(),
+        Some(other) => value_to_s(other),
+    };
+    if ref_text.is_empty() {
+        return Ok(Value::Array(Vec::new()));
+    }
+    Ok(Value::Array(vec![adoc_model(
+        "TextElement",
+        vec![("content", sv(&ref_text))],
+    )]))
 }
 
 fn transform_comment_line(v: &Value) -> Result<Value, String> {

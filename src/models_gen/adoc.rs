@@ -137,6 +137,8 @@ pub struct AdocBibliographyEntry {
     #[serde(default)]
     pub ref_text: Option<String>,
     #[serde(default)]
+    pub content: Option<Vec<AdocScalarOrModel>>,
+    #[serde(default)]
     pub line_break: Option<String>,
 }
 

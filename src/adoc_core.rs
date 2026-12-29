@@ -3126,13 +3126,36 @@ impl<'a> Xf<'a> {
     }
 
     fn transform_bibliography_entry(&self, entry: &Value) -> Result<Value, String> {
-        let ref_text = value_to_s(get(entry, "ref_text"));
+        let content = get(entry, "content");
+        let ref_text = match get(entry, "ref_text") {
+            Some(Value::String(s)) => s.clone(),
+            Some(Value::Null) | None => {
+                let inner = field_or_null(entry, "content");
+                if inner.is_null() {
+                    String::new()
+                } else {
+                    extract_text(&inner)
+                }
+            }
+            Some(other) => value_to_s(Some(other)),
+        };
+        let children = match content {
+            Some(value) if !value.is_null() => self.transform_inline_content(value)?,
+            _ => {
+                if ref_text.is_empty() {
+                    vec![]
+                } else {
+                    vec![text_content(&ref_text)]
+                }
+            }
+        };
         Ok(core(
             "BibliographyEntry",
             vec![
                 ("anchor_name", field_or_null(entry, "anchor_name")),
                 ("document_id", field_or_null(entry, "document_id")),
                 ("ref_text", sv(&ref_text)),
+                ("children", Value::Array(children)),
                 ("source_line", field_or_null(entry, "source_line")),
             ],
         ))
