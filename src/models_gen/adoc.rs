@@ -830,6 +830,21 @@ pub struct AdocInlineLink {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "Inline::Macro")]
+pub struct AdocInlineMacro {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub target: Option<String>,
+    #[serde(default)]
+    pub text: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "Inline::Monospace")]
 pub struct AdocInlineMonospace {
     #[serde(default)]
@@ -1500,6 +1515,8 @@ pub enum AdocModel {
     AdocInlineItalic(Box<AdocInlineItalic>),
     #[serde(rename = "Inline::Link")]
     AdocInlineLink(Box<AdocInlineLink>),
+    #[serde(rename = "Inline::Macro")]
+    AdocInlineMacro(Box<AdocInlineMacro>),
     #[serde(rename = "Inline::Monospace")]
     AdocInlineMonospace(Box<AdocInlineMonospace>),
     #[serde(rename = "Inline::Passthrough")]

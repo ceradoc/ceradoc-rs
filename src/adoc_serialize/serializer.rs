@@ -203,6 +203,7 @@ fn serialize_model(v: &Value, model: &str, ctx: &Ctx) -> Result<String, String> 
         "Inline::Strikethrough" => serialize_strikethrough(v),
         "Inline::Quotation" => serialize_quotation(v),
         "Inline::Span" => Ok(serialize_span(v)),
+        "Inline::Macro" => Ok(serialize_macro(v)),
         "Inline::Link" => Ok(serialize_link(v)),
         "Inline::CrossReference" => serialize_cross_reference(v),
         "Inline::Citation" => Ok(crate::citation::format_from_model(v)),
@@ -693,6 +694,15 @@ fn serialize_span(v: &Value) -> String {
         return format!("[.{}]#{}#", role, text);
     }
     text
+}
+
+fn serialize_macro(v: &Value) -> String {
+    format!(
+        "{}:{}[{}]",
+        attr_string(v, "name"),
+        attr_string(v, "target"),
+        attr_string(v, "text")
+    )
 }
 
 fn serialize_link(v: &Value) -> String {

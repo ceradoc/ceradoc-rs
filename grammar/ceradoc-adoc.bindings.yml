@@ -220,6 +220,16 @@ rules:
       type: term_type
     defaults:
       lang: en
+  # Metanorma inline macro: `name:target[text]` (span:, term:, index:,
+  # alt:/admitted:/deprecated:/domain:/preferred:, lang:, autonumber:).
+  inline_macro:
+    keys: [inline_macro_kind, inline_macro_target]
+    optional: [inline_macro_text]
+    model: Inline::Macro
+    captures:
+      name: inline_macro_kind
+      target: inline_macro_target
+      text: inline_macro_text
   footnote:
     keys: [footnote]
     model: Inline::Footnote

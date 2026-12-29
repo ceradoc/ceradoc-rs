@@ -582,7 +582,14 @@ fn transform_block(block: &Value) -> Result<Value, String> {
 
     let content_text = safe_content_to_string(&content);
     let result = build_verbatim_block(semantic.as_deref(), block, &content_text)?;
-    let result = attach_block_attribute_list(block, result);
+    // A stem block writes its own attribute list (notation + options +
+    // residual attributes) in build_verbatim_block; attaching the generic
+    // residual list again would duplicate the style/notation.
+    let result = if semantic.as_deref() == Some("stem") {
+        result
+    } else {
+        attach_block_attribute_list(block, result)
+    };
     if verbatim_with_callouts(semantic.as_deref(), block) {
         let callouts = ruby_array(get(block, "callouts"));
         let paragraphs = build_callout_paragraphs(&callouts)?;
@@ -853,12 +860,47 @@ fn build_verbatim_block(
         )),
         Some("stem") => {
             let lang = get(block, "language").map(value_to_s).unwrap_or_default();
-            let style = if lang == "asciimath" {
-                "asciimath"
+            let lang_lower = lang.trim().to_lowercase();
+            let mut positional: Vec<String> = if lang_lower == "asciimath" || lang_lower.is_empty() {
+                vec!["asciimath".to_string()]
+            } else if lang_lower == "latex" || lang_lower == "latexmath" {
+                vec!["stem".to_string(), "latexmath".to_string()]
             } else {
-                "stem"
+                vec!["stem".to_string(), lang_lower.clone()]
             };
-            let attrs = attribute_list_value(vec![style.to_string()], vec![]);
+            let mut named: Vec<(String, Vec<Value>)> = Vec::new();
+            for attr in ruby_array(get(block, "element_attributes")) {
+                let name = get(&attr, "name").and_then(Value::as_str).unwrap_or("");
+                let value = match get(&attr, "value") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(other),
+                };
+                match name {
+                    "option" => {
+                        if let Some(first) = positional.first_mut() {
+                            if !value.is_empty() {
+                                first.push('%');
+                                first.push_str(&value);
+                            }
+                        }
+                    }
+                    "positional" => {
+                        if !value.is_empty() {
+                            positional.push(value);
+                        }
+                    }
+                    "" => {}
+                    other => {
+                        if let Some(entry) = named.iter_mut().find(|(n, _)| n == other) {
+                            entry.1.push(sv(&value));
+                        } else {
+                            named.push((other.to_string(), vec![sv(&value)]));
+                        }
+                    }
+                }
+            }
+            let attrs = attribute_list_value(positional, named);
             Ok(adoc_model(
                 "Block::Pass",
                 vec![
@@ -1615,6 +1657,19 @@ fn transform_inline(
                 spelling = "alt".to_string();
             }
             let term = get(inline, "content").map(value_to_s).unwrap_or_default();
+            let target = get(inline, "target").map(value_to_s).unwrap_or_default();
+            if !target.is_empty() {
+                // The targeted designation/term macro form
+                // (`alt:name[text]`, `term:name[display]`): emit the macro.
+                return Ok(adoc_model(
+                    "Inline::Macro",
+                    vec![
+                        ("name", sv(&spelling)),
+                        ("target", sv(&target)),
+                        ("text", sv(&term)),
+                    ],
+                ));
+            }
             Ok(adoc_model(
                 "Term",
                 vec![("term", sv(&term)), ("type", sv(&spelling))],
@@ -1688,6 +1743,17 @@ fn transform_inline(
         }
         Some("hard_line_break") => Ok(adoc_model("Inline::HardLineBreak", vec![])),
         Some("span") => {
+            if let Some(class) = span_macro_class(inline) {
+                let markup = converted_inline_markup(inline)?;
+                return Ok(adoc_model(
+                    "Inline::Macro",
+                    vec![
+                        ("name", sv("span")),
+                        ("target", sv(&class)),
+                        ("text", sv(&markup)),
+                    ],
+                ));
+            }
             let text = get(inline, "content").map(value_to_s).unwrap_or_default();
             let attrs = span_attribute_list(inline);
             Ok(adoc_model(
@@ -1696,6 +1762,19 @@ fn transform_inline(
                     ("text", sv(&text)),
                     ("attributes", attrs),
                     ("unconstrained", Value::Bool(unconstrained)),
+                ],
+            ))
+        }
+        Some("index") | Some("lang") | Some("autonumber") => {
+            let name = format_type.as_deref().unwrap_or("");
+            let target = get(inline, "target").map(value_to_s).unwrap_or_default();
+            let markup = converted_inline_markup(inline)?;
+            Ok(adoc_model(
+                "Inline::Macro",
+                vec![
+                    ("name", sv(name)),
+                    ("target", sv(&target)),
+                    ("text", sv(&markup)),
                 ],
             ))
         }
@@ -1782,6 +1861,20 @@ fn swap_emphasis_nesting(inline: &Value, unconstrained: bool) -> Result<Option<V
         ],
     );
     Ok(Some(outer))
+}
+
+/// The class list of a `span:class[text]` macro span: a SpanElement whose
+/// element attributes are exactly one named `class` entry.
+fn span_macro_class(inline: &Value) -> Option<String> {
+    let entries = ruby_array(get(inline, "element_attributes"));
+    if entries.len() != 1 {
+        return None;
+    }
+    let attr = &entries[0];
+    if get(attr, "name").and_then(Value::as_str) != Some("class") {
+        return None;
+    }
+    Some(get(attr, "value").map(value_to_s).unwrap_or_default())
 }
 
 fn span_attribute_list(inline: &Value) -> Value {
