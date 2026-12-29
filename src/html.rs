@@ -586,7 +586,206 @@ pub fn core_to_html(core: &Value) -> Result<String, String> {
     push_element(&mut html, body);
 
     let doc = Document::build(html).map_err(|e| format!("html document: {e}"))?;
-    doc.to_html().map_err(|e| format!("html serialize: {e}"))
+    serialize_html_document(&doc)
+}
+
+/// Serializes a built arena with the HTML method.
+///
+/// moxml 0.1.19 gates its HTML face (`parse_html4` / `to_html`) off
+/// wasm32 together with its leptris engine, so wasm serializes the
+/// arena through the leptris crate's HTML method directly.
+fn serialize_html_document(doc: &Document) -> Result<String, String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        doc.to_html().map_err(|e| format!("html serialize: {e}"))
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        serialize_rows_html(&doc.element_rows())
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn serialize_rows_html(rows: &[ElementRow]) -> Result<String, String> {
+    if rows.is_empty() {
+        return Err("html document: no root element".to_string());
+    }
+    let ldoc = leptris::Document::parse_html(b"").map_err(|e| format!("html document: {e}"))?;
+    let root = leptris_node_from_row(&ldoc, rows, 0)?;
+    ldoc.set_root(root)
+        .map_err(|e| format!("html document: {e}"))?;
+    leptris::serialize_html(&ldoc, 0, false, false).map_err(|e| format!("html serialize: {e}"))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn leptris_node_from_row<'a>(
+    ldoc: &'a leptris::Document,
+    rows: &[ElementRow],
+    ordinal: usize,
+) -> Result<leptris::Node<'a>, String> {
+    let row = rows
+        .get(ordinal)
+        .ok_or_else(|| "html document: missing row".to_string())?;
+    let name = row.name.qualified();
+    let node = ldoc
+        .create_element(&name)
+        .map_err(|e| format!("html document: {name}: {e}"))?;
+    let elem = node
+        .element()
+        .ok_or_else(|| "html document: element creation failed".to_string())?;
+    for decl in &row.namespaces {
+        elem.add_namespace_definition(decl.prefix.as_deref(), &decl.uri)
+            .map_err(|e| format!("html document: {e}"))?;
+    }
+    for attr in &row.attributes {
+        let attr_name = attr.name.qualified();
+        elem.set_attribute(&attr_name, &attr.value)
+            .map_err(|e| format!("html document: {attr_name}: {e}"))?;
+    }
+    for item in &row.content {
+        let child = match item {
+            ContentRow::Element(child) => leptris_node_from_row(ldoc, rows, *child)?,
+            ContentRow::Text(text) => ldoc
+                .create_text(text)
+                .map_err(|e| format!("html document: {e}"))?,
+            ContentRow::CData(text) => ldoc
+                .create_cdata(text)
+                .map_err(|e| format!("html document: {e}"))?,
+            ContentRow::Comment(text) => ldoc
+                .create_comment(text)
+                .map_err(|e| format!("html document: {e}"))?,
+            ContentRow::ProcessingInstruction { target, data } => ldoc
+                .create_pi(target, data)
+                .map_err(|e| format!("html document: {e}"))?,
+            ContentRow::EntityReference(name) => ldoc
+                .create_text(&format!("&{name};"))
+                .map_err(|e| format!("html document: {e}"))?,
+        };
+        elem.add_child(child)
+            .map_err(|e| format!("html document: {e}"))?;
+    }
+    Ok(node)
+}
+
+/// Parses HTML through the HTML4 compatibility lane into element rows.
+///
+/// moxml 0.1.19 gates its HTML face (`parse_html4` / `to_html`) off
+/// wasm32 together with its leptris engine; there the leptris crate is
+/// used directly and its DOM is flattened into the same row shape.
+fn html_rows(html: &str) -> Result<Vec<ElementRow>, String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let doc =
+            Document::parse_html4(html.as_bytes()).map_err(|e| format!("html parse: {e}"))?;
+        Ok(doc.element_rows())
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        html_rows_from_leptris(html)
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn html_rows_from_leptris(html: &str) -> Result<Vec<ElementRow>, String> {
+    let doc = leptris::Document::parse_html4(html.as_bytes())
+        .map_err(|e| format!("html parse: {e}"))?;
+    let mut rows = Vec::new();
+    if let Some(root) = doc.root() {
+        collect_leptris_row(&root, None, 0, &mut rows)?;
+    }
+    Ok(rows)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn collect_leptris_row(
+    elem: &leptris::Element<'_>,
+    parent: Option<usize>,
+    depth: usize,
+    rows: &mut Vec<ElementRow>,
+) -> Result<usize, String> {
+    use moxml::document::{Attribute, NamespaceDecl};
+    use std::sync::Arc;
+
+    let ordinal = rows.len();
+    let attributes: Vec<Attribute> = elem
+        .attribute_rows()
+        .map_err(|e| format!("html parse: {e}"))?
+        .into_iter()
+        .map(|row| {
+            let (prefix, local) = match row.prefix.as_deref() {
+                Some(p) => {
+                    let stripped = row
+                        .name
+                        .strip_prefix(p)
+                        .and_then(|rest| rest.strip_prefix(':'))
+                        .unwrap_or(&row.name)
+                        .to_string();
+                    (Some(p.to_string()), stripped)
+                }
+                None => (None, row.name.clone()),
+            };
+            Attribute::new(
+                QName {
+                    prefix,
+                    local,
+                    namespace: row.namespace.map(Arc::from),
+                },
+                &row.value,
+            )
+        })
+        .collect();
+    let attribute_spans = vec![None; attributes.len()];
+    let namespaces: Vec<NamespaceDecl> = elem
+        .namespace_declarations()
+        .into_iter()
+        .map(|decl| NamespaceDecl {
+            prefix: decl.prefix.map(str::to_string),
+            uri: decl.uri.to_string(),
+        })
+        .collect();
+    rows.push(ElementRow {
+        ordinal,
+        parent,
+        depth,
+        name: QName {
+            prefix: elem.prefix().map(str::to_string),
+            local: elem.name().to_string(),
+            namespace: elem.namespace_uri().map(Arc::from),
+        },
+        namespaces,
+        attributes,
+        content: Vec::new(),
+        span: None,
+        attribute_spans,
+    });
+    let mut content = Vec::new();
+    for node in elem.child_nodes() {
+        match node.kind() {
+            leptris::NodeKind::Element => {
+                let child = node
+                    .element()
+                    .ok_or_else(|| "html parse: invalid element node".to_string())?;
+                let child_ordinal = collect_leptris_row(&child, Some(ordinal), depth + 1, rows)?;
+                content.push(ContentRow::Element(child_ordinal));
+            }
+            leptris::NodeKind::Text => content.push(ContentRow::Text(
+                node.text().unwrap_or("").to_string(),
+            )),
+            leptris::NodeKind::CData => content.push(ContentRow::CData(
+                node.text().unwrap_or("").to_string(),
+            )),
+            leptris::NodeKind::Comment => content.push(ContentRow::Comment(
+                node.text().unwrap_or("").to_string(),
+            )),
+            leptris::NodeKind::Pi => content.push(ContentRow::ProcessingInstruction {
+                target: node.pi_target().unwrap_or("").to_string(),
+                data: node.text().unwrap_or("").to_string(),
+            }),
+            _ => {}
+        }
+    }
+    rows[ordinal].content = content;
+    Ok(ordinal)
 }
 
 // ---------------------------------------------------------------------------
@@ -1542,8 +1741,7 @@ pub fn html_to_core(html: &str) -> Result<Value, String> {
     if html.trim().is_empty() {
         return Ok(empty());
     }
-    let doc = Document::parse_html4(html.as_bytes()).map_err(|e| format!("html parse: {e}"))?;
-    let rows = doc.element_rows();
+    let rows = html_rows(html)?;
     if rows.is_empty() {
         return Ok(empty());
     }
