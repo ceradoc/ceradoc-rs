@@ -14,10 +14,7 @@
 //! fixture set:
 //! - OMML math (`m:oMath`) is not converted to LaTeX (the Ruby lane uses
 //!   the external omml gem);
-//! - header/footer text is not lifted into document metadata;
-//! - a run carrying an inline image or footnote reference contributes its
-//!   `flat_text` to its block's plain `content`, where the Ruby lane's
-//!   `Object#to_s` fallback embeds a heap address.
+//! - header/footer text is not lifted into document metadata.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -1557,6 +1554,12 @@ fn image_value(
 }
 
 /// `OrderedContent#extract_plain_text` over transformed paragraph children.
+///
+/// Every child flattens through its display text — the parsers' `content`
+/// convention (`CoreModel::Base#display_text`, ceradoc-ruby#745): inline
+/// markup and blocks carry their `content`, an `Image` its alt text and a
+/// `FootnoteReference` its `[^id]` reference marker. Never `Object#to_s`,
+/// whose heap address made the enclosing block's content nondeterministic.
 fn extract_plain_text(children: &[Value]) -> String {
     let mut text = String::new();
     for child in children {
@@ -1568,15 +1571,22 @@ fn extract_plain_text(children: &[Value]) -> String {
             ty if is_block_type(ty) => {
                 text.push_str(&value_str(child, "content").unwrap_or_default());
             }
-            _ => {
-                // Ruby falls through to `c.to_s` (Object#to_s, a heap
-                // address, for Image / FootnoteReference). Flatten the
-                // node deterministically instead.
-                text.push_str(&crate::wire::core_flat_text(child));
-            }
+            _ => text.push_str(&display_text(child)),
         }
     }
     text
+}
+
+/// `CoreModel::Base#display_text` for the children the explicit arms above
+/// do not name: `Image` contributes its alt text, `FootnoteReference` its
+/// `[^id]` marker; every other leaf falls back to its `flat_text` (mostly
+/// the empty string).
+fn display_text(child: &Value) -> String {
+    match value_type(child) {
+        "Image" => value_str(child, "alt").unwrap_or_default(),
+        "FootnoteReference" => format!("[^{}]", value_str(child, "id").unwrap_or_default()),
+        _ => crate::wire::core_flat_text(child),
+    }
 }
 
 fn is_inline_element_type(ty: &str) -> bool {
@@ -2193,4 +2203,29 @@ fn serialize_document(core: &Value) -> Vec<u8> {
         .map(|(name, data)| (*name, data.as_slice()))
         .collect();
     write_zip(&refs)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extract_plain_text_flattens_image_and_footnote_by_display_text() {
+        let children = vec![
+            core("TextContent", vec![("text", str_value("Body with note "))]),
+            core("FootnoteReference", vec![("id", str_value("1"))]),
+            core("TextContent", vec![("text", str_value(" end."))]),
+            core("Image", vec![("alt", str_value("Diagram"))]),
+        ];
+
+        assert_eq!(
+            extract_plain_text(&children),
+            "Body with note [^1] end.Diagram"
+        );
+    }
+
+    #[test]
+    fn extract_plain_text_image_without_alt_contributes_nothing() {
+        assert_eq!(extract_plain_text(&[core("Image", vec![])]), "");
+    }
 }
