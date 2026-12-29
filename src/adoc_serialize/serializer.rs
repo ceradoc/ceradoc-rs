@@ -160,6 +160,7 @@ fn serialize_model(v: &Value, model: &str, ctx: &Ctx) -> Result<String, String> 
         "Bibliography" => serialize_bibliography(v),
         "BibliographyEntry" => Ok(serialize_bibliography_entry(v)),
         "Break::ThematicBreak" => Ok("\n* * *\n".to_string()),
+        "Break::PageBreak" => Ok("\n<<<\n".to_string()),
         "Block::Core" | "Block::Example" | "Block::Literal" | "Block::Pass" | "Block::Quote"
         | "Block::ReviewerComment" | "Block::Open" => serialize_block(v, BlockKind::Core),
         "Block::Listing" => serialize_block(v, BlockKind::Listing),
@@ -872,7 +873,11 @@ fn serialize_named_attribute(v: &Value) -> String {
     let name = attr_string(v, "name");
     let values = attr_array(v, "value");
     if values.len() == 1 {
-        format!("{}={}", name, value_to_s(&values[0]))
+        format!(
+            "{}={}",
+            name,
+            quote_named_attribute_value(&value_to_s(&values[0]))
+        )
     } else {
         let joined = values
             .iter()
@@ -880,6 +885,31 @@ fn serialize_named_attribute(v: &Value) -> String {
             .collect::<Vec<_>>()
             .join(" ");
         format!("{}=\"{}\"", name, joined)
+    }
+}
+
+/// A named attribute's value is written unquoted when the attribute-list
+/// grammar can read it back; a comma or `]` ends an unquoted value, so such
+/// a value is quoted (`options="header,footer"`), ceradoc-ruby#756.
+fn quote_named_attribute_value(value: &str) -> String {
+    let already_quoted = value.len() >= 2
+        && ((value.starts_with('"') && value.ends_with('"'))
+            || (value.starts_with('\'') && value.ends_with('\'')));
+    if already_quoted {
+        return value.to_string();
+    }
+    let needs_quotes = value.contains(',')
+        || value.contains(']')
+        || value.starts_with(' ')
+        || value.ends_with(' ')
+        || value.contains('\n');
+    if !needs_quotes {
+        return value.to_string();
+    }
+    if !value.contains('"') {
+        format!("\"{value}\"")
+    } else {
+        format!("'{}'", value.replace('\'', ""))
     }
 }
 

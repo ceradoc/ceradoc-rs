@@ -1,0 +1,223 @@
+//! AsciiDoc CoreModel parser gaps from the ISO directives and
+//! technical-report corpora (ceradoc-ruby#756).
+
+use serde_json::Value;
+
+fn engine() -> ceradoc::Engine {
+    ceradoc::Engine::new(ceradoc::ADOC_ARTIFACT).expect("engine loads")
+}
+
+fn parse(engine: &ceradoc::Engine, input: &str) -> Value {
+    engine.parse_to_core(input).expect("parse_to_core")
+}
+
+fn find_type<'a>(value: &'a Value, wanted: &str) -> Option<&'a Value> {
+    match value {
+        Value::Array(items) => items.iter().find_map(|item| find_type(item, wanted)),
+        Value::Object(map) => {
+            if map.get("type").and_then(Value::as_str) == Some(wanted) {
+                return Some(value);
+            }
+            map.values().find_map(|item| find_type(item, wanted))
+        }
+        _ => None,
+    }
+}
+
+fn find_all_type<'a>(value: &'a Value, wanted: &str, out: &mut Vec<&'a Value>) {
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                find_all_type(item, wanted, out);
+            }
+        }
+        Value::Object(map) => {
+            if map.get("type").and_then(Value::as_str) == Some(wanted) {
+                out.push(value);
+            }
+            for item in map.values() {
+                find_all_type(item, wanted, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+#[test]
+fn nested_list_items_are_kept() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\n* outer item\n** inner a\n** inner b\n* outer 2\n",
+    );
+    let list = find_type(&core, "ListBlock").expect("list block");
+    let items = list["items"].as_array().expect("items");
+    assert_eq!(items.len(), 2);
+    assert_eq!(items[0]["content"], "outer item");
+    assert_eq!(items[1]["content"], "outer 2");
+    let nested = &items[0]["nested_list"];
+    assert_eq!(nested["type"], "ListBlock");
+    let nested_items = nested["items"].as_array().expect("nested items");
+    assert_eq!(nested_items[0]["content"], "inner a");
+    assert_eq!(nested_items[1]["content"], "inner b");
+}
+
+#[test]
+fn list_item_anchor_lands_on_the_item_and_out_of_the_text() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\n1. [[scls-1-1g]]coordination of the technical work\n2. second\n",
+    );
+    let item = find_type(&core, "ListItem").expect("list item");
+    assert_eq!(item["id"], "scls-1-1g");
+    assert_eq!(item["content"], "coordination of the technical work");
+
+    let serialized = engine.serialize_core_to_adoc(&core).expect("serialize");
+    assert!(serialized.contains("1. [[scls-1-1g]]coordination of the technical work"));
+}
+
+#[test]
+fn named_footnote_reference_repeats_the_definition_text() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\nA footnote:f1[first note] B footnote:f1[] C\n",
+    );
+    let mut footnotes = Vec::new();
+    find_all_type(&core, "FootnoteElement", &mut footnotes);
+    assert_eq!(footnotes.len(), 2);
+    for footnote in &footnotes {
+        assert_eq!(footnote["target"], "f1");
+        assert_eq!(footnote["content"], "first note");
+    }
+    let para = find_type(&core, "ParagraphBlock").expect("paragraph");
+    assert_eq!(para["content"], "A first note B first note C");
+}
+
+#[test]
+fn table_cell_header_spec_is_decoded_outside_the_first_row() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\n[cols=\"3*\"]\n|===\nh| A | B | C\nh| D | E | F\n|===\n",
+    );
+    let table = find_type(&core, "Table").expect("table");
+    let rows = table["rows"].as_array().expect("rows");
+    let row2 = rows[1]["cells"].as_array().expect("row2 cells");
+    assert_eq!(row2[0]["header"], true);
+    assert_eq!(row2[0]["content"], "D");
+    assert_eq!(row2[1]["header"], false);
+    assert_eq!(row2[2]["header"], false);
+}
+
+#[test]
+fn table_rows_group_by_column_slots_accounting_for_rowspans() {
+    let engine = engine();
+    let input = "= T\n\n|===\n\
+.2+^.^h| Project stage 2+^.^h| Associated document\n\
+^.^h| Name ^.^h| Abbreviation\n\
+\n\
+h| Preliminary stage | Preliminary work item footnote:f1[note] | PWI\n\
+h| Proposal stage | New work item proposal footnote:f1[] | NP\n\
+|===\n";
+    let core = parse(&engine, input);
+    let table = find_type(&core, "Table").expect("table");
+    let rows = table["rows"].as_array().expect("rows");
+    let counts: Vec<usize> = rows
+        .iter()
+        .map(|row| row["cells"].as_array().map(Vec::len).unwrap_or(0))
+        .collect();
+    assert_eq!(counts, vec![2, 2, 3, 3]);
+
+    let row2 = rows[1]["cells"].as_array().unwrap();
+    assert_eq!(row2[0]["content"], "Name");
+    assert_eq!(row2[1]["content"], "Abbreviation");
+
+    let row3 = rows[2]["cells"].as_array().unwrap();
+    assert_eq!(row3[0]["content"], "Preliminary stage");
+    assert_eq!(row3[1]["content"], "Preliminary work item note");
+    assert_eq!(row3[2]["content"], "PWI");
+    let row4 = rows[3]["cells"].as_array().unwrap();
+    assert_eq!(row4[1]["content"], "New work item proposal note");
+}
+
+#[test]
+fn table_unnumbered_block_attribute_is_recorded_and_round_trips() {
+    let engine = engine();
+    let core = parse(&engine, "= T\n\n[%unnumbered]\n|===\n| A | B\n|===\n");
+    let table = find_type(&core, "Table").expect("table");
+    let attrs = table["element_attributes"].as_array().expect("attrs");
+    assert!(attrs
+        .iter()
+        .any(|a| a["name"] == "positional" && a["value"] == "%unnumbered"));
+
+    let serialized = engine.serialize_core_to_adoc(&core).expect("serialize");
+    assert!(serialized.contains("[%unnumbered]\n|===\n"));
+}
+
+#[test]
+fn list_directly_after_a_paragraph_line_in_a_delimited_block_stays_text() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\n[NOTE]\n====\n\
+This Technical Report distinguishes four translation types:\n\
+* one way ODF to OOXML translation;\n\
+* round trip.\n\
+====\n",
+    );
+    let note = find_type(&core, "AnnotationBlock").expect("annotation block");
+    let children = note["children"].as_array().expect("children");
+    assert_eq!(children.len(), 1);
+    assert_eq!(children[0]["type"], "ParagraphBlock");
+    assert_eq!(
+        children[0]["content"],
+        "This Technical Report distinguishes four translation types: \
+* one way ODF to OOXML translation; * round trip."
+    );
+}
+
+#[test]
+fn page_break_becomes_a_page_break_block() {
+    let engine = engine();
+    let core = parse(&engine, "= T\n\nbefore\n<<<\nafter\n");
+    let children = core["children"].as_array().expect("children");
+    let page_break = children
+        .iter()
+        .find(|child| child["block_semantic_type"] == "page_break")
+        .expect("page break block");
+    assert_eq!(page_break["type"], "Block");
+
+    let serialized = engine.serialize_core_to_adoc(&core).expect("serialize");
+    assert!(serialized.contains("<<<"));
+    let reparsed = parse(&engine, &serialized);
+    assert_eq!(
+        reparsed["children"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|child| child["block_semantic_type"] == "page_break")
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn link_target_drops_trailing_sentence_punctuation() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\nSee https://www.iec.ch/dyn/www/f?p=103:47:0::::FSP_ORG_ID,FSP_LANG_ID:3228,25.\n",
+    );
+    let link = find_type(&core, "LinkElement").expect("link");
+    assert_eq!(
+        link["target"],
+        "https://www.iec.ch/dyn/www/f?p=103:47:0::::FSP_ORG_ID,FSP_LANG_ID:3228,25"
+    );
+    let para = find_type(&core, "ParagraphBlock").expect("paragraph");
+    assert_eq!(
+        para["content"],
+        "See https://www.iec.ch/dyn/www/f?p=103:47:0::::FSP_ORG_ID,FSP_LANG_ID:3228,25."
+    );
+}

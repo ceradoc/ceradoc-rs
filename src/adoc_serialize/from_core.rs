@@ -577,6 +577,9 @@ fn transform_block(block: &Value) -> Result<Value, String> {
             let text = safe_content_to_string(&content);
             return Ok(adoc_model("CommentBlock", vec![("text", sv(&text))]));
         }
+        Some("page_break") => {
+            return Ok(adoc_model("Break::PageBreak", vec![]));
+        }
         _ => {}
     }
 
@@ -1163,7 +1166,7 @@ fn transform_table(table: &Value) -> Result<Value, String> {
         .collect();
     let mut pairs: Vec<(&str, Value)> =
         vec![("id", id), ("title", title), ("rows", Value::Array(rows))];
-    if !cols.is_empty() {
+    let mut attrs_value = if !cols.is_empty() {
         // An unquoted attribute value cannot carry a comma
         // (`named_value_noquote`), and the model keeps the quoting it was
         // written with — so a multi-column spec is written quoted.
@@ -1173,7 +1176,23 @@ fn transform_table(table: &Value) -> Result<Value, String> {
         } else {
             sv(&joined)
         };
-        let attrs = attribute_list_value(Vec::new(), vec![("cols".to_string(), vec![spec])]);
+        Some(attribute_list_value(
+            Vec::new(),
+            vec![("cols".to_string(), vec![spec])],
+        ))
+    } else {
+        None
+    };
+    // The table's block attribute list (`[%unnumbered]`, `[options=...]`, ...)
+    // rides element_attributes on the hub (ceradoc-ruby#756): merge it with
+    // the column specification rebuilt above.
+    if let Some(block_attrs) = block_attribute_list_value(table) {
+        attrs_value = Some(match attrs_value {
+            Some(cols_attrs) => merge_attribute_lists(&cols_attrs, &block_attrs),
+            None => block_attrs,
+        });
+    }
+    if let Some(attrs) = attrs_value {
         pairs.push(("attrs", attrs));
     }
     Ok(adoc_model("Table", pairs))
@@ -1182,9 +1201,10 @@ fn transform_table(table: &Value) -> Result<Value, String> {
 fn transform_list_item(item: &Value) -> Result<Value, String> {
     let content = inline_text(item)?;
     let marker = get(item, "marker").cloned().unwrap_or(Value::Null);
+    let id = get(item, "id").cloned().unwrap_or(Value::Null);
     Ok(adoc_model(
         "List::Item",
-        vec![("content", content), ("marker", marker)],
+        vec![("id", id), ("content", content), ("marker", marker)],
     ))
 }
 
@@ -1316,6 +1336,7 @@ fn transform_list(list: &Value, depth: usize) -> Result<Value, String> {
         items.push(adoc_model(
             "List::Item",
             vec![
+                ("id", get(&item, "id").cloned().unwrap_or(Value::Null)),
                 ("content", text),
                 ("marker", marker),
                 ("attached", Value::Array(attached)),

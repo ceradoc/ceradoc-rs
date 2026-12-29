@@ -776,6 +776,17 @@ impl<'a> Xf<'a> {
     // -- Document transform -------------------------------------------------
 
     fn transform_document(&self, doc: &Value) -> Result<Value, String> {
+        // A named footnote reference (`footnote:name[]`) repeats the named
+        // footnote's text, as Asciidoctor does (ceradoc-ruby#756): resolve it
+        // in the format model so both the inline children and the flat
+        // content strings carry the repeated text.
+        let resolved = has_named_footnote(doc).then(|| {
+            let mut cloned = doc.clone();
+            resolve_named_footnote_texts(&mut cloned);
+            cloned
+        });
+        let doc = resolved.as_ref().unwrap_or(doc);
+
         // DocumentAttributeEntries.hoist! (only fires when TextElement
         // content is a scalar String on the wire).
         let mut hoisted: Vec<(String, String)> = Vec::new();
@@ -1805,9 +1816,8 @@ impl<'a> Xf<'a> {
             "Include" => Ok(Some(
                 self.transform_include_like(value, "Include", "include")?,
             )),
-            "Audio" | "Video" | "ContentList" | "Tag" | "LineBreak" | "Break::PageBreak" => {
-                Ok(None)
-            }
+            "Audio" | "Video" | "ContentList" | "Tag" | "LineBreak" => Ok(None),
+            "Break::PageBreak" => Ok(Some(self.transform_page_break(value)?)),
             _ if m.starts_with("Block::") => Ok(Some(self.transform_core_block(value)?)),
             _ => Ok(Some(value.clone())),
         }
@@ -2010,6 +2020,60 @@ impl<'a> Xf<'a> {
             }
         }
         entries
+    }
+
+    // A table's block attribute list (`[%unnumbered]`, `[options="header"]`,
+    // ...) has no dedicated CoreModel slot beyond `cols`: its positional
+    // attributes and residual named attributes ride element_attributes so the
+    // style and options survive the hub and re-serialize
+    // (ceradoc-ruby#756). `cols` stays in the typed `cols` attribute.
+    fn table_attribute_extras(&self, table: &Value) -> Vec<(&'static str, Value)> {
+        let Some(attrs) = as_attribute_list(get(table, "attrs")) else {
+            return Vec::new();
+        };
+        let mut entries: Vec<Value> = Vec::new();
+        if let Some(Value::Array(positional)) = get(attrs, "positional") {
+            for entry in positional {
+                let value = match get(entry, "value") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if !value.is_empty() {
+                    entries.push(block_element_attribute("positional", &value));
+                }
+            }
+        }
+        if let Some(Value::Array(named)) = get(attrs, "named") {
+            for entry in named {
+                let name = match get(entry, "name") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if name.is_empty() || name == "cols" {
+                    continue;
+                }
+                let values: Vec<Value> = match get(entry, "value") {
+                    Some(Value::Array(items)) => items.clone(),
+                    Some(Value::Null) | None => vec![],
+                    Some(other) => vec![other.clone()],
+                };
+                for value in values {
+                    let text = match value {
+                        Value::String(s) => unquote_attribute_value(&s),
+                        Value::Null => String::new(),
+                        other => value_to_s(Some(&other)),
+                    };
+                    entries.push(block_element_attribute(&name, &text));
+                }
+            }
+        }
+        if entries.is_empty() {
+            Vec::new()
+        } else {
+            vec![("element_attributes", Value::Array(entries))]
+        }
     }
 
     fn named_attribute_value(&self, block: &Value, name: &str) -> Option<String> {
@@ -2373,7 +2437,13 @@ impl<'a> Xf<'a> {
         let mut pending: Vec<Value> = Vec::new();
         for line in lines {
             let m = model_of(&line);
-            if m == Some("LineBreak") || m == Some("Break::PageBreak") {
+            if m == Some("Break::PageBreak") {
+                self.flush_inline_paragraph(&pending, &mut children, &mut paragraph_texts)?;
+                pending.clear();
+                if let Some(dispatched) = self.transform_value(&line)? {
+                    children.push(dispatched);
+                }
+            } else if m == Some("LineBreak") {
                 self.flush_inline_paragraph(&pending, &mut children, &mut paragraph_texts)?;
                 pending.clear();
             } else if is_adoc_block_level_child(&line) {
@@ -2518,6 +2588,7 @@ impl<'a> Xf<'a> {
         };
 
         let mut attrs: Vec<(&str, Value)> = vec![
+            ("id", field_or_null(item, "id")),
             ("content", sv(&content_text)),
             ("marker", field_or_null(item, "marker")),
             ("source_line", field_or_null(item, "source_line")),
@@ -2684,6 +2755,7 @@ impl<'a> Xf<'a> {
         }
         pairs.push(("rows", Value::Array(rows)));
         pairs.push(("source_line", field_or_null(table, "source_line")));
+        pairs.extend(self.table_attribute_extras(table));
         Ok(core("Table", pairs))
     }
 
@@ -2734,18 +2806,19 @@ impl<'a> Xf<'a> {
             },
             None => None,
         };
-        let style = match str_field(cell, "style") {
-            Some(s) => match s.as_str() {
-                "d" => Some("default".to_string()),
-                "s" => Some("strong".to_string()),
-                "e" => Some("emphasis".to_string()),
-                "m" => Some("monospace".to_string()),
-                "a" => Some("asciidoc".to_string()),
-                "l" => Some("literal".to_string()),
-                "v" => Some("verse".to_string()),
-                _ => None,
-            },
-            None => None,
+        let raw_style = str_field(cell, "style");
+        // A cell's `h` style spec marks a header cell; it is the header
+        // flag, not a content style (ceradoc-ruby#756).
+        let header = truthy(get(cell, "header")) || raw_style.as_deref() == Some("h");
+        let style = match raw_style.as_deref() {
+            Some("d") => Some("default".to_string()),
+            Some("s") => Some("strong".to_string()),
+            Some("e") => Some("emphasis".to_string()),
+            Some("m") => Some("monospace".to_string()),
+            Some("a") => Some("asciidoc".to_string()),
+            Some("l") => Some("literal".to_string()),
+            Some("v") => Some("verse".to_string()),
+            _ => None,
         };
         Ok(core(
             "TableCell",
@@ -2755,6 +2828,7 @@ impl<'a> Xf<'a> {
                 ("vertical_alignment", sopt(vertical_alignment)),
                 ("colspan", field_or_null(cell, "colspan")),
                 ("rowspan", field_or_null(cell, "rowspan")),
+                ("header", Value::Bool(header)),
                 ("style", sopt(style)),
                 ("children", Value::Array(children)),
                 ("source_line", field_or_null(cell, "source_line")),
@@ -2911,6 +2985,19 @@ impl<'a> Xf<'a> {
             vec![
                 ("content", sv(&text)),
                 ("source_line", field_or_null(inline, "source_line")),
+            ],
+        ))
+    }
+
+    // `<<<`: a page break is a block-level CoreModel node carrying the
+    // `page_break` semantic type (the hub shape the DOCX lane emits and
+    // FromCoreModel re-emits as `<<<`), ceradoc-ruby#756.
+    fn transform_page_break(&self, value: &Value) -> Result<Value, String> {
+        Ok(core(
+            "Block",
+            vec![
+                ("block_semantic_type", sv("page_break")),
+                ("source_line", field_or_null(value, "source_line")),
             ],
         ))
     }
@@ -4552,6 +4639,72 @@ fn derive_citation_edges(
         Some(key.as_str()),
         citation_options(),
     )]
+}
+
+fn has_named_footnote(value: &Value) -> bool {
+    match value {
+        Value::Array(items) => items.iter().any(has_named_footnote),
+        Value::Object(map) => {
+            if map.get("model").and_then(Value::as_str) == Some("Inline::Footnote")
+                && map
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .is_some_and(|id| !id.is_empty())
+            {
+                return true;
+            }
+            map.values().any(has_named_footnote)
+        }
+        _ => false,
+    }
+}
+
+// A named footnote reference (`footnote:name[]`) repeats the text of the
+// named footnote definition it refers to, as Asciidoctor does: the first
+// occurrence of `name` defines the text, later occurrences copy it (a later
+// occurrence that writes its own text is treated as a reference too —
+// Asciidoctor ignores content for an already-defined name). Anonymous
+// footnotes are untouched.
+fn resolve_named_footnote_texts(value: &mut Value) {
+    let mut definitions: HashMap<String, String> = HashMap::new();
+    resolve_named_footnote_texts_walk(value, &mut definitions);
+}
+
+fn resolve_named_footnote_texts_walk(
+    value: &mut Value,
+    definitions: &mut HashMap<String, String>,
+) {
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                resolve_named_footnote_texts_walk(item, definitions);
+            }
+        }
+        Value::Object(map) => {
+            if map.get("model").and_then(Value::as_str) == Some("Inline::Footnote") {
+                let id = map
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .filter(|id| !id.is_empty())
+                    .map(str::to_string);
+                if let Some(id) = id {
+                    let text = map
+                        .get("text")
+                        .map(|t| value_to_s(Some(t)))
+                        .unwrap_or_default();
+                    if let Some(definition) = definitions.get(&id) {
+                        map.insert("text".to_string(), sv(definition));
+                    } else if !text.is_empty() {
+                        definitions.insert(id, text);
+                    }
+                }
+            }
+            for item in map.values_mut() {
+                resolve_named_footnote_texts_walk(item, definitions);
+            }
+        }
+        _ => {}
+    }
 }
 
 pub(crate) fn footnote_edges(target: Option<&str>, id: Option<&str>) -> Vec<Value> {
