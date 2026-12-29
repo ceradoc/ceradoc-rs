@@ -180,3 +180,90 @@ fn c_abi_odt_and_docx_lanes() {
     assert!(null.is_null());
     assert!(!last_error().is_empty());
 }
+
+#[cfg(feature = "lml")]
+#[test]
+fn c_abi_lml_lane_replays_the_shared_fixture() {
+    use ceradoc::capi::{
+        ceradoc_lml_describe, ceradoc_lml_fill, ceradoc_lml_import, ceradoc_lml_materialize,
+        ceradoc_lml_validate,
+    };
+
+    let fixture: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(repo_root().join("tests/fixtures/lml_import.json")).expect("fixture"),
+    )
+    .expect("fixture json");
+    let lml = fixture["lml"].as_str().expect("lml");
+    let class = fixture["class_name"].as_str().expect("class");
+
+    let mut out_len = 0usize;
+    let ptr = ceradoc_lml_import(lml.as_ptr(), lml.len(), &mut out_len);
+    assert!(!ptr.is_null(), "lml_import: {}", last_error());
+    let import = unsafe { take_buffer(ptr, out_len) };
+    let import_value: serde_json::Value = serde_json::from_str(&import).expect("import json");
+    assert_eq!(import_value, fixture["import"]);
+
+    let ptr = ceradoc_lml_describe(
+        import.as_ptr(),
+        import.len(),
+        class.as_ptr(),
+        class.len(),
+        &mut out_len,
+    );
+    assert!(!ptr.is_null(), "lml_describe: {}", last_error());
+    let describe = unsafe { take_buffer(ptr, out_len) };
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&describe).expect("describe json"),
+        fixture["describe"]
+    );
+
+    let data = fixture["data"].to_string();
+    let ptr = ceradoc_lml_fill(
+        import.as_ptr(),
+        import.len(),
+        class.as_ptr(),
+        class.len(),
+        data.as_ptr(),
+        data.len(),
+        &mut out_len,
+    );
+    assert!(!ptr.is_null(), "lml_fill: {}", last_error());
+    let fill = unsafe { take_buffer(ptr, out_len) };
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&fill).expect("fill json"),
+        fixture["fill"]
+    );
+
+    let format = "xml";
+    let ptr = ceradoc_lml_materialize(
+        import.as_ptr(),
+        import.len(),
+        class.as_ptr(),
+        class.len(),
+        data.as_ptr(),
+        data.len(),
+        format.as_ptr(),
+        format.len(),
+        &mut out_len,
+    );
+    assert!(!ptr.is_null(), "lml_materialize: {}", last_error());
+    assert_eq!(
+        unsafe { take_buffer(ptr, out_len) },
+        fixture["materialize"]["xml"].as_str().expect("xml fixture")
+    );
+
+    let invalid = r#"{"kiln":"Noborigama"}"#;
+    let ptr = ceradoc_lml_validate(
+        import.as_ptr(),
+        import.len(),
+        class.as_ptr(),
+        class.len(),
+        invalid.as_ptr(),
+        invalid.len(),
+        &mut out_len,
+    );
+    assert!(!ptr.is_null(), "lml_validate: {}", last_error());
+    let diagnostics: serde_json::Value =
+        serde_json::from_str(&unsafe { take_buffer(ptr, out_len) }).expect("diagnostics json");
+    assert_eq!(diagnostics[0]["code"], "required_attribute");
+}
