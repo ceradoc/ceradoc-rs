@@ -168,11 +168,15 @@
             "paragraph": {
               "lines": [
                 {
-                  "text": "One vector is one input text at one layer, pinned to the bytes its generated",
+                  "text": "One vector is one input at one layer, pinned to the bytes its generated",
                   "line_break": "\n"
                 },
                 {
-                  "text": "serialization produced at seal time.",
+                  "text": "serialization produced at seal time. The input is text for the markup syntaxes",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "and raw OPC package bytes for the container formats ODT and DOCX.",
                   "line_break": "\n"
                 }
               ]
@@ -232,7 +236,7 @@
                       {
                         "cell": {
                           "cell_format": null,
-                          "text": "CoreModel — `Ceradoc.parse(text, format:)`\n"
+                          "text": "CoreModel — `Ceradoc.parse(text, format:)`; for the container formats the\npackage bytes through `Ceradoc.parse(bytes, format: :odt)` /\n`Ceradoc::Docx.parse_to_core`\n"
                         }
                       }
                     ]
@@ -256,7 +260,31 @@
                       {
                         "cell": {
                           "cell_format": null,
-                          "text": "The grammar's own output model, before the transform to CoreModel —\n`Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,\n`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`"
+                          "text": "The grammar's own output model, before the transform to CoreModel —\n`Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,\n`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`,\n`Ceradoc::Cham.parse`\n(HTML has no format-model layer; nor do ODT and DOCX, which have no `.parg`\ngrammar)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "`mirror`"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "The serializer-side projection of the CoreModel hub —\n`Ceradoc::Mirror.transform(Ceradoc.parse(text, format:))`, the\nProseMirror-compatible Mirror node tree. There is no Mirror parse lane; the\nlayer is sealed for the formats whose Mirror vectors are listed in\n`Ceradoc::Roundtrip::Vector::Capabilities::LAYERS`"
                         }
                       }
                     ]
@@ -407,7 +435,7 @@
                   "line_break": "\n"
                 },
                 {
-                  "text": "  <format>/<layer>/<case>.input    the input text",
+                  "text": "  <format>/<layer>/<case>.input    the input bytes (text, or package bytes for ODT/DOCX)",
                   "line_break": "\n"
                 },
                 {
@@ -427,12 +455,47 @@
                 {
                   "text": [
                     {
-                      "text": "Five format trees, one per sealed format: "
+                      "text": "Nine format trees, one per sealed format: "
                     },
                     {
                       "monospace_constrained": [
                         {
                           "text": "asciidoc/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "cham/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "docx/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ","
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "html/"
                         }
                       ]
                     },
@@ -457,13 +520,18 @@
                       ]
                     },
                     {
-                      "text": ","
-                    }
-                  ],
-                  "line_break": "\n"
-                },
-                {
-                  "text": [
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "odt/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
                     {
                       "monospace_constrained": [
                         {
@@ -482,7 +550,15 @@
                       ]
                     },
                     {
-                      "text": ", each with a "
+                      "text": ". The six"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "carrier syntaxes carry a "
                     },
                     {
                       "monospace_constrained": [
@@ -502,7 +578,14 @@
                       ]
                     },
                     {
-                      "text": " sub-tree."
+                      "text": " sub-tree; "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "html/"
+                        }
+                      ]
                     }
                   ],
                   "line_break": "\n"
@@ -510,7 +593,112 @@
                 {
                   "text": [
                     {
-                      "text": "The corpus each tree is sealed from is "
+                      "text": "carries a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "hub/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " sub-tree only (HTML has no PARG artifact lane), and the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "container formats "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "docx/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "odt/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " carry a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "hub/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " sub-tree only (they have"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "no format-model grammar). The formats that seal Mirror vectors —",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "asciidoc/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "markdown/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "html/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " — also carry a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "mirror/"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " sub-tree. The"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "corpus each tree is sealed from is "
                     },
                     {
                       "monospace_constrained": [
@@ -556,9 +744,35 @@
                       ]
                     },
                     {
-                      "text": ")."
+                      "text": "). The binary"
                     }
                   ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "container cases are read as raw bytes and are not in "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "Roundtrip::FORMATS"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ":"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "they have no text round-trip form (ODT has no writer; DOCX writes an OPC",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "package), so the round-trip Checker does not gate them.",
                   "line_break": "\n"
                 }
               ]
@@ -670,7 +884,65 @@
                   "line_break": "\n"
                 },
                 {
-                  "text": "parse lane.",
+                  "text": [
+                    {
+                      "text": "parse lane. A third, serializer-only layer — "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "mirror"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " — records the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "engine's CoreModel → Mirror projection: there is no Mirror parse lane, and",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the key is stated only for the formats that seal Mirror vectors.",
+                  "line_break": "\n"
+                }
+              ]
+            }
+          },
+          {
+            "paragraph": {
+              "lines": [
+                {
+                  "text": "OSCAL is serializer-only: it has no parse lane and seals no corpus vectors.",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "The manifest still records its reach honestly as `oscal: { parse: false, hub:",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "true }`, and the shared OSCAL fixture in "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "native_shadow_spec.rb"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " proves the"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "engine's CoreModel to OSCAL serializer.",
                   "line_break": "\n"
                 }
               ]
@@ -694,7 +966,7 @@
                       {
                         "named": {
                           "named_key": "cols",
-                          "named_value": "\"1,1,1,4\""
+                          "named_value": "\"1,1,1,1,4\""
                         }
                       },
                       {
@@ -728,6 +1000,12 @@
                         "cell": {
                           "cell_format": null,
                           "text": "Hub (CoreModel)"
+                        }
+                      },
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Mirror (serializer)"
                         }
                       },
                       {
@@ -781,7 +1059,199 @@
                       {
                         "cell": {
                           "cell_format": null,
-                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +\n`asciidoc/format-model`: covered (native lane; 124 vectors) +\n`asciidoc/hub`: covered (native lane; 124 vectors)\n"
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +\n`asciidoc/format-model`: covered (native lane; 124 vectors) +\n`asciidoc/hub`: covered (native lane; 124 vectors) +\n`asciidoc/mirror`: covered (native lane; 12 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "CHAM"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +\n`cham/format-model`: covered (native lane; 19 vectors) +\n`cham/hub`: covered (native lane; 19 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "DOCX"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity for the hub layer only (a container format with no format-model grammar: the engine reads the package bytes to CoreModel and serializes CoreModel back to a package). +\n`docx/format-model`: not covered (no native lane; 0 vectors) +\n`docx/hub`: covered (native lane; 10 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "HTML"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity for the hub layer only; there is no format-model lane for it. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +\n`html/format-model`: not covered (no native lane; 0 vectors) +\n`html/hub`: covered (native lane; 6 vectors) +\n`html/mirror`: covered (native lane; 5 vectors)\n"
                         }
                       }
                     ]
@@ -818,6 +1288,18 @@
                         "cell": {
                           "cell_format": null,
                           "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
                         }
                       }
                     ]
@@ -877,7 +1359,139 @@
                       {
                         "cell": {
                           "cell_format": null,
-                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +\n`markdown/format-model`: covered (native lane; 250 vectors) +\n`markdown/hub`: covered (native lane; 250 vectors)\n"
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +\n`markdown/format-model`: covered (native lane; 250 vectors) +\n`markdown/hub`: covered (native lane; 250 vectors) +\n`markdown/mirror`: covered (native lane; 13 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "ODT"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Cross-runtime parity for the hub layer only (a container format with no format-model grammar: the engine reads the package bytes to CoreModel; ODT is input-only). +\n`odt/format-model`: not covered (no native lane; 0 vectors) +\n`odt/hub`: covered (native lane; 2 vectors)\n"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "OSCAL"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "Serializer-only lane: the engine serializes the CoreModel hub to OSCAL catalog output (no parse lane). Proven by the shared OSCAL fixture in the shadow lane, not by corpus vectors. +\n`oscal/format-model`: not covered (no native lane; 0 vectors) +\n`oscal/hub`: covered (native lane; 0 vectors)\n"
                         }
                       }
                     ]
@@ -914,6 +1528,18 @@
                         "cell": {
                           "cell_format": null,
                           "text": "✓"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
+                          "text": "—"
                         }
                       }
                     ]
@@ -973,6 +1599,18 @@
                       {
                         "cell": {
                           "cell_format": null,
+                          "text": "—"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "row": {
+                    "cells": [
+                      {
+                        "cell": {
+                          "cell_format": null,
                           "text": "Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +\n`selagraph/format-model`: covered (native lane; 28 vectors) +\n`selagraph/hub`: covered (native lane; 28 vectors)\n"
                         }
                       }
@@ -995,32 +1633,148 @@
             "paragraph": {
               "lines": [
                 {
+                  "text": "Every carrier syntax reaches its layers: all six carrier syntaxes carry a",
+                  "line_break": "\n"
+                },
+                {
                   "text": [
-                    {
-                      "text": "Today every layer is ✓: all five carrier syntaxes carry a "
-                    },
                     {
                       "monospace_constrained": [
                         {
                           "text": "model_bindings"
                         }
                       ]
+                    },
+                    {
+                      "text": " table and the engine carries their CoreModel transform and"
                     }
                   ],
                   "line_break": "\n"
                 },
                 {
-                  "text": "table and the engine carries their CoreModel transform and serializer",
+                  "text": "serializer (ceradoc-rs#40/#675 for the parse lanes, #41/#42/#58 for the hub",
                   "line_break": "\n"
                 },
                 {
-                  "text": "(ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub lanes). A layer",
+                  "text": "lanes); HTML has a hub lane only — it parses through moxml-rs + leptris-rs",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "rather than a PARG artifact, so it has no format-model layer — and the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "engine carries the CoreModel → Mirror serializer for the three formats that",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "seal Mirror vectors (ceradoc-rs#31). The container formats are hub-only:",
                   "line_break": "\n"
                 },
                 {
                   "text": [
                     {
-                      "text": "marked — would have "
+                      "text": "their "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "parse"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " column is —, because there is no "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": ".parg"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " format-model layer,"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "while their "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "hub"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " column is ✓ — ODT's hub lane is parse-to-CoreModel"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "(input-only), DOCX's is parse and package serialization — with the Ruby lane",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "(ceradoc-rs#57). OSCAL is serializer-only — it has no parse lane and seals no",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "vectors, so its reach is stated as "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "parse: false"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ", "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "hub: true"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " and proved by"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "the shared OSCAL fixture in "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "native_shadow_spec.rb"
+                        }
+                      ]
+                    },
+                    {
+                      "text": ". A layer marked — would"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "have "
                     },
                     {
                       "bold_unconstrained": [
@@ -1030,33 +1784,33 @@
                       ]
                     },
                     {
-                      "text": " implementation, so there would be no second"
+                      "text": " implementation, so there would be no second runtime to agree"
                     }
                   ],
                   "line_break": "\n"
                 },
                 {
-                  "text": "runtime to agree with: its vectors would be a regression net — \"the Ruby",
+                  "text": "with: its vectors would be a regression net — \"the Ruby lane still produces",
                   "line_break": "\n"
                 },
                 {
-                  "text": "lane still produces these bytes\" — and must never be read as \"native agrees",
+                  "text": "these bytes\" — and must never be read as \"native agrees with Ruby\". A mark is",
                   "line_break": "\n"
                 },
                 {
-                  "text": "with Ruby\". A mark is a statement about this repository's engine pin, not",
+                  "text": "a statement about this repository's engine pin, not about the engine's source",
                   "line_break": "\n"
                 },
                 {
-                  "text": "about the engine's source tree: a lane the engine carries but the pin",
+                  "text": "tree: a lane the engine carries but the pin predates is reported as not",
                   "line_break": "\n"
                 },
                 {
-                  "text": "predates is reported as not covered until the pin and the Ruby shadow lane",
+                  "text": "covered until the pin and the Ruby shadow lane land (as RST's hub lane was",
                   "line_break": "\n"
                 },
                 {
-                  "text": "land (as RST's hub lane was between ceradoc-rs#42 and ceradoc-ruby#695).",
+                  "text": "between ceradoc-rs#42 and ceradoc-ruby#695).",
                   "line_break": "\n"
                 }
               ]
@@ -1104,7 +1858,25 @@
                   "line_break": "\n"
                 },
                 {
-                  "text": "per format), so the statement travels with the sealed data. The table",
+                  "text": [
+                    {
+                      "text": "per format, plus a "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "mirror"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " flag for the formats that seal Mirror vectors),"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "so the statement travels with the sealed data. The table",
                   "line_break": "\n"
                 },
                 {
@@ -1866,7 +2638,7 @@
                   "line_break": "\n"
                 },
                 {
-                  "text": "roundtrip/vectors`). Each runner parses every vector at both layers,",
+                  "text": "roundtrip/vectors`). Each runner parses every vector at its layer,",
                   "line_break": "\n"
                 },
                 {
@@ -1892,7 +2664,47 @@
                   "line_break": "\n"
                 },
                 {
-                  "text": "serialization, and verifies the manifest checksums.",
+                  "text": [
+                    {
+                      "text": "serialization, and verifies the manifest checksums. A "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "mirror"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " vector is"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "replayed by parsing the source format to the hub and projecting the",
+                  "line_break": "\n"
+                },
+                {
+                  "text": [
+                    {
+                      "text": "CoreModel through the engine's Mirror serializer; an HTML "
+                    },
+                    {
+                      "monospace_constrained": [
+                        {
+                          "text": "hub"
+                        }
+                      ]
+                    },
+                    {
+                      "text": " vector runs"
+                    }
+                  ],
+                  "line_break": "\n"
+                },
+                {
+                  "text": "the engine's moxml/leptris lane.",
                   "line_break": "\n"
                 }
               ]
@@ -1943,11 +2755,19 @@
                   "line_break": "\n"
                 },
                 {
-                  "text": "never as a pass — a vector for a parse-only format runs its format-model",
+                  "text": "never as a pass — a vector for a format with only a format-model lane runs its",
                   "line_break": "\n"
                 },
                 {
-                  "text": "comparison and the runner reports the hub layer as not covered. The",
+                  "text": "format-model comparison and the runner reports the hub layer as not covered,",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "and a container format's hub vectors run while its absent format-model layer",
+                  "line_break": "\n"
+                },
+                {
+                  "text": "is reported with zero vectors (ODT and DOCX). The",
                   "line_break": "\n"
                 },
                 {

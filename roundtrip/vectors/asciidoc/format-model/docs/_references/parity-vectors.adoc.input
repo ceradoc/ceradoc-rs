@@ -21,20 +21,33 @@ sealed.
 
 == What a vector is
 
-One vector is one input text at one layer, pinned to the bytes its generated
-serialization produced at seal time.
+One vector is one input at one layer, pinned to the bytes its generated
+serialization produced at seal time. The input is text for the markup syntaxes
+and raw OPC package bytes for the container formats ODT and DOCX.
 
 [cols="1,3"]
 |===
 |Layer |The model the vector pins
 
 |`hub`
-|CoreModel — `Ceradoc.parse(text, format:)`
+|CoreModel — `Ceradoc.parse(text, format:)`; for the container formats the
+package bytes through `Ceradoc.parse(bytes, format: :odt)` /
+`Ceradoc::Docx.parse_to_core`
 
 |`format-model`
 |The grammar's own output model, before the transform to CoreModel —
 `Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,
-`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`
+`Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`,
+`Ceradoc::Cham.parse`
+(HTML has no format-model layer; nor do ODT and DOCX, which have no `.parg`
+grammar)
+
+|`mirror`
+|The serializer-side projection of the CoreModel hub —
+`Ceradoc::Mirror.transform(Ceradoc.parse(text, format:))`, the
+ProseMirror-compatible Mirror node tree. There is no Mirror parse lane; the
+layer is sealed for the formats whose Mirror vectors are listed in
+`Ceradoc::Roundtrip::Vector::Capabilities::LAYERS`
 |===
 
 Each vector is sealed in two serialization formats (`json`, `yaml`), produced
@@ -53,16 +66,24 @@ roundtrip/vectors/
   loader_gaps.yml                  generated-loader ratchet (generated)
   producer_gaps.yml                generated-serializer ratchet (generated)
   expected_downgrades.yml          documented-loss ledger (hand-maintained)
-  <format>/<layer>/<case>.input    the input text
+  <format>/<layer>/<case>.input    the input bytes (text, or package bytes for ODT/DOCX)
   <format>/<layer>/<case>.json     sealed serialization
   <format>/<layer>/<case>.yaml     sealed serialization
 ----
 
-Five format trees, one per sealed format: `asciidoc/`, `latex/`, `markdown/`,
-`rst/` and `selagraph/`, each with a `hub/` and a `format-model/` sub-tree.
-The corpus each tree is sealed from is `roundtrip/corpus.yml` (fixture files)
+Nine format trees, one per sealed format: `asciidoc/`, `cham/`, `docx/`,
+`html/`, `latex/`, `markdown/`, `odt/`, `rst/` and `selagraph/`. The six
+carrier syntaxes carry a `hub/` and a `format-model/` sub-tree; `html/`
+carries a `hub/` sub-tree only (HTML has no PARG artifact lane), and the
+container formats `docx/` and `odt/` carry a `hub/` sub-tree only (they have
+no format-model grammar). The formats that seal Mirror vectors —
+`asciidoc/`, `markdown/` and `html/` — also carry a `mirror/` sub-tree. The
+corpus each tree is sealed from is `roundtrip/corpus.yml` (fixture files)
 plus the generated edge cases (`Ceradoc::Roundtrip::EdgeCases`) and the
-adversarial cases (`Ceradoc::Roundtrip::Vector::Adversarial`).
+adversarial cases (`Ceradoc::Roundtrip::Vector::Adversarial`). The binary
+container cases are read as raw bytes and are not in `Roundtrip::FORMATS`:
+they have no text round-trip form (ODT has no writer; DOCX writes an OPC
+package), so the round-trip Checker does not gate them.
 
 Everything in the directory is written by the sealer and checksummed by the
 manifest, except `expected_downgrades.yml`. Hand edits anywhere else are
@@ -74,24 +95,59 @@ Reach is recorded per *layer*, not per format: a format whose artifact
 carries a `model_bindings` table has a native parse (format-model) lane
 long before its hub (CoreModel transform + serializer) lane is pinned, and
 a per-format switch would either over-claim the hub lane or understate the
-parse lane.
+parse lane. A third, serializer-only layer — `mirror` — records the
+engine's CoreModel → Mirror projection: there is no Mirror parse lane, and
+the key is stated only for the formats that seal Mirror vectors.
+
+OSCAL is serializer-only: it has no parse lane and seals no corpus vectors.
+The manifest still records its reach honestly as `oscal: { parse: false, hub:
+true }`, and the shared OSCAL fixture in `native_shadow_spec.rb` proves the
+engine's CoreModel to OSCAL serializer.
 
 // BEGIN native reach (generated from roundtrip/vectors/manifest.yml by `rake roundtrip:vectors:reach` — do not edit)
 
-[cols="1,1,1,4",options="header"]
+[cols="1,1,1,1,4",options="header"]
 |===
-|Format |Parse (format model) |Hub (CoreModel) |What a vector for it proves
+|Format |Parse (format model) |Hub (CoreModel) |Mirror (serializer) |What a vector for it proves
 
 |AsciiDoc
 |✓
 |✓
-|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +
 `asciidoc/format-model`: covered (native lane; 124 vectors) +
-`asciidoc/hub`: covered (native lane; 124 vectors)
+`asciidoc/hub`: covered (native lane; 124 vectors) +
+`asciidoc/mirror`: covered (native lane; 12 vectors)
+
+|CHAM
+|✓
+|✓
+|—
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+`cham/format-model`: covered (native lane; 19 vectors) +
+`cham/hub`: covered (native lane; 19 vectors)
+
+|DOCX
+|—
+|✓
+|—
+|Cross-runtime parity for the hub layer only (a container format with no format-model grammar: the engine reads the package bytes to CoreModel and serializes CoreModel back to a package). +
+`docx/format-model`: not covered (no native lane; 0 vectors) +
+`docx/hub`: covered (native lane; 10 vectors)
+
+|HTML
+|—
+|✓
+|✓
+|Cross-runtime parity for the hub layer only; there is no format-model lane for it. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +
+`html/format-model`: not covered (no native lane; 0 vectors) +
+`html/hub`: covered (native lane; 6 vectors) +
+`html/mirror`: covered (native lane; 5 vectors)
 
 |LaTeX
 |✓
 |✓
+|—
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
 `latex/format-model`: covered (native lane; 27 vectors) +
 `latex/hub`: covered (native lane; 27 vectors)
@@ -99,13 +155,32 @@ parse lane.
 |Markdown
 |✓
 |✓
-|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
+|✓
+|Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. The mirror layer compares the engine's CoreModel -> Mirror serializer with the Ruby lane. +
 `markdown/format-model`: covered (native lane; 250 vectors) +
-`markdown/hub`: covered (native lane; 250 vectors)
+`markdown/hub`: covered (native lane; 250 vectors) +
+`markdown/mirror`: covered (native lane; 13 vectors)
+
+|ODT
+|—
+|✓
+|—
+|Cross-runtime parity for the hub layer only (a container format with no format-model grammar: the engine reads the package bytes to CoreModel; ODT is input-only). +
+`odt/format-model`: not covered (no native lane; 0 vectors) +
+`odt/hub`: covered (native lane; 2 vectors)
+
+|OSCAL
+|—
+|✓
+|—
+|Serializer-only lane: the engine serializes the CoreModel hub to OSCAL catalog output (no parse lane). Proven by the shared OSCAL fixture in the shadow lane, not by corpus vectors. +
+`oscal/format-model`: not covered (no native lane; 0 vectors) +
+`oscal/hub`: covered (native lane; 0 vectors)
 
 |RST
 |✓
 |✓
+|—
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
 `rst/format-model`: covered (native lane; 38 vectors) +
 `rst/hub`: covered (native lane; 38 vectors)
@@ -113,6 +188,7 @@ parse lane.
 |Selagraph
 |✓
 |✓
+|—
 |Cross-runtime parity at both layers: the engine's parse and its CoreModel transform + serializer are compared with the Ruby lane, vector by vector. +
 `selagraph/format-model`: covered (native lane; 28 vectors) +
 `selagraph/hub`: covered (native lane; 28 vectors)
@@ -120,19 +196,30 @@ parse lane.
 |===
 // END native reach
 
-Today every layer is ✓: all five carrier syntaxes carry a `model_bindings`
-table and the engine carries their CoreModel transform and serializer
-(ceradoc-rs#40/#675 for the parse lanes, #41/#42 for the hub lanes). A layer
-marked — would have **one** implementation, so there would be no second
-runtime to agree with: its vectors would be a regression net — "the Ruby
-lane still produces these bytes" — and must never be read as "native agrees
-with Ruby". A mark is a statement about this repository's engine pin, not
-about the engine's source tree: a lane the engine carries but the pin
-predates is reported as not covered until the pin and the Ruby shadow lane
-land (as RST's hub lane was between ceradoc-rs#42 and ceradoc-ruby#695).
+Every carrier syntax reaches its layers: all six carrier syntaxes carry a
+`model_bindings` table and the engine carries their CoreModel transform and
+serializer (ceradoc-rs#40/#675 for the parse lanes, #41/#42/#58 for the hub
+lanes); HTML has a hub lane only — it parses through moxml-rs + leptris-rs
+rather than a PARG artifact, so it has no format-model layer — and the
+engine carries the CoreModel → Mirror serializer for the three formats that
+seal Mirror vectors (ceradoc-rs#31). The container formats are hub-only:
+their `parse` column is —, because there is no `.parg` format-model layer,
+while their `hub` column is ✓ — ODT's hub lane is parse-to-CoreModel
+(input-only), DOCX's is parse and package serialization — with the Ruby lane
+(ceradoc-rs#57). OSCAL is serializer-only — it has no parse lane and seals no
+vectors, so its reach is stated as `parse: false`, `hub: true` and proved by
+the shared OSCAL fixture in `native_shadow_spec.rb`. A layer marked — would
+have **one** implementation, so there would be no second runtime to agree
+with: its vectors would be a regression net — "the Ruby lane still produces
+these bytes" — and must never be read as "native agrees with Ruby". A mark is
+a statement about this repository's engine pin, not about the engine's source
+tree: a lane the engine carries but the pin predates is reported as not
+covered until the pin and the Ruby shadow lane land (as RST's hub lane was
+between ceradoc-rs#42 and ceradoc-ruby#695).
 
 The manifest records reach as `native_reach` (a `parse` and a `hub` flag
-per format), so the statement travels with the sealed data. The table
+per format, plus a `mirror` flag for the formats that seal Mirror vectors),
+so the statement travels with the sealed data. The table
 above is generated from it — `rake roundtrip:vectors:reach` rewrites the
 block, `rake roundtrip:vectors:reach:check` fails when the page has
 drifted — and the vector spec fails if the manifest drifts from
@@ -238,17 +325,22 @@ The same corpus is replayed outside Ruby by the `conformance` runners of
 ceradoc-rs (`cargo run -p conformance -- --vectors roundtrip/vectors`),
 ceradoc-py (`python tests/conformance.py --vectors roundtrip/vectors`) and
 ceradoc-ts (`node examples/conformance-node.mjs --vectors
-roundtrip/vectors`). Each runner parses every vector at both layers,
+roundtrip/vectors`). Each runner parses every vector at its layer,
 compares the materialized model with the sealed `.json` (a failure names
 the vector id and the diverging node path), checks the canonical
-serialization, and verifies the manifest checksums.
+serialization, and verifies the manifest checksums. A `mirror` vector is
+replayed by parsing the source format to the hub and projecting the
+CoreModel through the engine's Mirror serializer; an HTML `hub` vector runs
+the engine's moxml/leptris lane.
 
 Coverage is not declared by the runners: it comes from the manifest's
 `native_reach`, decided per (format, layer), so the reach table above and
 every runner's "covered / not covered" statement are generated from the same
 sealed data. A layer without a native lane is reported as *not covered*,
-never as a pass — a vector for a parse-only format runs its format-model
-comparison and the runner reports the hub layer as not covered. The
+never as a pass — a vector for a format with only a format-model lane runs its
+format-model comparison and the runner reports the hub layer as not covered,
+and a container format's hub vectors run while its absent format-model layer
+is reported with zero vectors (ODT and DOCX). The
 `conformance-runtimes` workflow replays this repository's corpus through the
 three runtimes on every pull request that touches `roundtrip/vectors/`; each
 binding's nightly workflow pulls the corpus at a pinned ref and uploads its
