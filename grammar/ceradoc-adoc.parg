@@ -51,7 +51,17 @@ grammar CeradocAdoc version "0.2.0" {
   # ---- content.rb: element_id / block_header.rb ----
   element_id = ((("[[" (keyword) as id "]]") / ("[#" (keyword) as id "]")) newline)
 
-  attribute_blocks = (1*((attribute_list newline))) as attribute_list
+  # A block header must be followed by something: an attribute list left
+  # dangling at EOF has no block to attach to and is paragraph text
+  # (ceradoc-ruby#719).
+  attribute_blocks = (((1*((attribute_list newline))) as attribute_list) &(any_char))
+
+  # A block attribute line that has content after it (a following block,
+  # title, id or another attribute line). An attribute line left dangling
+  # at EOF has no block to attach to, so the paragraph guard must not
+  # reject it and the line reads back as paragraph text
+  # (ceradoc-ruby#719).
+  attribute_line = ((attribute_list newline) &(any_char))
 
   # ---- block.rb: delimiters + title ----
   block_delim_run = 4*(("*" / "=" / "_" / "+" / "." / "-"))
@@ -72,7 +82,12 @@ grammar CeradocAdoc version "0.2.0" {
 
   comment_line_content = (!(tag_shape) "//" !("/") [1*" "] *(!"\n" any_char) line_ending)
 
-  comment_line = (!(tag_shape) ("//" !("/") [1*" "] [(text) as comment_text line_ending as line_break])) as comment_line
+  # A line comment is `//` followed by optional text and its line ending.
+  # A bare `//` separator line (empty comment text) still consumes its
+  # line ending and stays a comment line node — without the line_break
+  # capture it fell through as a bare string in the content stream
+  # (ceradoc-ruby#740).
+  comment_line = (!(tag_shape) ("//" !("/") [1*" "] (((text) as comment_text) / ("" as comment_text)) line_ending as line_break)) as comment_line
 
   tag = (("//" !("/") [1*" "] ("tag" / "end") as prefix "::" !(":") ((1*(!"[" any_char))) as name attribute_list ([newline_single] as line_break))) as tag
 
@@ -206,13 +221,13 @@ grammar CeradocAdoc version "0.2.0" {
   list_prefix = ((("*" 1*5("*")) / ("." 1*5("."))) " ")
   # Any-depth list markers stop continuation text: a nested list
   # (`** b` under `* a`) attaches as `nested`, not continuation.
-  line_not_text = (!(ulist_head_1 / olist_head_1 / dlist_exact) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !((attribute_list newline)) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
-  line_not_text_h = (!(ulist_head_1 / olist_head_1 / dlist_head) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !((attribute_list newline)) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
+  line_not_text = (!(ulist_head_1 / olist_head_1 / dlist_exact) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
+  line_not_text_h = (!(ulist_head_1 / olist_head_1 / dlist_head) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
   # line_not_text with no definition-list detection at all. Only a
   # definition-list item's own first body line uses it: the text after a
   # term's delimiter is that item's definition and is never re-scanned for
   # terms (#703), so a `::` in it must not read as a new list head.
-  line_not_text_nd = (!(ulist_head_1 / olist_head_1) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !((attribute_list newline)) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
+  line_not_text_nd = (!(ulist_head_1 / olist_head_1) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(section_prefix))
   asciidoc_char = ("*" / "_" / ":" / "+" / "=" / "-")
   asciidoc_char_with_id = (asciidoc_char / ("[" "#") / ("[" "["))
   element_id_inline = (("[" "[" (keyword) as id "]" "]") / ("[" "#" (keyword) as id "]"))
