@@ -33,6 +33,8 @@ pub mod html;
 pub mod latex_core;
 mod latex_hooks;
 pub mod latex_serialize;
+#[cfg(feature = "lml")]
+pub mod lml;
 mod markdown_hooks;
 mod md_entities;
 mod md_inflate;
@@ -88,6 +90,11 @@ pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
 pub use diff::{compare_core, diff_core, diff_core_report, Change, Report, KINDS};
 pub use latex_core::{latex_from_core, latex_to_core};
 pub use latex_serialize::serialize_latex_model;
+#[cfg(feature = "lml")]
+pub use lml::{
+    lml_describe, lml_fill, lml_import, lml_materialize, lml_schema_json, lml_validate,
+    VOCABULARY_FORMAT,
+};
 pub use md_serializer::serialize_md_model;
 pub use md_transform::{md_from_core, md_to_core};
 pub use docx_core::{core_to_docx, docx_to_core};
@@ -635,6 +642,60 @@ impl Engine {
         Ok(crate::diff::report_value(&crate::diff::compare_core(
             a_core, b_core,
         )))
+    }
+
+    /// Compile LML schema text into the sealed vocabulary table
+    /// (ceradoc-rs#33). The LML lane is artifact-independent; the handle
+    /// method mirrors the module-level [`lml_import`].
+    #[cfg(feature = "lml")]
+    pub fn lml_import(&self, lml_text: &str) -> Result<String, Error> {
+        crate::lml::lml_import(lml_text)
+    }
+
+    /// One class's definition from an [`lml_import`] vocabulary table.
+    #[cfg(feature = "lml")]
+    pub fn lml_describe(&self, import_json: &str, class_name: &str) -> Result<String, Error> {
+        crate::lml::lml_describe(import_json, class_name)
+    }
+
+    /// Hydrate an instance of `class_name` from a data JSON.
+    #[cfg(feature = "lml")]
+    pub fn lml_fill(
+        &self,
+        import_json: &str,
+        class_name: &str,
+        data_json: &str,
+    ) -> Result<String, Error> {
+        crate::lml::lml_fill(import_json, class_name, data_json)
+    }
+
+    /// Fill and serialize an instance through the model's mappings.
+    #[cfg(feature = "lml")]
+    pub fn lml_materialize(
+        &self,
+        import_json: &str,
+        class_name: &str,
+        data_json: &str,
+        format: &str,
+    ) -> Result<String, Error> {
+        crate::lml::lml_materialize(import_json, class_name, data_json, format)
+    }
+
+    /// Validate a data JSON against the imported class schema.
+    #[cfg(feature = "lml")]
+    pub fn lml_validate(
+        &self,
+        import_json: &str,
+        class_name: &str,
+        data_json: &str,
+    ) -> Result<String, Error> {
+        crate::lml::lml_validate(import_json, class_name, data_json)
+    }
+
+    /// The runtime's JSON Schema for the imported vocabulary.
+    #[cfg(feature = "lml")]
+    pub fn lml_schema_json(&self, import_json: &str, root: &str) -> Result<String, Error> {
+        crate::lml::lml_schema_json(import_json, root)
     }
 }
 

@@ -1039,6 +1039,120 @@ pub extern "C" fn ceradoc_diff_core(
     })
 }
 
+/// Compile LML schema text into the sealed vocabulary table JSON
+/// (ceradoc-rs#33). The LML lane is artifact-independent, like `diff_core`.
+#[cfg(feature = "lml")]
+#[no_mangle]
+pub extern "C" fn ceradoc_lml_import(
+    lml_ptr: *const u8,
+    lml_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let lml_text = parse_input(lml_ptr, lml_len)?;
+        crate::lml::lml_import(&lml_text)
+    })
+}
+
+/// One class's definition from an LML vocabulary table JSON.
+#[cfg(feature = "lml")]
+#[no_mangle]
+pub extern "C" fn ceradoc_lml_describe(
+    import_ptr: *const u8,
+    import_len: usize,
+    class_ptr: *const u8,
+    class_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let import_json = parse_input(import_ptr, import_len)?;
+        let class_name = parse_input(class_ptr, class_len)?;
+        crate::lml::lml_describe(&import_json, &class_name)
+    })
+}
+
+/// Hydrate a data JSON as the LML model class's JSON wire.
+#[cfg(feature = "lml")]
+#[no_mangle]
+pub extern "C" fn ceradoc_lml_fill(
+    import_ptr: *const u8,
+    import_len: usize,
+    class_ptr: *const u8,
+    class_len: usize,
+    data_ptr: *const u8,
+    data_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let import_json = parse_input(import_ptr, import_len)?;
+        let class_name = parse_input(class_ptr, class_len)?;
+        let data_json = parse_input(data_ptr, data_len)?;
+        crate::lml::lml_fill(&import_json, &class_name, &data_json)
+    })
+}
+
+/// Fill an LML model instance and serialize it through the model's own
+/// mappings (`json`, `yaml`, `toml` or `xml`).
+#[cfg(feature = "lml")]
+#[no_mangle]
+pub extern "C" fn ceradoc_lml_materialize(
+    import_ptr: *const u8,
+    import_len: usize,
+    class_ptr: *const u8,
+    class_len: usize,
+    data_ptr: *const u8,
+    data_len: usize,
+    format_ptr: *const u8,
+    format_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let import_json = parse_input(import_ptr, import_len)?;
+        let class_name = parse_input(class_ptr, class_len)?;
+        let data_json = parse_input(data_ptr, data_len)?;
+        let format = parse_input(format_ptr, format_len)?;
+        crate::lml::lml_materialize(&import_json, &class_name, &data_json, &format)
+    })
+}
+
+/// Validate a data JSON against the imported LML class schema: the
+/// diagnostics JSON list, empty (`[]`) when valid.
+#[cfg(feature = "lml")]
+#[no_mangle]
+pub extern "C" fn ceradoc_lml_validate(
+    import_ptr: *const u8,
+    import_len: usize,
+    class_ptr: *const u8,
+    class_len: usize,
+    data_ptr: *const u8,
+    data_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let import_json = parse_input(import_ptr, import_len)?;
+        let class_name = parse_input(class_ptr, class_len)?;
+        let data_json = parse_input(data_ptr, data_len)?;
+        crate::lml::lml_validate(&import_json, &class_name, &data_json)
+    })
+}
+
+/// The runtime's JSON Schema for the imported LML vocabulary.
+#[cfg(feature = "lml")]
+#[no_mangle]
+pub extern "C" fn ceradoc_lml_schema_json(
+    import_ptr: *const u8,
+    import_len: usize,
+    root_ptr: *const u8,
+    root_len: usize,
+    out_len: *mut usize,
+) -> *mut u8 {
+    guard(out_len, || {
+        let import_json = parse_input(import_ptr, import_len)?;
+        let root = parse_input(root_ptr, root_len)?;
+        crate::lml::lml_schema_json(&import_json, &root)
+    })
+}
+
 fn bytes_input(ptr: *const u8, len: usize) -> Result<Vec<u8>, String> {
     if len == 0 {
         return Ok(Vec::new());

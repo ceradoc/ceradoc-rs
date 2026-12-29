@@ -1,0 +1,562 @@
+{
+  "description": "LML vocabulary import and fill-in fixture (ceradoc-rs#33): the Ceramics LML schema (ceradoc-ruby#635), one data document and the expected import / describe / fill / materialize / validate outputs. Rust, Python and TypeScript replay the same lml_import, lml_describe, lml_fill, lml_materialize and lml_validate calls over the table and must reproduce these values (byte-equal modulo key order; YAML and XML strings exact).",
+  "lml": "lml \"1.0\"\n\nmodels Ceramics version \"1.0.0\" {\n  namespace CeramicsNs {\n    uri \"http://example.com/ceramics\"\n    prefix \"cer\"\n  }\n\n  class Ceramic {\n    attribute location, String { cardinality 1 }\n    attribute kiln, String\n    attribute style, String { values { \"raku\", \"stoneware\" } }\n    attribute notes, String { cardinality 0..2 }\n  }\n}\n\nmapping xml Ceramic {\n  element \"ceramic\"\n  namespace CeramicsNs\n  map_element \"location\" location\n  map_element \"kiln\" kiln\n  map_element \"style\" style\n  map_element \"notes\" notes\n}\n",
+  "class_name": "Ceramic",
+  "data": {
+    "location": "Kyoto",
+    "kiln": "Noborigama",
+    "style": "raku",
+    "notes": [
+      "wood-fired",
+      "anagama"
+    ]
+  },
+  "import": {
+    "format": "ceradoc.lml.vocabulary/1",
+    "model": "Ceramics",
+    "versions": {
+      "Ceramics": "1.0.0"
+    },
+    "namespaces": [
+      {
+        "name": "CeramicsNs",
+        "uri": "http://example.com/ceramics",
+        "prefix": "cer"
+      }
+    ],
+    "classes": [
+      {
+        "name": "Ceramic",
+        "parent": null,
+        "abstract": false,
+        "visibility": "public",
+        "definition": null,
+        "comments": [],
+        "attributes": [
+          {
+            "name": "location",
+            "type": "String",
+            "resolved_type": {
+              "kind": "builtin",
+              "name": "string"
+            },
+            "required": true,
+            "optional": false,
+            "collection": false,
+            "cardinality": {
+              "min": "1"
+            },
+            "literal": false,
+            "default": null,
+            "values": [],
+            "pattern": null,
+            "xml_role": null,
+            "render_nil": false,
+            "definition": null
+          },
+          {
+            "name": "kiln",
+            "type": "String",
+            "resolved_type": {
+              "kind": "builtin",
+              "name": "string"
+            },
+            "required": false,
+            "optional": true,
+            "collection": false,
+            "cardinality": null,
+            "literal": false,
+            "default": null,
+            "values": [],
+            "pattern": null,
+            "xml_role": null,
+            "render_nil": false,
+            "definition": null
+          },
+          {
+            "name": "style",
+            "type": "String",
+            "resolved_type": {
+              "kind": "builtin",
+              "name": "string"
+            },
+            "required": false,
+            "optional": true,
+            "collection": false,
+            "cardinality": null,
+            "literal": false,
+            "default": null,
+            "values": [
+              "raku",
+              "stoneware"
+            ],
+            "pattern": null,
+            "xml_role": null,
+            "render_nil": false,
+            "definition": null
+          },
+          {
+            "name": "notes",
+            "type": "String",
+            "resolved_type": {
+              "kind": "collection",
+              "name": "string[]",
+              "element": {
+                "kind": "builtin",
+                "name": "string"
+              }
+            },
+            "required": false,
+            "optional": true,
+            "collection": true,
+            "cardinality": {
+              "min": "0",
+              "max": "2"
+            },
+            "literal": false,
+            "default": null,
+            "values": [],
+            "pattern": null,
+            "xml_role": null,
+            "render_nil": false,
+            "definition": null
+          }
+        ],
+        "operations": [],
+        "xml_namespace": null,
+        "xml_mappings": [
+          {
+            "format": "xml",
+            "target": "Ceramic",
+            "element_name": "ceramic",
+            "namespace_ref": "CeramicsNs",
+            "rules": [
+              {
+                "kind": "element",
+                "wire": "location",
+                "field": "location"
+              },
+              {
+                "kind": "element",
+                "wire": "kiln",
+                "field": "kiln"
+              },
+              {
+                "kind": "element",
+                "wire": "style",
+                "field": "style"
+              },
+              {
+                "kind": "element",
+                "wire": "notes",
+                "field": "notes"
+              }
+            ]
+          }
+        ],
+        "key_value_mappings": []
+      }
+    ],
+    "enums": [],
+    "data_types": [],
+    "primitives": [],
+    "grammars": [],
+    "document": {
+      "name": "Ceramics",
+      "lml_version": "1.0",
+      "classes": [
+        {
+          "name": "Ceramic",
+          "attributes": [
+            {
+              "name": "location",
+              "type": "String",
+              "cardinality": {
+                "min": "1"
+              }
+            },
+            {
+              "name": "kiln",
+              "type": "String"
+            },
+            {
+              "name": "style",
+              "type": "String",
+              "value_set": [
+                "raku",
+                "stoneware"
+              ]
+            },
+            {
+              "name": "notes",
+              "type": "String",
+              "cardinality": {
+                "min": "0",
+                "max": "2"
+              }
+            }
+          ]
+        }
+      ],
+      "namespaces": [
+        {
+          "name": "CeramicsNs",
+          "uri": "http://example.com/ceramics",
+          "prefix": "cer"
+        }
+      ],
+      "model_versions": {
+        "Ceramics": "1.0.0"
+      },
+      "serialization_mappings": [
+        {
+          "format": "xml",
+          "target": "Ceramic",
+          "element_name": "ceramic",
+          "namespace_ref": "CeramicsNs",
+          "rules": [
+            {
+              "kind": "element",
+              "wire": "location",
+              "field": "location"
+            },
+            {
+              "kind": "element",
+              "wire": "kiln",
+              "field": "kiln"
+            },
+            {
+              "kind": "element",
+              "wire": "style",
+              "field": "style"
+            },
+            {
+              "kind": "element",
+              "wire": "notes",
+              "field": "notes"
+            }
+          ]
+        }
+      ]
+    },
+    "checksum": "sha256:481e61e920a920a9fb5f593871f854341c6f9679672b4d309864197a0fbdd476"
+  },
+  "describe": {
+    "name": "Ceramic",
+    "parent": null,
+    "abstract": false,
+    "visibility": "public",
+    "definition": null,
+    "comments": [],
+    "attributes": [
+      {
+        "name": "location",
+        "type": "String",
+        "resolved_type": {
+          "kind": "builtin",
+          "name": "string"
+        },
+        "required": true,
+        "optional": false,
+        "collection": false,
+        "cardinality": {
+          "min": "1"
+        },
+        "literal": false,
+        "default": null,
+        "values": [],
+        "pattern": null,
+        "xml_role": null,
+        "render_nil": false,
+        "definition": null
+      },
+      {
+        "name": "kiln",
+        "type": "String",
+        "resolved_type": {
+          "kind": "builtin",
+          "name": "string"
+        },
+        "required": false,
+        "optional": true,
+        "collection": false,
+        "cardinality": null,
+        "literal": false,
+        "default": null,
+        "values": [],
+        "pattern": null,
+        "xml_role": null,
+        "render_nil": false,
+        "definition": null
+      },
+      {
+        "name": "style",
+        "type": "String",
+        "resolved_type": {
+          "kind": "builtin",
+          "name": "string"
+        },
+        "required": false,
+        "optional": true,
+        "collection": false,
+        "cardinality": null,
+        "literal": false,
+        "default": null,
+        "values": [
+          "raku",
+          "stoneware"
+        ],
+        "pattern": null,
+        "xml_role": null,
+        "render_nil": false,
+        "definition": null
+      },
+      {
+        "name": "notes",
+        "type": "String",
+        "resolved_type": {
+          "kind": "collection",
+          "name": "string[]",
+          "element": {
+            "kind": "builtin",
+            "name": "string"
+          }
+        },
+        "required": false,
+        "optional": true,
+        "collection": true,
+        "cardinality": {
+          "min": "0",
+          "max": "2"
+        },
+        "literal": false,
+        "default": null,
+        "values": [],
+        "pattern": null,
+        "xml_role": null,
+        "render_nil": false,
+        "definition": null
+      }
+    ],
+    "operations": [],
+    "xml_namespace": null,
+    "xml_mappings": [
+      {
+        "format": "xml",
+        "target": "Ceramic",
+        "element_name": "ceramic",
+        "namespace_ref": "CeramicsNs",
+        "rules": [
+          {
+            "kind": "element",
+            "wire": "location",
+            "field": "location"
+          },
+          {
+            "kind": "element",
+            "wire": "kiln",
+            "field": "kiln"
+          },
+          {
+            "kind": "element",
+            "wire": "style",
+            "field": "style"
+          },
+          {
+            "kind": "element",
+            "wire": "notes",
+            "field": "notes"
+          }
+        ]
+      }
+    ],
+    "key_value_mappings": []
+  },
+  "fill": {
+    "location": "Kyoto",
+    "kiln": "Noborigama",
+    "style": "raku",
+    "notes": [
+      "wood-fired",
+      "anagama"
+    ]
+  },
+  "materialize": {
+    "json": {
+      "location": "Kyoto",
+      "kiln": "Noborigama",
+      "style": "raku",
+      "notes": [
+        "wood-fired",
+        "anagama"
+      ]
+    },
+    "yaml": "location: Kyoto\nkiln: Noborigama\nstyle: raku\nnotes:\n- wood-fired\n- anagama\n",
+    "xml": "<ceramic xmlns=\"http://example.com/ceramics\"><location>Kyoto</location><kiln>Noborigama</kiln><style>raku</style><notes>wood-fired</notes><notes>anagama</notes></ceramic>"
+  },
+  "validate": [
+    {
+      "name": "valid",
+      "data": {
+        "location": "Kyoto"
+      },
+      "diagnostics": []
+    },
+    {
+      "name": "missing_required",
+      "data": {
+        "kiln": "Noborigama"
+      },
+      "diagnostics": [
+        {
+          "code": "required_attribute",
+          "severity": "error",
+          "message": "Ceramic.location: required attribute is missing",
+          "path": "Ceramic.location",
+          "attribute": "location"
+        }
+      ]
+    },
+    {
+      "name": "unknown_attribute",
+      "data": {
+        "location": "Kyoto",
+        "weight": 3
+      },
+      "diagnostics": [
+        {
+          "code": "unknown_attribute",
+          "severity": "error",
+          "message": "Ceramic.weight: attribute is not declared",
+          "path": "Ceramic.weight",
+          "attribute": "weight"
+        }
+      ]
+    },
+    {
+      "name": "enum_violation",
+      "data": {
+        "location": "Kyoto",
+        "style": "clay"
+      },
+      "diagnostics": [
+        {
+          "code": "enum_violation",
+          "severity": "error",
+          "message": "Ceramic.style: value \"clay\" is not one of [raku, stoneware]",
+          "path": "Ceramic.style",
+          "attribute": "style"
+        }
+      ]
+    },
+    {
+      "name": "cardinality_violation",
+      "data": {
+        "location": "Kyoto",
+        "notes": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "cardinality_violation",
+          "severity": "error",
+          "message": "Ceramic.notes: expected at most 2 value(s), found 3",
+          "path": "Ceramic.notes",
+          "attribute": "notes"
+        }
+      ]
+    },
+    {
+      "name": "type_mismatch",
+      "data": {
+        "location": [
+          "Kyoto",
+          "Osaka"
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "type_mismatch",
+          "severity": "error",
+          "message": "Ceramic: cast to string failed for [\"Kyoto\",\"Osaka\"]: expected a scalar value",
+          "path": "Ceramic",
+          "attribute": null
+        }
+      ]
+    },
+    {
+      "name": "unknown_class",
+      "class_name": "Nope",
+      "data": {},
+      "diagnostics": [
+        {
+          "code": "unknown_class",
+          "severity": "error",
+          "message": "unknown model class Nope",
+          "path": "Nope",
+          "attribute": null
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$ref": "#/$defs/Ceramic",
+    "$defs": {
+      "Ceramic": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kiln": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "style": {
+            "$ref": "#/$defs/CeramicStyleValues"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CeramicStyleValues": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "raku",
+            "enum": [
+              "raku",
+              "stoneware"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
