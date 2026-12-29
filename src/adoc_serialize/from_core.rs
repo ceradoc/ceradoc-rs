@@ -879,7 +879,14 @@ fn build_verbatim_block(
                 .filter(|v| ruby_truthy(v))
                 .map(value_to_s)
                 .unwrap_or_default();
-            let named = if label.is_empty() {
+            // The block attribute list carries `reviewer` itself when the
+            // engine emitted it on element_attributes (with `from`/`to`/
+            // `date`); the annotation_label fallback only fills in a
+            // hand-built ReviewerBlock that has no attribute list.
+            let has_reviewer_attribute = ruby_array(get(block, "element_attributes"))
+                .iter()
+                .any(|attr| get(attr, "name").and_then(Value::as_str) == Some("reviewer"));
+            let named = if label.is_empty() || has_reviewer_attribute {
                 vec![]
             } else {
                 vec![("reviewer".to_string(), vec![sv(&label)])]
@@ -966,7 +973,13 @@ fn transform_annotation(annotation: &Value) -> Result<Value, String> {
         .unwrap_or_default()
         .to_uppercase();
     let children = children_of(annotation);
-    let needs_example = children.len() > 1
+    // An annotation whose block attribute list carries named attributes
+    // (`[NOTE,align=center]`, ...) has no way to spell them on the one-line
+    // Admonition model; the delimited Block::Example model carries the list
+    // (ceradoc-rs#62).
+    let has_block_attributes = !ruby_array(get(annotation, "element_attributes")).is_empty();
+    let needs_example = has_block_attributes
+        || children.len() > 1
         || children
             .iter()
             .any(|child| type_of(child) != Some("ParagraphBlock"));
@@ -974,7 +987,7 @@ fn transform_annotation(annotation: &Value) -> Result<Value, String> {
         let attrs = attribute_list_value(vec![atype], vec![]);
         let id = get(annotation, "id").cloned().unwrap_or(Value::Null);
         let title = get(annotation, "title").cloned().unwrap_or(Value::Null);
-        Ok(adoc_model(
+        let model = adoc_model(
             "Block::Example",
             vec![
                 ("id", id),
@@ -982,7 +995,8 @@ fn transform_annotation(annotation: &Value) -> Result<Value, String> {
                 ("lines", Value::Array(container_block_lines(annotation)?)),
                 ("attributes", attrs),
             ],
-        ))
+        );
+        Ok(attach_block_attribute_list(annotation, model))
     } else {
         let content = renderable_content(annotation);
         let text_elems = create_text_elements(&content)?;
