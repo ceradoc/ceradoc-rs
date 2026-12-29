@@ -1912,12 +1912,16 @@ impl<'a> Xf<'a> {
             return Vec::new();
         };
         let mut extras: Vec<(&'static str, Value)> = Vec::new();
+        let mut entries: Vec<Value> = Vec::new();
         if let Some(style) = self.first_positional_attr(block) {
             if !style.is_empty() {
-                extras.push(("block_semantic_type", sv(&style)));
+                if let Some(role) = role_shorthand_from_token(&style) {
+                    entries.push(block_element_attribute("role", &role));
+                } else {
+                    extras.push(("block_semantic_type", sv(&style)));
+                }
             }
         }
-        let mut entries: Vec<Value> = Vec::new();
         if let Some(Value::Array(positional)) = get(attrs, "positional") {
             for entry in positional.iter().skip(1) {
                 let value = match get(entry, "value") {
@@ -1971,6 +1975,72 @@ impl<'a> Xf<'a> {
             .into_iter()
             .filter(|(key, _)| *key != "block_semantic_type")
             .collect()
+    }
+
+    // Residual block attributes of a verbatim block (PassBlock, LiteralBlock,
+    // SourceBlock, ListingBlock): the leading style token is consumed into the
+    // CoreModel type (and for source/listing the language positional into
+    // `language`), while a role shorthand (`[.role]`), trailing positionals
+    // and named attributes (`[format=html]`, `[subs=attributes]`) stay on
+    // element_attributes so the block role/format survives the hub
+    // (ceradoc-ruby#754, #756; ceradoc-rs#62).
+    fn verbatim_block_extras(&self, block: &Value, core_type: &str) -> Vec<(&'static str, Value)> {
+        let Some(attrs) = as_attribute_list(get(block, "attributes")) else {
+            return Vec::new();
+        };
+        let mut entries: Vec<Value> = Vec::new();
+        let is_source_like = matches!(core_type, "SourceBlock" | "ListingBlock");
+        if let Some(style) = self.first_positional_attr(block) {
+            if let Some(role) = role_shorthand_from_token(&style) {
+                entries.push(block_element_attribute("role", &role));
+            }
+        }
+        let skip = if is_source_like { 2 } else { 1 };
+        if let Some(Value::Array(positional)) = get(attrs, "positional") {
+            for entry in positional.iter().skip(skip) {
+                let value = match get(entry, "value") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if !value.is_empty() {
+                    entries.push(block_element_attribute("positional", &value));
+                }
+            }
+        }
+        if let Some(Value::Array(named)) = get(attrs, "named") {
+            for entry in named {
+                let name = match get(entry, "name") {
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Null) | None => String::new(),
+                    Some(other) => value_to_s(Some(other)),
+                };
+                if name.is_empty() {
+                    continue;
+                }
+                if is_source_like && name == "language" {
+                    continue;
+                }
+                let values: Vec<Value> = match get(entry, "value") {
+                    Some(Value::Array(items)) => items.clone(),
+                    Some(Value::Null) | None => vec![],
+                    Some(other) => vec![other.clone()],
+                };
+                for value in values {
+                    let text = match value {
+                        Value::String(s) => unquote_attribute_value(&s),
+                        Value::Null => String::new(),
+                        other => value_to_s(Some(&other)),
+                    };
+                    entries.push(block_element_attribute(&name, &text));
+                }
+            }
+        }
+        if entries.is_empty() {
+            Vec::new()
+        } else {
+            vec![("element_attributes", Value::Array(entries))]
+        }
     }
 
     // A list's block attribute list (`[horizontal]`, `[quote]`, ...) has no
@@ -2119,20 +2189,24 @@ impl<'a> Xf<'a> {
         let content = lines.join("\n");
         let language = language_override.or_else(|| self.extract_block_language(block));
         let title = self.extract_title_text(&field_or_null(block, "title"));
-        Ok(core(
-            core_type,
-            vec![
-                ("id", field_or_null(block, "id")),
-                ("title", sopt(title)),
-                ("content", sv(&content)),
-                (
-                    "lines",
-                    Value::Array(lines.into_iter().map(Value::String).collect()),
-                ),
-                ("language", sopt(language)),
-                ("source_line", field_or_null(block, "source_line")),
-            ],
-        ))
+        let mut attrs: Vec<(&str, Value)> = vec![
+            ("id", field_or_null(block, "id")),
+            ("title", sopt(title)),
+            ("content", sv(&content)),
+            (
+                "lines",
+                Value::Array(lines.into_iter().map(Value::String).collect()),
+            ),
+            ("language", sopt(language)),
+            ("source_line", field_or_null(block, "source_line")),
+        ];
+        // A stem block writes its own residual attribute list
+        // (stem_block_extras); the other verbatim blocks keep their role,
+        // trailing positionals and named attributes here.
+        if core_type != "StemBlock" {
+            attrs.extend(self.verbatim_block_extras(block, core_type));
+        }
+        Ok(core(core_type, attrs))
     }
 
     /// Split an AsciiDoc attribute-list style shorthand into its style and
@@ -3648,6 +3722,37 @@ fn escaped_fragment_group(group: &[Value]) -> bool {
             _ => false,
         }
     })
+}
+
+// AsciiDoc positional attribute-list shorthand: `.role` / `.a.b` (and the
+// compact `#id.role` form) carries block/inline roles, not a style token.
+// A single role stays as-is; dotted roles join with a space, matching the
+// Asciidoctor `role` attribute.
+fn role_shorthand_from_token(token: &str) -> Option<String> {
+    let token = token.trim();
+    if !(token.starts_with('.') || token.starts_with('#')) {
+        return None;
+    }
+    let role_part = match token.find('#') {
+        Some(index) => {
+            let after = &token[index + 1..];
+            match after.find('.') {
+                Some(dot) => &after[dot + 1..],
+                None => "",
+            }
+        }
+        None => token,
+    };
+    let roles: Vec<&str> = role_part
+        .split('.')
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+        .collect();
+    if roles.is_empty() {
+        None
+    } else {
+        Some(roles.join(" "))
+    }
 }
 
 fn block_element_attribute(name: &str, value: &str) -> Value {

@@ -622,6 +622,7 @@ fn block_attribute_list_value(block: &Value) -> Option<Value> {
         }
     }
     let mut grouped: Vec<(String, Vec<Value>)> = Vec::new();
+    let role_shorthand_allowed = positional.is_empty();
     for attr in ruby_array(get(block, "element_attributes")) {
         let name = get(&attr, "name").and_then(Value::as_str).unwrap_or("");
         if name.is_empty() {
@@ -635,6 +636,19 @@ fn block_attribute_list_value(block: &Value) -> Option<Value> {
         if name == "positional" {
             positional.push(value);
             continue;
+        }
+        // A role element attribute is the `.role` shorthand on the block
+        // (`[.svgmap]`, `[.source]`) when no style positional precedes it;
+        // writing the shorthand keeps the block header spelling.
+        if name == "role" && role_shorthand_allowed && positional.is_empty() {
+            let shorthand: Vec<String> = value
+                .split_whitespace()
+                .map(|role| format!(".{role}"))
+                .collect();
+            if !shorthand.is_empty() {
+                positional.push(shorthand.join(""));
+                continue;
+            }
         }
         if let Some(entry) = grouped.iter_mut().find(|(n, _)| n == name) {
             entry.1.push(sv(&value));
