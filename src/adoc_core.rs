@@ -1805,17 +1805,19 @@ impl<'a> Xf<'a> {
         // CoreModel::Base carries `title`; dropping it loses the text on the
         // round trip (ceradoc-ruby#727).
         let title = self.extract_title_text(&field_or_null(para, "title"));
-        Ok(core(
-            "ParagraphBlock",
-            vec![
-                ("id", field_or_null(para, "id")),
-                ("title", sopt(title)),
-                ("content", sv(&text)),
-                ("lines", Value::Array(lines)),
-                ("source_line", field_or_null(para, "source_line")),
-                ("children", Value::Array(children)),
-            ],
-        ))
+        let mut attrs: Vec<(&str, Value)> = vec![
+            ("id", field_or_null(para, "id")),
+            ("title", sopt(title)),
+            ("content", sv(&text)),
+            ("lines", Value::Array(lines)),
+            ("source_line", field_or_null(para, "source_line")),
+            ("children", Value::Array(children)),
+        ];
+        // The paragraph's block attribute list (`[example]`, `[align=center]`,
+        // `[#id.role]`, ...) is block meaning; dropping it loses the style and
+        // named attributes on the round trip (ceradoc-ruby#750, ceradoc-rs#62).
+        attrs.extend(self.block_attribute_extras(para));
+        Ok(core("ParagraphBlock", attrs))
     }
 
     // -- Blocks -------------------------------------------------------------
@@ -1924,6 +1926,18 @@ impl<'a> Xf<'a> {
             extras.push(("element_attributes", Value::Array(entries)));
         }
         extras
+    }
+
+    // The named and trailing-positional attributes of a block whose leading
+    // style is already carried by the CoreModel type (the ExampleBlock,
+    // SidebarBlock, AnnotationBlock, ... class or annotation_type): the
+    // style is not repeated as block_semantic_type, but `[example,align=center]`
+    // keeps its `align=center` (ceradoc-rs#62).
+    fn block_attribute_residual_extras(&self, block: &Value) -> Vec<(&'static str, Value)> {
+        self.block_attribute_extras(block)
+            .into_iter()
+            .filter(|(key, _)| *key != "block_semantic_type")
+            .collect()
     }
 
     // A list's block attribute list (`[horizontal]`, `[quote]`, ...) has no
@@ -2067,11 +2081,9 @@ impl<'a> Xf<'a> {
             Some(style) => style.to_string(),
             None => String::new(),
         };
-        self.transform_typed_block(
-            block,
-            "AnnotationBlock",
-            vec![("annotation_type", sv(&canonical))],
-        )
+        let mut extra: Vec<(&str, Value)> = vec![("annotation_type", sv(&canonical))];
+        extra.extend(self.block_attribute_residual_extras(block));
+        self.transform_typed_block(block, "AnnotationBlock", extra)
     }
 
     fn transform_with_admonition_check(
@@ -2132,7 +2144,8 @@ impl<'a> Xf<'a> {
                     "partintro" => "PartintroBlock",
                     _ => native_type,
                 };
-                self.transform_typed_block(block, core_type, vec![])
+                let extras = self.block_attribute_residual_extras(block);
+                self.transform_typed_block(block, core_type, extras)
             }
             None => {
                 let extras = self.block_attribute_extras(block);
@@ -2143,14 +2156,16 @@ impl<'a> Xf<'a> {
 
     fn transform_reviewer_block(&self, block: &Value) -> Result<Value, String> {
         let label = self.named_attribute_value(block, "reviewer");
-        self.transform_typed_block(
-            block,
-            "ReviewerBlock",
-            vec![
-                ("annotation_type", sv("reviewer")),
-                ("annotation_label", sopt(label)),
-            ],
-        )
+        // The reviewer annotation's block attribute list — `reviewer`, `from`,
+        // `to`, `date` — rides on element_attributes alongside the
+        // annotation_label, so FromCoreModel re-emits the full list
+        // (ceradoc-ruby#750 point 2, ceradoc-rs#62).
+        let mut extra: Vec<(&str, Value)> = vec![
+            ("annotation_type", sv("reviewer")),
+            ("annotation_label", sopt(label)),
+        ];
+        extra.extend(self.block_attribute_residual_extras(block));
+        self.transform_typed_block(block, "ReviewerBlock", extra)
     }
 
     fn transform_typed_block(
@@ -3026,15 +3041,17 @@ impl<'a> Xf<'a> {
                 ("source_line", source_line.clone()),
             ],
         );
-        Ok(core(
-            "AnnotationBlock",
-            vec![
-                ("annotation_type", sv(&canonical)),
-                ("content", sv(&content_text)),
-                ("children", Value::Array(vec![paragraph])),
-                ("source_line", source_line),
-            ],
-        ))
+        let mut attrs: Vec<(&str, Value)> = vec![
+            ("annotation_type", sv(&canonical)),
+            ("content", sv(&content_text)),
+            ("children", Value::Array(vec![paragraph])),
+            ("source_line", source_line),
+        ];
+        // An admonition whose model carries a block attribute list keeps it
+        // on the AnnotationBlock the same way the delimited-block style does
+        // (ceradoc-rs#62).
+        attrs.extend(self.block_attribute_extras(admonition));
+        Ok(core("AnnotationBlock", attrs))
     }
 
     fn transform_image(&self, image: &Value, inline: bool) -> Result<Value, String> {
