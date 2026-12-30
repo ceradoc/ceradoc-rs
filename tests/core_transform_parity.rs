@@ -88,8 +88,8 @@ fn adoc_to_core_matches_every_hub_vector() {
     files.sort();
     assert_eq!(
         files.len(),
-        124,
-        "expected the sealed hub vector set (124), got {}",
+        126,
+        "expected the sealed hub vector set (126), got {}",
         files.len()
     );
 
@@ -127,7 +127,7 @@ fn adoc_to_core_matches_every_hub_vector() {
             .collect::<Vec<_>>()
             .join("\n")
     );
-    assert_eq!(checked, 124, "expected 124 checked hub vectors");
+    assert_eq!(checked, 126, "expected 126 checked hub vectors");
     println!("checked {checked} hub vectors, 0 diffs");
 }
 

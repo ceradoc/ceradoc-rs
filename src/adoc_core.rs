@@ -2599,7 +2599,15 @@ impl<'a> Xf<'a> {
         let (children, content_opt) = self.build_typed_block_children(&lines_val)?;
         let title = self.extract_title_text(&field_or_null(block, "title"));
         let language = self.extract_block_language(block);
-        let delimiter_type = block_delimiter_type(block);
+        // The AnnotationBlock wire carries no delimiter: FromCoreModel
+        // collapses a single-paragraph delimited admonition to the
+        // `NOTE:` line form, so recording the fence here would break the
+        // round trip (ceradoc/ceradoc-rs#79).
+        let delimiter_type = if core_type == "AnnotationBlock" {
+            None
+        } else {
+            block_delimiter_type(block)
+        };
         let mut attrs: Vec<(&str, Value)> = vec![
             ("id", field_or_null(block, "id")),
             ("title", sopt(title)),

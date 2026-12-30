@@ -42,8 +42,8 @@ fn adoc_serializer_matches_every_format_model_vector() {
     files.sort();
     assert_eq!(
         files.len(),
-        124,
-        "expected the sealed format-model vector set (124), got {}",
+        126,
+        "expected the sealed format-model vector set (126), got {}",
         files.len()
     );
 
@@ -94,6 +94,6 @@ fn adoc_serializer_matches_every_format_model_vector() {
             .collect::<Vec<_>>()
             .join("\n")
     );
-    assert_eq!(checked, 124, "expected 124 checked format-model vectors");
+    assert_eq!(checked, 126, "expected 126 checked format-model vectors");
     println!("checked {checked} format-model vectors, 0 diffs");
 }
