@@ -548,6 +548,115 @@ ceradoc diff --exit-code --from-a asciidoc --from-b markdown manual.adoc manual.
 
 ---
 
+=== hash
+
+Print the semantic fingerprint of each document: a SHA-256 digest of the
+canonical CoreModel tree with the volatile position attributes
+(`source_line`) removed. The fingerprint is an identity over the document's
+meaning rather than its bytes: a formatting-only change leaves it
+unchanged, and a document and its lossless conversion in another format
+share a fingerprint. See
+link:/ceradoc/references/semantic-diff/[Semantic Diff].
+
+.Syntax
+----
+ceradoc hash FILE... [OPTIONS]
+----
+
+.Arguments
+[horizontal]
+`FILE...`:: One or more document paths (the format is auto-detected from the extension)
+
+.Options
+[horizontal]
+`--from`, `-f FORMAT`:: Source format (auto-detected from extension)
+`--format`:: Output channel: `text` (default) or `json`
+
+.Examples
+----
+# Fingerprint one document: "<fingerprint>  <path>"
+ceradoc hash manual.adoc
+
+# Fingerprint several files of several formats
+ceradoc hash manual.adoc reference.md
+
+# Machine-readable typed report
+ceradoc hash --format json manual.adoc
+
+# A file with no detectable extension
+ceradoc hash --from asciidoc manual.txt
+----
+
+Text output is one `<fingerprint>  <path>` line per file (two spaces, the
+checksum-file convention). `--format json` emits the typed report
+(`Ceradoc::Fingerprint::Report`):
+
+[source,json]
+----
+{
+  "files": [
+    {
+      "path": "manual.adoc",
+      "fingerprint": "9f2c…",
+      "format": "asciidoc"
+    }
+  ]
+}
+----
+
+.Exit Codes
+[horizontal]
+`0`:: All files hashed
+`1`:: A file is missing, its format is unknown, or an option is invalid
+
+---
+
+=== refs
+
+Check a set of documents for broken references: an unresolved
+cross-reference (`<<anchor>>` or `xref:target[]`), an unresolvable `include::`
+directive, a duplicate explicit anchor (`[[id]]` / `[#id]`), or a missing
+image. Anchors are collected from every document in the set and from the
+files they include; cross-document references resolve through the document
+set and the source graph. Includes resolve with the same resolver and
+base-directory rules as `ceradoc convert`; relative image paths resolve
+against the assembled document's root directory (honouring `imagesdir`).
+
+.Syntax
+----
+ceradoc refs FILE... [OPTIONS]
+----
+
+.Arguments
+[horizontal]
+`FILE...`:: One or more document paths forming the document set
+
+.Options
+[horizontal]
+`--format`:: Output channel: `text` (default, findings grouped by document) or `json` (the typed `Ceradoc::Refs::Report`)
+`--exit-code`:: Exit 1 when any finding exists; 0 when the set is clean
+`--base-dir DIR`:: Base directory for root include resolution (default: dirname of each FILE)
+`--allow-unsafe-includes`:: Disable path-traversal protection for include resolution
+
+.Examples
+----
+# Report broken references in a document set
+ceradoc refs manual.adoc glossary.adoc
+
+# Machine-readable typed report
+ceradoc refs --format json manual.adoc glossary.adoc
+
+# CI gate: fail the build on any integrity finding
+ceradoc refs --exit-code manual.adoc glossary.adoc
+----
+
+.Exit Codes
+[horizontal]
+`0`:: No findings, or findings without `--exit-code`
+`1`:: Findings found with `--exit-code`, or an error
+
+---
+
 === mcp
 
 Run the Model Context Protocol server on stdio.

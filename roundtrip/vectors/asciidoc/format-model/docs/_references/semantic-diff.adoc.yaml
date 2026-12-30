@@ -1083,7 +1083,7 @@ sections:
       - model: NamedAttribute
         name: cols
         value:
-        - '"1,3"'
+        - '1,3'
       rejected_positional: []
       rejected_named: []
   - model: LineBreak
@@ -1902,46 +1902,507 @@ sections:
   title:
     model: Title
     source_line: 174
+    content: Fingerprints
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 176
+    content:
+    - model: TextElement
+      source_line: 176
+      content:
+      - The semantic diff answers "what changed between these documents"; the
+      line_break: "\n"
+    - model: TextElement
+      source_line: 177
+      content:
+      - model: TextElement
+        source_line: 177
+        content:
+        - semantic fingerprint (
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 177
+        content:
+        - model: TextElement
+          source_line: 177
+          content:
+          - ceradoc hash
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 177
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 177
+        content:
+        - model: TextElement
+          source_line: 177
+          content:
+          - Ceradoc.fingerprint
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 177
+        content:
+        - ","
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 178
+      content:
+      - model: Inline::Monospace
+        source_line: 178
+        content:
+        - model: TextElement
+          source_line: 178
+          content:
+          - Ceradoc::Fingerprint
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 178
+        content:
+        - ) answers "is this the same document?". The digest is
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 179
+      content:
+      - SHA-256 over the canonical serialization of the CoreModel tree with the
+      line_break: "\n"
+    - model: TextElement
+      source_line: 180
+      content:
+      - model: TextElement
+        source_line: 180
+        content:
+        - volatile position attributes removed (
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 180
+        content:
+        - model: TextElement
+          source_line: 180
+          content:
+          - source_line
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 180
+        content:
+        - ", the same bookkeeping"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 181
+      content:
+      - 'the diff ignores):'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 183
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 183
+      content:
+      - model: TextElement
+        source_line: 183
+        content:
+        - model: TextElement
+          source_line: 183
+          content:
+          - the same document always gives the same fingerprint;
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 184
+      content:
+      - model: TextElement
+        source_line: 184
+        content:
+        - model: TextElement
+          source_line: 184
+          content:
+          - a formatting-only change (whitespace, blank-line runs, rewrapping) leaves
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 185
+        content:
+        - model: TextElement
+          source_line: 185
+          content:
+          - the fingerprint unchanged;
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 186
+      content:
+      - model: TextElement
+        source_line: 186
+        content:
+        - model: TextElement
+          source_line: 186
+          content:
+          - a document and its converted form in another format give the same
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 187
+        content:
+        - model: TextElement
+          source_line: 187
+          content:
+          - fingerprint when the conversion is meaning-preserving — the two sides
+            land
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 188
+        content:
+        - model: TextElement
+          source_line: 188
+          content:
+          - on an equal CoreModel, the same hub equality the semantic diff tests;
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 189
+      content:
+      - model: TextElement
+        source_line: 189
+        content:
+        - model: TextElement
+          source_line: 189
+          content:
+          - a content change changes the fingerprint.
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 190
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 191
+    content:
+    - model: TextElement
+      source_line: 191
+      content:
+      - Diff is the delta; the fingerprint is the identity.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 193
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 193
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 195
+      content:
+      - 'Ceradoc.fingerprint("= Doc\n\nBody.\n", from: :asciidoc)'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 196
+      content:
+      - 'Ceradoc.fingerprint(core)                 # a CoreModel'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 197
+      content:
+      - 'Ceradoc.fingerprint("manual.adoc")        # a file path, format detected'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 198
+      content:
+      - 'Ceradoc::Fingerprint.of(text, from: :markdown)'
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 201
+    content:
+    - model: TextElement
+      source_line: 201
+      content:
+      - model: Inline::Monospace
+        source_line: 201
+        content:
+        - model: TextElement
+          source_line: 201
+          content:
+          - ceradoc hash FILE...
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 201
+        content:
+        - " prints "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 201
+        content:
+        - model: TextElement
+          source_line: 201
+          content:
+          - "<fingerprint>  <path>"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 201
+        content:
+        - " per file (the"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 202
+      content:
+      - model: TextElement
+        source_line: 202
+        content:
+        - 'checksum-file convention), or the typed '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 202
+        content:
+        - model: TextElement
+          source_line: 202
+          content:
+          - Ceradoc::Fingerprint::Report
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 202
+        content:
+        - " with"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 203
+      content:
+      - model: Inline::Monospace
+        source_line: 203
+        content:
+        - model: TextElement
+          source_line: 203
+          content:
+          - "--format json"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 203
+        content:
+        - ":"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 205
+    title:
+    attributes:
+    lines:
+    - model: TextElement
+      source_line: 206
+      content:
+      - ceradoc hash manual.adoc
+      line_break: "\n"
+    - model: TextElement
+      source_line: 207
+      content:
+      - ceradoc hash --format json manual.adoc reference.md
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Block::SourceCode
+    source_line: 210
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 210
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: json
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 212
+      content:
+      - "{"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 213
+      content:
+      - '  "files": ['
+      line_break: "\n"
+    - model: TextElement
+      source_line: 214
+      content:
+      - "    {"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 215
+      content:
+      - '      "path": "manual.adoc",'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 216
+      content:
+      - '      "fingerprint": "9f2c…",'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 217
+      content:
+      - '      "format": "asciidoc"'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 218
+      content:
+      - "    }"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 219
+      content:
+      - "  ]"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 220
+      content:
+      - "}"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 223
+    content:
+    - model: TextElement
+      source_line: 223
+      content:
+      - model: TextElement
+        source_line: 223
+        content:
+        - 'Because equality is hub equality, a '
+        line_break: ''
+      - model: Inline::Bold
+        source_line: 223
+        content:
+        - model: TextElement
+          source_line: 223
+          content:
+          - lossy
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 223
+        content:
+        - " conversion — one whose diff is"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 224
+      content:
+      - not empty, such as the AsciiDoc document header downgraded by the Markdown
+      line_break: "\n"
+    - model: TextElement
+      source_line: 225
+      content:
+      - 'lane — gives a different fingerprint: the fingerprint follows the same hub'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 226
+      content:
+      - equality the diff tests.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 228
+  title:
+    model: Title
+    source_line: 228
     content: Limitations
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: List::Unordered
-    source_line: 176
+    source_line: 230
     prefix: "*"
     items:
     - model: List::Item
-      source_line: 176
+      source_line: 230
       content:
       - model: TextElement
-        source_line: 176
+        source_line: 230
         content:
         - model: TextElement
-          source_line: 176
+          source_line: 230
           content:
           - 'Matching is structural and positional: duplicated identical constructs'
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 177
+        source_line: 231
         content:
         - model: TextElement
-          source_line: 177
+          source_line: 231
           content:
           - 'align in order, and '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 177
+          source_line: 231
           content:
           - model: TextElement
-            source_line: 177
+            source_line: 231
             content:
             - moved
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 177
+          source_line: 231
           content:
           - " covers an identical-key reordering."
           line_break: ''
@@ -1951,31 +2412,31 @@ sections:
       attached: []
       nested:
     - model: List::Item
-      source_line: 178
+      source_line: 232
       content:
       - model: TextElement
-        source_line: 178
+        source_line: 232
         content:
         - model: TextElement
-          source_line: 178
+          source_line: 232
           content:
           - A changed element is reported as one change at its own path; its
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 179
+        source_line: 233
         content:
         - model: TextElement
-          source_line: 179
+          source_line: 233
           content:
           - summaries are whole-element text bounded to 80 characters, not a
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 180
+        source_line: 234
         content:
         - model: TextElement
-          source_line: 180
+          source_line: 234
           content:
           - word-level text diff.
           line_break: ''
@@ -1985,23 +2446,23 @@ sections:
       attached: []
       nested:
     - model: List::Item
-      source_line: 181
+      source_line: 235
       content:
       - model: TextElement
-        source_line: 181
+        source_line: 235
         content:
         - model: TextElement
-          source_line: 181
+          source_line: 235
           content:
           - Only the CoreModel is compared, so a construct a format's parser drops
             is
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 182
+        source_line: 236
         content:
         - model: TextElement
-          source_line: 182
+          source_line: 236
           content:
           - not visible to the diff.
           line_break: ''

@@ -29,6 +29,9 @@ children:
   title: Semantic Diff
   level: 0
   content: Semantic Diff
+  title_children:
+  - type: TextContent
+    text: Semantic Diff
 - type: ParagraphBlock
   source_line: 3
   children:
@@ -278,6 +281,12 @@ children:
         parent''s own attributes, so a changed paragraph is one change at the paragraph
         path, never a change per text run.'
       callouts: []
+    title_children:
+    - type: TextContent
+      text: How elements are matched
+  title_children:
+  - type: TextContent
+    text: What it compares
 - type: SectionElement
   id: _path_grammar
   title: Path grammar
@@ -558,6 +567,9 @@ children:
     - Ceradoc::Diff.resolve(document, path) returns the element a path addresses,
       so a path can be turned back into the model node it names.
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Path grammar
 - type: SectionElement
   id: _text_and_json_output
   title: Text and JSON output
@@ -722,6 +734,9 @@ children:
     - The JSON parses back into the model (Ceradoc::Diff::Report.from_json(report.to_json)
       == report).
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Text and JSON output
 - type: SectionElement
   id: _ruby_api
   title: Ruby API
@@ -795,6 +810,9 @@ children:
       text with from_a: / from_b:, or a file path; a path is parsed by its detected
       format unless a format is given.'
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Ruby API
 - type: SectionElement
   id: _crossformat_comparison
   title: Cross-format comparison
@@ -841,6 +859,9 @@ children:
       so the header is reported as removed. Comparing across formats therefore also
       measures what a conversion downgraded.'
     callouts: []
+  title_children:
+  - type: TextContent
+    text: Cross-format comparison
 - type: SectionElement
   id: _ci_usage
   title: CI usage
@@ -883,25 +904,244 @@ children:
       manual.md"
     language: yaml
     callouts: []
+  title_children:
+  - type: TextContent
+    text: CI usage
 - type: SectionElement
-  id: _limitations
-  title: Limitations
+  id: _fingerprints
+  title: Fingerprints
   source_line: 174
   level: 1
   children:
-  - type: ListBlock
+  - type: ParagraphBlock
     source_line: 176
+    children:
+    - type: TextContent
+      text: The semantic diff answers "what changed between these documents"; the
+        semantic fingerprint (
+    - type: MonospaceElement
+      source_line: 177
+      children: []
+      content: ceradoc hash
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 177
+      children: []
+      content: Ceradoc.fingerprint
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 178
+      children: []
+      content: Ceradoc::Fingerprint
+      constraint: constrained
+    - type: TextContent
+      text: ) answers "is this the same document?". The digest is SHA-256 over the
+        canonical serialization of the CoreModel tree with the volatile position attributes
+        removed (
+    - type: MonospaceElement
+      source_line: 180
+      children: []
+      content: source_line
+      constraint: constrained
+    - type: TextContent
+      text: ", the same bookkeeping the diff ignores):"
+    content: 'The semantic diff answers "what changed between these documents"; the
+      semantic fingerprint (ceradoc hash, Ceradoc.fingerprint, Ceradoc::Fingerprint)
+      answers "is this the same document?". The digest is SHA-256 over the canonical
+      serialization of the CoreModel tree with the volatile position attributes removed
+      (source_line, the same bookkeeping the diff ignores):'
+    lines:
+    - 'The semantic diff answers "what changed between these documents"; the semantic
+      fingerprint (ceradoc hash, Ceradoc.fingerprint, Ceradoc::Fingerprint) answers
+      "is this the same document?". The digest is SHA-256 over the canonical serialization
+      of the CoreModel tree with the volatile position attributes removed (source_line,
+      the same bookkeeping the diff ignores):'
+    callouts: []
+  - type: ListBlock
+    source_line: 183
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 176
+      source_line: 183
+      children:
+      - type: TextContent
+        text: the same document always gives the same fingerprint;
+      marker: "*"
+      content: the same document always gives the same fingerprint;
+    - type: ListItem
+      source_line: 184
+      children:
+      - type: TextContent
+        text: a formatting-only change (whitespace, blank-line runs, rewrapping) leaves
+          the fingerprint unchanged;
+      marker: "*"
+      content: a formatting-only change (whitespace, blank-line runs, rewrapping)
+        leaves the fingerprint unchanged;
+    - type: ListItem
+      source_line: 186
+      children:
+      - type: TextContent
+        text: a document and its converted form in another format give the same fingerprint
+          when the conversion is meaning-preserving — the two sides land on an equal
+          CoreModel, the same hub equality the semantic diff tests;
+      marker: "*"
+      content: a document and its converted form in another format give the same fingerprint
+        when the conversion is meaning-preserving — the two sides land on an equal
+        CoreModel, the same hub equality the semantic diff tests;
+    - type: ListItem
+      source_line: 189
+      children:
+      - type: TextContent
+        text: a content change changes the fingerprint.
+      marker: "*"
+      content: a content change changes the fingerprint.
+  - type: ParagraphBlock
+    source_line: 191
+    children:
+    - type: TextContent
+      text: Diff is the delta; the fingerprint is the identity.
+    content: Diff is the delta; the fingerprint is the identity.
+    lines:
+    - Diff is the delta; the fingerprint is the identity.
+    callouts: []
+  - type: SourceBlock
+    source_line: 193
+    children: []
+    content: |-
+      Ceradoc.fingerprint("= Doc\n\nBody.\n", from: :asciidoc)
+      Ceradoc.fingerprint(core)                 # a CoreModel
+      Ceradoc.fingerprint("manual.adoc")        # a file path, format detected
+      Ceradoc::Fingerprint.of(text, from: :markdown)
+    lines:
+    - 'Ceradoc.fingerprint("= Doc\n\nBody.\n", from: :asciidoc)'
+    - 'Ceradoc.fingerprint(core)                 # a CoreModel'
+    - 'Ceradoc.fingerprint("manual.adoc")        # a file path, format detected'
+    - 'Ceradoc::Fingerprint.of(text, from: :markdown)'
+    language: ruby
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 201
+    children:
+    - type: MonospaceElement
+      source_line: 201
+      children: []
+      content: ceradoc hash FILE...
+      constraint: constrained
+    - type: TextContent
+      text: " prints "
+    - type: MonospaceElement
+      source_line: 201
+      children: []
+      content: "<fingerprint>  <path>"
+      constraint: constrained
+    - type: TextContent
+      text: " per file (the checksum-file convention), or the typed "
+    - type: MonospaceElement
+      source_line: 202
+      children: []
+      content: Ceradoc::Fingerprint::Report
+      constraint: constrained
+    - type: TextContent
+      text: " with "
+    - type: MonospaceElement
+      source_line: 203
+      children: []
+      content: "--format json"
+      constraint: constrained
+    - type: TextContent
+      text: ":"
+    content: 'ceradoc hash FILE... prints <fingerprint>  <path> per file (the checksum-file
+      convention), or the typed Ceradoc::Fingerprint::Report with --format json:'
+    lines:
+    - 'ceradoc hash FILE... prints <fingerprint>  <path> per file (the checksum-file
+      convention), or the typed Ceradoc::Fingerprint::Report with --format json:'
+    callouts: []
+  - type: SourceBlock
+    source_line: 205
+    children: []
+    content: |-
+      ceradoc hash manual.adoc
+      ceradoc hash --format json manual.adoc reference.md
+    lines:
+    - ceradoc hash manual.adoc
+    - ceradoc hash --format json manual.adoc reference.md
+    callouts: []
+  - type: SourceBlock
+    source_line: 210
+    children: []
+    content: |-
+      {
+        "files": [
+          {
+            "path": "manual.adoc",
+            "fingerprint": "9f2c…",
+            "format": "asciidoc"
+          }
+        ]
+      }
+    lines:
+    - "{"
+    - '  "files": ['
+    - "    {"
+    - '      "path": "manual.adoc",'
+    - '      "fingerprint": "9f2c…",'
+    - '      "format": "asciidoc"'
+    - "    }"
+    - "  ]"
+    - "}"
+    language: json
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 223
+    children:
+    - type: TextContent
+      text: 'Because equality is hub equality, a '
+    - type: BoldElement
+      source_line: 223
+      children: []
+      content: lossy
+      constraint: constrained
+    - type: TextContent
+      text: " conversion — one whose diff is not empty, such as the AsciiDoc document
+        header downgraded by the Markdown lane — gives a different fingerprint: the
+        fingerprint follows the same hub equality the diff tests."
+    content: 'Because equality is hub equality, a lossy conversion — one whose diff
+      is not empty, such as the AsciiDoc document header downgraded by the Markdown
+      lane — gives a different fingerprint: the fingerprint follows the same hub equality
+      the diff tests.'
+    lines:
+    - 'Because equality is hub equality, a lossy conversion — one whose diff is not
+      empty, such as the AsciiDoc document header downgraded by the Markdown lane
+      — gives a different fingerprint: the fingerprint follows the same hub equality
+      the diff tests.'
+    callouts: []
+  title_children:
+  - type: TextContent
+    text: Fingerprints
+- type: SectionElement
+  id: _limitations
+  title: Limitations
+  source_line: 228
+  level: 1
+  children:
+  - type: ListBlock
+    source_line: 230
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 230
       children:
       - type: TextContent
         text: 'Matching is structural and positional: duplicated identical constructs
           align in order, and '
       - type: MonospaceElement
-        source_line: 177
+        source_line: 231
         children: []
         content: moved
         constraint: constrained
@@ -911,7 +1151,7 @@ children:
       content: 'Matching is structural and positional: duplicated identical constructs
         align in order, and moved covers an identical-key reordering.'
     - type: ListItem
-      source_line: 178
+      source_line: 232
       children:
       - type: TextContent
         text: A changed element is reported as one change at its own path; its summaries
@@ -920,7 +1160,7 @@ children:
       content: A changed element is reported as one change at its own path; its summaries
         are whole-element text bounded to 80 characters, not a word-level text diff.
     - type: ListItem
-      source_line: 181
+      source_line: 235
       children:
       - type: TextContent
         text: Only the CoreModel is compared, so a construct a format's parser drops
@@ -928,5 +1168,8 @@ children:
       marker: "*"
       content: Only the CoreModel is compared, so a construct a format's parser drops
         is not visible to the diff.
+  title_children:
+  - type: TextContent
+    text: Limitations
 attributes:
   type: Metadata

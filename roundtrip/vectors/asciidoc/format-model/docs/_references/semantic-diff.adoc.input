@@ -177,6 +177,60 @@ ceradoc diff --exit-code old.adoc new.adoc
   run: ceradoc diff --exit-code --from-a asciidoc --from-b markdown manual.adoc manual.md
 ----
 
+== Fingerprints
+
+The semantic diff answers "what changed between these documents"; the
+semantic fingerprint (`ceradoc hash`, `Ceradoc.fingerprint`,
+`Ceradoc::Fingerprint`) answers "is this the same document?". The digest is
+SHA-256 over the canonical serialization of the CoreModel tree with the
+volatile position attributes removed (`source_line`, the same bookkeeping
+the diff ignores):
+
+* the same document always gives the same fingerprint;
+* a formatting-only change (whitespace, blank-line runs, rewrapping) leaves
+  the fingerprint unchanged;
+* a document and its converted form in another format give the same
+  fingerprint when the conversion is meaning-preserving — the two sides land
+  on an equal CoreModel, the same hub equality the semantic diff tests;
+* a content change changes the fingerprint.
+
+Diff is the delta; the fingerprint is the identity.
+
+[source,ruby]
+----
+Ceradoc.fingerprint("= Doc\n\nBody.\n", from: :asciidoc)
+Ceradoc.fingerprint(core)                 # a CoreModel
+Ceradoc.fingerprint("manual.adoc")        # a file path, format detected
+Ceradoc::Fingerprint.of(text, from: :markdown)
+----
+
+`ceradoc hash FILE...` prints `<fingerprint>  <path>` per file (the
+checksum-file convention), or the typed `Ceradoc::Fingerprint::Report` with
+`--format json`:
+
+----
+ceradoc hash manual.adoc
+ceradoc hash --format json manual.adoc reference.md
+----
+
+[source,json]
+----
+{
+  "files": [
+    {
+      "path": "manual.adoc",
+      "fingerprint": "9f2c…",
+      "format": "asciidoc"
+    }
+  ]
+}
+----
+
+Because equality is hub equality, a *lossy* conversion — one whose diff is
+not empty, such as the AsciiDoc document header downgraded by the Markdown
+lane — gives a different fingerprint: the fingerprint follows the same hub
+equality the diff tests.
+
 == Limitations
 
 * Matching is structural and positional: duplicated identical constructs
