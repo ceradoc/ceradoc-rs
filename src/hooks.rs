@@ -2132,11 +2132,15 @@ fn hook_bibliography(attrs: &Map<String, Value>) -> HookResult {
         })
         .collect();
     // The section's anchor may sit before `[bibliography]` (`element_id`
-    // captures `id`) or between the attribute line and the section title
-    // (ITU-T Editing Guidelines; `anchor_id`).
+    // captures `id`), between the attribute line and the section title
+    // (`anchor_title`), or between the title and the entry list (`anchor_id`;
+    // ITU-T Editing Guidelines).
     let id = match map.get("id") {
         Some(value) if truthy(value) => value.clone(),
-        _ => map.get("anchor_id").cloned().unwrap_or(Value::Null),
+        _ => match map.get("anchor_title") {
+            Some(value) if truthy(value) => value.clone(),
+            _ => map.get("anchor_id").cloned().unwrap_or(Value::Null),
+        },
     };
     // An optional intro paragraph between the title and the entry list
     // (ITU-T P.Imp863-201912): its inline runs ride the Bibliography's

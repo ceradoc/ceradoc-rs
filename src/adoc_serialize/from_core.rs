@@ -804,7 +804,7 @@ fn build_verbatim_block(
             ))
         }
         Some("quote") => {
-            let (delim_char, delim_len) = delimiter_fields(block);
+            let (delim_char, delim_len) = delimiter_fields(block, "_", 4);
             let language = get(block, "language")
                 .filter(|value| !value.is_null())
                 .map(value_to_s)
@@ -839,7 +839,7 @@ fn build_verbatim_block(
             ))
         }
         Some("example") => {
-            let (delim_char, delim_len) = delimiter_fields(block);
+            let (delim_char, delim_len) = delimiter_fields(block, "=", 4);
             Ok(adoc_model(
                 "Block::Example",
                 vec![
@@ -852,7 +852,7 @@ fn build_verbatim_block(
             ))
         }
         Some("sidebar") => {
-            let (delim_char, delim_len) = delimiter_fields(block);
+            let (delim_char, delim_len) = delimiter_fields(block, "*", 4);
             Ok(adoc_model(
                 "Block::Side",
                 vec![
@@ -873,7 +873,7 @@ fn build_verbatim_block(
             ],
         )),
         Some("open") => {
-            let (delim_char, delim_len) = delimiter_fields(block);
+            let (delim_char, delim_len) = delimiter_fields(block, "-", 2);
             Ok(adoc_model(
                 "Block::Open",
                 vec![
@@ -1241,7 +1241,7 @@ fn transform_table(table: &Value) -> Result<Value, String> {
 /// e.g. `=====` for a nested example) as `(delimiter_char, delimiter_len)`.
 /// Null when the model carries no delimiter, so the adoc model's default
 /// fence applies (ceradoc/ceradoc-rs#79).
-fn delimiter_fields(block: &Value) -> (Value, Value) {
+fn delimiter_fields(block: &Value, default_char: &str, default_len: i64) -> (Value, Value) {
     if let Some(Value::String(d)) = get(block, "delimiter_type") {
         if !d.is_empty() {
             let ch = d
@@ -1253,7 +1253,10 @@ fn delimiter_fields(block: &Value) -> (Value, Value) {
             return (ch, json!(len));
         }
     }
-    (Value::Null, Value::Null)
+    // A CoreModel block produced by another carrier lane (Markdown, HTML,
+    // ...) carries no AsciiDoc delimiter: use the adoc model's schema
+    // default so the delimiter is still emitted.
+    (sv(default_char), json!(default_len))
 }
 
 fn transform_list_item(item: &Value) -> Result<Value, String> {
