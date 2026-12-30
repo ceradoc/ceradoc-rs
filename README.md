@@ -16,6 +16,56 @@ This crate is the single engine behind all Ceradoc runtime bindings:
 All projections pass the same sealed parity vector corpus and share the
 `schema/model_schema.json` model definitions.
 
+## Scope and ownership
+
+Ceradoc is a **processor for multiple syntaxes**: it reads and writes the
+carrier syntaxes (AsciiDoc, Markdown, LaTeX, reStructuredText, Selagraph
+syntax and CHAM), transforms each format model to and from the canonical
+CoreModel hub, and carries the container, HTML, Mirror and OSCAL lanes above.
+
+- **Ceradoc** (this crate and its runtime bindings) owns carrier-syntax
+  processing: sealed-PARG parsing and serialization, the per-format CoreModel
+  transforms and serializers, and the shared model-schema definitions.
+- **The Selagraph engine** ([`selagraph-rs`](https://github.com/selagraph/selagraph-rs))
+  owns the Selagraph language model layer: evaluation of interpretive
+  programs, contexts, rule derivation, assertions, LML vocabulary tables and
+  materialization of Selagraph model instances. Ceradoc's Selagraph spoke
+  carries a Selagraph document between its syntax and the canonical
+  CoreModel; it is not a second Selagraph evaluator.
+- **Metanorma** is the publishing document, model and graph toolchain that
+  consumes Ceradoc's canonical model.
+
+A **document profile** — the Metanorma flavour document scheme that
+determines what a document can or cannot contain (for example the
+`iso-standard` clauses, figures, tables and bibliographic items of a
+Metanorma ISO document) — belongs to the Selagraph/Ceradoc layer: it is
+authored in Selagraph (a module, or the `type:` lines of a typed document)
+and consumed within Metanorma. A document profile is **not** LutaML LML. LML
+is the model-schema language of the `lml` feature below, which delegates
+wholly to `lutaml-rs`; no surface of this crate asks `lutaml-rs` or any other
+LutaML parser to read Selagraph profile syntax.
+
+### The `lml` feature: a Ceradoc-owned compatibility surface
+
+`src/lml.rs` (cargo feature `lml`) is kept as a **Ceradoc-owned
+compatibility and processor surface** for the LutaML Model Language
+model-schema lane: it compiles an LML schema to the shared vocabulary table
+and fills, validates and materializes model instances by delegating to
+`lutaml-rs`'s `LmlRuntime` — it implements no Selagraph language rule and
+parses no Selagraph or document-profile syntax. The Ruby
+`Ceradoc::Selagraph` evaluator and import paths
+(`Ceradoc::Selagraph::Evaluator`, `Vocabulary`, `ImportedSchema`) resolve
+`use … from` through this same `lml_import`, so Ruby carries no LML reader or
+private LML parser of its own.
+
+Migration plan: the module stays behind the same JSON wire across the Rust,
+Ruby, Python and TypeScript bindings until the `selagraph-rs` engine is
+exposed to the Ceradoc runtimes; that later change can replace the
+`ceradoc-rs` delegation with a call into the Selagraph engine without
+changing the bindings' surface. Until then, no new LML or document-profile
+parsing belongs in `ceradoc-rs`. The decision and this plan are recorded in
+ceradoc-rs#73.
+
 ## Install
 
 ```toml
@@ -193,11 +243,14 @@ Ruby's report; every runtime replays it.
 
 ### LML model-schema import and fill-in
 
-The opt-in `lml` cargo feature (off by default) adds the LML (LutaML Model
-Language) model-schema lane of ceradoc-rs#33 — Selagraph's vocabulary import
-and fill-in, shared by Rust, Ruby, Python and TypeScript. Everything delegates
-to `lutaml-rs`'s `LmlRuntime` (its parser, compiled model, executable codecs
-and schema generator): no LML text is parsed in this crate.
+The opt-in `lml` cargo feature (off by default) is the Ceradoc-owned
+compatibility surface for the LML (LutaML Model Language) model-schema lane
+(ceradoc-rs#56), shared by Rust, Ruby, Python and TypeScript. Everything
+delegates to `lutaml-rs`'s `LmlRuntime` (its parser, compiled model,
+executable codecs and schema generator): no LML text is parsed in this crate.
+LML is a model-schema language, not a document profile (see "Scope and
+ownership"); this lane imports LML model schemas, and no LutaML parser reads
+Selagraph profile syntax.
 
 ```rust
 let vocabulary = ceradoc::lml_import(LML)?;               // {"format":"ceradoc.lml.vocabulary/1", ...}

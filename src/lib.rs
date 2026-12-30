@@ -4,6 +4,20 @@
 //! through the parsanol engine and apply the embedded `model_bindings`
 //! table in Rust — parse + inflate with no Ruby in the loop.
 //!
+//! # Scope and ownership (ceradoc/ceradoc-rs#73)
+//!
+//! Ceradoc is the processor for multiple carrier syntaxes: sealed-PARG
+//! parsing and serialization, the per-format CoreModel transforms and
+//! serializers, and the container, HTML, Mirror and OSCAL lanes. The
+//! Selagraph language model layer (evaluation, contexts, rule derivation,
+//! assertions, LML vocabulary tables and instance materialization) belongs
+//! to the Selagraph engine (`selagraph-rs`); Metanorma consumes the
+//! canonical model. A document profile (the Metanorma flavour document
+//! scheme) belongs to the Selagraph/Ceradoc layer and is not LutaML LML;
+//! the opt-in `lml` module is a Ceradoc-owned compatibility surface that
+//! delegates LML model-schema compilation to `lutaml-rs`, and no LutaML
+//! parser reads Selagraph profile syntax.
+//!
 //! ```no_run
 //! use std::fs;
 //! let text = fs::read_to_string("grammar/ceradoc-adoc.artifact.json").unwrap();
