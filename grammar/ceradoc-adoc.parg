@@ -201,35 +201,58 @@ grammar CeradocAdoc version "0.2.0" {
   # alt:/admitted:/deprecated:/domain:/preferred:, lang:, autonumber:).
   # The short designation forms (`alt:[text]`, `term:[name, display]`)
   # stay on term_inline; this rule carries the targeted macro form.
-  inline_macro_kind = ("span" / "term" / "index" / "alt" / "admitted" / "deprecated" / "domain" / "preferred" / "lang" / "autonumber") as inline_macro_kind
+  inline_macro_kind = ("span" / "term" / "index-range" / "index" / "alt" / "admitted" / "deprecated" / "domain" / "preferred" / "lang" / "autonumber") as inline_macro_kind
   inline_macro_target = ((1*(!(("[" / "]") / "\n") any_char))) as inline_macro_target
   inline_macro_text = ((1*(!("]") any_char))) as inline_macro_text
   inline_macro = (inline_macro_kind ":" inline_macro_target "[" [inline_macro_text] "]")
 
+  # Inline macro atoms are opaque to formatting delimiters: a macro body can
+  # carry the delimiter character (`stem:[m*s]`, `pass:[*]`, `<<#id>>`), and
+  # the delimiter scan must step over the entire macro instead of closing on
+  # the character inside it.
+  fmt_opaque = ((("stem" / "latexmath" / "asciimath") ":" "[" (*(!("\n" / "]") any_char)) "]") / (("term" / "admitted" / "preferred" / "alt" / "deprecated" / "domain") ":[" (*(!("\n" / "]") any_char)) "]") / (("span" / "term" / "index-range" / "index" / "alt" / "admitted" / "deprecated" / "domain" / "preferred" / "lang" / "autonumber") ":" (*(!("\n" / "[" / "]") any_char)) "[" (*(!("\n" / "]") any_char)) "]") / ("footnote:" (*(!("\n" / "[" / "]") any_char)) "[" (*(!("\n" / "]") any_char)) "]") / ("cite:[" (*(!("\n" / "]") any_char)) "]") / (("http" / "https" / "ftp" / "link:" / "image:") (*(!("\n" / "[" / "]") any_char)) [ "[" (*(!("\n" / "]") any_char)) "]" ]) / (("pass:" (*(!("\n" / "[" / "]") any_char)) "[" (*(!("\n" / "]") any_char)) "]") / ("+++" (*(!("\n" / "+++") any_char)) "+++")) / ("<" "<" (*(!("\n" / "," / ">") any_char)) [ "," (*(!("\n" / ">") any_char)) ] ">" ">"))
+
+  inherit_macro = ("inherit:[" ((1*(!("]" / "\n") any_char))) as inherit_macro "]")
+
+  # Inline anchor: `[[anchor_id]]` anywhere in a block attaches a bookmark.
+  inline_anchor = ("[" "[" (keyword) as inline_anchor_id "]" "]")
+
+  # Metanorma concept macro: `{{term}}` or `{{term,display}}`.
+  concept_macro = ("{" "{" ((1*(!(("}" "}") / "\n") any_char))) as concept_macro "}" "}")
+
+  # AsciiDoc index term macros: `((term))` is visible (the term text stays
+  # in the output and an index entry follows it); `(((term)))` is concealed
+  # (an index entry only). The content allows balanced parentheses around
+  # inline macros (`((second (stem:[m])))`).
+  index_group = ("(" index_inner ")")
+  index_inner = (*((fmt_opaque / index_group) / !(")" / "\n") any_char))
+  index_term_visible = ("(" "(" (index_inner as index_term_visible) ")" ")")
+  index_term_concealed = ("(" "(" "(" (index_inner as index_term_concealed) ")" ")" ")")
+
   # constrained/unstrained marks — content keeps Ruby's .as(:text).repeat(1,1)
   # array wrap (1*1) except where Ruby uses a bare .as
-  bold_constrained = ((!< WORD "*" !("*") (1*1(((1*(!("*" / "\n") any_char))) as text)) "*" !("*") !(WORD))) as bold_constrained
-  bold_unconstrained = (("*" "*" (1*1(((1*(!("*") any_char))) as text)) "*" "*")) as bold_unconstrained
+  bold_constrained = ((!< WORD "*" !("*") (1*1(((1*(fmt_opaque / !("*" / "\n") any_char))) as text)) "*" !("*") !(WORD))) as bold_constrained
+  bold_unconstrained = (("*" "*" (1*1(((1*(fmt_opaque / !("*") any_char))) as text)) "*" "*")) as bold_unconstrained
   span_constrained = (attribute_list "#" ((1*(!("#" / "\n") any_char))) as text "#" !("#") !(WORD)) as span_constrained
   span_unconstrained = (attribute_list "#" "#" ((1*(!("#" / "\n") any_char))) as text "#" "#") as span_unconstrained
-  italic_constrained = ((!< WORD "_" !("_") (1*1(((1*(!("_" / "\n\n") any_char))) as text)) "_" !("_") !(WORD))) as italic_constrained
-  italic_unconstrained = (("_" "_" (1*1(((1*(!("_") any_char))) as text)) "_" "_")) as italic_unconstrained
-  highlight_constrained = ((!< WORD "#" !("#") (1*1(((1*(!("#" / "\n") any_char))) as text)) "#" !("#") !(WORD))) as highlight_constrained
-  highlight_unconstrained = (("#" "#" (1*1(((1*(!("#") any_char))) as text)) "#" "#")) as highlight_unconstrained
-  monospace_constrained = ((!< WORD "`" !("`") (1*1((1*((!("`" / "\n") any_char) / ("`" "`"))) as text)) "`" !("`") !(WORD))) as monospace_constrained
-  monospace_unconstrained = (("`" "`" (1*1(((1*(!("`") any_char))) as text)) "`" "`")) as monospace_unconstrained
+  italic_constrained = ((!< WORD "_" !("_") (1*1(((1*(fmt_opaque / !("_" / "\n\n") any_char))) as text)) "_" !("_") !(WORD))) as italic_constrained
+  italic_unconstrained = (("_" "_" (1*1(((1*(fmt_opaque / !("_") any_char))) as text)) "_" "_")) as italic_unconstrained
+  highlight_constrained = ((!< WORD "#" !("#") (1*1(((1*(fmt_opaque / !("#" / "\n") any_char))) as text)) "#" !("#") !(WORD))) as highlight_constrained
+  highlight_unconstrained = (("#" "#" (1*1(((1*(fmt_opaque / !("#") any_char))) as text)) "#" "#")) as highlight_unconstrained
+  monospace_constrained = ((!< WORD "`" !("`") (1*1((1*(fmt_opaque / !("`" / "\n") any_char / ("`" "`"))) as text)) "`" !("`") !(WORD))) as monospace_constrained
+  monospace_unconstrained = (("`" "`" (1*1(((1*(fmt_opaque / !("`") any_char))) as text)) "`" "`")) as monospace_unconstrained
   superscript = ("^" (1*1(((1*(!("^" / "\n") any_char))) as text)) "^") as superscript
   subscript = ("~" (1*1(((1*(!("~" / "\n") any_char))) as text)) "~") as subscript
 
-  inline = (typographic_quote / bold_unconstrained / bold_constrained / span_unconstrained / span_constrained / italic_unconstrained / italic_constrained / highlight_unconstrained / highlight_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript / attribute_reference / escaped_xref / escape_char / cross_reference / term_inline / term_inline2 / footnote / citation / stem / inline_macro / link / inline_image / inline_passthrough / underline / small / hard_line_break)
+  inline = (index_term_concealed / index_term_visible / concept_macro / inherit_macro / inline_anchor / typographic_quote / bold_unconstrained / bold_constrained / span_unconstrained / span_constrained / italic_unconstrained / italic_constrained / highlight_unconstrained / highlight_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript / attribute_reference / escaped_xref / escape_char / cross_reference / term_inline / term_inline2 / footnote / citation / stem / inline_macro / link / inline_image / inline_passthrough / underline / small / hard_line_break)
 
   # text.rb/inline.rb text layers
-  inline_chars = (("[" / "*" / "#" / "_" / "{" / "<" / "^" / "~" / "`" / "\\") / typographic_quote / "https" / "http" / "link:" / "image:" / "+++" / "pass:" / term_type / inline_macro_kind / "footnote" / "cite:" / stem_type / ("\\" "<" "<") / hard_line_break)
+  inline_chars = (("(" / "[" / "*" / "#" / "_" / "{" / "<" / "^" / "~" / "`" / "\\") / typographic_quote / "https" / "http" / "link:" / "image:" / "+++" / "pass:" / "inherit:" / term_type / inline_macro_kind / "footnote" / "cite:" / stem_type / ("\\" "<" "<") / hard_line_break)
   text_formatted = (&(inline_chars) inline)
   # First characters at which any `inline` alternative can start (a superset). A character
   # outside it cannot begin inline markup, so the text loops skip the ~27-way inline
   # choice there; runs of non-ASCII text are consumed in one step.
-  inline_head = (%x22-2B / "<" / %x5B-60 / %x7B-7E / " +" / ("h" "ttp" / "f" ("tp" / "ootnote:") / "c" "ite:" / "l" ("ink:" / "atexmath" / "ang:") / "i" ("mage:" / "ndex:") / "p" ("ass:" / "referred") / "t" "erm" / "a" ("lt" / "sciimath" / "dmitted" / "utonumber") / "d" ("eprecated" / "omain") / "s" ("tem" / "pan:")))
+  inline_head = (%x22-2B / "<" / %x5B-60 / %x7B-7E / " +" / ("h" "ttp" / "f" ("tp" / "ootnote:") / "c" "ite:" / "l" ("ink:" / "atexmath" / "ang:") / "i" ("mage:" / "ndex-range:" / "ndex:" / "nherit:") / "p" ("ass:" / "referred") / "t" "erm" / "a" ("lt" / "sciimath" / "dmitted" / "utonumber") / "d" ("eprecated" / "omain") / "s" ("tem" / "pan:")))
   text_unformatted = 1*(1*%x80-10FFFF / (!("\\" "<" "<") !(&(inline_head) inline) !("\n") %x01-7F))
   text_any = ((2*((text_formatted / (text_unformatted) as text))) / (1*1(text_formatted)) / text_unformatted)
 
@@ -291,7 +314,7 @@ grammar CeradocAdoc version "0.2.0" {
   ulist_marker_5 = ([*literal_space] (5"*" !("*") !("===")))
   olist_marker_5 = ([*literal_space] 5"." !(".") !((*((%x30-39 / "." / "<" / ">" / "^") / "+")) "|"))
   list_marker_5 = (olist_marker_5 / ulist_marker_5)
-  inline_lb = (typographic_quote / bold_unconstrained / bold_constrained / span_unconstrained / span_constrained / italic_unconstrained / italic_constrained / highlight_unconstrained / highlight_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript / attribute_reference / escaped_xref / escape_char / cross_reference / term_inline / term_inline2 / footnote / citation / stem / inline_macro / link / inline_image / inline_passthrough / underline / small)
+  inline_lb = (index_term_concealed / index_term_visible / concept_macro / inherit_macro / inline_anchor / typographic_quote / bold_unconstrained / bold_constrained / span_unconstrained / span_constrained / italic_unconstrained / italic_constrained / highlight_unconstrained / highlight_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript / attribute_reference / escaped_xref / escape_char / cross_reference / term_inline / term_inline2 / footnote / citation / stem / inline_macro / link / inline_image / inline_passthrough / underline / small)
   list_body_hard_break = ((" +" "\n") / ("\\" "\n"))
   list_body_text_unformatted = (1*(1*%x80-10FFFF / (!("\\<<") !(&(inline_head) inline_lb) !(list_body_hard_break) !("\n") %x01-7F)))
   list_body_text_any = (1*(inline_lb / (list_body_text_unformatted as text)))
@@ -345,7 +368,10 @@ grammar CeradocAdoc version "0.2.0" {
   # splits inside the span, exactly as AsciiDoctor does. Terms that share one
   # definition are written one per line (`term1::` / `term2::` / definition)
   # and merged into one item by the hook.
-  dlist_term = ((([element_id_inline] ((1*(1*(%x01-09 / %x0B-39 / %x3C-10FFFF) / (!(dlist_delimiter) !("\n") any_char))) as text)) as dlist_term) dlist_delimiter)
+  # A comment line is never a term: `// x::` is a comment_line, and
+  # definition_list's trailing !(dlist_item) must not read it as an item —
+  # that rejected a list followed by such a comment line as a whole.
+  dlist_term = (((!(comment_line) [element_id_inline] ((1*(1*(%x01-09 / %x0B-39 / %x3C-10FFFF) / (!(dlist_delimiter) !("\n") any_char))) as text)) as dlist_term) dlist_delimiter)
   dlist_definition = ((line_not_text *((" " / "\t")) ((list_body_text_line list_item_continuation_lines) as lines)) (*empty_line))
   # The same-line definition's first body line takes line_not_text_nd: with
   # line_not_text (whose `!(dlist_exact)` sees `bar::` as a new list head)
@@ -362,10 +388,14 @@ grammar CeradocAdoc version "0.2.0" {
   # attached blocks and nested lists after that never fail. line_not_text
   # used the full list rules, so each continuation line re-parsed the rest
   # of the list (2^n in the item count; ceradoc#308). A head is one line
-  # deep. definition_list also ends with !(dlist_item), which rejects a
-  # list ended by a "// x::" comment line; dlist_exact keeps that check by
-  # walking the run with line_not_text_h (the head-only guard), so the walk
-  # is linear in the run and never recurses into itself.
+  # deep. definition_list also ends with !(dlist_item); because dlist_term
+  # refuses a comment line, a "// x::" comment is never an item, so a list
+  # followed by one parses and dlist_exact's !(dlist_item_head) agrees.
+  # dlist_item_w leaves out [list_item_attached]: an attached block parses
+  # paragraphs whose line_not_text guard re-enters dlist_exact, so the walk
+  # was exponential (2^n) in definition lists with "+"-attached paragraphs
+  # (G.191 hangs). The guard needs only the term/definition run; attached
+  # blocks are parsed by dlist_item itself.
   ulist_item_head_1 = (ulist_marker_1 !(" [[[") ("\n" / (!("\n") space list_body_text_line)))
   olist_item_head_1 = (olist_marker_1 !("\n") space list_body_text_line)
   ulist_item_head_2 = (ulist_marker_2 !(" [[[") !("\n") space list_body_text_line)
@@ -391,7 +421,7 @@ grammar CeradocAdoc version "0.2.0" {
   list_item_continuation_lines_h = (*(line_not_text_h list_body_text_line))
   dlist_definition_h = (line_not_text_h *((" " / "\t")) (list_body_text_line list_item_continuation_lines_h) (*empty_line))
   dlist_definition_h_inline = (line_not_text_nd *((" " / "\t")) (list_body_text_line list_item_continuation_lines_h) (*empty_line))
-  dlist_item_w = ((((1*1(dlist_term)) line_ending (*empty_line) [dlist_definition_h]) / ((1*1(dlist_term)) space dlist_definition_h_inline)) [list_item_attached] (*(list_continuation &(dlist_item_w))))
+  dlist_item_w = ((((1*1(dlist_term)) line_ending (*empty_line) [dlist_definition_h]) / ((1*1(dlist_term)) space dlist_definition_h_inline)) (*(list_continuation &(dlist_item_w))))
   dlist_exact = ([(attribute_list line_ending)] (1*(list_item_separator dlist_item_w)) !(dlist_item_head))
 
   # ---- header.rb ----
@@ -428,7 +458,7 @@ grammar CeradocAdoc version "0.2.0" {
   bibliography_entry_line = ((1*1(bibliography_entry_text)) [(newline_single as text)])
   bibliography_entry_cont = (line_not_text !(ulist_marker_1 [space] "[[[") [*literal_space] (bibliography_entry_line))
   bibliography_entry = ((&(ulist_marker_1) ((ulist_marker_1 as marker) [space] "[[[" ((1*(! ("," / "[" / "]" / "\n") any_char)) as anchor_name) [("," ((1*(! ("]" / "\n") any_char)) as document_id))] "]]]" [*literal_space] [(bibliography_entry_line (*(bibliography_entry_cont))) as ref_text] [(newline_single) as line_break])) as bibliography_entry)
-  bibliography = (([(element_id)] &(("[bibliography]" line_ending)) (attribute_list line_ending) (section_title_2 as title) ((1*(list_item_separator bibliography_entry)) as entries)) as bibliography)
+  bibliography = (([(element_id)] &(("[bibliography]" line_ending)) (attribute_list line_ending) ((section_title_1 / section_title_2) as title) ((1*(list_item_separator bibliography_entry)) as entries)) as bibliography)
 
   # ---- text.rb block_image ----
   attribute_list_macro = (&("[") "[" !("[") (((named_many / positional_one_named_many / positional_many_named_many / positional_many / positional_zero_or_one) as attribute_array) as attribute_list_macro) "]")
@@ -475,6 +505,7 @@ grammar CeradocAdoc version "0.2.0" {
   endline_r = ((newline as line_break) / ((!(any_char)) as line_break))
   section_header = [(element_id [(attribute_blocks)] / attribute_blocks [(element_id)])]
 
+  section_title_1 = ((("=") as level) !("=") [*" "] (text as text) endline_r)
   section_title_2 = ((((2*8("="))) as level) !("=") [*" "] (text as text) endline_r)
   section_title_3 = ((((3*8("="))) as level) !("=") [*" "] (text as text) endline_r)
   section_title_4 = ((((4*8("="))) as level) !("=") [*" "] (text as text) endline_r)
@@ -510,12 +541,17 @@ grammar CeradocAdoc version "0.2.0" {
   container_para_line_3 = (!(table) !(block_image) !(block_2) !(empty_line) !(fence_close) !(page_break) text_line_u)
   container_para_line_2 = (!(table) !(block_image) !(block_1) !(empty_line) !(fence_close) !(page_break) text_line_u)
   container_para_line_1 = (!(table) !(block_image) !(empty_line) !(fence_close) !(page_break) text_line_u)
+  # A paragraph with a block header (an anchor, a block title or a block
+  # attribute list) is a headed paragraph; a bare text run stays a
+  # container paragraph so that list markers after a paragraph line
+  # remain paragraph text.
+  headed_paragraph = (&(element_id / block_title / attribute_blocks) paragraph)
   container_para_3 = (text_line_u *(container_para_line_3))
   container_para_2 = (text_line_u *(container_para_line_2))
   container_para_1 = (text_line_u *(container_para_line_1))
-  container_3 = ((table as table) / block_image / block_2 / list_1 / (page_break as page_break) / container_para_3 / (empty_line as line_break))
-  container_2 = ((table as table) / block_image / block_1 / list_1 / (page_break as page_break) / container_para_2 / (empty_line as line_break))
-  container_1 = ((table as table) / block_image / list_1 / (page_break as page_break) / container_para_1 / (empty_line as line_break))
+  container_3 = ((table as table) / block_image / block_2 / list_1 / (page_break as page_break) / headed_paragraph / container_para_3 / (empty_line as line_break))
+  container_2 = ((table as table) / block_image / block_1 / list_1 / (page_break as page_break) / headed_paragraph / container_para_2 / (empty_line as line_break))
+  container_1 = ((table as table) / block_image / list_1 / (page_break as page_break) / headed_paragraph / container_para_1 / (empty_line as line_break))
   example_block_3 = (block_header ((set eq_fence = (4*"=")) as delimiter) newline ((*(!((state eq_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state eq_fence) newline])
   quote_block_3 = (block_header ((set us_fence = (4*"_")) as delimiter) newline ((*(!((state us_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state us_fence) newline])
   sidebar_block_3 = (block_header ((set ast_fence = (4*"*")) as delimiter) newline ((*(!((state ast_fence) newline) (container_3 / (empty_line as line_break)))) as lines) [(state ast_fence) newline])
