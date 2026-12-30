@@ -804,6 +804,7 @@ fn build_verbatim_block(
             ))
         }
         Some("quote") => {
+            let (delim_char, delim_len) = delimiter_fields(block);
             let language = get(block, "language")
                 .filter(|value| !value.is_null())
                 .map(value_to_s)
@@ -830,27 +831,39 @@ fn build_verbatim_block(
                 vec![
                     ("id", id),
                     ("title", title),
+                    ("delimiter_char", delim_char),
+                    ("delimiter_len", delim_len),
                     ("lines", Value::Array(clines()?)),
                     ("attributes", attributes),
                 ],
             ))
         }
-        Some("example") => Ok(adoc_model(
-            "Block::Example",
-            vec![
-                ("id", id),
-                ("title", title),
-                ("lines", Value::Array(clines()?)),
-            ],
-        )),
-        Some("sidebar") => Ok(adoc_model(
-            "Block::Side",
-            vec![
-                ("id", id),
-                ("title", title),
-                ("lines", Value::Array(clines()?)),
-            ],
-        )),
+        Some("example") => {
+            let (delim_char, delim_len) = delimiter_fields(block);
+            Ok(adoc_model(
+                "Block::Example",
+                vec![
+                    ("id", id),
+                    ("title", title),
+                    ("delimiter_char", delim_char),
+                    ("delimiter_len", delim_len),
+                    ("lines", Value::Array(clines()?)),
+                ],
+            ))
+        }
+        Some("sidebar") => {
+            let (delim_char, delim_len) = delimiter_fields(block);
+            Ok(adoc_model(
+                "Block::Side",
+                vec![
+                    ("id", id),
+                    ("title", title),
+                    ("delimiter_char", delim_char),
+                    ("delimiter_len", delim_len),
+                    ("lines", Value::Array(clines()?)),
+                ],
+            ))
+        }
         Some("literal") => Ok(adoc_model(
             "Block::Literal",
             vec![
@@ -859,14 +872,19 @@ fn build_verbatim_block(
                 ("lines", Value::Array(lines_split())),
             ],
         )),
-        Some("open") => Ok(adoc_model(
-            "Block::Open",
-            vec![
-                ("id", id),
-                ("title", title),
-                ("lines", Value::Array(clines()?)),
-            ],
-        )),
+        Some("open") => {
+            let (delim_char, delim_len) = delimiter_fields(block);
+            Ok(adoc_model(
+                "Block::Open",
+                vec![
+                    ("id", id),
+                    ("title", title),
+                    ("delimiter_char", delim_char),
+                    ("delimiter_len", delim_len),
+                    ("lines", Value::Array(clines()?)),
+                ],
+            ))
+        }
         Some("pass") => Ok(adoc_model(
             "Block::Pass",
             vec![
@@ -1001,7 +1019,14 @@ fn build_verbatim_block(
 }
 
 fn container_children(block: &Value) -> bool {
-    children_of(block).iter().any(|child| {
+    let children = children_of(block);
+    // More than one child block (e.g. two paragraphs) cannot be flattened
+    // to one text run: each child keeps its own block separation on
+    // serialization (ceradoc/ceradoc-rs#79).
+    if children.len() > 1 {
+        return true;
+    }
+    children.iter().any(|child| {
         if type_of(child) != Some("ParagraphBlock") {
             return true;
         }
@@ -1210,6 +1235,25 @@ fn transform_table(table: &Value) -> Result<Value, String> {
         pairs.push(("attrs", attrs));
     }
     Ok(adoc_model("Table", pairs))
+}
+
+/// The fence spelling of a delimited CoreModel block (`delimiter_type`,
+/// e.g. `=====` for a nested example) as `(delimiter_char, delimiter_len)`.
+/// Null when the model carries no delimiter, so the adoc model's default
+/// fence applies (ceradoc/ceradoc-rs#79).
+fn delimiter_fields(block: &Value) -> (Value, Value) {
+    if let Some(Value::String(d)) = get(block, "delimiter_type") {
+        if !d.is_empty() {
+            let ch = d
+                .chars()
+                .next()
+                .map(|c| sv(&c.to_string()))
+                .unwrap_or(Value::Null);
+            let len = d.chars().count();
+            return (ch, json!(len));
+        }
+    }
+    (Value::Null, Value::Null)
 }
 
 fn transform_list_item(item: &Value) -> Result<Value, String> {
@@ -2065,11 +2109,19 @@ fn transform_bibliography(v: &Value) -> Result<Value, String> {
     for entry in ruby_array(get(v, "entries")) {
         entries.push(transform_bibliography_entry(&entry)?);
     }
+    // The optional intro paragraph's inline runs (ceradoc/ceradoc-rs#78).
+    let children = children_of(v);
+    let content = if children.is_empty() {
+        Value::Array(Vec::new())
+    } else {
+        create_text_elements(&Value::Array(children))?
+    };
     Ok(adoc_model(
         "Bibliography",
         vec![
             ("id", get(v, "id").cloned().unwrap_or(Value::Null)),
             ("title", get(v, "title").cloned().unwrap_or(Value::Null)),
+            ("content", content),
             ("entries", Value::Array(entries)),
         ],
     ))

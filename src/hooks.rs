@@ -447,7 +447,7 @@ fn lines_to_text_elements(lines: Option<&Value>) -> Vec<Value> {
                 }
                 other => vec![map_with("text", Value::String(ruby_to_s(&other)))],
             };
-            let transformed: Vec<Value> = text_array
+            let mut transformed: Vec<Value> = text_array
                 .into_iter()
                 .map(|item| {
                     if let Some(raw) = raw_hash(&item) {
@@ -458,12 +458,28 @@ fn lines_to_text_elements(lines: Option<&Value>) -> Vec<Value> {
                     item
                 })
                 .collect();
+            // A `+` (or backslash) hard line break at the end of a list
+            // body line is captured beside `text`/`line_break` rather than
+            // inside the inline text run (the paragraph rule parses the
+            // break as an inline element). Materialize it as the same
+            // `Inline::HardLineBreak` inline node so the CoreModel keeps
+            // the break (ceradoc/ceradoc-rs#76). The inline node already
+            // serializes its own trailing newline, so the line's
+            // `line_break` is empty — otherwise the format-model serializer
+            // would emit a blank line after the `+` and end the list item.
+            let hard_break = field(&line, "hard_line_break").is_some_and(|v| !v.is_null());
+            let line_break = if hard_break {
+                transformed.push(mat("adoc", "Inline::HardLineBreak", vec![]));
+                Value::String(String::new())
+            } else {
+                field_clone(&line, "line_break")
+            };
             mat(
                 "adoc",
                 "TextElement",
                 vec![
                     ("content", Value::Array(transformed)),
-                    ("line_break", field_clone(&line, "line_break")),
+                    ("line_break", line_break),
                 ],
             )
         })
@@ -860,6 +876,17 @@ fn parse_inline_content(
 fn parse_block_content(text: &str, env: &HookEnv) -> Result<Vec<Value>, crate::Error> {
     if ruby_strip(text).is_empty() {
         return Ok(vec![text_element("adoc", Value::String(String::new()))]);
+    }
+    // An AsciiDoc (`a`) cell whose content begins with a list item: the
+    // list starts on the line right after the `a|` delimiter, so there is
+    // no leading newline to split on and the whole run is the list
+    // (ceradoc/ceradoc-rs#77). Splitting on the first newline before a
+    // marker would peel the first item off as a paragraph.
+    let first_chars: Vec<char> = text.chars().collect();
+    if list_marker_len(&first_chars, 0) > 0 {
+        if let Ok(transformed) = env.parse_entry("list", text) {
+            return Ok(vec![transformed]);
+        }
     }
     if has_multiline_list_marker(text) {
         if let Some((before, list_text)) = split_newline_list(text) {
@@ -2104,9 +2131,28 @@ fn hook_bibliography(attrs: &Map<String, Value>) -> HookResult {
             mat_map("adoc", "BibliographyEntry", &out)
         })
         .collect();
+    // The section's anchor may sit before `[bibliography]` (`element_id`
+    // captures `id`) or between the attribute line and the section title
+    // (ITU-T Editing Guidelines; `anchor_id`).
+    let id = match map.get("id") {
+        Some(value) if truthy(value) => value.clone(),
+        _ => map.get("anchor_id").cloned().unwrap_or(Value::Null),
+    };
+    // An optional intro paragraph between the title and the entry list
+    // (ITU-T P.Imp863-201912): its inline runs ride the Bibliography's
+    // `content` so the paragraph survives the CoreModel round trip.
+    let content: Vec<Value> = match map.get("intro") {
+        Some(intro) if is_model_named(intro, "Paragraph") => match field(intro, "content") {
+            Some(Value::Array(items)) => items.clone(),
+            Some(other) if !other.is_null() => vec![other.clone()],
+            _ => Vec::new(),
+        },
+        _ => Vec::new(),
+    };
     let mut out = Map::new();
-    out.insert("id".to_string(), map.get("id").cloned().unwrap_or(Value::Null));
+    out.insert("id".to_string(), id);
     out.insert("title".to_string(), Value::String(title));
+    out.insert("content".to_string(), Value::Array(content));
     out.insert("entries".to_string(), Value::Array(entries));
     Ok(mat_map("adoc", "Bibliography", &out))
 }
