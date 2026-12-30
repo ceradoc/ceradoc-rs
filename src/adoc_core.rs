@@ -738,6 +738,41 @@ impl<'a> Xf<'a> {
 
     // -- Document title / id / metadata helpers -----------------------------
 
+    // Inline nodes of a section title: the format model keeps `title.content`
+    // as plain text, so parse it through the inline grammar to carry xrefs,
+    // formatting and macros as typed CoreModel children.
+    fn title_inline_children(&self, title: &Value) -> Result<Vec<Value>, String> {
+        if title.is_null() {
+            return Ok(vec![]);
+        }
+        let content = if model_of(title) == Some("Title") {
+            field_or_null(title, "content")
+        } else {
+            title.clone()
+        };
+        let text = match &content {
+            Value::String(s) => s.clone(),
+            Value::Array(items) => items.iter().map(extract_text).collect(),
+            Value::Null => return Ok(vec![]),
+            other => extract_text(other),
+        };
+        if text.is_empty() {
+            return Ok(vec![]);
+        }
+        match self.parse_and_transform_inline(&text)? {
+            Value::Array(items) => Ok(items),
+            Value::String(s) => {
+                if s.is_empty() {
+                    Ok(vec![])
+                } else {
+                    Ok(vec![text_content(&s)])
+                }
+            }
+            Value::Null => Ok(vec![]),
+            other => Ok(vec![other]),
+        }
+    }
+
     fn extract_title_text(&self, title: &Value) -> Option<String> {
         if title.is_null() {
             return None;
@@ -796,6 +831,7 @@ impl<'a> Xf<'a> {
             Some(other) => vec![other.clone()],
         };
         sections_values = hoist_walk(&sections_values, &mut hoisted);
+        sections_values = normalize_section_forest(sections_values);
 
         // Document attributes metadata.
         let (attributes_value, attributes_map) = self.build_document_attributes(doc, &hoisted);
@@ -904,15 +940,17 @@ impl<'a> Xf<'a> {
             Some(id) => Some(id.clone()),
             None => generate_id(Some(title.as_str()), None),
         };
-        let heading = core(
-            "HeaderElement",
-            vec![
-                ("level", Value::Number(0.into())),
-                ("title", sv(title)),
-                ("content", sv(title)),
-                ("id", sopt(title_id)),
-            ],
-        );
+        let title_children = self.title_inline_children(&sv(title)).unwrap_or_default();
+        let mut attrs: Vec<(&str, Value)> = vec![
+            ("level", Value::Number(0.into())),
+            ("title", sv(title)),
+            ("content", sv(title)),
+            ("id", sopt(title_id)),
+        ];
+        if !title_children.is_empty() {
+            attrs.push(("title_children", Value::Array(title_children)));
+        }
+        let heading = core("HeaderElement", attrs);
         let frontmatter_count = children
             .iter()
             .filter(|c| type_of(c) == Some("FrontmatterBlock"))
@@ -927,6 +965,7 @@ impl<'a> Xf<'a> {
     fn transform_section(&self, section: &Value, parent_id: Option<&str>) -> Result<Value, String> {
         let title_value = field_or_null(section, "title");
         let title_text = self.extract_title_text(&title_value);
+        let title_children = self.title_inline_children(&title_value)?;
 
         let section_id: Option<String> = match get(section, "id") {
             Some(Value::String(s)) => Some(s.clone()),
@@ -973,18 +1012,19 @@ impl<'a> Xf<'a> {
             _ => Value::Null,
         };
 
-        Ok(core(
-            "SectionElement",
-            vec![
-                ("id", sopt(section_id)),
-                ("level", level),
-                ("title", sopt(title_text)),
-                ("children", Value::Array(children)),
-                ("attributes", attrs_value),
-                ("lang", sopt(lang)),
-                ("source_line", field_or_null(section, "source_line")),
-            ],
-        ))
+        let mut attrs: Vec<(&str, Value)> = vec![
+            ("id", sopt(section_id)),
+            ("level", level),
+            ("title", sopt(title_text)),
+            ("children", Value::Array(children)),
+            ("attributes", attrs_value),
+            ("lang", sopt(lang)),
+            ("source_line", field_or_null(section, "source_line")),
+        ];
+        if !title_children.is_empty() {
+            attrs.push(("title_children", Value::Array(title_children)));
+        }
+        Ok(core("SectionElement", attrs))
     }
 
     // -- Array / single dispatch -------------------------------------------
@@ -1234,6 +1274,79 @@ impl<'a> Xf<'a> {
 // ---------------------------------------------------------------------------
 // Document attribute hoisting (port of DocumentAttributeEntries)
 // ---------------------------------------------------------------------------
+
+fn normalize_section_forest(sections: Vec<Value>) -> Vec<Value> {
+    let mut flat: Vec<Value> = Vec::new();
+    for section in sections {
+        flatten_sections(&section, &mut flat);
+    }
+    let mut roots: Vec<Value> = Vec::new();
+    let mut stack: Vec<(i64, Value)> = Vec::new();
+    for section in flat {
+        let level = section_format_level(&section);
+        loop {
+            let top_level = match stack.last() {
+                Some((top_level, _)) => *top_level,
+                None => break,
+            };
+            if top_level < level {
+                break;
+            }
+            let (_, finished) = stack.pop().unwrap();
+            attach_section(&mut stack, &mut roots, finished);
+        }
+        let mut clean = section;
+        if let Some(map) = clean.as_object_mut() {
+            map.insert("sections".to_string(), Value::Array(Vec::new()));
+        }
+        stack.push((level, clean));
+    }
+    while let Some((_, finished)) = stack.pop() {
+        attach_section(&mut stack, &mut roots, finished);
+    }
+    roots
+}
+
+fn flatten_sections(section: &Value, out: &mut Vec<Value>) {
+    if model_of(section) == Some("Section") {
+        let mut clean = section.clone();
+        let children = match get(section, "sections").and_then(Value::as_array) {
+            Some(items) => items.clone(),
+            None => Vec::new(),
+        };
+        if let Some(map) = clean.as_object_mut() {
+            map.insert("sections".to_string(), Value::Array(Vec::new()));
+        }
+        out.push(clean);
+        for child in children {
+            flatten_sections(&child, out);
+        }
+    } else {
+        out.push(section.clone());
+    }
+}
+
+fn section_format_level(section: &Value) -> i64 {
+    get(section, "title")
+        .and_then(|title| get(title, "level_int"))
+        .and_then(Value::as_i64)
+        .unwrap_or(1)
+}
+
+fn attach_section(stack: &mut Vec<(i64, Value)>, roots: &mut Vec<Value>, section: Value) {
+    if let Some((_, parent)) = stack.last_mut() {
+        if let Some(map) = parent.as_object_mut() {
+            let mut children = match map.get("sections").and_then(Value::as_array) {
+                Some(items) => items.clone(),
+                None => Vec::new(),
+            };
+            children.push(section);
+            map.insert("sections".to_string(), Value::Array(children));
+            return;
+        }
+    }
+    roots.push(section);
+}
 
 fn hoist_walk(nodes: &[Value], entries: &mut Vec<(String, String)>) -> Vec<Value> {
     let mut out = Vec::new();
@@ -1795,6 +1908,7 @@ impl<'a> Xf<'a> {
             "Inline::Underline" => Ok(Some(self.transform_inline_text(value, "underline")?)),
             "Inline::Link" => Ok(Some(self.transform_link(value)?)),
             "Inline::CrossReference" => Ok(Some(self.transform_cross_reference(value)?)),
+            "Inline::Anchor" => Ok(Some(self.transform_inline_anchor(value)?)),
             "Inline::Citation" => Ok(Some(self.transform_citation(value)?)),
             "Inline::Footnote" => Ok(Some(self.transform_inline_footnote(value)?)),
             "Inline::Stem" => Ok(Some(self.transform_stem(value)?)),
@@ -2926,7 +3040,7 @@ impl<'a> Xf<'a> {
                 if s.is_empty() {
                     Ok(vec![])
                 } else {
-                    Ok(vec![text_content(s)])
+                    Ok(vec![text_content(&decode_entities(s))])
                 }
             }
             Value::Object(map) if map.contains_key("model") => {
@@ -2936,7 +3050,7 @@ impl<'a> Xf<'a> {
                     return self.inline_visit_content(&inner);
                 }
                 if m == "Term" {
-                    let term_text = value_to_s(get(content, "term"));
+                    let term_text = decode_entities(&value_to_s(get(content, "term")));
                     let format_type = match get(content, "type") {
                         Some(Value::String(s)) => Some(s.clone()),
                         Some(Value::Null) | None => None,
@@ -2956,7 +3070,7 @@ impl<'a> Xf<'a> {
                 }
             }
             other => {
-                let text = extract_text(other);
+                let text = decode_entities(&extract_text(other));
                 if text.is_empty() {
                     Ok(vec![])
                 } else {
@@ -3032,8 +3146,40 @@ impl<'a> Xf<'a> {
 
     fn transform_inline(&self, inline: &Value, format_type: &str) -> Result<Value, String> {
         let core_type = core_inline_type_for(format_type);
-        let raw_content = extract_text(&field_or_null(inline, "content"));
-        let children = self.parse_nested_inline_children(&raw_content)?;
+        let content = field_or_null(inline, "content");
+        let structured = matches!(
+            &content,
+            Value::Array(items)
+                if items.iter().any(|item| {
+                    matches!(item, Value::Object(map) if map.contains_key("model"))
+                })
+        );
+        let (raw_content, children) = if structured {
+            let transformed = self.inline_visit_content(&content)?;
+            let has_marks = transformed.iter().any(|child| {
+                type_of(child).map(is_core_inline_element_type).unwrap_or(false)
+            });
+            let text: String = transformed
+                .iter()
+                .map(|child| {
+                    if type_of(child) == Some("TextContent") {
+                        str_or_empty(child, "text")
+                    } else {
+                        extract_text(child)
+                    }
+                })
+                .collect();
+            if has_marks {
+                (text, transformed)
+            } else {
+                let reparsed = self.parse_nested_inline_children(&text)?;
+                (text, reparsed)
+            }
+        } else {
+            let raw = extract_text(&content);
+            let children = self.parse_nested_inline_children(&raw)?;
+            (raw, children)
+        };
         let mut attrs: Vec<(&str, Value)> = vec![
             ("content", sv(&raw_content)),
             ("source_line", field_or_null(inline, "source_line")),
@@ -3144,11 +3290,24 @@ impl<'a> Xf<'a> {
         Ok(value)
     }
 
+    fn transform_inline_anchor(&self, anchor: &Value) -> Result<Value, String> {
+        let id = value_to_s(get(anchor, "id"));
+        Ok(core(
+            "InlineElement",
+            vec![
+                ("format_type", sv("anchor")),
+                ("target", sv(&id)),
+                ("content", sv("")),
+                ("source_line", field_or_null(anchor, "source_line")),
+            ],
+        ))
+    }
+
     fn transform_cross_reference(&self, xref: &Value) -> Result<Value, String> {
         let target = opt_string_field(xref, "href");
         let parsed = parse_xref_args(get(xref, "args").unwrap_or(&Value::Null));
         let content = match &parsed.display {
-            Some(display) => Some(display.clone()),
+            Some(display) => Some(decode_entities(&unescape_asciidoc(display))),
             None if parsed.named.is_empty() => target.clone(),
             None => None,
         };
@@ -3159,7 +3318,10 @@ impl<'a> Xf<'a> {
                 let mut map = Map::new();
                 map.insert("type".to_string(), sv("ReferenceArg"));
                 map.insert("name".to_string(), sv(name));
-                map.insert("value".to_string(), sv(value));
+                map.insert(
+                    "value".to_string(),
+                    sv(&unescape_asciidoc(&decode_entities(value))),
+                );
                 Value::Object(map)
             })
             .collect();
@@ -3243,7 +3405,7 @@ impl<'a> Xf<'a> {
     fn transform_stem(&self, stem: &Value) -> Result<Value, String> {
         let content = match get(stem, "content") {
             Some(Value::Null) | None => None,
-            Some(other) => Some(value_to_s(Some(other))),
+            Some(other) => Some(decode_entities(&value_to_s(Some(other)))),
         };
         let stem_type = match get(stem, "type") {
             Some(Value::String(s)) => s.clone(),
@@ -3368,6 +3530,63 @@ impl<'a> Xf<'a> {
                     attrs.push(("target", sv(&target)));
                 }
                 Ok(core("TermElement", attrs))
+            }
+            "inherit" => {
+                let children = if text.contains("<<") {
+                    self.parse_nested_inline_children(&text)?
+                } else {
+                    vec![text_content(&text)]
+                };
+                let mut attrs: Vec<(&str, Value)> = vec![
+                    ("format_type", sv("inherit")),
+                    ("content", sv(&text)),
+                    ("source_line", source_line),
+                ];
+                if !children.is_empty() {
+                    attrs.push(("children", Value::Array(children)));
+                }
+                Ok(core("InlineElement", attrs))
+            }
+            "concept" => {
+                Ok(core(
+                    "TermElement",
+                    vec![
+                        ("content", sv(&text)),
+                        ("format_type", sv("term")),
+                        ("source_line", source_line),
+                    ],
+                ))
+            }
+            "index-concealed" | "index-visible" => {
+                let format = if name == "index-visible" {
+                    "index-visible"
+                } else {
+                    "index-concealed"
+                };
+                let children = self.parse_nested_inline_children(&text)?;
+                let mut attrs: Vec<(&str, Value)> = vec![
+                    ("format_type", sv(format)),
+                    ("content", sv(&text)),
+                    ("source_line", source_line),
+                ];
+                if !children.is_empty() {
+                    attrs.push(("children", Value::Array(children)));
+                }
+                Ok(core("InlineElement", attrs))
+            }
+            "index-range" => {
+                let inner = strip_index_wrappers(&text);
+                let children = self.parse_nested_inline_children(&inner)?;
+                let mut attrs: Vec<(&str, Value)> = vec![
+                    ("format_type", sv("index-range")),
+                    ("content", sv(&inner)),
+                    ("target", sv(&target)),
+                    ("source_line", source_line),
+                ];
+                if !children.is_empty() {
+                    attrs.push(("children", Value::Array(children)));
+                }
+                Ok(core("InlineElement", attrs))
             }
             "index" | "lang" | "autonumber" => {
                 let children = self.parse_nested_inline_children(&text)?;
@@ -4596,6 +4815,106 @@ fn parse_xref_named_arg(piece: &str) -> Option<(String, String)> {
         return None;
     }
     Some((key.to_string(), strip_matching_quotes(value.trim())))
+}
+
+fn unescape_asciidoc(text: &str) -> String {
+    if !text.contains('\\') {
+        return text.to_string();
+    }
+    let mut out = String::with_capacity(text.len());
+    let chars: Vec<char> = text.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] == '\\' && i + 1 < chars.len() {
+            let next = chars[i + 1];
+            let rest: String = chars[i + 1..].iter().take(8).collect();
+            let is_url = rest.starts_with("http://")
+                || rest.starts_with("https://")
+                || rest.starts_with("ftp://")
+                || rest.starts_with("mailto:")
+                || rest.starts_with("link:");
+            if is_url || next.is_ascii_punctuation() {
+                i += 1;
+                continue;
+            }
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out
+}
+
+fn decode_entities(text: &str) -> String {
+    if !text.contains('&') {
+        return text.to_string();
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(amp) = rest.find('&') {
+        out.push_str(&rest[..amp]);
+        let after = &rest[amp + 1..];
+        let Some(semi) = after.find(';') else {
+            out.push('&');
+            rest = after;
+            continue;
+        };
+        let entity = &after[..semi];
+        let decoded = if let Some(hex) = entity.strip_prefix("#x").or_else(|| entity.strip_prefix("#X")) {
+            u32::from_str_radix(hex, 16).ok().and_then(char::from_u32)
+        } else if let Some(dec) = entity.strip_prefix('#') {
+            dec.parse::<u32>().ok().and_then(char::from_u32)
+        } else {
+            match entity {
+                "amp" => Some('&'),
+                "lt" => Some('<'),
+                "gt" => Some('>'),
+                "quot" => Some('"'),
+                "apos" => Some('\''),
+                "nbsp" => Some('\u{a0}'),
+                "ndash" => Some('\u{2013}'),
+                "mdash" => Some('\u{2014}'),
+                "lsquo" => Some('\u{2018}'),
+                "rsquo" => Some('\u{2019}'),
+                "ldquo" => Some('\u{201c}'),
+                "rdquo" => Some('\u{201d}'),
+                "hellip" => Some('\u{2026}'),
+                "laquo" => Some('\u{ab}'),
+                "raquo" => Some('\u{bb}'),
+                "times" => Some('\u{d7}'),
+                "divide" => Some('\u{f7}'),
+                "deg" => Some('\u{b0}'),
+                "plusmn" => Some('\u{b1}'),
+                "micro" => Some('\u{b5}'),
+                "middot" => Some('\u{b7}'),
+                "bull" => Some('\u{2022}'),
+                "copy" => Some('\u{a9}'),
+                "reg" => Some('\u{ae}'),
+                "sect" => Some('\u{a7}'),
+                "para" => Some('\u{b6}'),
+                _ => None,
+            }
+        };
+        if let Some(ch) = decoded {
+            out.push(ch);
+            rest = &after[semi + 1..];
+        } else {
+            out.push('&');
+            rest = after;
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+fn strip_index_wrappers(text: &str) -> String {
+    let trimmed = text.trim();
+    if trimmed.starts_with("(((") && trimmed.ends_with(")))") && trimmed.len() >= 6 {
+        trimmed[3..trimmed.len() - 3].trim().to_string()
+    } else if trimmed.starts_with("((") && trimmed.ends_with("))") && trimmed.len() >= 4 {
+        trimmed[2..trimmed.len() - 2].trim().to_string()
+    } else {
+        trimmed.to_string()
+    }
 }
 
 fn strip_matching_quotes(value: &str) -> String {
