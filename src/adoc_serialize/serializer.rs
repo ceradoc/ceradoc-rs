@@ -698,12 +698,17 @@ fn serialize_span(v: &Value) -> String {
 }
 
 fn serialize_macro(v: &Value) -> String {
-    format!(
-        "{}:{}[{}]",
-        attr_string(v, "name"),
-        attr_string(v, "target"),
-        attr_string(v, "text")
-    )
+    let name = attr_string(v, "name");
+    let text = attr_string(v, "text");
+    match name.as_str() {
+        // AsciiDoc index terms and the Metanorma concept macro have their
+        // own notation; the generic `name:target[text]` form is for the
+        // remaining macros.
+        "index-visible" => format!("(({text}))"),
+        "index-concealed" => format!("((({text})))"),
+        "concept" => format!("{{{{{text}}}}}"),
+        _ => format!("{}:{}[{}]", name, attr_string(v, "target"), text),
+    }
 }
 
 fn serialize_link(v: &Value) -> String {

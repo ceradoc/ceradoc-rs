@@ -4584,7 +4584,7 @@ sections:
     title:
       model: Title
       source_line: 545
-      content: mcp
+      content: hash
       level_int: 2
       line_break: "\n\n"
     attrs: []
@@ -4595,216 +4595,61 @@ sections:
       - model: TextElement
         source_line: 547
         content:
-        - Run the Model Context Protocol server on stdio.
+        - 'Print the semantic fingerprint of each document: a SHA-256 digest of the'
         line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Block::SourceCode
-      source_line: 549
-      title: Syntax
-      attributes:
-      lines:
+      - model: TextElement
+        source_line: 548
+        content:
+        - canonical CoreModel tree with the volatile position attributes
+        line_break: "\n"
+      - model: TextElement
+        source_line: 549
+        content:
+        - model: TextElement
+          source_line: 549
+          content:
+          - "("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 549
+          content:
+          - model: TextElement
+            source_line: 549
+            content:
+            - source_line
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 549
+          content:
+          - ") removed. The fingerprint is an identity over the document's"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 550
+        content:
+        - 'meaning rather than its bytes: a formatting-only change leaves it'
+        line_break: "\n"
       - model: TextElement
         source_line: 551
         content:
-        - ceradoc mcp
+        - unchanged, and a document and its lossless conversion in another format
         line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Paragraph
-      source_line: 554
-      content:
       - model: TextElement
-        source_line: 554
+        source_line: 552
         content:
-        - The server reads newline-delimited JSON-RPC 2.0 from stdin and writes one
+        - share a fingerprint. See
         line_break: "\n"
       - model: TextElement
-        source_line: 555
-        content:
-        - reply per line to stdout, so an MCP client (Claude Code, a desktop client,
-          an
-        line_break: "\n"
-      - model: TextElement
-        source_line: 556
-        content:
-        - model: TextElement
-          source_line: 556
-          content:
-          - 'IDE agent) can list and call the document operations as tools: '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 556
-          content:
-          - model: TextElement
-            source_line: 556
-            content:
-            - convert
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 556
-          content:
-          - ","
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 557
-        content:
-        - model: Inline::Monospace
-          source_line: 557
-          content:
-          - model: TextElement
-            source_line: 557
-            content:
-            - parse
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 557
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 557
-          content:
-          - model: TextElement
-            source_line: 557
-            content:
-            - lint
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 557
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 557
-          content:
-          - model: TextElement
-            source_line: 557
-            content:
-            - fmt
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 557
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 557
-          content:
-          - model: TextElement
-            source_line: 557
-            content:
-            - validate
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 557
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 557
-          content:
-          - model: TextElement
-            source_line: 557
-            content:
-            - query
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 557
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 557
-          content:
-          - model: TextElement
-            source_line: 557
-            content:
-            - info
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 557
-          content:
-          - " and "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 557
-          content:
-          - model: TextElement
-            source_line: 557
-            content:
-            - formats
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 557
-          content:
-          - ". Each tool"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 558
-        content:
-        - takes the document text instead of a file path, and every argument is a
-        line_break: "\n"
-      - model: TextElement
-        source_line: 559
-        content:
-        - required string.
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Block::SourceCode
-      source_line: 561
-      title: Example
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 563
-        content:
-        - "# Handshake, then the tool catalogue"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 564
-        content:
-        - printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
-          \
-        line_break: "\n"
-      - model: TextElement
-        source_line: 565
-        content:
-        - '  ''{"jsonrpc":"2.0","id":2,"method":"tools/list"}'' | ceradoc mcp'
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Paragraph
-      source_line: 568
-      content:
-      - model: TextElement
-        source_line: 568
-        content:
-        - The tools, their arguments and the error envelopes are in
-        line_break: "\n"
-      - model: TextElement
-        source_line: 569
+        source_line: 553
         content:
         - model: Inline::Link
-          source_line: 569
-          path: "/ceradoc/references/mcp/"
-          name: MCP Server
+          source_line: 553
+          path: "/ceradoc/references/semantic-diff/"
+          name: Semantic Diff
           right_constrain: false
         - model: TextElement
-          source_line: 569
+          source_line: 553
           content:
           - "."
           line_break: ''
@@ -4812,355 +4657,24 @@ sections:
       attributes:
       tdsinglepara: false
       trailing_newlines:
-    - model: Paragraph
-      source_line: 571
-      content:
-      - model: TextElement
-        source_line: 571
-        content:
-        - "---"
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 573
-    title:
-      model: Title
-      source_line: 573
-      content: lsp
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: Paragraph
-      source_line: 575
-      content:
-      - model: TextElement
-        source_line: 575
-        content:
-        - 'Run a Language Server Protocol 3.17 server on stdio: Content-Length-framed'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 576
-        content:
-        - model: TextElement
-          source_line: 576
-          content:
-          - 'JSON-RPC 2.0 that gives an editor live lint diagnostics (the '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 576
-          content:
-          - model: TextElement
-            source_line: 576
-            content:
-            - ceradoc lint
-            line_break: ''
-          unconstrained: false
-        line_break: "\n"
-      - model: TextElement
-        source_line: 577
-        content:
-        - rule sets through the lint LSP channel), canonical formatting (the `ceradoc
-        line_break: "\n"
-      - model: TextElement
-        source_line: 578
-        content:
-        - fmt` semantics) and the section outline, for every supported syntax. See
-        line_break: "\n"
-      - model: TextElement
-        source_line: 579
-        content:
-        - model: Inline::Link
-          source_line: 579
-          path: "/ceradoc/references/lsp/"
-          name: Language Server
-          right_constrain: false
-        - model: TextElement
-          source_line: 579
-          content:
-          - " for the editor setup."
-          line_break: ''
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
     - model: Block::SourceCode
-      source_line: 581
+      source_line: 555
       title: Syntax
       attributes:
       lines:
       - model: TextElement
-        source_line: 583
+        source_line: 557
         content:
-        - ceradoc lsp
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Block::SourceCode
-      source_line: 586
-      title: Examples
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 588
-        content:
-        - "# Start the server (what an editor's LSP client runs)"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 589
-        content:
-        - ceradoc lsp
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Paragraph
-      source_line: 592
-      content:
-      - model: TextElement
-        source_line: 592
-        content:
-        - model: TextElement
-          source_line: 592
-          content:
-          - 'The other '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 592
-          content:
-          - model: TextElement
-            source_line: 592
-            content:
-            - ceradoc
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 592
-          content:
-          - " subcommands are separate processes and never share this"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 593
-        content:
-        - model: TextElement
-          source_line: 593
-          content:
-          - 'stdio stream: the server exits on the '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 593
-          content:
-          - model: TextElement
-            source_line: 593
-            content:
-            - exit
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 593
-          content:
-          - " notification, with status 1 when"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 594
-        content:
-        - model: Inline::Monospace
-          source_line: 594
-          content:
-          - model: TextElement
-            source_line: 594
-            content:
-            - shutdown
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 594
-          content:
-          - " was not requested first."
-          line_break: ''
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Paragraph
-      source_line: 596
-      content:
-      - model: TextElement
-        source_line: 596
-        content:
-        - "---"
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 598
-    title:
-      model: Title
-      source_line: 598
-      content: watch
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: Paragraph
-      source_line: 600
-      content:
-      - model: TextElement
-        source_line: 600
-        content:
-        - model: TextElement
-          source_line: 600
-          content:
-          - 'Watch the files '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 600
-          content:
-          - model: TextElement
-            source_line: 600
-            content:
-            - GLOB...
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 600
-          content:
-          - " matches and rebuild, on each save, only what the"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 601
-        content:
-        - 'save invalidated: the edited files plus every document that includes them,'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 602
-        content:
-        - model: TextElement
-          source_line: 602
-          content:
-          - 'transitively — the reparse set '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 602
-          content:
-          - model: TextElement
-            source_line: 602
-            content:
-            - Ceradoc::Incremental.plan
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 602
-          content:
-          - " computes over the"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 603
-        content:
-        - SourceGraph include graph. Changes are detected by polling mtimes (stdlib
-        line_break: "\n"
-      - model: TextElement
-        source_line: 604
-        content:
-        - only, no filesystem events), and a burst of saves is debounced into one
-          pass.
-        line_break: "\n"
-      - model: TextElement
-        source_line: 605
-        content:
-        - model: TextElement
-          source_line: 605
-          content:
-          - 'Each pass converts the reparse set with the '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 605
-          content:
-          - model: TextElement
-            source_line: 605
-            content:
-            - convert
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 605
-          content:
-          - " code path, writes the"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 606
-        content:
-        - model: TextElement
-          source_line: 606
-          content:
-          - 'outputs under '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 606
-          content:
-          - model: TextElement
-            source_line: 606
-            content:
-            - "--output-dir"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 606
-          content:
-          - " and prints one line per rebuilt file. See"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 607
-        content:
-        - model: Inline::Link
-          source_line: 607
-          path: "/ceradoc/references/watch-mode/"
-          name: Watch Mode
-          right_constrain: false
-        - model: TextElement
-          source_line: 607
-          content:
-          - " for the incremental set, the"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 608
-        content:
-        - poll and the caveats.
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Block::SourceCode
-      source_line: 610
-      title: Syntax
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 612
-        content:
-        - ceradoc watch GLOB... --to FORMAT [OPTIONS]
+        - ceradoc hash FILE... [OPTIONS]
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: List::Definition
-      source_line: 615
+      source_line: 560
       title: Arguments
       attrs:
         model: AttributeList
-        source_line: 616
+        source_line: 561
         positional:
         - model: AttributeListAttribute
           value: horizontal
@@ -5169,17 +4683,17 @@ sections:
         rejected_named: []
       items:
       - model: List::DefinitionItem
-        source_line: 617
+        source_line: 562
         terms:
-        - "`GLOB...`"
+        - "`FILE...`"
         contents:
         - model: TextElement
-          source_line: 617
+          source_line: 562
           content:
           - model: TextElement
-            source_line: 617
+            source_line: 562
             content:
-            - Files to watch, as one or more globs
+            - One or more document paths (the format is auto-detected from the extension)
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -5187,11 +4701,11 @@ sections:
         nested: []
       delimiter: "::"
     - model: List::Definition
-      source_line: 619
+      source_line: 564
       title: Options
       attrs:
         model: AttributeList
-        source_line: 620
+        source_line: 565
         positional:
         - model: AttributeListAttribute
           value: horizontal
@@ -5200,95 +4714,511 @@ sections:
         rejected_named: []
       items:
       - model: List::DefinitionItem
-        source_line: 621
-        terms:
-        - "`--to`, `-t FORMAT`"
-        contents:
-        - model: TextElement
-          source_line: 621
-          content:
-          - model: TextElement
-            source_line: 621
-            content:
-            - Target format (required)
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 622
+        source_line: 566
         terms:
         - "`--from`, `-f FORMAT`"
         contents:
         - model: TextElement
-          source_line: 622
+          source_line: 566
           content:
           - model: TextElement
-            source_line: 622
+            source_line: 566
             content:
-            - Source format (auto-detected from each extension)
+            - Source format (auto-detected from extension)
             line_break: ''
           line_break: "\n"
         delimiter: "::"
         attached: []
         nested: []
       - model: List::DefinitionItem
-        source_line: 623
+        source_line: 567
         terms:
-        - "`--output-dir DIR`"
+        - "`--format`"
         contents:
         - model: TextElement
-          source_line: 623
+          source_line: 567
           content:
           - model: TextElement
-            source_line: 623
+            source_line: 567
             content:
-            - Write each rebuilt file here, mirroring its source path relative to
-              the watched set's root
+            - 'Output channel: '
             line_break: ''
+          - model: Inline::Monospace
+            source_line: 567
+            content:
+            - model: TextElement
+              source_line: 567
+              content:
+              - text
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 567
+            content:
+            - " (default) or "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 567
+            content:
+            - model: TextElement
+              source_line: 567
+              content:
+              - json
+              line_break: ''
+            unconstrained: false
           line_break: "\n"
         delimiter: "::"
         attached: []
         nested: []
+      delimiter: "::"
+    - model: Block::SourceCode
+      source_line: 569
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 571
+        content:
+        - '# Fingerprint one document: "<fingerprint>  <path>"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 572
+        content:
+        - ceradoc hash manual.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 573
+        line_break: "\n"
+      - model: TextElement
+        source_line: 574
+        content:
+        - "# Fingerprint several files of several formats"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 575
+        content:
+        - ceradoc hash manual.adoc reference.md
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 576
+        line_break: "\n"
+      - model: TextElement
+        source_line: 577
+        content:
+        - "# Machine-readable typed report"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 578
+        content:
+        - ceradoc hash --format json manual.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 579
+        line_break: "\n"
+      - model: TextElement
+        source_line: 580
+        content:
+        - "# A file with no detectable extension"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 581
+        content:
+        - ceradoc hash --from asciidoc manual.txt
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 584
+      content:
+      - model: TextElement
+        source_line: 584
+        content:
+        - model: TextElement
+          source_line: 584
+          content:
+          - 'Text output is one '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 584
+          content:
+          - model: TextElement
+            source_line: 584
+            content:
+            - "<fingerprint>  <path>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 584
+          content:
+          - " line per file (two spaces, the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 585
+        content:
+        - model: TextElement
+          source_line: 585
+          content:
+          - 'checksum-file convention). '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 585
+          content:
+          - model: TextElement
+            source_line: 585
+            content:
+            - "--format json"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 585
+          content:
+          - " emits the typed report"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 586
+        content:
+        - model: TextElement
+          source_line: 586
+          content:
+          - "("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 586
+          content:
+          - model: TextElement
+            source_line: 586
+            content:
+            - Ceradoc::Fingerprint::Report
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 586
+          content:
+          - "):"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 588
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 588
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: json
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 590
+        content:
+        - "{"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 591
+        content:
+        - '  "files": ['
+        line_break: "\n"
+      - model: TextElement
+        source_line: 592
+        content:
+        - "    {"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 593
+        content:
+        - '      "path": "manual.adoc",'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 594
+        content:
+        - '      "fingerprint": "9f2c…",'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 595
+        content:
+        - '      "format": "asciidoc"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 596
+        content:
+        - "    }"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 597
+        content:
+        - "  ]"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 598
+        content:
+        - "}"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 601
+      title: Exit Codes
+      attrs:
+        model: AttributeList
+        source_line: 602
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
       - model: List::DefinitionItem
-        source_line: 624
+        source_line: 603
         terms:
-        - "`--lint`"
+        - "`0`"
         contents:
         - model: TextElement
-          source_line: 624
+          source_line: 603
           content:
           - model: TextElement
-            source_line: 624
+            source_line: 603
             content:
-            - Lint each rebuilt file and print its diagnostics
+            - All files hashed
             line_break: ''
           line_break: "\n"
         delimiter: "::"
         attached: []
         nested: []
       - model: List::DefinitionItem
+        source_line: 604
+        terms:
+        - "`1`"
+        contents:
+        - model: TextElement
+          source_line: 604
+          content:
+          - model: TextElement
+            source_line: 604
+            content:
+            - A file is missing, its format is unknown, or an option is invalid
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Paragraph
+      source_line: 606
+      content:
+      - model: TextElement
+        source_line: 606
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 608
+    title:
+      model: Title
+      source_line: 608
+      content: refs
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 610
+      content:
+      - model: TextElement
+        source_line: 610
+        content:
+        - 'Check a set of documents for broken references: an unresolved'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 611
+        content:
+        - model: TextElement
+          source_line: 611
+          content:
+          - cross-reference (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 611
+          content:
+          - model: TextElement
+            source_line: 611
+            content:
+            - "<<anchor>>"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 611
+          content:
+          - " or "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 611
+          content:
+          - model: TextElement
+            source_line: 611
+            content:
+            - xref:target[]
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 611
+          content:
+          - "), an unresolvable "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 611
+          content:
+          - model: TextElement
+            source_line: 611
+            content:
+            - 'include::'
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 612
+        content:
+        - model: TextElement
+          source_line: 612
+          content:
+          - directive, a duplicate explicit anchor (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 612
+          content:
+          - model: TextElement
+            source_line: 612
+            content:
+            - "[[id]]"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 612
+          content:
+          - " / "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 612
+          content:
+          - model: TextElement
+            source_line: 612
+            content:
+            - "[#id]"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 612
+          content:
+          - "), or a missing"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 613
+        content:
+        - image. Anchors are collected from every document in the set and from the
+        line_break: "\n"
+      - model: TextElement
+        source_line: 614
+        content:
+        - files they include; cross-document references resolve through the document
+        line_break: "\n"
+      - model: TextElement
+        source_line: 615
+        content:
+        - set and the source graph. Includes resolve with the same resolver and
+        line_break: "\n"
+      - model: TextElement
+        source_line: 616
+        content:
+        - model: TextElement
+          source_line: 616
+          content:
+          - 'base-directory rules as '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 616
+          content:
+          - model: TextElement
+            source_line: 616
+            content:
+            - ceradoc convert
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 616
+          content:
+          - "; relative image paths resolve"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 617
+        content:
+        - model: TextElement
+          source_line: 617
+          content:
+          - 'against the assembled document''s root directory (honouring '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 617
+          content:
+          - model: TextElement
+            source_line: 617
+            content:
+            - imagesdir
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 617
+          content:
+          - ")."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 619
+      title: Syntax
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 621
+        content:
+        - ceradoc refs FILE... [OPTIONS]
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 624
+      title: Arguments
+      attrs:
+        model: AttributeList
         source_line: 625
-        terms:
-        - "`--fmt-check`"
-        contents:
-        - model: TextElement
-          source_line: 625
-          content:
-          - model: TextElement
-            source_line: 625
-            content:
-            - Name rebuilt files that are not canonically formatted (never rewrites)
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
       - model: List::DefinitionItem
         source_line: 626
         terms:
-        - "`--interval SECONDS`"
+        - "`FILE...`"
         contents:
         - model: TextElement
           source_line: 626
@@ -5296,146 +5226,30 @@ sections:
           - model: TextElement
             source_line: 626
             content:
-            - Seconds between mtime sweeps (default 0.5)
+            - One or more document paths forming the document set
             line_break: ''
           line_break: "\n"
         delimiter: "::"
         attached: []
         nested: []
-      - model: List::DefinitionItem
-        source_line: 627
-        terms:
-        - "`--debounce SECONDS`"
-        contents:
-        - model: TextElement
-          source_line: 627
-          content:
-          - model: TextElement
-            source_line: 627
-            content:
-            - Quiet window that ends a burst of saves (default 0.1)
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
-        source_line: 628
-        terms:
-        - "`--once`"
-        contents:
-        - model: TextElement
-          source_line: 628
-          content:
-          - model: TextElement
-            source_line: 628
-            content:
-            - Run a single cold pass and exit (CI / pre-commit)
-            line_break: ''
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
-      - model: List::DefinitionItem
+      delimiter: "::"
+    - model: List::Definition
+      source_line: 628
+      title: Options
+      attrs:
+        model: AttributeList
         source_line: 629
-        terms:
-        - "`--fail-on SEVERITY`"
-        contents:
-        - model: TextElement
-          source_line: 629
-          content:
-          - model: TextElement
-            source_line: 629
-            content:
-            - 'Lowest severity that fails '
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 629
-            content:
-            - model: TextElement
-              source_line: 629
-              content:
-              - "--once"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 629
-            content:
-            - ": "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 629
-            content:
-            - model: TextElement
-              source_line: 629
-              content:
-              - error
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 629
-            content:
-            - " (default for watch), "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 629
-            content:
-            - model: TextElement
-              source_line: 629
-              content:
-              - warning
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 629
-            content:
-            - ", "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 629
-            content:
-            - model: TextElement
-              source_line: 629
-              content:
-              - info
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 629
-            content:
-            - ", "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 629
-            content:
-            - model: TextElement
-              source_line: 629
-              content:
-              - hint
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 629
-            content:
-            - " or "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 629
-            content:
-            - model: TextElement
-              source_line: 629
-              content:
-              - any
-              line_break: ''
-            unconstrained: false
-          line_break: "\n"
-        delimiter: "::"
-        attached: []
-        nested: []
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
       - model: List::DefinitionItem
         source_line: 630
         terms:
-        - "`--resolve-includes`, `--no-resolve-includes`"
+        - "`--format`"
         contents:
         - model: TextElement
           source_line: 630
@@ -5443,7 +5257,49 @@ sections:
           - model: TextElement
             source_line: 630
             content:
-            - 'Resolve include directives inline (default: on)'
+            - 'Output channel: '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 630
+            content:
+            - model: TextElement
+              source_line: 630
+              content:
+              - text
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 630
+            content:
+            - " (default, findings grouped by document) or "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 630
+            content:
+            - model: TextElement
+              source_line: 630
+              content:
+              - json
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 630
+            content:
+            - " (the typed "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 630
+            content:
+            - model: TextElement
+              source_line: 630
+              content:
+              - Ceradoc::Refs::Report
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 630
+            content:
+            - ")"
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -5452,7 +5308,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 631
         terms:
-        - "`--missing_include POLICY`"
+        - "`--exit-code`"
         contents:
         - model: TextElement
           source_line: 631
@@ -5460,59 +5316,8 @@ sections:
           - model: TextElement
             source_line: 631
             content:
-            - 'Policy for missing includes: '
+            - Exit 1 when any finding exists; 0 when the set is clean
             line_break: ''
-          - model: Inline::Monospace
-            source_line: 631
-            content:
-            - model: TextElement
-              source_line: 631
-              content:
-              - error
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 631
-            content:
-            - " (default), "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 631
-            content:
-            - model: TextElement
-              source_line: 631
-              content:
-              - warn
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 631
-            content:
-            - ", "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 631
-            content:
-            - model: TextElement
-              source_line: 631
-              content:
-              - silent
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 631
-            content:
-            - ", "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 631
-            content:
-            - model: TextElement
-              source_line: 631
-              content:
-              - passthrough
-              line_break: ''
-            unconstrained: false
           line_break: "\n"
         delimiter: "::"
         attached: []
@@ -5520,7 +5325,7 @@ sections:
       - model: List::DefinitionItem
         source_line: 632
         terms:
-        - "`--verbose`"
+        - "`--base-dir DIR`"
         contents:
         - model: TextElement
           source_line: 632
@@ -5528,7 +5333,25 @@ sections:
           - model: TextElement
             source_line: 632
             content:
-            - Enable verbose output
+            - 'Base directory for root include resolution (default: dirname of each
+              FILE)'
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 633
+        terms:
+        - "`--allow-unsafe-includes`"
+        contents:
+        - model: TextElement
+          source_line: 633
+          content:
+          - model: TextElement
+            source_line: 633
+            content:
+            - Disable path-traversal protection for include resolution
             line_break: ''
           line_break: "\n"
         delimiter: "::"
@@ -5536,51 +5359,45 @@ sections:
         nested: []
       delimiter: "::"
     - model: Block::SourceCode
-      source_line: 634
+      source_line: 635
       title: Examples
       attributes:
       lines:
       - model: TextElement
-        source_line: 636
-        content:
-        - "# Rebuild the docs tree into build/ as pages are saved"
-        line_break: "\n"
-      - model: TextElement
         source_line: 637
         content:
-        - ceradoc watch 'docs/**/*.adoc' --to html --output-dir build
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 638
+        - "# Report broken references in a document set"
         line_break: "\n"
       - model: TextElement
-        source_line: 639
+        source_line: 638
         content:
-        - "# Lint and report non-canonical pages without rewriting them"
+        - ceradoc refs manual.adoc glossary.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 639
         line_break: "\n"
       - model: TextElement
         source_line: 640
         content:
-        - ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --lint --fmt-check
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 641
+        - "# Machine-readable typed report"
         line_break: "\n"
       - model: TextElement
-        source_line: 642
+        source_line: 641
         content:
-        - "# CI / pre-commit: one cold pass, exit non-zero on a conversion failure,"
+        - ceradoc refs --format json manual.adoc glossary.adoc
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 642
         line_break: "\n"
       - model: TextElement
         source_line: 643
         content:
-        - "# a non-canonical file, or a lint finding at or above --fail-on"
+        - "# CI gate: fail the build on any integrity finding"
         line_break: "\n"
       - model: TextElement
         source_line: 644
         content:
-        - ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint
-          --fail-on error
+        - ceradoc refs --exit-code manual.adoc glossary.adoc
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
@@ -5608,8 +5425,17 @@ sections:
           - model: TextElement
             source_line: 649
             content:
-            - Success, or Ctrl-C (SIGINT)
+            - 'No findings, or findings without '
             line_break: ''
+          - model: Inline::Monospace
+            source_line: 649
+            content:
+            - model: TextElement
+              source_line: 649
+              content:
+              - "--exit-code"
+              line_break: ''
+            unconstrained: false
           line_break: "\n"
         delimiter: "::"
         attached: []
@@ -5625,7 +5451,7 @@ sections:
           - model: TextElement
             source_line: 650
             content:
-            - 'A conversion failed, a file is not canonically formatted under '
+            - 'Findings found with '
             line_break: ''
           - model: Inline::Monospace
             source_line: 650
@@ -5633,35 +5459,7 @@ sections:
             - model: TextElement
               source_line: 650
               content:
-              - "--fmt-check"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 650
-            content:
-            - ", a lint diagnostic is at or above "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 650
-            content:
-            - model: TextElement
-              source_line: 650
-              content:
-              - "--fail-on"
-              line_break: ''
-            unconstrained: false
-          - model: TextElement
-            source_line: 650
-            content:
-            - " under "
-            line_break: ''
-          - model: Inline::Monospace
-            source_line: 650
-            content:
-            - model: TextElement
-              source_line: 650
-              content:
-              - "--once"
+              - "--exit-code"
               line_break: ''
             unconstrained: false
           - model: TextElement
@@ -5692,7 +5490,7 @@ sections:
     title:
       model: Title
       source_line: 654
-      content: Bash Completion
+      content: mcp
       level_int: 2
       line_break: "\n\n"
     attrs: []
@@ -5703,73 +5501,44 @@ sections:
       - model: TextElement
         source_line: 656
         content:
-        - model: TextElement
-          source_line: 656
-          content:
-          - 'Add to '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 656
-          content:
-          - model: TextElement
-            source_line: 656
-            content:
-            - "~/.bashrc"
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 656
-          content:
-          - ":"
-          line_break: ''
+        - Run the Model Context Protocol server on stdio.
         line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
       source_line: 658
-      title:
+      title: Syntax
       attributes:
-        model: AttributeList
-        source_line: 658
-        positional:
-        - model: AttributeListAttribute
-          value: source
-        - model: AttributeListAttribute
-          value: bash
-        named: []
-        rejected_positional: []
-        rejected_named: []
       lines:
       - model: TextElement
         source_line: 660
         content:
-        - eval "$(ceradoc completion bash)"
+        - ceradoc mcp
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 663
-    title:
-      model: Title
-      source_line: 663
-      content: Zsh Completion
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
     - model: Paragraph
-      source_line: 665
+      source_line: 663
       content:
+      - model: TextElement
+        source_line: 663
+        content:
+        - The server reads newline-delimited JSON-RPC 2.0 from stdin and writes one
+        line_break: "\n"
+      - model: TextElement
+        source_line: 664
+        content:
+        - reply per line to stdout, so an MCP client (Claude Code, a desktop client,
+          an
+        line_break: "\n"
       - model: TextElement
         source_line: 665
         content:
         - model: TextElement
           source_line: 665
           content:
-          - 'Add to '
+          - 'IDE agent) can list and call the document operations as tools: '
           line_break: ''
         - model: Inline::Monospace
           source_line: 665
@@ -5777,486 +5546,1063 @@ sections:
           - model: TextElement
             source_line: 665
             content:
-            - "~/.zshrc"
+            - convert
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 665
           content:
-          - ":"
+          - ","
           line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 666
+        content:
+        - model: Inline::Monospace
+          source_line: 666
+          content:
+          - model: TextElement
+            source_line: 666
+            content:
+            - parse
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 666
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 666
+          content:
+          - model: TextElement
+            source_line: 666
+            content:
+            - lint
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 666
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 666
+          content:
+          - model: TextElement
+            source_line: 666
+            content:
+            - fmt
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 666
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 666
+          content:
+          - model: TextElement
+            source_line: 666
+            content:
+            - validate
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 666
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 666
+          content:
+          - model: TextElement
+            source_line: 666
+            content:
+            - query
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 666
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 666
+          content:
+          - model: TextElement
+            source_line: 666
+            content:
+            - info
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 666
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 666
+          content:
+          - model: TextElement
+            source_line: 666
+            content:
+            - formats
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 666
+          content:
+          - ". Each tool"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 667
+        content:
+        - takes the document text instead of a file path, and every argument is a
+        line_break: "\n"
+      - model: TextElement
+        source_line: 668
+        content:
+        - required string.
         line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 667
-      title:
+      source_line: 670
+      title: Example
       attributes:
-        model: AttributeList
-        source_line: 667
-        positional:
-        - model: AttributeListAttribute
-          value: source
-        - model: AttributeListAttribute
-          value: bash
-        named: []
-        rejected_positional: []
-        rejected_named: []
       lines:
       - model: TextElement
-        source_line: 669
+        source_line: 672
         content:
-        - eval "$(ceradoc completion zsh)"
+        - "# Handshake, then the tool catalogue"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 673
+        content:
+        - printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+          \
+        line_break: "\n"
+      - model: TextElement
+        source_line: 674
+        content:
+        - '  ''{"jsonrpc":"2.0","id":2,"method":"tools/list"}'' | ceradoc mcp'
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
+    - model: Paragraph
+      source_line: 677
+      content:
+      - model: TextElement
+        source_line: 677
+        content:
+        - The tools, their arguments and the error envelopes are in
+        line_break: "\n"
+      - model: TextElement
+        source_line: 678
+        content:
+        - model: Inline::Link
+          source_line: 678
+          path: "/ceradoc/references/mcp/"
+          name: MCP Server
+          right_constrain: false
+        - model: TextElement
+          source_line: 678
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 680
+      content:
+      - model: TextElement
+        source_line: 680
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
     sections: []
     attribute_list:
-  attribute_list:
-- model: Section
-  source_line: 672
-  title:
-    model: Title
-    source_line: 672
-    content: CI/CD Integration
-    level_int: 1
-    line_break: "\n\n"
-  attrs: []
-  contents: []
-  sections:
   - model: Section
-    source_line: 674
+    source_line: 682
     title:
       model: Title
-      source_line: 674
-      content: GitHub Actions
+      source_line: 682
+      content: lsp
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
-    - model: Block::SourceCode
-      source_line: 676
-      title:
-      attributes:
-        model: AttributeList
-        source_line: 676
-        positional:
-        - model: AttributeListAttribute
-          value: source
-        - model: AttributeListAttribute
-          value: yaml
-        named: []
-        rejected_positional: []
-        rejected_named: []
-      lines:
-      - model: TextElement
-        source_line: 678
-        content:
-        - 'name: Convert Docs'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 679
-        content:
-        - 'on: [push]'
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 680
-        line_break: "\n"
-      - model: TextElement
-        source_line: 681
-        content:
-        - 'jobs:'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 682
-        content:
-        - "  convert:"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 683
-        content:
-        - "    runs-on: ubuntu-latest"
-        line_break: "\n"
+    - model: Paragraph
+      source_line: 684
+      content:
       - model: TextElement
         source_line: 684
         content:
-        - "    steps:"
+        - 'Run a Language Server Protocol 3.17 server on stdio: Content-Length-framed'
         line_break: "\n"
       - model: TextElement
         source_line: 685
         content:
-        - "      - uses: actions/checkout@v4"
+        - model: TextElement
+          source_line: 685
+          content:
+          - 'JSON-RPC 2.0 that gives an editor live lint diagnostics (the '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 685
+          content:
+          - model: TextElement
+            source_line: 685
+            content:
+            - ceradoc lint
+            line_break: ''
+          unconstrained: false
         line_break: "\n"
       - model: TextElement
         source_line: 686
         content:
-        - "      - uses: ruby/setup-ruby@v1"
+        - rule sets through the lint LSP channel), canonical formatting (the `ceradoc
         line_break: "\n"
       - model: TextElement
         source_line: 687
         content:
-        - "        with:"
+        - fmt` semantics) and the section outline, for every supported syntax. See
         line_break: "\n"
       - model: TextElement
         source_line: 688
         content:
-        - "          ruby-version: '3.3'"
+        - model: Inline::Link
+          source_line: 688
+          path: "/ceradoc/references/lsp/"
+          name: Language Server
+          right_constrain: false
+        - model: TextElement
+          source_line: 688
+          content:
+          - " for the editor setup."
+          line_break: ''
         line_break: "\n"
-      - model: TextElement
-        source_line: 689
-        content:
-        - "      - run: gem install ceradoc"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 690
-        content:
-        - "      - run: |"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 691
-        content:
-        - "          for f in docs/*.adoc; do"
-        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 690
+      title: Syntax
+      attributes:
+      lines:
       - model: TextElement
         source_line: 692
         content:
-        - '            ceradoc convert "$f" -o "build/${f%.adoc}.html"'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 693
-        content:
-        - "          done"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 694
-        content:
-        - "      - uses: actions/upload-artifact@v4"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 695
-        content:
-        - "        with:"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 696
-        content:
-        - "          name: html-docs"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 697
-        content:
-        - "          path: build/"
+        - ceradoc lsp
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
+    - model: Block::SourceCode
+      source_line: 695
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 697
+        content:
+        - "# Start the server (what an editor's LSP client runs)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 698
+        content:
+        - ceradoc lsp
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 701
+      content:
+      - model: TextElement
+        source_line: 701
+        content:
+        - model: TextElement
+          source_line: 701
+          content:
+          - 'The other '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 701
+          content:
+          - model: TextElement
+            source_line: 701
+            content:
+            - ceradoc
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 701
+          content:
+          - " subcommands are separate processes and never share this"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 702
+        content:
+        - model: TextElement
+          source_line: 702
+          content:
+          - 'stdio stream: the server exits on the '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 702
+          content:
+          - model: TextElement
+            source_line: 702
+            content:
+            - exit
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 702
+          content:
+          - " notification, with status 1 when"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 703
+        content:
+        - model: Inline::Monospace
+          source_line: 703
+          content:
+          - model: TextElement
+            source_line: 703
+            content:
+            - shutdown
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 703
+          content:
+          - " was not requested first."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 705
+      content:
+      - model: TextElement
+        source_line: 705
+        content:
+        - "---"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 700
+    source_line: 707
     title:
       model: Title
-      source_line: 700
-      content: GitLab CI
+      source_line: 707
+      content: watch
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
-    - model: Block::SourceCode
-      source_line: 702
-      title:
-      attributes:
-        model: AttributeList
-        source_line: 702
-        positional:
-        - model: AttributeListAttribute
-          value: source
-        - model: AttributeListAttribute
-          value: yaml
-        named: []
-        rejected_positional: []
-        rejected_named: []
-      lines:
-      - model: TextElement
-        source_line: 704
-        content:
-        - 'convert-docs:'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 705
-        content:
-        - "  image: ruby:3.3"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 706
-        content:
-        - "  script:"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 707
-        content:
-        - "    - gem install ceradoc"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 708
-        content:
-        - "    - mkdir -p build"
-        line_break: "\n"
+    - model: Paragraph
+      source_line: 709
+      content:
       - model: TextElement
         source_line: 709
         content:
-        - "    - find docs -name '*.adoc' -exec sh -c"
+        - model: TextElement
+          source_line: 709
+          content:
+          - 'Watch the files '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 709
+          content:
+          - model: TextElement
+            source_line: 709
+            content:
+            - GLOB...
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 709
+          content:
+          - " matches and rebuild, on each save, only what the"
+          line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 710
         content:
-        - '        ''ceradoc convert "$1" -o "build/$(basename "${1%.adoc}").html"''
-          _ {} \;'
+        - 'save invalidated: the edited files plus every document that includes them,'
         line_break: "\n"
       - model: TextElement
         source_line: 711
         content:
-        - "  artifacts:"
+        - model: TextElement
+          source_line: 711
+          content:
+          - 'transitively — the reparse set '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 711
+          content:
+          - model: TextElement
+            source_line: 711
+            content:
+            - Ceradoc::Incremental.plan
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 711
+          content:
+          - " computes over the"
+          line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 712
         content:
-        - "    paths:"
+        - SourceGraph include graph. Changes are detected by polling mtimes (stdlib
         line_break: "\n"
       - model: TextElement
         source_line: 713
         content:
-        - "      - build/"
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    sections: []
-    attribute_list:
-  - model: Section
-    source_line: 716
-    title:
-      model: Title
-      source_line: 716
-      content: Makefile
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: Block::SourceCode
-      source_line: 718
-      title:
-      attributes:
-        model: AttributeList
-        source_line: 718
-        positional:
-        - model: AttributeListAttribute
-          value: source
-        - model: AttributeListAttribute
-          value: makefile
-        named: []
-        rejected_positional: []
-        rejected_named: []
-      lines:
-      - model: TextElement
-        source_line: 720
-        content:
-        - ".SUFFIXES: .adoc .html .md"
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 721
+        - only, no filesystem events), and a burst of saves is debounced into one
+          pass.
         line_break: "\n"
       - model: TextElement
-        source_line: 722
-        content:
-        - ADOC_FILES := $(wildcard docs/*.adoc)
-        line_break: "\n"
-      - model: TextElement
-        source_line: 723
-        content:
-        - HTML_FILES := $(patsubst %.adoc,build/%.html,$(ADOC_FILES))
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 724
-        line_break: "\n"
-      - model: TextElement
-        source_line: 725
-        content:
-        - 'all: $(HTML_FILES)'
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 726
-        line_break: "\n"
-      - model: TextElement
-        source_line: 727
-        content:
-        - 'build/%.html: docs/%.adoc'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 728
-        content:
-        - "\t@mkdir -p build"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 729
-        content:
-        - "\tceradoc convert $< -o $@"
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 730
-        line_break: "\n"
-      - model: TextElement
-        source_line: 731
-        content:
-        - 'clean:'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 732
-        content:
-        - "\trm -rf build/"
-        line_break: "\n"
-      - model: LineBreak
-        source_line: 733
-        line_break: "\n"
-      - model: TextElement
-        source_line: 734
-        content:
-        - ".PHONY: all clean"
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    sections: []
-    attribute_list:
-  attribute_list:
-- model: Section
-  source_line: 737
-  title:
-    model: Title
-    source_line: 737
-    content: Troubleshooting
-    level_int: 1
-    line_break: "\n\n"
-  attrs: []
-  contents: []
-  sections:
-  - model: Section
-    source_line: 739
-    title:
-      model: Title
-      source_line: 739
-      content: Common Errors
-      level_int: 2
-      line_break: "\n\n"
-    attrs: []
-    contents:
-    - model: Block::SourceCode
-      source_line: 741
-      title: File Not Found
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 743
-        content:
-        - 'Error: File not found: document.adoc'
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Paragraph
-      source_line: 745
-      content:
-      - model: TextElement
-        source_line: 745
-        content:
-        - Check file path and current directory.
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Block::SourceCode
-      source_line: 747
-      title: Unsupported Format
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 749
-        content:
-        - 'Error: Unsupported format: .xyz'
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Paragraph
-      source_line: 751
-      content:
-      - model: TextElement
-        source_line: 751
+        source_line: 714
         content:
         - model: TextElement
-          source_line: 751
+          source_line: 714
           content:
-          - 'Use '
+          - 'Each pass converts the reparse set with the '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 751
+          source_line: 714
           content:
           - model: TextElement
-            source_line: 751
+            source_line: 714
             content:
-            - ceradoc formats
+            - convert
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 751
+          source_line: 714
           content:
-          - " to see supported formats."
+          - " code path, writes the"
           line_break: ''
         line_break: "\n"
+      - model: TextElement
+        source_line: 715
+        content:
+        - model: TextElement
+          source_line: 715
+          content:
+          - 'outputs under '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 715
+          content:
+          - model: TextElement
+            source_line: 715
+            content:
+            - "--output-dir"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 715
+          content:
+          - " and prints one line per rebuilt file. See"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 716
+        content:
+        - model: Inline::Link
+          source_line: 716
+          path: "/ceradoc/references/watch-mode/"
+          name: Watch Mode
+          right_constrain: false
+        - model: TextElement
+          source_line: 716
+          content:
+          - " for the incremental set, the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 717
+        content:
+        - poll and the caveats.
+        line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 753
-      title: Parse Error
+      source_line: 719
+      title: Syntax
       attributes:
       lines:
       - model: TextElement
-        source_line: 755
+        source_line: 721
         content:
-        - 'Parse error at line 42, column 15:'
-        line_break: "\n"
-      - model: TextElement
-        source_line: 756
-        content:
-        - "  |=== invalid table"
-        line_break: "\n"
-      - model: TextElement
-        source_line: 757
-        content:
-        - "              ^"
+        - ceradoc watch GLOB... --to FORMAT [OPTIONS]
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
+    - model: List::Definition
+      source_line: 724
+      title: Arguments
+      attrs:
+        model: AttributeList
+        source_line: 725
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 726
+        terms:
+        - "`GLOB...`"
+        contents:
+        - model: TextElement
+          source_line: 726
+          content:
+          - model: TextElement
+            source_line: 726
+            content:
+            - Files to watch, as one or more globs
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: List::Definition
+      source_line: 728
+      title: Options
+      attrs:
+        model: AttributeList
+        source_line: 729
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 730
+        terms:
+        - "`--to`, `-t FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 730
+          content:
+          - model: TextElement
+            source_line: 730
+            content:
+            - Target format (required)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 731
+        terms:
+        - "`--from`, `-f FORMAT`"
+        contents:
+        - model: TextElement
+          source_line: 731
+          content:
+          - model: TextElement
+            source_line: 731
+            content:
+            - Source format (auto-detected from each extension)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 732
+        terms:
+        - "`--output-dir DIR`"
+        contents:
+        - model: TextElement
+          source_line: 732
+          content:
+          - model: TextElement
+            source_line: 732
+            content:
+            - Write each rebuilt file here, mirroring its source path relative to
+              the watched set's root
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 733
+        terms:
+        - "`--lint`"
+        contents:
+        - model: TextElement
+          source_line: 733
+          content:
+          - model: TextElement
+            source_line: 733
+            content:
+            - Lint each rebuilt file and print its diagnostics
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 734
+        terms:
+        - "`--fmt-check`"
+        contents:
+        - model: TextElement
+          source_line: 734
+          content:
+          - model: TextElement
+            source_line: 734
+            content:
+            - Name rebuilt files that are not canonically formatted (never rewrites)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 735
+        terms:
+        - "`--interval SECONDS`"
+        contents:
+        - model: TextElement
+          source_line: 735
+          content:
+          - model: TextElement
+            source_line: 735
+            content:
+            - Seconds between mtime sweeps (default 0.5)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 736
+        terms:
+        - "`--debounce SECONDS`"
+        contents:
+        - model: TextElement
+          source_line: 736
+          content:
+          - model: TextElement
+            source_line: 736
+            content:
+            - Quiet window that ends a burst of saves (default 0.1)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 737
+        terms:
+        - "`--once`"
+        contents:
+        - model: TextElement
+          source_line: 737
+          content:
+          - model: TextElement
+            source_line: 737
+            content:
+            - Run a single cold pass and exit (CI / pre-commit)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 738
+        terms:
+        - "`--fail-on SEVERITY`"
+        contents:
+        - model: TextElement
+          source_line: 738
+          content:
+          - model: TextElement
+            source_line: 738
+            content:
+            - 'Lowest severity that fails '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 738
+            content:
+            - model: TextElement
+              source_line: 738
+              content:
+              - "--once"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 738
+            content:
+            - ": "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 738
+            content:
+            - model: TextElement
+              source_line: 738
+              content:
+              - error
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 738
+            content:
+            - " (default for watch), "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 738
+            content:
+            - model: TextElement
+              source_line: 738
+              content:
+              - warning
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 738
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 738
+            content:
+            - model: TextElement
+              source_line: 738
+              content:
+              - info
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 738
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 738
+            content:
+            - model: TextElement
+              source_line: 738
+              content:
+              - hint
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 738
+            content:
+            - " or "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 738
+            content:
+            - model: TextElement
+              source_line: 738
+              content:
+              - any
+              line_break: ''
+            unconstrained: false
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 739
+        terms:
+        - "`--resolve-includes`, `--no-resolve-includes`"
+        contents:
+        - model: TextElement
+          source_line: 739
+          content:
+          - model: TextElement
+            source_line: 739
+            content:
+            - 'Resolve include directives inline (default: on)'
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 740
+        terms:
+        - "`--missing_include POLICY`"
+        contents:
+        - model: TextElement
+          source_line: 740
+          content:
+          - model: TextElement
+            source_line: 740
+            content:
+            - 'Policy for missing includes: '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 740
+            content:
+            - model: TextElement
+              source_line: 740
+              content:
+              - error
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 740
+            content:
+            - " (default), "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 740
+            content:
+            - model: TextElement
+              source_line: 740
+              content:
+              - warn
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 740
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 740
+            content:
+            - model: TextElement
+              source_line: 740
+              content:
+              - silent
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 740
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 740
+            content:
+            - model: TextElement
+              source_line: 740
+              content:
+              - passthrough
+              line_break: ''
+            unconstrained: false
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 741
+        terms:
+        - "`--verbose`"
+        contents:
+        - model: TextElement
+          source_line: 741
+          content:
+          - model: TextElement
+            source_line: 741
+            content:
+            - Enable verbose output
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Block::SourceCode
+      source_line: 743
+      title: Examples
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 745
+        content:
+        - "# Rebuild the docs tree into build/ as pages are saved"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 746
+        content:
+        - ceradoc watch 'docs/**/*.adoc' --to html --output-dir build
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 747
+        line_break: "\n"
+      - model: TextElement
+        source_line: 748
+        content:
+        - "# Lint and report non-canonical pages without rewriting them"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 749
+        content:
+        - ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --lint --fmt-check
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 750
+        line_break: "\n"
+      - model: TextElement
+        source_line: 751
+        content:
+        - "# CI / pre-commit: one cold pass, exit non-zero on a conversion failure,"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 752
+        content:
+        - "# a non-canonical file, or a lint finding at or above --fail-on"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 753
+        content:
+        - ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint
+          --fail-on error
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: List::Definition
+      source_line: 756
+      title: Exit Codes
+      attrs:
+        model: AttributeList
+        source_line: 757
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 758
+        terms:
+        - "`0`"
+        contents:
+        - model: TextElement
+          source_line: 758
+          content:
+          - model: TextElement
+            source_line: 758
+            content:
+            - Success, or Ctrl-C (SIGINT)
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 759
+        terms:
+        - "`1`"
+        contents:
+        - model: TextElement
+          source_line: 759
+          content:
+          - model: TextElement
+            source_line: 759
+            content:
+            - 'A conversion failed, a file is not canonically formatted under '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 759
+            content:
+            - model: TextElement
+              source_line: 759
+              content:
+              - "--fmt-check"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 759
+            content:
+            - ", a lint diagnostic is at or above "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 759
+            content:
+            - model: TextElement
+              source_line: 759
+              content:
+              - "--fail-on"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 759
+            content:
+            - " under "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 759
+            content:
+            - model: TextElement
+              source_line: 759
+              content:
+              - "--once"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 759
+            content:
+            - ", or an error"
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
     - model: Paragraph
-      source_line: 759
+      source_line: 761
       content:
       - model: TextElement
-        source_line: 759
+        source_line: 761
         content:
-        - Check syntax in the input file.
+        - "---"
         line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
-    - model: Block::SourceCode
-      source_line: 761
-      title: Validation Error
-      attributes:
-      lines:
-      - model: TextElement
-        source_line: 763
-        content:
-        - 'Validation error: Missing required attribute ''title'''
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 763
+    title:
+      model: Title
+      source_line: 763
+      content: Bash Completion
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
     - model: Paragraph
       source_line: 765
       content:
@@ -6266,7 +6612,7 @@ sections:
         - model: TextElement
           source_line: 765
           content:
-          - 'Fix the document or use '
+          - 'Add to '
           line_break: ''
         - model: Inline::Monospace
           source_line: 765
@@ -6274,98 +6620,87 @@ sections:
           - model: TextElement
             source_line: 765
             content:
-            - "--no-validate"
+            - "~/.bashrc"
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 765
           content:
-          - " to skip validation."
+          - ":"
           line_break: ''
         line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 767
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 767
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: bash
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 769
+        content:
+        - eval "$(ceradoc completion bash)"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
     sections: []
     attribute_list:
   - model: Section
-    source_line: 767
+    source_line: 772
     title:
       model: Title
-      source_line: 767
-      content: Debugging
+      source_line: 772
+      content: Zsh Completion
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 769
+      source_line: 774
       content:
       - model: TextElement
-        source_line: 769
+        source_line: 774
         content:
         - model: TextElement
-          source_line: 769
+          source_line: 774
           content:
-          - 'Use '
+          - 'Add to '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 769
+          source_line: 774
           content:
           - model: TextElement
-            source_line: 769
+            source_line: 774
             content:
-            - "--verbose"
+            - "~/.zshrc"
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 769
+          source_line: 774
           content:
-          - " for detailed output:"
+          - ":"
           line_break: ''
         line_break: "\n"
       attributes:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 771
-      title:
-      attributes:
-        model: AttributeList
-        source_line: 771
-        positional:
-        - model: AttributeListAttribute
-          value: source
-        - model: AttributeListAttribute
-          value: bash
-        named: []
-        rejected_positional: []
-        rejected_named: []
-      lines:
-      - model: TextElement
-        source_line: 773
-        content:
-        - ceradoc convert input.adoc -o output.html --verbose
-        line_break: "\n"
-      delimiter_char: "-"
-      delimiter_len: 4
-    - model: Paragraph
       source_line: 776
-      content:
-      - model: TextElement
-        source_line: 776
-        content:
-        - 'Check document structure:'
-        line_break: "\n"
-      attributes:
-      tdsinglepara: false
-      trailing_newlines:
-    - model: Block::SourceCode
-      source_line: 778
       title:
       attributes:
         model: AttributeList
-        source_line: 778
+        source_line: 776
         positional:
         - model: AttributeListAttribute
           value: source
@@ -6376,20 +6711,32 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 780
+        source_line: 778
         content:
-        - ceradoc parse input.adoc --show-model
+        - eval "$(ceradoc completion zsh)"
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     sections: []
     attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 781
+  title:
+    model: Title
+    source_line: 781
+    content: CI/CD Integration
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
   - model: Section
     source_line: 783
     title:
       model: Title
       source_line: 783
-      content: Getting Help
+      content: GitHub Actions
       level_int: 2
       line_break: "\n\n"
     attrs: []
@@ -6404,7 +6751,7 @@ sections:
         - model: AttributeListAttribute
           value: source
         - model: AttributeListAttribute
-          value: bash
+          value: yaml
         named: []
         rejected_positional: []
         rejected_named: []
@@ -6412,12 +6759,12 @@ sections:
       - model: TextElement
         source_line: 787
         content:
-        - "# General help"
+        - 'name: Convert Docs'
         line_break: "\n"
       - model: TextElement
         source_line: 788
         content:
-        - ceradoc --help
+        - 'on: [push]'
         line_break: "\n"
       - model: LineBreak
         source_line: 789
@@ -6425,28 +6772,587 @@ sections:
       - model: TextElement
         source_line: 790
         content:
-        - "# Command-specific help"
+        - 'jobs:'
         line_break: "\n"
       - model: TextElement
         source_line: 791
         content:
-        - ceradoc convert --help
+        - "  convert:"
         line_break: "\n"
       - model: TextElement
         source_line: 792
         content:
-        - ceradoc parse --help
+        - "    runs-on: ubuntu-latest"
         line_break: "\n"
-      - model: LineBreak
+      - model: TextElement
         source_line: 793
+        content:
+        - "    steps:"
         line_break: "\n"
       - model: TextElement
         source_line: 794
         content:
-        - "# Version info"
+        - "      - uses: actions/checkout@v4"
         line_break: "\n"
       - model: TextElement
         source_line: 795
+        content:
+        - "      - uses: ruby/setup-ruby@v1"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 796
+        content:
+        - "        with:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 797
+        content:
+        - "          ruby-version: '3.3'"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 798
+        content:
+        - "      - run: gem install ceradoc"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 799
+        content:
+        - "      - run: |"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 800
+        content:
+        - "          for f in docs/*.adoc; do"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 801
+        content:
+        - '            ceradoc convert "$f" -o "build/${f%.adoc}.html"'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 802
+        content:
+        - "          done"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 803
+        content:
+        - "      - uses: actions/upload-artifact@v4"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 804
+        content:
+        - "        with:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 805
+        content:
+        - "          name: html-docs"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 806
+        content:
+        - "          path: build/"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 809
+    title:
+      model: Title
+      source_line: 809
+      content: GitLab CI
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 811
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 811
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: yaml
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 813
+        content:
+        - 'convert-docs:'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 814
+        content:
+        - "  image: ruby:3.3"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 815
+        content:
+        - "  script:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 816
+        content:
+        - "    - gem install ceradoc"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 817
+        content:
+        - "    - mkdir -p build"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 818
+        content:
+        - "    - find docs -name '*.adoc' -exec sh -c"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 819
+        content:
+        - '        ''ceradoc convert "$1" -o "build/$(basename "${1%.adoc}").html"''
+          _ {} \;'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 820
+        content:
+        - "  artifacts:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 821
+        content:
+        - "    paths:"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 822
+        content:
+        - "      - build/"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 825
+    title:
+      model: Title
+      source_line: 825
+      content: Makefile
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 827
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 827
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: makefile
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 829
+        content:
+        - ".SUFFIXES: .adoc .html .md"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 830
+        line_break: "\n"
+      - model: TextElement
+        source_line: 831
+        content:
+        - ADOC_FILES := $(wildcard docs/*.adoc)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 832
+        content:
+        - HTML_FILES := $(patsubst %.adoc,build/%.html,$(ADOC_FILES))
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 833
+        line_break: "\n"
+      - model: TextElement
+        source_line: 834
+        content:
+        - 'all: $(HTML_FILES)'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 835
+        line_break: "\n"
+      - model: TextElement
+        source_line: 836
+        content:
+        - 'build/%.html: docs/%.adoc'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 837
+        content:
+        - "\t@mkdir -p build"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 838
+        content:
+        - "\tceradoc convert $< -o $@"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 839
+        line_break: "\n"
+      - model: TextElement
+        source_line: 840
+        content:
+        - 'clean:'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 841
+        content:
+        - "\trm -rf build/"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 842
+        line_break: "\n"
+      - model: TextElement
+        source_line: 843
+        content:
+        - ".PHONY: all clean"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 846
+  title:
+    model: Title
+    source_line: 846
+    content: Troubleshooting
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents: []
+  sections:
+  - model: Section
+    source_line: 848
+    title:
+      model: Title
+      source_line: 848
+      content: Common Errors
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 850
+      title: File Not Found
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 852
+        content:
+        - 'Error: File not found: document.adoc'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 854
+      content:
+      - model: TextElement
+        source_line: 854
+        content:
+        - Check file path and current directory.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 856
+      title: Unsupported Format
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 858
+        content:
+        - 'Error: Unsupported format: .xyz'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 860
+      content:
+      - model: TextElement
+        source_line: 860
+        content:
+        - model: TextElement
+          source_line: 860
+          content:
+          - 'Use '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 860
+          content:
+          - model: TextElement
+            source_line: 860
+            content:
+            - ceradoc formats
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 860
+          content:
+          - " to see supported formats."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 862
+      title: Parse Error
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 864
+        content:
+        - 'Parse error at line 42, column 15:'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 865
+        content:
+        - "  |=== invalid table"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 866
+        content:
+        - "              ^"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 868
+      content:
+      - model: TextElement
+        source_line: 868
+        content:
+        - Check syntax in the input file.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 870
+      title: Validation Error
+      attributes:
+      lines:
+      - model: TextElement
+        source_line: 872
+        content:
+        - 'Validation error: Missing required attribute ''title'''
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 874
+      content:
+      - model: TextElement
+        source_line: 874
+        content:
+        - model: TextElement
+          source_line: 874
+          content:
+          - 'Fix the document or use '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 874
+          content:
+          - model: TextElement
+            source_line: 874
+            content:
+            - "--no-validate"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 874
+          content:
+          - " to skip validation."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 876
+    title:
+      model: Title
+      source_line: 876
+      content: Debugging
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 878
+      content:
+      - model: TextElement
+        source_line: 878
+        content:
+        - model: TextElement
+          source_line: 878
+          content:
+          - 'Use '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 878
+          content:
+          - model: TextElement
+            source_line: 878
+            content:
+            - "--verbose"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 878
+          content:
+          - " for detailed output:"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 880
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 880
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: bash
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 882
+        content:
+        - ceradoc convert input.adoc -o output.html --verbose
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 885
+      content:
+      - model: TextElement
+        source_line: 885
+        content:
+        - 'Check document structure:'
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 887
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 887
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: bash
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 889
+        content:
+        - ceradoc parse input.adoc --show-model
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 892
+    title:
+      model: Title
+      source_line: 892
+      content: Getting Help
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Block::SourceCode
+      source_line: 894
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 894
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: bash
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 896
+        content:
+        - "# General help"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 897
+        content:
+        - ceradoc --help
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 898
+        line_break: "\n"
+      - model: TextElement
+        source_line: 899
+        content:
+        - "# Command-specific help"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 900
+        content:
+        - ceradoc convert --help
+        line_break: "\n"
+      - model: TextElement
+        source_line: 901
+        content:
+        - ceradoc parse --help
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 902
+        line_break: "\n"
+      - model: TextElement
+        source_line: 903
+        content:
+        - "# Version info"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 904
         content:
         - ceradoc version --all
         line_break: "\n"

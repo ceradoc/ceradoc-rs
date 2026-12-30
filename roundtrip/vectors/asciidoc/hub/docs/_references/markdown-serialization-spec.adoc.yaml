@@ -245,6 +245,9 @@ children:
           text: " renderer"
         marker: "*"
         content: The ceradoc-html renderer
+    title_children:
+    - type: TextContent
+      text: Purpose and scope
   - type: SectionElement
     id: _introduction_conformance
     title: Conformance
@@ -387,6 +390,12 @@ children:
         marker: "*"
         content: Emit extension syntax (e.g., :::container) when configured to target
           a renderer that supports it
+    title_children:
+    - type: TextContent
+      text: Conformance
+  title_children:
+  - type: TextContent
+    text: Introduction
 - type: SectionElement
   id: _normative_references
   title: Normative references
@@ -440,6 +449,9 @@ children:
         text: RFC 2119 — Key words for use in RFCs to indicate requirement levels
       marker: "*"
       content: RFC 2119 — Key words for use in RFCs to indicate requirement levels
+  title_children:
+  - type: TextContent
+    text: Normative references
 - type: SectionElement
   id: _terms_and_definitions
   title: Terms and definitions
@@ -464,6 +476,9 @@ children:
       - format-agnostic document model used as the canonical representation inside
         Ceradoc; the hub of all format-to-format transformations
       callouts: []
+    title_children:
+    - type: TextContent
+      text: CoreModel
   - type: SectionElement
     id: _terms_and_definitions_serialization
     title: Serialization
@@ -482,6 +497,9 @@ children:
       - process of converting a CoreModel document tree into a format-specific string
         representation (e.g., Markdown, AsciiDoc, HTML)
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Serialization
   - type: SectionElement
     id: _terms_and_definitions_roundtrip_fidelity
     title: Round-trip fidelity
@@ -506,6 +524,9 @@ children:
       - property of a transformation where Format A → CoreModel → Format A preserves
         all semantic content, structure, and inline formatting
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Round-trip fidelity
   - type: SectionElement
     id: _terms_and_definitions_lossless_serialization
     title: Lossless serialization
@@ -524,6 +545,9 @@ children:
       - serialization that preserves all information from the source CoreModel; no
         content is dropped, merged, or altered semantically
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Lossless serialization
   - type: SectionElement
     id: _terms_and_definitions_autolink
     title: Autolink
@@ -534,60 +558,52 @@ children:
       source_line: 96
       children:
       - type: TextContent
-        text: 'Markdown syntax for representing a bare URL as a clickable link without
-          explicit link text; standard forms are '
-      - type: MonospaceElement
+        text: Markdown syntax for representing a bare URL as a clickable link without
+          explicit link text; standard forms are `<
+      - type: LinkElement
         source_line: 97
-        children:
-        - type: TextContent
-          text: "<"
-        - type: LinkElement
-          source_line: 1
-          children: []
-          content: https://example.com
-          target: https://example.com
-          edges:
-          - kind: link
-            address:
-              scheme: url
-              target: https://example.com
-            label: https://example.com
-            options:
-              type: LinkOptions
-        - type: TextContent
-          text: ">"
-        content: "<https://example.com>"
-        constraint: constrained
-      - type: TextContent
-        text: " (HTML) or the bare URL "
-      - type: MonospaceElement
-        source_line: 98
-        children:
-        - type: LinkElement
-          source_line: 1
-          children: []
-          content: https://example.com
-          target: https://example.com
-          edges:
-          - kind: link
-            address:
-              scheme: url
-              target: https://example.com
-            label: https://example.com
-            options:
-              type: LinkOptions
+        children: []
         content: https://example.com
-        constraint: constrained
+        target: https://example.com
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: https://example.com
+          label: https://example.com
+          options:
+            type: LinkOptions
       - type: TextContent
-        text: " (GFM autolink extension)"
+        text: ">` (HTML) or the bare URL `"
+      - type: LinkElement
+        source_line: 98
+        children: []
+        content: https://example.com
+        target: https://example.com
+        edges:
+        - kind: link
+          address:
+            scheme: url
+            target: https://example.com
+          label: https://example.com
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: "` (GFM autolink extension)"
       content: Markdown syntax for representing a bare URL as a clickable link without
-        explicit link text; standard forms are <https://example.com> (HTML) or the
-        bare URL https://example.com (GFM autolink extension)
+        explicit link text; standard forms are `<https://example.com>` (HTML) or the
+        bare URL `https://example.com` (GFM autolink extension)
       lines:
       - Markdown syntax for representing a bare URL as a clickable link without explicit
-        link text; standard forms are <https://example.com> (HTML) or the bare URL
-        https://example.com (GFM autolink extension)
+        link text; standard forms are `<https://example.com>` (HTML) or the bare URL
+        `https://example.com` (GFM autolink extension)
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Autolink
+  title_children:
+  - type: TextContent
+    text: Terms and definitions
 - type: SectionElement
   id: _core_principles
   title: Core principles
@@ -640,6 +656,9 @@ children:
         marker: "*"
         content: Structured representation (when neither is available and the element
           is semantically required)
+    title_children:
+    - type: TextContent
+      text: Lossless output
   - type: SectionElement
     id: _core_principles_inline_formatting_preservation
     title: Inline formatting preservation
@@ -690,6 +709,9 @@ children:
         inside a DefinitionItem SHALL produce the same output as a Code element inside
         a Paragraph.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Inline formatting preservation
   - type: SectionElement
     id: _core_principles_whitespace_correctness
     title: Whitespace correctness
@@ -744,6 +766,9 @@ children:
           text: Heading text
         marker: "*"
         content: Heading text
+    title_children:
+    - type: TextContent
+      text: Whitespace correctness
   - type: SectionElement
     id: _core_principles_block_separation
     title: Block separation
@@ -765,6 +790,9 @@ children:
         correct rendering in all Markdown processors, including those that require
         blank-line separation between dissimilar block types.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Block separation
   - type: SectionElement
     id: _core_principles_nesting_depth_preservation
     title: Nesting depth preservation
@@ -789,6 +817,12 @@ children:
         where Markdown has no native nesting support (definition lists), the serializer
         SHALL use the HTML fallback to preserve structure.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Nesting depth preservation
+  title_children:
+  - type: TextContent
+    text: Core principles
 - type: SectionElement
   id: _block_elements
   title: Block elements
@@ -816,6 +850,9 @@ children:
         lines:
         - Headings create the document outline.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_headings_syntax
       title: Syntax
@@ -872,6 +909,9 @@ children:
 
           <1> The number of # characters equals the heading level
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_headings_implementation_notes
       title: Implementation notes
@@ -912,6 +952,12 @@ children:
           marker: '3.'
           content: Heading IDs SHALL be emitted using the {#id} attribute syntax when
             targeting kramdown/Pandoc, or omitted otherwise
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Headings
   - type: SectionElement
     id: _block_elements_paragraphs
     title: Paragraphs
@@ -933,6 +979,9 @@ children:
         lines:
         - Paragraphs are the basic block-level text unit.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_paragraphs_syntax
       title: Syntax
@@ -1011,6 +1060,9 @@ children:
 
           <1> Source line breaks are replaced with spaces in the output
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_paragraphs_implementation_notes
       title: Implementation notes
@@ -1049,6 +1101,12 @@ children:
           marker: '3.'
           content: Leading and trailing whitespace on each line SHALL be stripped
             before joining
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Paragraphs
   - type: SectionElement
     id: _block_elements_hard_line_breaks
     title: Hard line breaks
@@ -1073,6 +1131,9 @@ children:
         - Hard line breaks force a line break within a paragraph, distinct from a
           new paragraph.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_hard_line_breaks_syntax
       title: Syntax
@@ -1147,6 +1208,9 @@ children:
 
           <1> Backslash-newline is an alternative hard break syntax
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_hard_line_breaks_implementation_notes
       title: Implementation notes
@@ -1199,6 +1263,12 @@ children:
           marker: '3.'
           content: The AsciiDoc + line-continuation (when used at the end of a paragraph
             line) SHALL be serialized as a hard line break, NOT as literal + text
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Hard line breaks
   - type: SectionElement
     id: _block_elements_code_blocks
     title: Code blocks
@@ -1223,6 +1293,9 @@ children:
         - Code blocks present preformatted text, optionally with language-specific
           syntax highlighting.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_code_blocks_syntax
       title: Syntax
@@ -1305,6 +1378,9 @@ children:
 
           <1> Four spaces of indentation creates a code block
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_code_blocks_implementation_notes
       title: Implementation notes
@@ -1346,6 +1422,12 @@ children:
             text: Nested fences inside a code block SHALL use a longer fence delimiter
           marker: '4.'
           content: Nested fences inside a code block SHALL use a longer fence delimiter
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Code blocks
   - type: SectionElement
     id: _block_elements_block_quotes
     title: Block quotes
@@ -1367,6 +1449,9 @@ children:
         lines:
         - Block quotes present quoted content from another source.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_block_quotes_syntax
       title: Syntax
@@ -1466,6 +1551,9 @@ children:
 
           <1> Additional > markers increase nesting depth
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_block_quotes_implementation_notes
       title: Implementation notes
@@ -1505,6 +1593,12 @@ children:
             text: Inline formatting SHALL be preserved inside block quotes
           marker: '3.'
           content: Inline formatting SHALL be preserved inside block quotes
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Block quotes
   - type: SectionElement
     id: _block_elements_unordered_lists
     title: Unordered lists
@@ -1526,6 +1620,9 @@ children:
         lines:
         - Unordered lists present items without numbering.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_unordered_lists_syntax
       title: Syntax
@@ -1627,6 +1724,9 @@ children:
 
           <1> Two spaces of indentation creates nesting
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_unordered_lists_implementation_notes
       title: Implementation notes
@@ -1673,6 +1773,12 @@ children:
             text: ") SHALL be supported"
           marker: '3.'
           content: Task list syntax (- [ ], - [x]) SHALL be supported
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Unordered lists
   - type: SectionElement
     id: _block_elements_ordered_lists
     title: Ordered lists
@@ -1694,6 +1800,9 @@ children:
         lines:
         - Ordered lists present numbered items.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_ordered_lists_syntax
       title: Syntax
@@ -1770,6 +1879,9 @@ children:
 
           <1> The first number sets the start value
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_ordered_lists_implementation_notes
       title: Implementation notes
@@ -1804,6 +1916,12 @@ children:
             text: Nested ordered lists SHALL restart at 1
           marker: '3.'
           content: Nested ordered lists SHALL restart at 1
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Ordered lists
   - type: SectionElement
     id: _block_elements_definition_lists
     title: Definition lists
@@ -1843,6 +1961,9 @@ children:
         - This is a CRITICAL element for Metanorma documentation — every flavor's
           document-attributes reference page uses definition lists extensively.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_definition_lists_syntax
       title: Syntax
@@ -1938,6 +2059,9 @@ children:
 
           <1> Multiple : lines create multiple definitions
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_definition_lists_nested_definition_lists
       title: Nested definition lists
@@ -1962,6 +2086,9 @@ children:
           - Standard Markdown (CommonMark, GFM) does NOT support nested definition
             lists. The PHP Markdown Extra syntax has no nesting mechanism.
           callouts: []
+        title_children:
+        - type: TextContent
+          text: Problem
       - type: SectionElement
         id: _block_elements_definition_lists_nested_definition_lists_required_serialization
         title: Required serialization
@@ -2059,6 +2186,9 @@ children:
             including VitePress, and preserves the semantic nesting that Markdown
             syntax cannot express.
           callouts: []
+        title_children:
+        - type: TextContent
+          text: Required serialization
       - type: SectionElement
         id: _block_elements_definition_lists_nested_definition_lists_mixed_mode
         title: Mixed mode
@@ -2124,6 +2254,12 @@ children:
           lines:
           - This hybrid approach maximizes readability while preserving structure.
           callouts: []
+        title_children:
+        - type: TextContent
+          text: Mixed mode
+      title_children:
+      - type: TextContent
+        text: Nested definition lists
     - type: SectionElement
       id: _block_elements_definition_lists_implementation_notes
       title: Implementation notes
@@ -2202,6 +2338,12 @@ children:
             text: Multiple definitions per term SHALL be supported
           marker: '6.'
           content: Multiple definitions per term SHALL be supported
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Definition lists
   - type: SectionElement
     id: _block_elements_admonitions
     title: Admonitions
@@ -2273,6 +2415,9 @@ children:
         - 'This is a CRITICAL element — AsciiDoc documents use NOTE:, WARNING:, TIP:,
           IMPORTANT:, and CAUTION: extensively.'
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_admonitions_standard_admonition_types
       title: Standard admonition types
@@ -2417,6 +2562,9 @@ children:
         cols:
         - '1'
         - '4'
+      title_children:
+      - type: TextContent
+        text: Standard admonition types
     - type: SectionElement
       id: _block_elements_admonitions_syntax
       title: Syntax
@@ -2564,6 +2712,9 @@ children:
 
           <1> Square brackets specify a custom title
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_admonitions_implementation_notes
       title: Implementation notes
@@ -2652,6 +2803,12 @@ children:
           marker: '6.'
           content: Admonitions SHALL NOT be rendered as plain blockquotes without
             the type prefix — the type information is semantically required
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Admonitions
   - type: SectionElement
     id: _block_elements_example_blocks
     title: Example blocks
@@ -2698,6 +2855,9 @@ children:
         - This is a CRITICAL element — Metanorma documentation uses [example] blocks
           with .Caption titles throughout.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_example_blocks_syntax
       title: Syntax
@@ -2808,6 +2968,9 @@ children:
 
           <1> details container type with title for collapsible example
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_example_blocks_implementation_notes
       title: Implementation notes
@@ -2869,6 +3032,12 @@ children:
           marker: '4.'
           content: When the caption is absent, the example SHALL still be visually
             distinct from regular paragraphs
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Example blocks
   - type: SectionElement
     id: _block_elements_open_blocks
     title: Open blocks
@@ -2896,6 +3065,9 @@ children:
           specific formatting. They are used to apply attributes or IDs to a group
           of blocks collectively.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_open_blocks_syntax
       title: Syntax
@@ -2975,6 +3147,9 @@ children:
         content: When an ID or attribute is present, the serializer SHALL emit an
           HTML wrapper to preserve it.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_open_blocks_implementation_notes
       title: Implementation notes
@@ -3019,6 +3194,12 @@ children:
           marker: '3.'
           content: The serializer SHALL NOT drop content from open blocks — all children
             SHALL appear in the output
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Open blocks
   - type: SectionElement
     id: _block_elements_tables
     title: Tables
@@ -3040,6 +3221,9 @@ children:
         lines:
         - Tables present tabular data.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_tables_syntax
       title: Syntax
@@ -3082,6 +3266,9 @@ children:
 
           <1> Pipes separate columns; hyphens define the header row
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_tables_implementation_notes
       title: Implementation notes
@@ -3141,6 +3328,12 @@ children:
           marker: '3.'
           content: Tables with cells containing block content SHALL fall back to HTML
             <table> markup
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Tables
   - type: SectionElement
     id: _block_elements_horizontal_rules
     title: Horizontal rules
@@ -3162,6 +3355,9 @@ children:
         lines:
         - Horizontal rules create visual separation.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_horizontal_rules_syntax
       title: Syntax
@@ -3187,6 +3383,9 @@ children:
         - type: Callout
           index: 2
           content: Asterisks or underscores also work
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_horizontal_rules_implementation_notes
       title: Implementation notes
@@ -3219,6 +3418,12 @@ children:
             text: " by default for consistency"
           marker: '2.'
           content: The serializer SHALL use --- by default for consistency
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Horizontal rules
   - type: SectionElement
     id: _block_elements_images
     title: Images
@@ -3240,6 +3445,9 @@ children:
         lines:
         - Images embed visual content.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_images_syntax
       title: Syntax
@@ -3288,6 +3496,9 @@ children:
           callouts: []
         content: "<1> Title in quotes after the URL"
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _block_elements_images_implementation_notes
       title: Implementation notes
@@ -3322,6 +3533,12 @@ children:
           marker: '3.'
           content: Image dimensions (when present) SHALL be emitted as HTML attributes
             if Markdown syntax cannot express them
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Images
   - type: SectionElement
     id: _block_elements_comments
     title: Comments
@@ -3368,6 +3585,9 @@ children:
         - This is a CRITICAL element — AsciiDoc single-line comments (// comment)
           and comment blocks (////) are intended to be hidden from readers.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _block_elements_comments_required_behavior
       title: Required behavior
@@ -3419,6 +3639,9 @@ children:
             text: Metadata in the document
           marker: "*"
           content: Metadata in the document
+      title_children:
+      - type: TextContent
+        text: Required behavior
     - type: SectionElement
       id: _block_elements_comments_implementation_notes
       title: Implementation notes
@@ -3477,6 +3700,15 @@ children:
           marker: '4.'
           content: Suppression is the correct behavior because comments are not part
             of the document's semantic content — they are editorial annotations
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Comments
+  title_children:
+  - type: TextContent
+    text: Block elements
 - type: SectionElement
   id: _inline_elements
   title: Inline elements
@@ -3504,6 +3736,9 @@ children:
         lines:
         - Emphasis (italic) highlights text.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _inline_elements_emphasis_syntax
       title: Syntax
@@ -3524,6 +3759,9 @@ children:
         - type: Callout
           index: 1
           content: Both underscore and asterisk are valid
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _inline_elements_emphasis_implementation_notes
       title: Implementation notes
@@ -3551,6 +3789,12 @@ children:
             text: Emphasis SHALL be preserved inside all block types
           marker: '2.'
           content: Emphasis SHALL be preserved inside all block types
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Emphasis
   - type: SectionElement
     id: _inline_elements_strong
     title: Strong
@@ -3572,6 +3816,9 @@ children:
         lines:
         - Strong (bold) emphasizes text.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _inline_elements_strong_syntax
       title: Syntax
@@ -3592,6 +3839,9 @@ children:
         - type: Callout
           index: 1
           content: Double underscore is an alternative
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _inline_elements_strong_implementation_notes
       title: Implementation notes
@@ -3617,6 +3867,12 @@ children:
             text: Strong SHALL be preserved inside all block types
           marker: '2.'
           content: Strong SHALL be preserved inside all block types
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Strong
   - type: SectionElement
     id: _inline_elements_inline_code
     title: Inline code
@@ -3638,6 +3894,9 @@ children:
         lines:
         - Inline code presents literal text or code snippets.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _inline_elements_inline_code_syntax
       title: Syntax
@@ -3686,6 +3945,9 @@ children:
 
           <1> Double backticks allow a single backtick inside
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _inline_elements_inline_code_implementation_notes
       title: Implementation notes
@@ -3713,6 +3975,12 @@ children:
           marker: '2.'
           content: The number of backticks SHALL exceed the longest run of backticks
             in the content
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Inline code
   - type: SectionElement
     id: _inline_elements_links
     title: Links
@@ -3734,6 +4002,9 @@ children:
         lines:
         - Links create hyperlinks to URLs or document sections.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _inline_elements_links_syntax
       title: Syntax
@@ -3861,6 +4132,9 @@ children:
 
           <1> Reference definitions appear at the document end
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _inline_elements_links_implementation_notes
       title: Implementation notes
@@ -3925,6 +4199,12 @@ children:
             text: " syntax"
           marker: '4.'
           content: 'Internal cross-references (anchor links) SHALL use #anchor syntax'
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Links
   - type: SectionElement
     id: _inline_elements_footnotes
     title: Footnotes
@@ -3946,6 +4226,9 @@ children:
         lines:
         - Footnotes provide supplementary information.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _inline_elements_footnotes_syntax
       title: Syntax
@@ -4012,6 +4295,9 @@ children:
           callouts: []
         content: "<1> Pandoc inline footnote syntax"
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _inline_elements_footnotes_implementation_notes
       title: Implementation notes
@@ -4058,6 +4344,12 @@ children:
             text: ") MAY be used when supported"
           marker: '3.'
           content: Inline footnotes (Pandoc ^[...]) MAY be used when supported
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Footnotes
   - type: SectionElement
     id: _inline_elements_math
     title: Math
@@ -4079,6 +4371,9 @@ children:
         lines:
         - Math elements present mathematical expressions using LaTeX syntax.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _inline_elements_math_syntax
       title: Syntax
@@ -4132,6 +4427,9 @@ children:
           callouts: []
         content: "<1> Double dollar signs create display math blocks"
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _inline_elements_math_implementation_notes
       title: Implementation notes
@@ -4178,6 +4476,12 @@ children:
             text: LaTeX expressions SHALL be preserved verbatim
           marker: '3.'
           content: LaTeX expressions SHALL be preserved verbatim
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Math
   - type: SectionElement
     id: _inline_elements_abbreviations
     title: Abbreviations
@@ -4199,6 +4503,9 @@ children:
         lines:
         - Abbreviations define short forms with their expansions.
         callouts: []
+      title_children:
+      - type: TextContent
+        text: Purpose
     - type: SectionElement
       id: _inline_elements_abbreviations_syntax
       title: Syntax
@@ -4222,6 +4529,9 @@ children:
         - type: Callout
           index: 2
           content: 'The definition uses *[ABBR]: syntax'
+      title_children:
+      - type: TextContent
+        text: Syntax
     - type: SectionElement
       id: _inline_elements_abbreviations_implementation_notes
       title: Implementation notes
@@ -4254,6 +4564,15 @@ children:
             text: Definitions SHALL appear at the document end
           marker: '2.'
           content: Definitions SHALL appear at the document end
+      title_children:
+      - type: TextContent
+        text: Implementation notes
+    title_children:
+    - type: TextContent
+      text: Abbreviations
+  title_children:
+  - type: TextContent
+    text: Inline elements
 - type: SectionElement
   id: _whitespace_and_linejoining_rules
   title: Whitespace and line-joining rules
@@ -4369,6 +4688,9 @@ children:
         callouts: []
       content: "<1> Single space between joined lines"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Paragraph line joining
   - type: SectionElement
     id: _whitespace_and_linejoining_rules_block_separation
     title: Block separation
@@ -4384,6 +4706,9 @@ children:
       lines:
       - Adjacent block elements SHALL be separated by exactly one blank line.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Block separation
   - type: SectionElement
     id: _whitespace_and_linejoining_rules_trailing_whitespace
     title: Trailing whitespace
@@ -4402,6 +4727,12 @@ children:
       - The serializer SHALL NOT emit trailing whitespace on lines unless it is semantically
         significant (e.g., hard line breaks).
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Trailing whitespace
+  title_children:
+  - type: TextContent
+    text: Whitespace and line-joining rules
 - type: SectionElement
   id: _roundtrip_fidelity_requirements
   title: Round-trip fidelity requirements
@@ -4470,6 +4801,9 @@ children:
           text: Nesting depth for elements that support it
         marker: '5.'
         content: Nesting depth for elements that support it
+    title_children:
+    - type: TextContent
+      text: AsciiDoc → CoreModel → Markdown
   - type: SectionElement
     id: _roundtrip_fidelity_requirements_information_loss_allowance
     title: Information loss allowance
@@ -4562,6 +4896,12 @@ children:
           text: Any visible text content
         marker: '5.'
         content: Any visible text content
+    title_children:
+    - type: TextContent
+      text: Information loss allowance
+  title_children:
+  - type: TextContent
+    text: Round-trip fidelity requirements
 - type: SectionElement
   id: _element_dispatch_requirements
   title: Element dispatch requirements
@@ -5162,6 +5502,12 @@ children:
       lines:
       - The serializer SHALL NOT silently drop unknown elements.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Unknown element handling
+  title_children:
+  - type: TextContent
+    text: Element dispatch requirements
 - type: SectionElement
   id: _section_element_serialization
   title: Section element serialization
@@ -5193,6 +5539,9 @@ children:
       - The SectionElement contains a title AND a list of child elements. The serializer
         MUST emit BOTH the heading and the children.
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Problem
   - type: SectionElement
     id: _section_element_serialization_required_behavior
     title: Required behavior
@@ -5299,6 +5648,12 @@ children:
       content: "<1> All section body content is lost — paragraphs, lists, tables,
         everything"
       callouts: []
+    title_children:
+    - type: TextContent
+      text: Required behavior
+  title_children:
+  - type: TextContent
+    text: Section element serialization
 - type: SectionElement
   id: _conformance_test_suite
   title: Conformance test suite
@@ -5344,6 +5699,9 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Section preserves body content'
   - type: SectionElement
     id: _conformance_test_suite_test_flat_definition_list
     title: 'Test: Flat definition list'
@@ -5371,6 +5729,9 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Flat definition list'
   - type: SectionElement
     id: _conformance_test_suite_test_nested_definition_list
     title: 'Test: Nested definition list'
@@ -5410,6 +5771,9 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Nested definition list'
   - type: SectionElement
     id: _conformance_test_suite_test_admonition_type_preserved
     title: 'Test: Admonition type preserved'
@@ -5437,6 +5801,9 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Admonition type preserved'
   - type: SectionElement
     id: _conformance_test_suite_test_comment_suppressed
     title: 'Test: Comment suppressed'
@@ -5464,6 +5831,9 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Comment suppressed'
   - type: SectionElement
     id: _conformance_test_suite_test_bare_url_uses_autolink
     title: 'Test: Bare URL uses autolink'
@@ -5492,6 +5862,9 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Bare URL uses autolink'
   - type: SectionElement
     id: _conformance_test_suite_test_paragraph_line_joining
     title: 'Test: Paragraph line joining'
@@ -5519,6 +5892,9 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Paragraph line joining'
   - type: SectionElement
     id: _conformance_test_suite_test_example_block_caption_preserved
     title: 'Test: Example block caption preserved'
@@ -5558,6 +5934,9 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Example block caption preserved'
   - type: SectionElement
     id: _conformance_test_suite_test_multiline_definition_list_item
     title: 'Test: Multi-line definition list item'
@@ -5587,6 +5966,9 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Multi-line definition list item'
   - type: SectionElement
     id: _conformance_test_suite_test_open_block_children_preserved
     title: 'Test: Open block children preserved'
@@ -5624,6 +6006,12 @@ children:
       - end
       language: ruby
       callouts: []
+    title_children:
+    - type: TextContent
+      text: 'Test: Open block children preserved'
+  title_children:
+  - type: TextContent
+    text: Conformance test suite
 - type: SectionElement
   id: _configuration_interface
   title: Configuration interface
@@ -5888,6 +6276,9 @@ children:
     - '1'
     - '4'
     - '3'
+  title_children:
+  - type: TextContent
+    text: Configuration interface
 - type: SectionElement
   id: _implementation_priority
   title: Implementation priority
@@ -6401,6 +6792,9 @@ children:
       anchor_name: vitepress
       document_id: '7'
       ref_text: VitePress Markdown Extensions. https://vitepress.dev/guide/markdown
+  title_children:
+  - type: TextContent
+    text: Implementation priority
 attributes:
   type: Metadata
   entries:
