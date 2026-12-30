@@ -1,0 +1,1186 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Conversion Cache
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Paragraph
+  source_line: 3
+  content:
+  - model: TextElement
+    source_line: 3
+    content:
+    - model: Inline::Monospace
+      source_line: 3
+      content:
+      - model: TextElement
+        source_line: 3
+        content:
+        - ceradoc convert --cache DIR
+        line_break: ''
+      unconstrained: false
+    - model: TextElement
+      source_line: 3
+      content:
+      - " reuses converted output across runs through"
+      line_break: ''
+    line_break: "\n"
+  - model: TextElement
+    source_line: 4
+    content:
+    - model: Inline::Monospace
+      source_line: 4
+      content:
+      - model: TextElement
+        source_line: 4
+        content:
+        - Ceradoc::Cache
+        line_break: ''
+      unconstrained: false
+    - model: TextElement
+      source_line: 4
+      content:
+      - ", a content-addressed result store. A documentation pipeline"
+      line_break: ''
+    line_break: "\n"
+  - model: TextElement
+    source_line: 5
+    content:
+    - or static-site build that converts the same documents on every commit pays
+    line_break: "\n"
+  - model: TextElement
+    source_line: 6
+    content:
+    - 'the conversion cost once: an unchanged input with the same formats, options,'
+    line_break: "\n"
+  - model: TextElement
+    source_line: 7
+    content:
+    - version and sealed grammar artifacts is served from the cache, byte-identical
+    line_break: "\n"
+  - model: TextElement
+    source_line: 8
+    content:
+    - to a fresh conversion.
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Paragraph
+  source_line: 10
+  content:
+  - model: TextElement
+    source_line: 10
+    content:
+    - 'Issue: ceradoc/ceradoc-ruby#763.'
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Section
+  source_line: 12
+  title:
+    model: Title
+    source_line: 12
+    content: The key
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 14
+    content:
+    - model: TextElement
+      source_line: 14
+      content:
+      - Every cache entry is addressed by a SHA-256 digest over everything that
+      line_break: "\n"
+    - model: TextElement
+      source_line: 15
+      content:
+      - 'determines the converted bytes:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 17
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 17
+      content:
+      - model: TextElement
+        source_line: 17
+        content:
+        - model: TextElement
+          source_line: 17
+          content:
+          - the input bytes;
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 18
+      content:
+      - model: TextElement
+        source_line: 18
+        content:
+        - model: TextElement
+          source_line: 18
+          content:
+          - 'the source format and the target format (aliases normalized, so '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 18
+          content:
+          - model: TextElement
+            source_line: 18
+            content:
+            - adoc
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 18
+          content:
+          - " and"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 19
+        content:
+        - model: Inline::Monospace
+          source_line: 19
+          content:
+          - model: TextElement
+            source_line: 19
+            content:
+            - asciidoc
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 19
+          content:
+          - " key the same lane);"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 20
+      content:
+      - model: TextElement
+        source_line: 20
+        content:
+        - model: TextElement
+          source_line: 20
+          content:
+          - the conversion options, normalized (string keys sorted recursively, symbol
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 21
+        content:
+        - model: TextElement
+          source_line: 21
+          content:
+          - values as strings, so option order and symbol-vs-string spelling do not
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 22
+        content:
+        - model: TextElement
+          source_line: 22
+          content:
+          - change the key);
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 23
+      content:
+      - model: TextElement
+        source_line: 23
+        content:
+        - model: TextElement
+          source_line: 23
+          content:
+          - the Ceradoc version (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 23
+          content:
+          - model: TextElement
+            source_line: 23
+            content:
+            - Ceradoc::VERSION
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 23
+          content:
+          - ");"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 24
+      content:
+      - model: TextElement
+        source_line: 24
+        content:
+        - model: TextElement
+          source_line: 24
+          content:
+          - the sealed grammar artifact checksums of the formats involved — the
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 25
+        content:
+        - model: TextElement
+          source_line: 25
+          content:
+          - 'parsers'' '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 25
+          content:
+          - model: TextElement
+            source_line: 25
+            content:
+            - ARTIFACT_PATH
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 25
+          content:
+          - " files ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 25
+          content:
+          - model: TextElement
+            source_line: 25
+            content:
+            - Ceradoc::AsciiDoc::Parser::GrammarBackend::ARTIFACT_PATH
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 26
+        content:
+        - model: TextElement
+          source_line: 26
+          content:
+          - for AsciiDoc, and the matching artifact for Markdown, CHAM, LaTeX, RST
+            and
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 27
+        content:
+        - model: TextElement
+          source_line: 27
+          content:
+          - Selagraph). A format without a sealed artifact (HTML, DOCX, ...)
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 28
+        content:
+        - model: TextElement
+          source_line: 28
+          content:
+          - contributes none.
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 29
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 30
+    content:
+    - model: TextElement
+      source_line: 30
+      content:
+      - The same inputs always give the same key; a different input byte, format,
+      line_break: "\n"
+    - model: TextElement
+      source_line: 31
+      content:
+      - option, version or artifact gives a different key. Bump the key encoding's
+      line_break: "\n"
+    - model: TextElement
+      source_line: 32
+      content:
+      - model: Inline::Monospace
+        source_line: 32
+        content:
+        - model: TextElement
+          source_line: 32
+          content:
+          - VERSION
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 32
+        content:
+        - " when the encoding changes so older entries never match."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 34
+  title:
+    model: Title
+    source_line: 34
+    content: Storage layout and atomic writes
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 36
+    content:
+    - model: TextElement
+      source_line: 36
+      content:
+      - 'Entries live at:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 38
+    title:
+    attributes:
+    lines:
+    - model: TextElement
+      source_line: 39
+      content:
+      - DIR/<2 hex>/<digest>.json
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 42
+    content:
+    - model: TextElement
+      source_line: 42
+      content:
+      - model: TextElement
+        source_line: 42
+        content:
+        - 'where '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 42
+        content:
+        - model: TextElement
+          source_line: 42
+          content:
+          - "<2 hex>"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 42
+        content:
+        - " is the first two hex digits of the digest, so a large cache"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 43
+      content:
+      - stays flat. Each entry is a JSON record carrying the converted text plus a
+      line_break: "\n"
+    - model: TextElement
+      source_line: 44
+      content:
+      - model: TextElement
+        source_line: 44
+        content:
+        - 'small metadata record: '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - key
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 44
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - source_format
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 44
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - target_format
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 44
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - created
+          line_break: ''
+        unconstrained: false
+      line_break: "\n"
+    - model: TextElement
+      source_line: 45
+      content:
+      - model: TextElement
+        source_line: 45
+        content:
+        - "(UTC ISO 8601) and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 45
+        content:
+        - model: TextElement
+          source_line: 45
+          content:
+          - content
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 45
+        content:
+        - "."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 47
+    content:
+    - model: TextElement
+      source_line: 47
+      content:
+      - 'Writes are atomic: the entry is written to a temp file in the entry''s own'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 48
+      content:
+      - model: TextElement
+        source_line: 48
+        content:
+        - 'directory and renamed into place, so a concurrent '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 48
+        content:
+        - model: TextElement
+          source_line: 48
+          content:
+          - ceradoc watch
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 48
+        content:
+        - " or a crash"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 49
+      content:
+      - cannot leave a torn entry. A missing, unreadable or corrupt entry is a miss
+      line_break: "\n"
+    - model: TextElement
+      source_line: 50
+      content:
+      - and is recomputed.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 52
+  title:
+    model: Title
+    source_line: 52
+    content: CLI
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Block::SourceCode
+    source_line: 54
+    title: "`ceradoc convert --cache DIR`"
+    attributes:
+    lines:
+    - model: TextElement
+      source_line: 56
+      content:
+      - ceradoc convert document.adoc --to html -o build/document.html --cache .ceradoc-cache
+        --stats
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: List::Unordered
+    source_line: 59
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 59
+      content:
+      - model: TextElement
+        source_line: 59
+        content:
+        - model: Inline::Monospace
+          source_line: 59
+          content:
+          - model: TextElement
+            source_line: 59
+            content:
+            - "--cache DIR"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 59
+          content:
+          - " consults the cache per document and stores each computed"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 60
+        content:
+        - model: TextElement
+          source_line: 60
+          content:
+          - output; the output is byte-identical with and without the cache.
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 61
+      content:
+      - model: TextElement
+        source_line: 61
+        content:
+        - model: Inline::Monospace
+          source_line: 61
+          content:
+          - model: TextElement
+            source_line: 61
+            content:
+            - "--no-cache"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 61
+          content:
+          - " disables the cache even when "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 61
+          content:
+          - model: TextElement
+            source_line: 61
+            content:
+            - "--cache DIR"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 61
+          content:
+          - " is given."
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 62
+      content:
+      - model: TextElement
+        source_line: 62
+        content:
+        - model: Inline::Monospace
+          source_line: 62
+          content:
+          - model: TextElement
+            source_line: 62
+            content:
+            - "--stats"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 62
+          content:
+          - " prints "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 62
+          content:
+          - model: TextElement
+            source_line: 62
+            content:
+            - 'cache: hits=N misses=N size=N'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 62
+          content:
+          - " to stderr (stdout stays the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 63
+        content:
+        - model: TextElement
+          source_line: 63
+          content:
+          - 'converted document, or the '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 63
+          content:
+          - model: TextElement
+            source_line: 63
+            content:
+            - "--batch"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 63
+          content:
+          - " summary)."
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 64
+      content:
+      - model: TextElement
+        source_line: 64
+        content:
+        - model: Inline::Monospace
+          source_line: 64
+          content:
+          - model: TextElement
+            source_line: 64
+            content:
+            - "--batch"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 64
+          content:
+          - " looks up and stores each document by its own key on the caller"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 65
+        content:
+        - model: TextElement
+          source_line: 65
+          content:
+          - Ractor; worker Ractors convert only cache misses.
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 66
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 67
+    content:
+    - model: TextElement
+      source_line: 67
+      content:
+      - model: TextElement
+        source_line: 67
+        content:
+        - Include resolution (
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 67
+        content:
+        - model: TextElement
+          source_line: 67
+          content:
+          - "--resolve-includes"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 67
+        content:
+        - ") reads other files the key does not"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 68
+      content:
+      - capture, and registered hooks can change the output, so both bypass the
+      line_break: "\n"
+    - model: TextElement
+      source_line: 69
+      content:
+      - model: TextElement
+        source_line: 69
+        content:
+        - 'cache. '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 69
+        content:
+        - model: TextElement
+          source_line: 69
+          content:
+          - "--stats"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 69
+        content:
+        - " requires an active "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 69
+        content:
+        - model: TextElement
+          source_line: 69
+          content:
+          - "--cache"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 69
+        content:
+        - "."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 71
+  title:
+    model: Title
+    source_line: 71
+    content: Ruby API
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Block::SourceCode
+    source_line: 73
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 73
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: ruby
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 75
+      content:
+      - cache = Ceradoc::Cache.new('tmp/cache')
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 76
+      line_break: "\n"
+    - model: TextElement
+      source_line: 77
+      content:
+      - 'key = Ceradoc::Cache.key(input: text, from: :markdown, to: :html,'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 78
+      content:
+      - "                         options: { toc: true })"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 79
+      content:
+      - 'html = cache.fetch(key, from: :markdown, to: :html) do'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 80
+      content:
+      - "  Ceradoc.convert(text, from: :markdown, to: :html, toc: true)"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 81
+      content:
+      - end
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 82
+      line_break: "\n"
+    - model: TextElement
+      source_line: 83
+      content:
+      - 'cache.lookup(key)   # cached text, or nil (counts a hit or a miss)'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 84
+      content:
+      - 'cache.store(key, html, from: :markdown, to: :html)'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 85
+      content:
+      - 'cache.stats.hits    # 0'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 86
+      content:
+      - 'cache.stats.to_s    # "hits=0 misses=1 size=1"'
+      line_break: "\n"
+    - model: TextElement
+      source_line: 87
+      content:
+      - 'cache.clear         # remove every entry, reset the counters'
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: List::Unordered
+    source_line: 90
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 90
+      content:
+      - model: TextElement
+        source_line: 90
+        content:
+        - model: Inline::Monospace
+          source_line: 90
+          content:
+          - model: TextElement
+            source_line: 90
+            content:
+            - 'Cache.key(input:, from:, to:, options: {}, version:, artifacts:)'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 90
+          content:
+          - " derives"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 91
+        content:
+        - model: TextElement
+          source_line: 91
+          content:
+          - 'the deterministic key. '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 91
+          content:
+          - model: TextElement
+            source_line: 91
+            content:
+            - 'artifacts:'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 91
+          content:
+          - " overrides the sealed artifact checksums"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 92
+        content:
+        - model: TextElement
+          source_line: 92
+          content:
+          - "(a "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 92
+          content:
+          - model: TextElement
+            source_line: 92
+            content:
+            - "{format => checksum}"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 92
+          content:
+          - " map); by default the real grammar artifacts of the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 93
+        content:
+        - model: TextElement
+          source_line: 93
+          content:
+          - formats involved are hashed.
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 94
+      content:
+      - model: TextElement
+        source_line: 94
+        content:
+        - model: Inline::Monospace
+          source_line: 94
+          content:
+          - model: TextElement
+            source_line: 94
+            content:
+            - 'Cache#fetch(key, from: nil, to: nil) { ... }'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 94
+          content:
+          - " returns the cached value or"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 95
+        content:
+        - model: TextElement
+          source_line: 95
+          content:
+          - computes, stores and returns it.
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 96
+      content:
+      - model: TextElement
+        source_line: 96
+        content:
+        - model: Inline::Monospace
+          source_line: 96
+          content:
+          - model: TextElement
+            source_line: 96
+            content:
+            - Cache#lookup(key)
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 96
+          content:
+          - " reads an entry without computing; `Cache#store(key,"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 97
+        content:
+        - model: TextElement
+          source_line: 97
+          content:
+          - 'value, from: nil, to: nil)` writes one atomically.'
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 98
+      content:
+      - model: TextElement
+        source_line: 98
+        content:
+        - model: Inline::Monospace
+          source_line: 98
+          content:
+          - model: TextElement
+            source_line: 98
+            content:
+            - Cache#clear
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 98
+          content:
+          - " removes every entry and resets the counters; "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 98
+          content:
+          - model: TextElement
+            source_line: 98
+            content:
+            - Cache#stats
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 99
+        content:
+        - model: TextElement
+          source_line: 99
+          content:
+          - 'returns the hits, misses and on-disk entry count; '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 99
+          content:
+          - model: TextElement
+            source_line: 99
+            content:
+            - Cache#size
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 99
+          content:
+          - " is the entry"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 100
+        content:
+        - model: TextElement
+          source_line: 100
+          content:
+          - count alone.
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 101
+      content:
+      - model: TextElement
+        source_line: 101
+        content:
+        - model: TextElement
+          source_line: 101
+          content:
+          - The entry record is a lutaml model (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 101
+          content:
+          - model: TextElement
+            source_line: 101
+            content:
+            - Ceradoc::Cache::Entry
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 101
+          content:
+          - "); its JSON"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 102
+        content:
+        - model: TextElement
+          source_line: 102
+          content:
+          - mapping and loading are generated from the declarations.
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  sections: []
+  attribute_list:
+frontmatter: |
+  title: Conversion Cache
+  parent: References
+  nav_order: 24

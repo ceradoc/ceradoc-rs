@@ -8,8 +8,9 @@ nav_order: 22
 
 `ceradoc mcp` runs a Model Context Protocol (MCP) server on stdio. An MCP
 client — Claude Code, a desktop client, an IDE agent — lists and calls
-Ceradoc's document operations as tools, with nothing to install beyond the
-gem.
+Ceradoc's document operations as tools, reads its format catalogue,
+documentation and documents as resources, and offers reusable conversion
+workflows as prompts, with nothing to install beyond the gem.
 
 == Starting the server
 
@@ -22,7 +23,8 @@ The server speaks newline-delimited JSON-RPC 2.0 (MCP specification revision
 2025-06-18): it reads one JSON message per line from stdin and writes one
 reply line per request to stdout. It answers the `initialize` handshake,
 ignores notifications, answers `ping` with an empty result, and serves
-`tools/list` and `tools/call`.
+`tools/list` and `tools/call`, `resources/list`, `resources/read` and
+`resources/templates/list`, and `prompts/list` and `prompts/get`.
 
 == Client configuration
 
@@ -62,6 +64,77 @@ required unless the tool's schema lists it as optional.
 `version`:: No arguments. Returns the Ceradoc `version`, the `formats` capability table and `native`, whether the native engine is available.
 
 `tools/list` carries each tool's description and JSON Schema.
+
+== Resources and prompts
+
+The `initialize` handshake advertises the `resources` and `prompts`
+capabilities alongside `tools`.
+
+=== Resources
+
+A resource is data an MCP client can list and read without calling a tool.
+
+`resources/list` returns the concrete resources — the format catalogue and
+the reference documentation pages (`docs/_references`) — and
+`resources/templates/list` returns the two URI templates:
+
+[horizontal]
+`ceradoc://formats`:: The format catalogue: a JSON document with a `formats` array, each entry carrying `name`, `extensions`, `parse` and `serialize`.
+`ceradoc://docs/<page>`:: A documentation page as its source text (AsciiDoc or Markdown), e.g. `ceradoc://docs/mcp` or `ceradoc://docs/_references/mcp`. A page is resolved by name in the docs collections (`docs/_references`, `docs/_guides`, `docs/_tutorials`, `docs/_pages`) or by a docs-relative path from the docs directory. The docs directory is `CERADOC_DOCS_DIR` when set, else the repository's `docs/` directory.
+`ceradoc://document/<path>`:: A local document parsed to its canonical CoreModel, as the generated JSON. The path is URL-encoded; a relative path resolves against the first allowed root. Reads are confined to the server's allowed roots — the working directory by default — after symlink resolution, so a path outside them answers as an unknown resource.
+
+`resources/read` takes the `uri` and answers one content entry:
+
+[source,json]
+----
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "contents": [
+      { "uri": "ceradoc://formats", "mimeType": "application/json", "text": "{ ... }" }
+    ]
+  }
+}
+----
+
+`resources/templates/list` carries `ceradoc://docs/{page}` (name `docs`) and
+`ceradoc://document/{path}` (name `document`).
+
+=== Prompts
+
+A prompt is a reusable workflow template with arguments. `prompts/list`
+returns each prompt's `name`, `description` and `arguments` (each with
+`name`, `description` and `required`):
+
+[horizontal]
+`convert-document`:: Arguments `input`, `to`. Convert the document `input` to the `to` format with the `convert` tool and report what the conversion loses with the `fidelity` tool.
+`review-diff`:: Arguments `old`, `new`. Review the changes between two versions of a document with the `diff` tool (and the `fidelity` tool when the formats differ).
+`lint-and-fix`:: Argument `document`. Lint the document, fix the reported diagnostics and normalise its formatting with the `lint` and `fmt` tools.
+
+`prompts/get` takes the prompt `name` and an optional `arguments` object
+(each argument a string) and answers the prompt `description` and its
+`messages`:
+
+[source,json]
+----
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "description": "...",
+    "messages": [
+      { "role": "user", "content": { "type": "text", "text": "..." } }
+    ]
+  }
+}
+----
+
+=== Resource and prompt errors
+
+[horizontal]
+`-32002`:: `resources/read` named an unknown resource URI, a docs page that does not exist, or a document path outside the allowed roots.
+`-32602`:: `resources/read` without a string `uri`, an unknown prompt name, or a `prompts/get` call with a missing or mistyped argument.
 
 == Results and errors
 
@@ -105,7 +178,8 @@ one:
 `-32700`:: A line that is not JSON (parse error).
 `-32600`:: A message that is not a JSON-RPC 2.0 request object.
 `-32601`:: An unknown method.
-`-32602`:: A `tools/call` whose parameters or arguments do not match the tool's schema.
+`-32602`:: A `tools/call`, `resources/read` or `prompts/get` whose parameters or arguments do not match the schema, or an unknown prompt.
 `-32603`:: An unexpected server fault.
+`-32002`:: A `resources/read` URI that names no resource.
 
 A message without an `id` is a notification and never gets a reply.

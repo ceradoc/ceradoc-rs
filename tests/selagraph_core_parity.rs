@@ -209,20 +209,6 @@ fn from_core_model_serializes_every_hub_vector_byte_for_byte() {
     assert_eq!(checked, 28, "expected 28 checked hub vectors");
 }
 
-/// The one sealed input whose parse the two PARG engines disagree on
-/// (ceradoc/ceradoc-ruby#669): the Ruby engine that sealed the vectors
-/// swallows a PSV table row that follows a comment line between rows, and the
-/// Rust engine keeps it. `tests/format_bindings_parity.rs` pins the same
-/// divergence at the parse layer; this pins how it surfaces end to end — the
-/// recovered row, and nothing else.
-fn known_engine_divergence() -> &'static str {
-    "ceradoc/spec/fixtures/selagraph/rice.sel"
-}
-
-fn recovered_row() -> &'static str {
-    "| Extraneous matter: inorganic footnote:[Inorganic extraneous matter includes stones, sand, dust, etc.] | 0,5 | 0,5 | 0,5 | 0,5\n"
-}
-
 #[test]
 fn engine_to_selagraph_matches_ruby_canonical_bytes() {
     let expected = canonical_outputs();
@@ -250,19 +236,6 @@ fn engine_to_selagraph_matches_ruby_canonical_bytes() {
         };
         match engine.to_selagraph(&input) {
             Ok(actual) if &actual == canonical => checked += 1,
-            Ok(actual) if case == known_engine_divergence() => {
-                // The Rust engine recovers exactly one row the sealing
-                // engine lost; with it removed the documents agree.
-                let without = actual.replace(recovered_row(), "");
-                if without == *canonical {
-                    checked += 1;
-                } else {
-                    failures.push(format!(
-                        "{case}: diverges past the #669 recovered row: {}",
-                        first_byte_difference(&without, canonical)
-                    ));
-                }
-            }
             Ok(actual) => failures.push(format!(
                 "{case}: {}",
                 first_byte_difference(&actual, canonical)

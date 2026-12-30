@@ -14,7 +14,10 @@ The syntax semantics of each format are specified at
 https://www.ceradoc.org/docs/ — seven specifications:
 the generic document model, the superset principle, and one superset
 specification each for AsciiDoc, Markdown, LaTeX, reStructuredText and
-Selagraph. This matrix records only what the implementation supports.
+Selagraph. The Selagraph language is specified separately in the edition 5
+Selagraph specification series, published at https://www.selagraph.org/docs/
+and indexed at https://www.selagraph.org/specifications/. This matrix
+records only what the implementation supports.
 
 == Runtimes
 
@@ -163,6 +166,24 @@ is a schema named by `use <module> from "<path>"`, read relative to
 `options[:base_dir]` once when the vocabulary is resolved — so it is
 repeatable and runs in any Ractor.
 
+Selagraph is a syntax, Ceradoc is the processor for multiple syntaxes, and
+Metanorma is the publishing document, model and graph toolchain. A *document
+profile* is the Metanorma flavour document scheme — the labels that say what
+a node means for downstream processing — assigned at the Ceradoc layer
+whatever syntax the document arrived in: an AsciiDoc section heading
+`Bibliography` (or the `[bibliography]` style) labels the section
+`bibliography`, a `NOTE:` admonition labels the block `note`, an example
+block labels it `example`, and a Selagraph typed section carries the same
+kind of label (`type: iso-standard.section.scope`). Downstream processing
+(Metanorma) consumes the labels from the CoreModel instead of re-reading the
+source syntax; the cross-syntax label layer itself is tracked in
+ceradoc-ruby#783. A document profile is not LutaML LML: LML is the
+model-schema language the engine's `lml_import` lane compiles, and no LutaML
+parser reads Selagraph profile syntax. The Selagraph language engine is
+https://github.com/selagraph/selagraph-rs[`selagraph-rs`]; Ceradoc's
+Selagraph spoke carries a document between its Selagraph syntax and the
+canonical CoreModel.
+
 === Interpretive mode, implemented
 
 * *Authored vocabulary* — `module <name> { type … extends … { requires: …,
@@ -185,8 +206,10 @@ repeatable and runs in any Ractor.
   `this.type` and `model.describe(<type>)`.
 * *Model schema import* — `use <module> from "<path>"` imports the LML
   (LutaML Model Language) schema at `<path>` through the engine's LML
-  runtime (`lml_import`, ceradoc-rs#33; the path resolves relative to the
-  document or `options[:base_dir]`): the schema's classes become the
+  runtime (`lml_import`, ceradoc-rs#56; exposed as
+  `Ceradoc::Native::Engine#lml_import` and `Ceradoc::Native.lml_import`; the
+  path resolves relative to the document or `options[:base_dir]`): the
+  schema's classes become the
   module's semantic types, qualified `<module>.<kind-segment>` (the LML
   name with its case boundaries hyphenated, `class Ceramic` →
   `<module>.ceramic`), and its attributes become each type's slots with
@@ -210,12 +233,22 @@ repeatable and runs in any Ractor.
 
 === Interpretive mode, not implemented
 
-* *LML materialization and validation* — importing an LML schema resolves
-  its vocabulary (types, slots, `types.available`, `model.describe`); a
-  document is not yet filled into, validated against or materialized as an
-  instance of the imported schema.
-* *`rice.sel` modernization* — the corpus document still uses the
-  pre-module form and is tracked in `ceradoc-ruby#635`.
+* *Document fill-in of an imported LML schema* — importing an LML schema
+  resolves its vocabulary (types, slots, `types.available`,
+  `model.describe`) and `Selagraph.evaluate` checks a document's typed
+  sections against the imported slots (`schema_violation` diagnostics for a
+  required title, a required slot or disallowed content). A document is not
+  yet filled into an instance of the imported class, nor materialized
+  through its mappings, inside Selagraph evaluation; the engine's LML
+  runtime exposes those instance operations directly
+  (`Ceradoc::Native::Engine#lml_fill`, `#lml_materialize`, `#lml_validate`,
+  `#lml_schema_json`), exercised in `selagraph_lml_import_spec.rb`.
+* *Selagraph edition 5 model fill-in syntax* — the `rice.sel` fixture is the
+  edition 4 corpus document (ceradoc-ruby#641); the upstream corpus has since
+  been rewritten as an edition 5 model fill-in (selagraph/selagraph#23),
+  whose map-valued fields (`key: { … }`) and typed brace nodes/blocks
+  (`{ type: … }`) the edition 4 grammar does not read as edition 5 defines
+  them (ceradoc-ruby#781).
 * *Function bodies* — `fn` declares a signature only; a call to a declared
   function reports an unknown function rather than invoking a body.
 * *Call arguments* — an argument on a method call (`from: this.foreword`) is
@@ -494,7 +527,7 @@ vectors like the other five carrier syntaxes.
 4. **Tables** - The `cols=` attribute and the per-cell format specifiers are read but not written back
 5. **Delimiters** - Fences are normalized: a `----` listing comes back as `--`, and a `____` quote as `_____`
 6. **Interpretive mode** - Authored modules, model schema import (LML `use … from`), evaluation, contexts, introspection, rules and assertions are implemented; function bodies and call-argument evaluation are not — see the Selagraph Modes section
-7. **Corpus** - The `rice.sel` corpus document still uses the pre-module form (`ceradoc-ruby#635`)
+7. **Edition 5 corpus** - The `rice.sel` fixture is the edition 4 corpus document (`ceradoc-ruby#641`); the upstream corpus is now an edition 5 model fill-in (`selagraph/selagraph#23`) whose map-valued fields (`key: { … }`) and typed brace nodes/blocks (`{ type: … }`) are not read as edition 5 defines them (`ceradoc-ruby#781`)
 
 The bindings lane is no longer a limitation: the Selagraph artifact carries
 a `model_bindings` table and the engine carries the Selagraph CoreModel

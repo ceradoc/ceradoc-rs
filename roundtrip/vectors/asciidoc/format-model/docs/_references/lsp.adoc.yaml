@@ -58,69 +58,79 @@ sections:
   - model: TextElement
     source_line: 5
     content:
-    - semantics, and lists the section outline — for every syntax Ceradoc reads.
+    - semantics, lists the section outline, and navigates anchors, includes and
     line_break: "\n"
   - model: TextElement
     source_line: 6
     content:
-    - 'The server owns only the protocol: its diagnostics are the model-driven rule'
+    - cross-references — for every syntax Ceradoc reads. The server owns only the
     line_break: "\n"
   - model: TextElement
     source_line: 7
     content:
-    - sets published through the lint LSP channel, its formatting is the canonical
+    - 'protocol: its diagnostics are the model-driven rule sets published through'
     line_break: "\n"
   - model: TextElement
     source_line: 8
     content:
+    - the lint LSP channel, its formatting is the canonical formatter, its outline
+    line_break: "\n"
+  - model: TextElement
+    source_line: 9
+    content:
+    - is the CoreModel, and its navigation resolves through the library's anchor
+    line_break: "\n"
+  - model: TextElement
+    source_line: 10
+    content:
     - model: TextElement
-      source_line: 8
+      source_line: 10
       content:
-      - 'formatter, its outline is the CoreModel — the same calls that '
+      - 'and reference vocabulary — the same calls that '
       line_break: ''
     - model: Inline::Monospace
-      source_line: 8
+      source_line: 10
       content:
       - model: TextElement
-        source_line: 8
+        source_line: 10
         content:
         - ceradoc lint
         line_break: ''
       unconstrained: false
     - model: TextElement
-      source_line: 8
+      source_line: 10
       content:
-      - ","
+      - ", "
       line_break: ''
-    line_break: "\n"
-  - model: TextElement
-    source_line: 9
-    content:
     - model: Inline::Monospace
-      source_line: 9
+      source_line: 10
       content:
       - model: TextElement
-        source_line: 9
+        source_line: 10
         content:
         - ceradoc fmt
         line_break: ''
       unconstrained: false
+    line_break: "\n"
+  - model: TextElement
+    source_line: 11
+    content:
     - model: TextElement
-      source_line: 9
+      source_line: 11
       content:
-      - " and "
+      - 'and '
       line_break: ''
     - model: Inline::Monospace
-      source_line: 9
+      source_line: 11
       content:
       - model: TextElement
-        source_line: 9
+        source_line: 11
         content:
         - ceradoc parse
         line_break: ''
       unconstrained: false
     - model: TextElement
-      source_line: 9
+      source_line: 11
       content:
       - " make, with nothing implemented twice."
       line_break: ''
@@ -129,59 +139,59 @@ sections:
   tdsinglepara: false
   trailing_newlines:
 - model: Paragraph
-  source_line: 11
+  source_line: 13
   content:
   - model: TextElement
-    source_line: 11
+    source_line: 13
     content:
-    - 'Issue: ceradoc/ceradoc-ruby#710.'
+    - 'Issue: ceradoc/ceradoc-ruby#710, navigation ceradoc/ceradoc-ruby#764.'
     line_break: "\n"
   attributes:
   tdsinglepara: false
   trailing_newlines:
 - model: Section
-  source_line: 13
+  source_line: 15
   title:
     model: Title
-    source_line: 13
+    source_line: 15
     content: Running the server
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 15
+    source_line: 17
     content:
     - model: TextElement
-      source_line: 15
+      source_line: 17
       content:
       - An editor starts the server as a subprocess and talks to it over its standard
       line_break: "\n"
     - model: TextElement
-      source_line: 16
+      source_line: 18
       content:
       - model: TextElement
-        source_line: 16
+        source_line: 18
         content:
         - 'streams: JSON-RPC 2.0, each message framed with a '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 16
+        source_line: 18
         content:
         - model: TextElement
-          source_line: 16
+          source_line: 18
           content:
           - Content-Length
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 16
+        source_line: 18
         content:
         - " header (LSP"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 17
+      source_line: 19
       content:
       - 3.17). There is nothing to configure beyond the command.
       line_break: "\n"
@@ -189,11 +199,11 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Block::SourceCode
-    source_line: 19
+    source_line: 21
     title:
     attributes:
       model: AttributeList
-      source_line: 19
+      source_line: 21
       positional:
       - model: AttributeListAttribute
         value: source
@@ -204,64 +214,64 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 21
+      source_line: 23
       content:
       - ceradoc lsp
       line_break: "\n"
     delimiter_char: "-"
     delimiter_len: 4
   - model: Paragraph
-    source_line: 24
+    source_line: 26
     content:
     - model: TextElement
-      source_line: 24
+      source_line: 26
       content:
       - Replies and notifications go to stdout; a handler fault in a notification
         goes
       line_break: "\n"
     - model: TextElement
-      source_line: 25
+      source_line: 27
       content:
       - model: TextElement
-        source_line: 25
+        source_line: 27
         content:
         - 'to stderr, never onto the protocol stream. The server ends on the '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 25
+        source_line: 27
         content:
         - model: TextElement
-          source_line: 25
+          source_line: 27
           content:
           - exit
           line_break: ''
         unconstrained: false
       line_break: "\n"
     - model: TextElement
-      source_line: 26
+      source_line: 28
       content:
       - model: TextElement
-        source_line: 26
+        source_line: 28
         content:
         - 'notification — status 0 after a '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 26
+        source_line: 28
         content:
         - model: TextElement
-          source_line: 26
+          source_line: 28
           content:
           - shutdown
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 26
+        source_line: 28
         content:
         - " request, 1 when the client ended"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 27
+      source_line: 29
       content:
       - the session without one.
       line_break: "\n"
@@ -271,20 +281,20 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 29
+  source_line: 31
   title:
     model: Title
-    source_line: 29
+    source_line: 31
     content: What the server provides
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: List::Definition
-    source_line: 31
+    source_line: 33
     attrs:
       model: AttributeList
-      source_line: 31
+      source_line: 33
       positional:
       - model: AttributeListAttribute
         value: horizontal
@@ -293,156 +303,17 @@ sections:
       rejected_named: []
     items:
     - model: List::DefinitionItem
-      source_line: 32
+      source_line: 34
       terms:
       - "`textDocument/publishDiagnostics`"
       contents:
       - model: TextElement
-        source_line: 32
-        content:
-        - model: TextElement
-          source_line: 32
-          content:
-          - The findings of the document's rule set
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 33
-        content:
-        - model: TextElement
-          source_line: 33
-          content:
-          - "("
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 33
-          content:
-          - model: TextElement
-            source_line: 33
-            content:
-            - ADOC001
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 33
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 33
-          content:
-          - model: TextElement
-            source_line: 33
-            content:
-            - MD025
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 33
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 33
-          content:
-          - model: TextElement
-            source_line: 33
-            content:
-            - LATEX003
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 33
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 33
-          content:
-          - model: TextElement
-            source_line: 33
-            content:
-            - RST002
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 33
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 33
-          content:
-          - model: TextElement
-            source_line: 33
-            content:
-            - SEL001
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 33
-          content:
-          - ") — published on"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
         source_line: 34
         content:
-        - model: Inline::Monospace
-          source_line: 34
-          content:
-          - model: TextElement
-            source_line: 34
-            content:
-            - didOpen
-            line_break: ''
-          unconstrained: false
         - model: TextElement
           source_line: 34
           content:
-          - ", on every "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 34
-          content:
-          - model: TextElement
-            source_line: 34
-            content:
-            - didChange
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 34
-          content:
-          - " and on "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 34
-          content:
-          - model: TextElement
-            source_line: 34
-            content:
-            - didSave
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 34
-          content:
-          - ", cleared on "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 34
-          content:
-          - model: TextElement
-            source_line: 34
-            content:
-            - didClose
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 34
-          content:
-          - "."
+          - The findings of the document's rule set
           line_break: ''
         line_break: "\n"
       - model: TextElement
@@ -451,17 +322,95 @@ sections:
         - model: TextElement
           source_line: 35
           content:
-          - 'Each diagnostic is the lint channel''s own document: range, severity
-            number,'
+          - "("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 35
+          content:
+          - model: TextElement
+            source_line: 35
+            content:
+            - ADOC001
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 35
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 35
+          content:
+          - model: TextElement
+            source_line: 35
+            content:
+            - MD025
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 35
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 35
+          content:
+          - model: TextElement
+            source_line: 35
+            content:
+            - LATEX003
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 35
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 35
+          content:
+          - model: TextElement
+            source_line: 35
+            content:
+            - RST002
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 35
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 35
+          content:
+          - model: TextElement
+            source_line: 35
+            content:
+            - SEL001
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 35
+          content:
+          - ") — published on"
           line_break: ''
         line_break: "\n"
       - model: TextElement
         source_line: 36
         content:
+        - model: Inline::Monospace
+          source_line: 36
+          content:
+          - model: TextElement
+            source_line: 36
+            content:
+            - didOpen
+            line_break: ''
+          unconstrained: false
         - model: TextElement
           source_line: 36
           content:
-          - 'rule code and source, exactly as '
+          - ", on every "
           line_break: ''
         - model: Inline::Monospace
           source_line: 36
@@ -469,44 +418,51 @@ sections:
           - model: TextElement
             source_line: 36
             content:
-            - ceradoc lint --format lsp
+            - didChange
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 36
           content:
-          - " writes them."
+          - " and on "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 36
+          content:
+          - model: TextElement
+            source_line: 36
+            content:
+            - didSave
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 36
+          content:
+          - ", cleared on "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 36
+          content:
+          - model: TextElement
+            source_line: 36
+            content:
+            - didClose
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 36
+          content:
+          - "."
           line_break: ''
         line_break: "\n"
-      delimiter: "::"
-      attached: []
-      nested: []
-    - model: List::DefinitionItem
-      source_line: 37
-      terms:
-      - "`textDocument/formatting`"
-      contents:
       - model: TextElement
         source_line: 37
         content:
         - model: TextElement
           source_line: 37
           content:
-          - 'One whole-document '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 37
-          content:
-          - model: TextElement
-            source_line: 37
-            content:
-            - TextEdit
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 37
-          content:
-          - " carrying the"
+          - 'Each diagnostic is the lint channel''s own document: range, severity
+            number,'
           line_break: ''
         line_break: "\n"
       - model: TextElement
@@ -515,7 +471,7 @@ sections:
         - model: TextElement
           source_line: 38
           content:
-          - 'canonical text — the '
+          - 'rule code and source, exactly as '
           line_break: ''
         - model: Inline::Monospace
           source_line: 38
@@ -523,39 +479,53 @@ sections:
           - model: TextElement
             source_line: 38
             content:
-            - ceradoc fmt
+            - ceradoc lint --format lsp
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 38
           content:
-          - " result — or an empty list when the"
-          line_break: ''
-        line_break: "\n"
-      - model: TextElement
-        source_line: 39
-        content:
-        - model: TextElement
-          source_line: 39
-          content:
-          - document is already canonical or its format has no formatter.
+          - " writes them."
           line_break: ''
         line_break: "\n"
       delimiter: "::"
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 40
+      source_line: 39
       terms:
-      - "`textDocument/documentSymbol`"
+      - "`textDocument/formatting`"
       contents:
+      - model: TextElement
+        source_line: 39
+        content:
+        - model: TextElement
+          source_line: 39
+          content:
+          - 'One whole-document '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 39
+          content:
+          - model: TextElement
+            source_line: 39
+            content:
+            - TextEdit
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 39
+          content:
+          - " carrying the"
+          line_break: ''
+        line_break: "\n"
       - model: TextElement
         source_line: 40
         content:
         - model: TextElement
           source_line: 40
           content:
-          - 'The section outline: one '
+          - 'canonical text — the '
           line_break: ''
         - model: Inline::Monospace
           source_line: 40
@@ -563,13 +533,13 @@ sections:
           - model: TextElement
             source_line: 40
             content:
-            - DocumentSymbol
+            - ceradoc fmt
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 40
           content:
-          - " per"
+          - " result — or an empty list when the"
           line_break: ''
         line_break: "\n"
       - model: TextElement
@@ -578,17 +548,38 @@ sections:
         - model: TextElement
           source_line: 41
           content:
-          - section (kind 3, Namespace), named by its title, ranging from the heading's
+          - document is already canonical or its format has no formatter.
           line_break: ''
         line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 42
+      terms:
+      - "`textDocument/documentSymbol`"
+      contents:
       - model: TextElement
         source_line: 42
         content:
         - model: TextElement
           source_line: 42
           content:
-          - source line to the next section at the same or a shallower level, with
-            the
+          - 'The section outline: one '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 42
+          content:
+          - model: TextElement
+            source_line: 42
+            content:
+            - DocumentSymbol
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 42
+          content:
+          - " per"
           line_break: ''
         line_break: "\n"
       - model: TextElement
@@ -597,7 +588,381 @@ sections:
         - model: TextElement
           source_line: 43
           content:
+          - section (kind 3, Namespace), named by its title, ranging from the heading's
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - source line to the next section at the same or a shallower level, with
+            the
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 45
+        content:
+        - model: TextElement
+          source_line: 45
+          content:
           - subsections nested under it.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 46
+      terms:
+      - "`textDocument/definition`"
+      contents:
+      - model: TextElement
+        source_line: 46
+        content:
+        - model: TextElement
+          source_line: 46
+          content:
+          - The target of the +
+          line_break: ''
+        - model: Inline::CrossReference
+          source_line: 46
+          href: anchor
+          args: []
+        - model: TextElement
+          source_line: 46
+          content:
+          - "+ or "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 46
+          content:
+          - model: TextElement
+            source_line: 46
+            content:
+            - xref:target[]
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 47
+        content:
+        - model: TextElement
+          source_line: 47
+          content:
+          - under the cursor — the anchor's document and line, whether it is in the
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 48
+        content:
+        - model: TextElement
+          source_line: 48
+          content:
+          - same document, an included file, or another document in the workspace.
+            An
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 49
+        content:
+        - model: TextElement
+          source_line: 49
+          content:
+          - anchor definition under the cursor answers with itself, and a local
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 50
+        content:
+        - model: TextElement
+          source_line: 50
+          content:
+          - include/image/link opens its target document.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 51
+      terms:
+      - "`textDocument/documentLink`"
+      contents:
+      - model: TextElement
+        source_line: 51
+        content:
+        - model: TextElement
+          source_line: 51
+          content:
+          - 'One clickable '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 51
+          content:
+          - model: TextElement
+            source_line: 51
+            content:
+            - DocumentLink
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 51
+          content:
+          - " per "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 51
+          content:
+          - model: TextElement
+            source_line: 51
+            content:
+            - include::[]
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 51
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 52
+        content:
+        - model: Inline::Monospace
+          source_line: 52
+          content:
+          - model: TextElement
+            source_line: 52
+            content:
+            - image::[]
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 52
+          content:
+          - " and local-path `link:` target, resolved against the document's"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 53
+        content:
+        - model: TextElement
+          source_line: 53
+          content:
+          - directory to a file URI.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 54
+      terms:
+      - "`textDocument/references`"
+      contents:
+      - model: TextElement
+        source_line: 54
+        content:
+        - model: TextElement
+          source_line: 54
+          content:
+          - The xrefs pointing at the anchor under the
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 55
+        content:
+        - model: TextElement
+          source_line: 55
+          content:
+          - 'cursor, across the workspace; '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 55
+          content:
+          - model: TextElement
+            source_line: 55
+            content:
+            - context.includeDeclaration
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 55
+          content:
+          - " also reports the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 56
+        content:
+        - model: TextElement
+          source_line: 56
+          content:
+          - anchor definition itself.
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 57
+      terms:
+      - "`textDocument/prepareRename` / `textDocument/rename`"
+      contents:
+      - model: TextElement
+        source_line: 57
+        content:
+        - model: TextElement
+          source_line: 57
+          content:
+          - Rename an anchor and
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 58
+        content:
+        - model: TextElement
+          source_line: 58
+          content:
+          - update every xref to it across the workspace (the anchor definition and
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 59
+        content:
+        - model: TextElement
+          source_line: 59
+          content:
+          - each +
+          line_break: ''
+        - model: Inline::CrossReference
+          source_line: 59
+          href: target
+          args: []
+        - model: TextElement
+          source_line: 59
+          content:
+          - "+, "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 59
+          content:
+          - model: TextElement
+            source_line: 59
+            content:
+            - xref:target[]
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 59
+          content:
+          - " or "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 59
+          content:
+          - model: TextElement
+            source_line: 59
+            content:
+            - target#anchor
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 59
+          content:
+          - " fragment) as a"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 60
+        content:
+        - model: Inline::Monospace
+          source_line: 60
+          content:
+          - model: TextElement
+            source_line: 60
+            content:
+            - WorkspaceEdit
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 60
+          content:
+          - " carried in typed "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 60
+          content:
+          - model: TextElement
+            source_line: 60
+            content:
+            - documentChanges
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 60
+          content:
+          - "."
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 61
+      terms:
+      - "`textDocument/codeAction`"
+      contents:
+      - model: TextElement
+        source_line: 61
+        content:
+        - model: TextElement
+          source_line: 61
+          content:
+          - 'Quick fixes with a mechanical edit: the'
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 62
+        content:
+        - model: TextElement
+          source_line: 62
+          content:
+          - formatter diff as a whole-document action when the document is not
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 63
+        content:
+        - model: TextElement
+          source_line: 63
+          content:
+          - 'canonical, and any fix a lint rule exposes through '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 63
+          content:
+          - model: TextElement
+            source_line: 63
+            content:
+            - Rule#fixes
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 63
+          content:
+          - " for the"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 64
+        content:
+        - model: TextElement
+          source_line: 64
+          content:
+          - diagnostics the client named in the request context.
           line_break: ''
         line_break: "\n"
       delimiter: "::"
@@ -605,111 +970,231 @@ sections:
       nested: []
     delimiter: "::"
   - model: Paragraph
-    source_line: 45
+    source_line: 66
     content:
     - model: TextElement
-      source_line: 45
+      source_line: 66
       content:
       - model: Inline::Monospace
-        source_line: 45
+        source_line: 66
         content:
         - model: TextElement
-          source_line: 45
+          source_line: 66
           content:
           - initialize
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 45
+        source_line: 66
         content:
         - " advertises full-document text sync ("
         line_break: ''
       - model: Inline::Monospace
-        source_line: 45
+        source_line: 66
         content:
         - model: TextElement
-          source_line: 45
+          source_line: 66
           content:
           - 'textDocumentSync: 1'
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 45
+        source_line: 66
         content:
         - "),"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 46
+      source_line: 67
       content:
       - model: Inline::Monospace
-        source_line: 46
+        source_line: 67
         content:
         - model: TextElement
-          source_line: 46
+          source_line: 67
           content:
           - documentFormattingProvider
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 46
+        source_line: 67
         content:
-        - " and "
+        - ", "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 46
+        source_line: 67
         content:
         - model: TextElement
-          source_line: 46
+          source_line: 67
           content:
           - documentSymbolProvider
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 46
+        source_line: 67
         content:
-        - ", and reports"
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 67
+        content:
+        - model: TextElement
+          source_line: 67
+          content:
+          - definitionProvider
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 67
+        content:
+        - ","
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 47
+      source_line: 68
       content:
       - model: Inline::Monospace
-        source_line: 47
+        source_line: 68
         content:
         - model: TextElement
-          source_line: 47
+          source_line: 68
+          content:
+          - documentLinkProvider
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 68
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 68
+        content:
+        - model: TextElement
+          source_line: 68
+          content:
+          - referencesProvider
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 68
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 68
+        content:
+        - model: TextElement
+          source_line: 68
+          content:
+          - renameProvider
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 68
+        content:
+        - " with"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 69
+      content:
+      - model: Inline::Monospace
+        source_line: 69
+        content:
+        - model: TextElement
+          source_line: 69
+          content:
+          - prepareProvider
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 69
+        content:
+        - ", and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 69
+        content:
+        - model: TextElement
+          source_line: 69
+          content:
+          - codeActionProvider
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 69
+        content:
+        - ", and reports "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 69
+        content:
+        - model: TextElement
+          source_line: 69
           content:
           - ceradoc
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 47
+        source_line: 69
         content:
-        - " with its version as the "
+        - " with its"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 70
+      content:
+      - model: TextElement
+        source_line: 70
+        content:
+        - 'version as the '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 47
+        source_line: 70
         content:
         - model: TextElement
-          source_line: 47
+          source_line: 70
           content:
           - serverInfo
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 47
+        source_line: 70
+        content:
+        - ". The navigation workspace is the set of documents"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 71
+      content:
+      - model: TextElement
+        source_line: 71
+        content:
+        - 'the server has opened, plus the files they '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 71
+        content:
+        - model: TextElement
+          source_line: 71
+          content:
+          - 'include::'
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 71
         content:
         - ". Every method runs"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 48
+      source_line: 72
       content:
       - synchronously on the message it arrived in; a document of editor size lints,
       line_break: "\n"
     - model: TextElement
-      source_line: 49
+      source_line: 73
       content:
       - formats and outlines in milliseconds.
       line_break: "\n"
@@ -719,113 +1204,113 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 51
+  source_line: 75
   title:
     model: Title
-    source_line: 51
+    source_line: 75
     content: Supported languages
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 53
+    source_line: 77
     content:
     - model: TextElement
-      source_line: 53
+      source_line: 77
       content:
       - A document's format is its editor language id, mapped through the same alias
       line_break: "\n"
     - model: TextElement
-      source_line: 54
+      source_line: 78
       content:
       - model: TextElement
-        source_line: 54
+        source_line: 78
         content:
         - table the CLI uses (
         line_break: ''
       - model: Inline::Monospace
-        source_line: 54
+        source_line: 78
         content:
         - model: TextElement
-          source_line: 54
+          source_line: 78
           content:
           - adoc
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 54
+        source_line: 78
         content:
         - " to "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 54
+        source_line: 78
         content:
         - model: TextElement
-          source_line: 54
+          source_line: 78
           content:
           - asciidoc
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 54
+        source_line: 78
         content:
         - ", "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 54
+        source_line: 78
         content:
         - model: TextElement
-          source_line: 54
+          source_line: 78
           content:
           - md
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 54
+        source_line: 78
         content:
         - " to "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 54
+        source_line: 78
         content:
         - model: TextElement
-          source_line: 54
+          source_line: 78
           content:
           - markdown
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 54
+        source_line: 78
         content:
         - "); when the"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 55
+      source_line: 79
       content:
       - language id names nothing this install reads, the extension of the document
       line_break: "\n"
     - model: TextElement
-      source_line: 56
+      source_line: 80
       content:
       - URI is tried instead. A format this install cannot parse gets no diagnostics,
       line_break: "\n"
     - model: TextElement
-      source_line: 57
+      source_line: 81
       content:
-      - no formatting and no symbols.
+      - no formatting, no symbols and no navigation.
       line_break: "\n"
     attributes:
     tdsinglepara: false
     trailing_newlines:
   - model: Table
-    source_line: 59
+    source_line: 83
     rows:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 61
+        source_line: 85
         content:
         - model: TextElement
           content:
@@ -835,7 +1320,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 61
+        source_line: 85
         content:
         - model: TextElement
           content:
@@ -845,7 +1330,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 61
+        source_line: 85
         content:
         - model: TextElement
           content:
@@ -858,7 +1343,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 63
+        source_line: 87
         content:
         - model: TextElement
           content:
@@ -868,7 +1353,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 64
+        source_line: 88
         content:
         - model: TextElement
           content:
@@ -900,7 +1385,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 65
+        source_line: 89
         content:
         - model: TextElement
           content:
@@ -935,7 +1420,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 67
+        source_line: 91
         content:
         - model: TextElement
           content:
@@ -945,7 +1430,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 68
+        source_line: 92
         content:
         - model: TextElement
           content:
@@ -977,7 +1462,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 69
+        source_line: 93
         content:
         - model: TextElement
           content:
@@ -1040,7 +1525,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 71
+        source_line: 95
         content:
         - model: TextElement
           content:
@@ -1050,7 +1535,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 72
+        source_line: 96
         content:
         - model: TextElement
           content:
@@ -1082,7 +1567,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 73
+        source_line: 97
         content:
         - model: TextElement
           content:
@@ -1103,7 +1588,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 75
+        source_line: 99
         content:
         - model: TextElement
           content:
@@ -1113,7 +1598,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 76
+        source_line: 100
         content:
         - model: TextElement
           content:
@@ -1145,7 +1630,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 77
+        source_line: 101
         content:
         - model: TextElement
           content:
@@ -1180,7 +1665,7 @@ sections:
     - model: TableRow
       columns:
       - model: TableCell
-        source_line: 79
+        source_line: 103
         content:
         - model: TextElement
           content:
@@ -1190,7 +1675,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 80
+        source_line: 104
         content:
         - model: TextElement
           content:
@@ -1222,7 +1707,7 @@ sections:
         colrowattr: ''
         alignattr: ''
       - model: TableCell
-        source_line: 81
+        source_line: 105
         content:
         - model: TextElement
           content:
@@ -1242,7 +1727,7 @@ sections:
       header: false
     attrs:
       model: AttributeList
-      source_line: 59
+      source_line: 83
       positional: []
       named:
       - model: NamedAttribute
@@ -1252,51 +1737,51 @@ sections:
       rejected_positional: []
       rejected_named: []
   - model: LineBreak
-    source_line: 83
+    source_line: 107
     line_break: "\n"
   - model: Paragraph
-    source_line: 84
+    source_line: 108
     content:
     - model: TextElement
-      source_line: 84
+      source_line: 108
       content:
       - These are the formats with a canonical formatter, so they are also the formats
       line_break: "\n"
     - model: TextElement
-      source_line: 85
+      source_line: 109
       content:
       - model: Inline::Monospace
-        source_line: 85
+        source_line: 109
         content:
         - model: TextElement
-          source_line: 85
+          source_line: 109
           content:
           - textDocument/formatting
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 85
+        source_line: 109
         content:
         - " answers for. The rule catalogue each one is linted"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 86
+      source_line: 110
       content:
       - model: TextElement
-        source_line: 86
+        source_line: 110
         content:
         - 'with is in '
         line_break: ''
       - model: Inline::Link
-        source_line: 86
+        source_line: 110
         path: "/ceradoc/references/formatting-linting/"
         name: |-
           Formatting and
           Linting
         right_constrain: false
       - model: TextElement
-        source_line: 87
+        source_line: 111
         content:
         - "."
         line_break: ''
@@ -1307,10 +1792,10 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 89
+  source_line: 113
   title:
     model: Title
-    source_line: 89
+    source_line: 113
     content: Editor configuration
     level_int: 1
     line_break: "\n\n"
@@ -1318,37 +1803,37 @@ sections:
   contents: []
   sections:
   - model: Section
-    source_line: 91
+    source_line: 115
     title:
       model: Title
-      source_line: 91
+      source_line: 115
       content: Neovim
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 93
+      source_line: 117
       content:
       - model: TextElement
-        source_line: 93
+        source_line: 117
         content:
         - model: TextElement
-          source_line: 93
+          source_line: 117
           content:
           - 'Neovim''s built-in client starts the server per buffer with '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 93
+          source_line: 117
           content:
           - model: TextElement
-            source_line: 93
+            source_line: 117
             content:
             - vim.lsp.start
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 93
+          source_line: 117
           content:
           - ":"
           line_break: ''
@@ -1357,11 +1842,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 95
+      source_line: 119
       title:
       attributes:
         model: AttributeList
-        source_line: 95
+        source_line: 119
         positional:
         - model: AttributeListAttribute
           value: source
@@ -1372,80 +1857,80 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 97
+        source_line: 121
         content:
         - vim.api.nvim_create_autocmd("FileType", {
         line_break: "\n"
       - model: TextElement
-        source_line: 98
+        source_line: 122
         content:
         - '  pattern = { "asciidoc", "markdown", "rst", "tex", "sel" },'
         line_break: "\n"
       - model: TextElement
-        source_line: 99
+        source_line: 123
         content:
         - "  callback = function()"
         line_break: "\n"
       - model: TextElement
-        source_line: 100
+        source_line: 124
         content:
         - "    vim.lsp.start({"
         line_break: "\n"
       - model: TextElement
-        source_line: 101
+        source_line: 125
         content:
         - '      name = "ceradoc",'
         line_break: "\n"
       - model: TextElement
-        source_line: 102
+        source_line: 126
         content:
         - '      cmd = { "ceradoc", "lsp" },'
         line_break: "\n"
       - model: TextElement
-        source_line: 103
+        source_line: 127
         content:
         - '      root_dir = vim.fs.dirname(vim.fs.find({ ".git" }, { upward = true
           })[1]),'
         line_break: "\n"
       - model: TextElement
-        source_line: 104
+        source_line: 128
         content:
         - "    })"
         line_break: "\n"
       - model: TextElement
-        source_line: 105
+        source_line: 129
         content:
         - "  end,"
         line_break: "\n"
       - model: TextElement
-        source_line: 106
+        source_line: 130
         content:
         - "})"
         line_break: "\n"
       delimiter_char: "-"
       delimiter_len: 4
     - model: Paragraph
-      source_line: 109
+      source_line: 133
       content:
       - model: TextElement
-        source_line: 109
+        source_line: 133
         content:
         - model: TextElement
-          source_line: 109
+          source_line: 133
           content:
           - 'With '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 109
+          source_line: 133
           content:
           - model: TextElement
-            source_line: 109
+            source_line: 133
             content:
             - nvim-lspconfig
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 109
+          source_line: 133
           content:
           - ", the same server is declared once and enabled:"
           line_break: ''
@@ -1454,11 +1939,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 111
+      source_line: 135
       title:
       attributes:
         model: AttributeList
-        source_line: 111
+        source_line: 135
         positional:
         - model: AttributeListAttribute
           value: source
@@ -1469,32 +1954,32 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 113
+        source_line: 137
         content:
         - vim.lsp.config("ceradoc", {
         line_break: "\n"
       - model: TextElement
-        source_line: 114
+        source_line: 138
         content:
         - '  cmd = { "ceradoc", "lsp" },'
         line_break: "\n"
       - model: TextElement
-        source_line: 115
+        source_line: 139
         content:
         - '  filetypes = { "asciidoc", "markdown", "rst", "tex", "sel" },'
         line_break: "\n"
       - model: TextElement
-        source_line: 116
+        source_line: 140
         content:
         - '  root_markers = { ".git" },'
         line_break: "\n"
       - model: TextElement
-        source_line: 117
+        source_line: 141
         content:
         - "})"
         line_break: "\n"
       - model: TextElement
-        source_line: 118
+        source_line: 142
         content:
         - vim.lsp.enable("ceradoc")
         line_break: "\n"
@@ -1503,25 +1988,25 @@ sections:
     sections: []
     attribute_list:
   - model: Section
-    source_line: 121
+    source_line: 145
     title:
       model: Title
-      source_line: 121
+      source_line: 145
       content: Clients that launch servers from a configuration entry
       level_int: 2
       line_break: "\n\n"
     attrs: []
     contents:
     - model: Paragraph
-      source_line: 123
+      source_line: 147
       content:
       - model: TextElement
-        source_line: 123
+        source_line: 147
         content:
         - Any client that starts a language server from a command entry runs the same
         line_break: "\n"
       - model: TextElement
-        source_line: 124
+        source_line: 148
         content:
         - one; nothing else is installed.
         line_break: "\n"
@@ -1529,11 +2014,11 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: Block::SourceCode
-      source_line: 126
+      source_line: 150
       title:
       attributes:
         model: AttributeList
-        source_line: 126
+        source_line: 150
         positional:
         - model: AttributeListAttribute
           value: source
@@ -1544,37 +2029,37 @@ sections:
         rejected_named: []
       lines:
       - model: TextElement
-        source_line: 128
+        source_line: 152
         content:
         - "{"
         line_break: "\n"
       - model: TextElement
-        source_line: 129
+        source_line: 153
         content:
         - '  "ceradoc": {'
         line_break: "\n"
       - model: TextElement
-        source_line: 130
+        source_line: 154
         content:
         - '    "command": "ceradoc",'
         line_break: "\n"
       - model: TextElement
-        source_line: 131
+        source_line: 155
         content:
         - '    "args": ["lsp"],'
         line_break: "\n"
       - model: TextElement
-        source_line: 132
+        source_line: 156
         content:
         - '    "filetypes": ["asciidoc", "markdown", "rst", "tex", "sel"]'
         line_break: "\n"
       - model: TextElement
-        source_line: 133
+        source_line: 157
         content:
         - "  }"
         line_break: "\n"
       - model: TextElement
-        source_line: 134
+        source_line: 158
         content:
         - "}"
         line_break: "\n"
@@ -1584,47 +2069,122 @@ sections:
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 137
+  source_line: 161
   title:
     model: Title
-    source_line: 137
+    source_line: 161
     content: Limits of this server
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 139
+    source_line: 163
     content:
     - model: TextElement
-      source_line: 139
+      source_line: 163
       content:
       - Rules that carry no source line report at the top of the document — the same
       line_break: "\n"
     - model: TextElement
-      source_line: 140
+      source_line: 164
       content:
       - translation every lint channel makes. Symbol ranges are exact where the
       line_break: "\n"
     - model: TextElement
-      source_line: 141
+      source_line: 165
       content:
       - format's CoreModel records source lines (AsciiDoc does); the Markdown
       line_break: "\n"
     - model: TextElement
-      source_line: 142
+      source_line: 166
       content:
       - CoreModel records none today, so its outline nests correctly but every symbol
       line_break: "\n"
     - model: TextElement
-      source_line: 143
+      source_line: 167
       content:
       - spans the whole document. Character offsets count UTF-16 code units, the
       line_break: "\n"
     - model: TextElement
-      source_line: 144
+      source_line: 168
       content:
-      - protocol's default position encoding.
+      - protocol's default position encoding. Anchor definitions come from the source
+      line_break: "\n"
+    - model: TextElement
+      source_line: 169
+      content:
+      - model: TextElement
+        source_line: 169
+        content:
+        - "("
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 169
+        content:
+        - model: TextElement
+          source_line: 169
+          content:
+          - "[[id]]"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 169
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 169
+        content:
+        - model: TextElement
+          source_line: 169
+          content:
+          - "[#id]"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 169
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 169
+        content:
+        - model: TextElement
+          source_line: 169
+          content:
+          - anchor:id[]
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 169
+        content:
+        - ", Markdown "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 169
+        content:
+        - model: TextElement
+          source_line: 169
+          content:
+          - "{#id}"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 169
+        content:
+        - ") and from node ids the"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 170
+      content:
+      - CoreModel records (AsciiDoc section headings); navigation covers the open
+      line_break: "\n"
+    - model: TextElement
+      source_line: 171
+      content:
+      - documents and the files they include, not an unopened corpus on disk.
       line_break: "\n"
     attributes:
     tdsinglepara: false

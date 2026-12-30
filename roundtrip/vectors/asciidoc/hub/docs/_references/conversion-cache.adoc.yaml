@@ -1,0 +1,589 @@
+---
+type: DocumentElement
+title: Conversion Cache
+children:
+- type: FrontmatterBlock
+  children: []
+  callouts: []
+  entries:
+  - type: FrontmatterEntry
+    key: title
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: Conversion Cache
+  - type: FrontmatterEntry
+    key: parent
+    value:
+      type: FrontmatterValue
+      value_type: string
+      string_value: References
+  - type: FrontmatterEntry
+    key: nav_order
+    value:
+      type: FrontmatterValue
+      value_type: integer
+      integer_value: 24
+- type: HeaderElement
+  id: _conversion_cache
+  title: Conversion Cache
+  level: 0
+  content: Conversion Cache
+  title_children:
+  - type: TextContent
+    text: Conversion Cache
+- type: ParagraphBlock
+  source_line: 3
+  children:
+  - type: MonospaceElement
+    source_line: 3
+    children: []
+    content: ceradoc convert --cache DIR
+    constraint: constrained
+  - type: TextContent
+    text: " reuses converted output across runs through "
+  - type: MonospaceElement
+    source_line: 4
+    children: []
+    content: Ceradoc::Cache
+    constraint: constrained
+  - type: TextContent
+    text: ", a content-addressed result store. A documentation pipeline or static-site
+      build that converts the same documents on every commit pays the conversion cost
+      once: an unchanged input with the same formats, options, version and sealed
+      grammar artifacts is served from the cache, byte-identical to a fresh conversion."
+  content: 'ceradoc convert --cache DIR reuses converted output across runs through
+    Ceradoc::Cache, a content-addressed result store. A documentation pipeline or
+    static-site build that converts the same documents on every commit pays the conversion
+    cost once: an unchanged input with the same formats, options, version and sealed
+    grammar artifacts is served from the cache, byte-identical to a fresh conversion.'
+  lines:
+  - 'ceradoc convert --cache DIR reuses converted output across runs through Ceradoc::Cache,
+    a content-addressed result store. A documentation pipeline or static-site build
+    that converts the same documents on every commit pays the conversion cost once:
+    an unchanged input with the same formats, options, version and sealed grammar
+    artifacts is served from the cache, byte-identical to a fresh conversion.'
+  callouts: []
+- type: ParagraphBlock
+  source_line: 10
+  children:
+  - type: TextContent
+    text: 'Issue: ceradoc/ceradoc-ruby#763.'
+  content: 'Issue: ceradoc/ceradoc-ruby#763.'
+  lines:
+  - 'Issue: ceradoc/ceradoc-ruby#763.'
+  callouts: []
+- type: SectionElement
+  id: _the_key
+  title: The key
+  source_line: 12
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 14
+    children:
+    - type: TextContent
+      text: 'Every cache entry is addressed by a SHA-256 digest over everything that
+        determines the converted bytes:'
+    content: 'Every cache entry is addressed by a SHA-256 digest over everything that
+      determines the converted bytes:'
+    lines:
+    - 'Every cache entry is addressed by a SHA-256 digest over everything that determines
+      the converted bytes:'
+    callouts: []
+  - type: ListBlock
+    source_line: 17
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 17
+      children:
+      - type: TextContent
+        text: the input bytes;
+      marker: "*"
+      content: the input bytes;
+    - type: ListItem
+      source_line: 18
+      children:
+      - type: TextContent
+        text: 'the source format and the target format (aliases normalized, so '
+      - type: MonospaceElement
+        source_line: 18
+        children: []
+        content: adoc
+        constraint: constrained
+      - type: TextContent
+        text: " and "
+      - type: MonospaceElement
+        source_line: 19
+        children: []
+        content: asciidoc
+        constraint: constrained
+      - type: TextContent
+        text: " key the same lane);"
+      marker: "*"
+      content: the source format and the target format (aliases normalized, so adoc
+        and asciidoc key the same lane);
+    - type: ListItem
+      source_line: 20
+      children:
+      - type: TextContent
+        text: the conversion options, normalized (string keys sorted recursively,
+          symbol values as strings, so option order and symbol-vs-string spelling
+          do not change the key);
+      marker: "*"
+      content: the conversion options, normalized (string keys sorted recursively,
+        symbol values as strings, so option order and symbol-vs-string spelling do
+        not change the key);
+    - type: ListItem
+      source_line: 23
+      children:
+      - type: TextContent
+        text: the Ceradoc version (
+      - type: MonospaceElement
+        source_line: 23
+        children: []
+        content: Ceradoc::VERSION
+        constraint: constrained
+      - type: TextContent
+        text: ");"
+      marker: "*"
+      content: the Ceradoc version (Ceradoc::VERSION);
+    - type: ListItem
+      source_line: 24
+      children:
+      - type: TextContent
+        text: 'the sealed grammar artifact checksums of the formats involved — the
+          parsers'' '
+      - type: MonospaceElement
+        source_line: 25
+        children: []
+        content: ARTIFACT_PATH
+        constraint: constrained
+      - type: TextContent
+        text: " files ("
+      - type: MonospaceElement
+        source_line: 25
+        children: []
+        content: Ceradoc::AsciiDoc::Parser::GrammarBackend::ARTIFACT_PATH
+        constraint: constrained
+      - type: TextContent
+        text: " for AsciiDoc, and the matching artifact for Markdown, CHAM, LaTeX,
+          RST and Selagraph). A format without a sealed artifact (HTML, DOCX, ...)
+          contributes none."
+      marker: "*"
+      content: the sealed grammar artifact checksums of the formats involved — the
+        parsers' ARTIFACT_PATH files (Ceradoc::AsciiDoc::Parser::GrammarBackend::ARTIFACT_PATH
+        for AsciiDoc, and the matching artifact for Markdown, CHAM, LaTeX, RST and
+        Selagraph). A format without a sealed artifact (HTML, DOCX, ...) contributes
+        none.
+  - type: ParagraphBlock
+    source_line: 30
+    children:
+    - type: TextContent
+      text: 'The same inputs always give the same key; a different input byte, format,
+        option, version or artifact gives a different key. Bump the key encoding''s '
+    - type: MonospaceElement
+      source_line: 32
+      children: []
+      content: VERSION
+      constraint: constrained
+    - type: TextContent
+      text: " when the encoding changes so older entries never match."
+    content: The same inputs always give the same key; a different input byte, format,
+      option, version or artifact gives a different key. Bump the key encoding's VERSION
+      when the encoding changes so older entries never match.
+    lines:
+    - The same inputs always give the same key; a different input byte, format, option,
+      version or artifact gives a different key. Bump the key encoding's VERSION when
+      the encoding changes so older entries never match.
+    callouts: []
+  title_children:
+  - type: TextContent
+    text: The key
+- type: SectionElement
+  id: _storage_layout_and_atomic_writes
+  title: Storage layout and atomic writes
+  source_line: 34
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 36
+    children:
+    - type: TextContent
+      text: 'Entries live at:'
+    content: 'Entries live at:'
+    lines:
+    - 'Entries live at:'
+    callouts: []
+  - type: SourceBlock
+    source_line: 38
+    children: []
+    content: DIR/<2 hex>/<digest>.json
+    lines:
+    - DIR/<2 hex>/<digest>.json
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 42
+    children:
+    - type: TextContent
+      text: 'where '
+    - type: MonospaceElement
+      source_line: 42
+      children: []
+      content: "<2 hex>"
+      constraint: constrained
+    - type: TextContent
+      text: " is the first two hex digits of the digest, so a large cache stays flat.
+        Each entry is a JSON record carrying the converted text plus a small metadata
+        record: "
+    - type: MonospaceElement
+      source_line: 44
+      children: []
+      content: key
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 44
+      children: []
+      content: source_format
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 44
+      children: []
+      content: target_format
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 44
+      children: []
+      content: created
+      constraint: constrained
+    - type: TextContent
+      text: " (UTC ISO 8601) and "
+    - type: MonospaceElement
+      source_line: 45
+      children: []
+      content: content
+      constraint: constrained
+    - type: TextContent
+      text: "."
+    content: 'where <2 hex> is the first two hex digits of the digest, so a large
+      cache stays flat. Each entry is a JSON record carrying the converted text plus
+      a small metadata record: key, source_format, target_format, created (UTC ISO
+      8601) and content.'
+    lines:
+    - 'where <2 hex> is the first two hex digits of the digest, so a large cache stays
+      flat. Each entry is a JSON record carrying the converted text plus a small metadata
+      record: key, source_format, target_format, created (UTC ISO 8601) and content.'
+    callouts: []
+  - type: ParagraphBlock
+    source_line: 47
+    children:
+    - type: TextContent
+      text: 'Writes are atomic: the entry is written to a temp file in the entry''s
+        own directory and renamed into place, so a concurrent '
+    - type: MonospaceElement
+      source_line: 48
+      children: []
+      content: ceradoc watch
+      constraint: constrained
+    - type: TextContent
+      text: " or a crash cannot leave a torn entry. A missing, unreadable or corrupt
+        entry is a miss and is recomputed."
+    content: 'Writes are atomic: the entry is written to a temp file in the entry''s
+      own directory and renamed into place, so a concurrent ceradoc watch or a crash
+      cannot leave a torn entry. A missing, unreadable or corrupt entry is a miss
+      and is recomputed.'
+    lines:
+    - 'Writes are atomic: the entry is written to a temp file in the entry''s own
+      directory and renamed into place, so a concurrent ceradoc watch or a crash cannot
+      leave a torn entry. A missing, unreadable or corrupt entry is a miss and is
+      recomputed.'
+    callouts: []
+  title_children:
+  - type: TextContent
+    text: Storage layout and atomic writes
+- type: SectionElement
+  id: _cli
+  title: CLI
+  source_line: 52
+  level: 1
+  children:
+  - type: SourceBlock
+    title: "`ceradoc convert --cache DIR`"
+    source_line: 54
+    children: []
+    content: ceradoc convert document.adoc --to html -o build/document.html --cache
+      .ceradoc-cache --stats
+    lines:
+    - ceradoc convert document.adoc --to html -o build/document.html --cache .ceradoc-cache
+      --stats
+    callouts: []
+  - type: ListBlock
+    source_line: 59
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 59
+      children:
+      - type: MonospaceElement
+        source_line: 59
+        children: []
+        content: "--cache DIR"
+        constraint: constrained
+      - type: TextContent
+        text: " consults the cache per document and stores each computed output; the
+          output is byte-identical with and without the cache."
+      marker: "*"
+      content: "--cache DIR consults the cache per document and stores each computed
+        output; the output is byte-identical with and without the cache."
+    - type: ListItem
+      source_line: 61
+      children:
+      - type: MonospaceElement
+        source_line: 61
+        children: []
+        content: "--no-cache"
+        constraint: constrained
+      - type: TextContent
+        text: " disables the cache even when "
+      - type: MonospaceElement
+        source_line: 61
+        children: []
+        content: "--cache DIR"
+        constraint: constrained
+      - type: TextContent
+        text: " is given."
+      marker: "*"
+      content: "--no-cache disables the cache even when --cache DIR is given."
+    - type: ListItem
+      source_line: 62
+      children:
+      - type: MonospaceElement
+        source_line: 62
+        children: []
+        content: "--stats"
+        constraint: constrained
+      - type: TextContent
+        text: " prints "
+      - type: MonospaceElement
+        source_line: 62
+        children: []
+        content: 'cache: hits=N misses=N size=N'
+        constraint: constrained
+      - type: TextContent
+        text: " to stderr (stdout stays the converted document, or the "
+      - type: MonospaceElement
+        source_line: 63
+        children: []
+        content: "--batch"
+        constraint: constrained
+      - type: TextContent
+        text: " summary)."
+      marker: "*"
+      content: "--stats prints cache: hits=N misses=N size=N to stderr (stdout stays
+        the converted document, or the --batch summary)."
+    - type: ListItem
+      source_line: 64
+      children:
+      - type: MonospaceElement
+        source_line: 64
+        children: []
+        content: "--batch"
+        constraint: constrained
+      - type: TextContent
+        text: " looks up and stores each document by its own key on the caller Ractor;
+          worker Ractors convert only cache misses."
+      marker: "*"
+      content: "--batch looks up and stores each document by its own key on the caller
+        Ractor; worker Ractors convert only cache misses."
+  - type: ParagraphBlock
+    source_line: 67
+    children:
+    - type: TextContent
+      text: Include resolution (
+    - type: MonospaceElement
+      source_line: 67
+      children: []
+      content: "--resolve-includes"
+      constraint: constrained
+    - type: TextContent
+      text: ") reads other files the key does not capture, and registered hooks can
+        change the output, so both bypass the cache. "
+    - type: MonospaceElement
+      source_line: 69
+      children: []
+      content: "--stats"
+      constraint: constrained
+    - type: TextContent
+      text: " requires an active "
+    - type: MonospaceElement
+      source_line: 69
+      children: []
+      content: "--cache"
+      constraint: constrained
+    - type: TextContent
+      text: "."
+    content: Include resolution (--resolve-includes) reads other files the key does
+      not capture, and registered hooks can change the output, so both bypass the
+      cache. --stats requires an active --cache.
+    lines:
+    - Include resolution (--resolve-includes) reads other files the key does not capture,
+      and registered hooks can change the output, so both bypass the cache. --stats
+      requires an active --cache.
+    callouts: []
+  title_children:
+  - type: TextContent
+    text: CLI
+- type: SectionElement
+  id: _ruby_api
+  title: Ruby API
+  source_line: 71
+  level: 1
+  children:
+  - type: SourceBlock
+    source_line: 73
+    children: []
+    content: |-
+      cache = Ceradoc::Cache.new('tmp/cache')
+      key = Ceradoc::Cache.key(input: text, from: :markdown, to: :html,
+                               options: { toc: true })
+      html = cache.fetch(key, from: :markdown, to: :html) do
+        Ceradoc.convert(text, from: :markdown, to: :html, toc: true)
+      end
+      cache.lookup(key)   # cached text, or nil (counts a hit or a miss)
+      cache.store(key, html, from: :markdown, to: :html)
+      cache.stats.hits    # 0
+      cache.stats.to_s    # "hits=0 misses=1 size=1"
+      cache.clear         # remove every entry, reset the counters
+    lines:
+    - cache = Ceradoc::Cache.new('tmp/cache')
+    - 'key = Ceradoc::Cache.key(input: text, from: :markdown, to: :html,'
+    - "                         options: { toc: true })"
+    - 'html = cache.fetch(key, from: :markdown, to: :html) do'
+    - "  Ceradoc.convert(text, from: :markdown, to: :html, toc: true)"
+    - end
+    - 'cache.lookup(key)   # cached text, or nil (counts a hit or a miss)'
+    - 'cache.store(key, html, from: :markdown, to: :html)'
+    - 'cache.stats.hits    # 0'
+    - 'cache.stats.to_s    # "hits=0 misses=1 size=1"'
+    - 'cache.clear         # remove every entry, reset the counters'
+    language: ruby
+    callouts: []
+  - type: ListBlock
+    source_line: 90
+    marker_type: unordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      source_line: 90
+      children:
+      - type: MonospaceElement
+        source_line: 90
+        children: []
+        content: 'Cache.key(input:, from:, to:, options: {}, version:, artifacts:)'
+        constraint: constrained
+      - type: TextContent
+        text: " derives the deterministic key. "
+      - type: MonospaceElement
+        source_line: 91
+        children: []
+        content: 'artifacts:'
+        constraint: constrained
+      - type: TextContent
+        text: " overrides the sealed artifact checksums (a "
+      - type: MonospaceElement
+        source_line: 92
+        children: []
+        content: "{format => checksum}"
+        constraint: constrained
+      - type: TextContent
+        text: " map); by default the real grammar artifacts of the formats involved
+          are hashed."
+      marker: "*"
+      content: 'Cache.key(input:, from:, to:, options: {}, version:, artifacts:) derives
+        the deterministic key. artifacts: overrides the sealed artifact checksums
+        (a {format => checksum} map); by default the real grammar artifacts of the
+        formats involved are hashed.'
+    - type: ListItem
+      source_line: 94
+      children:
+      - type: MonospaceElement
+        source_line: 94
+        children: []
+        content: 'Cache#fetch(key, from: nil, to: nil) { ... }'
+        constraint: constrained
+      - type: TextContent
+        text: " returns the cached value or computes, stores and returns it."
+      marker: "*"
+      content: 'Cache#fetch(key, from: nil, to: nil) { ... } returns the cached value
+        or computes, stores and returns it.'
+    - type: ListItem
+      source_line: 96
+      children:
+      - type: MonospaceElement
+        source_line: 96
+        children: []
+        content: Cache#lookup(key)
+        constraint: constrained
+      - type: TextContent
+        text: " reads an entry without computing; `Cache#store(key, value, from: nil,
+          to: nil)` writes one atomically."
+      marker: "*"
+      content: 'Cache#lookup(key) reads an entry without computing; `Cache#store(key,
+        value, from: nil, to: nil)` writes one atomically.'
+    - type: ListItem
+      source_line: 98
+      children:
+      - type: MonospaceElement
+        source_line: 98
+        children: []
+        content: Cache#clear
+        constraint: constrained
+      - type: TextContent
+        text: " removes every entry and resets the counters; "
+      - type: MonospaceElement
+        source_line: 98
+        children: []
+        content: Cache#stats
+        constraint: constrained
+      - type: TextContent
+        text: " returns the hits, misses and on-disk entry count; "
+      - type: MonospaceElement
+        source_line: 99
+        children: []
+        content: Cache#size
+        constraint: constrained
+      - type: TextContent
+        text: " is the entry count alone."
+      marker: "*"
+      content: Cache#clear removes every entry and resets the counters; Cache#stats
+        returns the hits, misses and on-disk entry count; Cache#size is the entry
+        count alone.
+    - type: ListItem
+      source_line: 101
+      children:
+      - type: TextContent
+        text: The entry record is a lutaml model (
+      - type: MonospaceElement
+        source_line: 101
+        children: []
+        content: Ceradoc::Cache::Entry
+        constraint: constrained
+      - type: TextContent
+        text: "); its JSON mapping and loading are generated from the declarations."
+      marker: "*"
+      content: The entry record is a lutaml model (Ceradoc::Cache::Entry); its JSON
+        mapping and loading are generated from the declarations.
+  title_children:
+  - type: TextContent
+    text: Ruby API
+attributes:
+  type: Metadata

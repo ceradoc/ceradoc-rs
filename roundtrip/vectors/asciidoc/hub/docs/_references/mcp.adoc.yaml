@@ -43,23 +43,29 @@ children:
   - type: TextContent
     text: " runs a Model Context Protocol (MCP) server on stdio. An MCP client — Claude
       Code, a desktop client, an IDE agent — lists and calls Ceradoc's document operations
-      as tools, with nothing to install beyond the gem."
+      as tools, reads its format catalogue, documentation and documents as resources,
+      and offers reusable conversion workflows as prompts, with nothing to install
+      beyond the gem."
   content: ceradoc mcp runs a Model Context Protocol (MCP) server on stdio. An MCP
     client — Claude Code, a desktop client, an IDE agent — lists and calls Ceradoc's
-    document operations as tools, with nothing to install beyond the gem.
+    document operations as tools, reads its format catalogue, documentation and documents
+    as resources, and offers reusable conversion workflows as prompts, with nothing
+    to install beyond the gem.
   lines:
   - ceradoc mcp runs a Model Context Protocol (MCP) server on stdio. An MCP client
     — Claude Code, a desktop client, an IDE agent — lists and calls Ceradoc's document
-    operations as tools, with nothing to install beyond the gem.
+    operations as tools, reads its format catalogue, documentation and documents as
+    resources, and offers reusable conversion workflows as prompts, with nothing to
+    install beyond the gem.
   callouts: []
 - type: SectionElement
   id: _starting_the_server
   title: Starting the server
-  source_line: 8
+  source_line: 9
   level: 1
   children:
   - type: SourceBlock
-    source_line: 10
+    source_line: 11
     children: []
     content: ceradoc mcp
     lines:
@@ -67,37 +73,72 @@ children:
     language: bash
     callouts: []
   - type: ParagraphBlock
-    source_line: 15
+    source_line: 16
     children:
     - type: TextContent
       text: 'The server speaks newline-delimited JSON-RPC 2.0 (MCP specification revision
         2025-06-18): it reads one JSON message per line from stdin and writes one
         reply line per request to stdout. It answers the '
     - type: MonospaceElement
-      source_line: 17
+      source_line: 18
       children: []
       content: initialize
       constraint: constrained
     - type: TextContent
       text: " handshake, ignores notifications, answers "
     - type: MonospaceElement
-      source_line: 18
+      source_line: 19
       children: []
       content: ping
       constraint: constrained
     - type: TextContent
       text: " with an empty result, and serves "
     - type: MonospaceElement
-      source_line: 19
+      source_line: 20
       children: []
       content: tools/list
       constraint: constrained
     - type: TextContent
       text: " and "
     - type: MonospaceElement
-      source_line: 19
+      source_line: 20
       children: []
       content: tools/call
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 20
+      children: []
+      content: resources/list
+      constraint: constrained
+    - type: TextContent
+      text: ", "
+    - type: MonospaceElement
+      source_line: 20
+      children: []
+      content: resources/read
+      constraint: constrained
+    - type: TextContent
+      text: " and "
+    - type: MonospaceElement
+      source_line: 21
+      children: []
+      content: resources/templates/list
+      constraint: constrained
+    - type: TextContent
+      text: ", and "
+    - type: MonospaceElement
+      source_line: 21
+      children: []
+      content: prompts/list
+      constraint: constrained
+    - type: TextContent
+      text: " and "
+    - type: MonospaceElement
+      source_line: 21
+      children: []
+      content: prompts/get
       constraint: constrained
     - type: TextContent
       text: "."
@@ -105,12 +146,14 @@ children:
       revision 2025-06-18): it reads one JSON message per line from stdin and writes
       one reply line per request to stdout. It answers the initialize handshake, ignores
       notifications, answers ping with an empty result, and serves tools/list and
-      tools/call.'
+      tools/call, resources/list, resources/read and resources/templates/list, and
+      prompts/list and prompts/get.'
     lines:
     - 'The server speaks newline-delimited JSON-RPC 2.0 (MCP specification revision
       2025-06-18): it reads one JSON message per line from stdin and writes one reply
       line per request to stdout. It answers the initialize handshake, ignores notifications,
-      answers ping with an empty result, and serves tools/list and tools/call.'
+      answers ping with an empty result, and serves tools/list and tools/call, resources/list,
+      resources/read and resources/templates/list, and prompts/list and prompts/get.'
     callouts: []
   title_children:
   - type: TextContent
@@ -118,23 +161,23 @@ children:
 - type: SectionElement
   id: _client_configuration
   title: Client configuration
-  source_line: 21
+  source_line: 23
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 23
+    source_line: 25
     children:
     - type: TextContent
       text: 'An MCP client starts the server with the '
     - type: MonospaceElement
-      source_line: 23
+      source_line: 25
       children: []
       content: ceradoc
       constraint: constrained
     - type: TextContent
       text: " command and the "
     - type: MonospaceElement
-      source_line: 23
+      source_line: 25
       children: []
       content: mcp
       constraint: constrained
@@ -146,7 +189,7 @@ children:
     - 'An MCP client starts the server with the ceradoc command and the mcp argument:'
     callouts: []
   - type: SourceBlock
-    source_line: 26
+    source_line: 28
     children: []
     content: |-
       {
@@ -174,11 +217,11 @@ children:
 - type: SectionElement
   id: _tools
   title: Tools
-  source_line: 38
+  source_line: 40
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 40
+    source_line: 42
     children:
     - type: TextContent
       text: Every tool is a thin adapter over the same library call its CLI command
@@ -196,14 +239,14 @@ children:
       the tool's schema lists it as optional.
     callouts: []
   - type: DefinitionList
-    source_line: 45
+    source_line: 47
     element_attributes:
     - type: ElementAttribute
       name: positional
       value: horizontal
     items:
     - type: DefinitionItem
-      source_line: 46
+      source_line: 48
       term: convert
       terms:
       - convert
@@ -212,7 +255,7 @@ children:
         to the target format — the convert command.
       attached_children: []
     - type: DefinitionItem
-      source_line: 47
+      source_line: 49
       term: parse
       terms:
       - parse
@@ -220,7 +263,7 @@ children:
       - Arguments text, format. Returns the canonical CoreModel as JSON.
       attached_children: []
     - type: DefinitionItem
-      source_line: 48
+      source_line: 50
       term: lint
       terms:
       - lint
@@ -229,7 +272,7 @@ children:
         json channel.
       attached_children: []
     - type: DefinitionItem
-      source_line: 49
+      source_line: 51
       term: fmt
       terms:
       - fmt
@@ -237,7 +280,7 @@ children:
       - Arguments text, format. Returns the canonical text — the fmt command.
       attached_children: []
     - type: DefinitionItem
-      source_line: 50
+      source_line: 52
       term: validate
       terms:
       - validate
@@ -246,7 +289,7 @@ children:
         and warnings.'
       attached_children: []
     - type: DefinitionItem
-      source_line: 51
+      source_line: 53
       term: query
       terms:
       - query
@@ -255,7 +298,7 @@ children:
         array — query --output json.
       attached_children: []
     - type: DefinitionItem
-      source_line: 52
+      source_line: 54
       term: info
       terms:
       - info
@@ -264,7 +307,7 @@ children:
         child count and element counts as JSON.
       attached_children: []
     - type: DefinitionItem
-      source_line: 53
+      source_line: 55
       term: formats
       terms:
       - formats
@@ -273,7 +316,7 @@ children:
         and serialize capabilities.
       attached_children: []
     - type: DefinitionItem
-      source_line: 54
+      source_line: 56
       term: diff
       terms:
       - diff
@@ -286,7 +329,7 @@ children:
         is the text-channel line per change instead.'
       attached_children: []
     - type: DefinitionItem
-      source_line: 55
+      source_line: 57
       term: fidelity
       terms:
       - fidelity
@@ -298,7 +341,7 @@ children:
         is a successful result, not an error.'
       attached_children: []
     - type: DefinitionItem
-      source_line: 56
+      source_line: 58
       term: version
       terms:
       - version
@@ -307,10 +350,10 @@ children:
         native, whether the native engine is available.
       attached_children: []
   - type: ParagraphBlock
-    source_line: 58
+    source_line: 60
     children:
     - type: MonospaceElement
-      source_line: 58
+      source_line: 60
       children: []
       content: tools/list
       constraint: constrained
@@ -324,18 +367,474 @@ children:
   - type: TextContent
     text: Tools
 - type: SectionElement
-  id: _results_and_errors
-  title: Results and errors
-  source_line: 60
+  id: _resources_and_prompts
+  title: Resources and prompts
+  source_line: 62
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 62
+    source_line: 64
+    children:
+    - type: TextContent
+      text: 'The '
+    - type: MonospaceElement
+      source_line: 64
+      children: []
+      content: initialize
+      constraint: constrained
+    - type: TextContent
+      text: " handshake advertises the "
+    - type: MonospaceElement
+      source_line: 64
+      children: []
+      content: resources
+      constraint: constrained
+    - type: TextContent
+      text: " and "
+    - type: MonospaceElement
+      source_line: 64
+      children: []
+      content: prompts
+      constraint: constrained
+    - type: TextContent
+      text: " capabilities alongside "
+    - type: MonospaceElement
+      source_line: 65
+      children: []
+      content: tools
+      constraint: constrained
+    - type: TextContent
+      text: "."
+    content: The initialize handshake advertises the resources and prompts capabilities
+      alongside tools.
+    lines:
+    - The initialize handshake advertises the resources and prompts capabilities alongside
+      tools.
+    callouts: []
+  - type: SectionElement
+    id: _resources_and_prompts_resources
+    title: Resources
+    source_line: 67
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 69
+      children:
+      - type: TextContent
+        text: A resource is data an MCP client can list and read without calling a
+          tool.
+      content: A resource is data an MCP client can list and read without calling
+        a tool.
+      lines:
+      - A resource is data an MCP client can list and read without calling a tool.
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 71
+      children:
+      - type: MonospaceElement
+        source_line: 71
+        children: []
+        content: resources/list
+        constraint: constrained
+      - type: TextContent
+        text: " returns the concrete resources — the format catalogue and the reference
+          documentation pages ("
+      - type: MonospaceElement
+        source_line: 72
+        children: []
+        content: docs/_references
+        constraint: constrained
+      - type: TextContent
+        text: ") — and "
+      - type: MonospaceElement
+        source_line: 73
+        children: []
+        content: resources/templates/list
+        constraint: constrained
+      - type: TextContent
+        text: " returns the two URI templates:"
+      content: 'resources/list returns the concrete resources — the format catalogue
+        and the reference documentation pages (docs/_references) — and resources/templates/list
+        returns the two URI templates:'
+      lines:
+      - 'resources/list returns the concrete resources — the format catalogue and
+        the reference documentation pages (docs/_references) — and resources/templates/list
+        returns the two URI templates:'
+      callouts: []
+    - type: DefinitionList
+      source_line: 75
+      element_attributes:
+      - type: ElementAttribute
+        name: positional
+        value: horizontal
+      items:
+      - type: DefinitionItem
+        source_line: 76
+        term: ceradoc://formats
+        terms:
+        - ceradoc://formats
+        definitions:
+        - 'The format catalogue: a JSON document with a formats array, each entry
+          carrying name, extensions, parse and serialize.'
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 77
+        term: ceradoc://docs/<page>
+        terms:
+        - ceradoc://docs/<page>
+        definitions:
+        - A documentation page as its source text (AsciiDoc or Markdown), e.g. ceradoc://docs/mcp
+          or ceradoc://docs/_references/mcp. A page is resolved by name in the docs
+          collections (docs/_references, docs/_guides, docs/_tutorials, docs/_pages)
+          or by a docs-relative path from the docs directory. The docs directory is
+          CERADOC_DOCS_DIR when set, else the repository's docs/ directory.
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 78
+        term: ceradoc://document/<path>
+        terms:
+        - ceradoc://document/<path>
+        definitions:
+        - A local document parsed to its canonical CoreModel, as the generated JSON.
+          The path is URL-encoded; a relative path resolves against the first allowed
+          root. Reads are confined to the server's allowed roots — the working directory
+          by default — after symlink resolution, so a path outside them answers as
+          an unknown resource.
+        attached_children: []
+    - type: ParagraphBlock
+      source_line: 80
+      children:
+      - type: MonospaceElement
+        source_line: 80
+        children: []
+        content: resources/read
+        constraint: constrained
+      - type: TextContent
+        text: " takes the "
+      - type: MonospaceElement
+        source_line: 80
+        children: []
+        content: uri
+        constraint: constrained
+      - type: TextContent
+        text: " and answers one content entry:"
+      content: 'resources/read takes the uri and answers one content entry:'
+      lines:
+      - 'resources/read takes the uri and answers one content entry:'
+      callouts: []
+    - type: SourceBlock
+      source_line: 82
+      children: []
+      content: |-
+        {
+          "jsonrpc": "2.0",
+          "id": 3,
+          "result": {
+            "contents": [
+              { "uri": "ceradoc://formats", "mimeType": "application/json", "text": "{ ... }" }
+            ]
+          }
+        }
+      lines:
+      - "{"
+      - '  "jsonrpc": "2.0",'
+      - '  "id": 3,'
+      - '  "result": {'
+      - '    "contents": ['
+      - '      { "uri": "ceradoc://formats", "mimeType": "application/json", "text":
+        "{ ... }" }'
+      - "    ]"
+      - "  }"
+      - "}"
+      language: json
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 95
+      children:
+      - type: MonospaceElement
+        source_line: 95
+        children: []
+        content: resources/templates/list
+        constraint: constrained
+      - type: TextContent
+        text: " carries "
+      - type: MonospaceElement
+        source_line: 95
+        children:
+        - type: TextContent
+          text: ceradoc://docs/
+        - type: InlineElement
+          children: []
+          format_type: attribute_reference
+          content: "{page}"
+          target: page
+        content: ceradoc://docs/{page}
+        constraint: constrained
+      - type: TextContent
+        text: " (name "
+      - type: MonospaceElement
+        source_line: 95
+        children: []
+        content: docs
+        constraint: constrained
+      - type: TextContent
+        text: ") and "
+      - type: MonospaceElement
+        source_line: 96
+        children:
+        - type: TextContent
+          text: ceradoc://document/
+        - type: InlineElement
+          children: []
+          format_type: attribute_reference
+          content: "{path}"
+          target: path
+        content: ceradoc://document/{path}
+        constraint: constrained
+      - type: TextContent
+        text: " (name "
+      - type: MonospaceElement
+        source_line: 96
+        children: []
+        content: document
+        constraint: constrained
+      - type: TextContent
+        text: ")."
+      content: resources/templates/list carries ceradoc://docs/{page} (name docs)
+        and ceradoc://document/{path} (name document).
+      lines:
+      - resources/templates/list carries ceradoc://docs/{page} (name docs) and ceradoc://document/{path}
+        (name document).
+      callouts: []
+    title_children:
+    - type: TextContent
+      text: Resources
+  - type: SectionElement
+    id: _resources_and_prompts_prompts
+    title: Prompts
+    source_line: 98
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 100
+      children:
+      - type: TextContent
+        text: 'A prompt is a reusable workflow template with arguments. '
+      - type: MonospaceElement
+        source_line: 100
+        children: []
+        content: prompts/list
+        constraint: constrained
+      - type: TextContent
+        text: " returns each prompt's "
+      - type: MonospaceElement
+        source_line: 101
+        children: []
+        content: name
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 101
+        children: []
+        content: description
+        constraint: constrained
+      - type: TextContent
+        text: " and "
+      - type: MonospaceElement
+        source_line: 101
+        children: []
+        content: arguments
+        constraint: constrained
+      - type: TextContent
+        text: " (each with "
+      - type: MonospaceElement
+        source_line: 102
+        children: []
+        content: name
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 102
+        children: []
+        content: description
+        constraint: constrained
+      - type: TextContent
+        text: " and "
+      - type: MonospaceElement
+        source_line: 102
+        children: []
+        content: required
+        constraint: constrained
+      - type: TextContent
+        text: "):"
+      content: 'A prompt is a reusable workflow template with arguments. prompts/list
+        returns each prompt''s name, description and arguments (each with name, description
+        and required):'
+      lines:
+      - 'A prompt is a reusable workflow template with arguments. prompts/list returns
+        each prompt''s name, description and arguments (each with name, description
+        and required):'
+      callouts: []
+    - type: DefinitionList
+      source_line: 104
+      element_attributes:
+      - type: ElementAttribute
+        name: positional
+        value: horizontal
+      items:
+      - type: DefinitionItem
+        source_line: 105
+        term: convert-document
+        terms:
+        - convert-document
+        definitions:
+        - Arguments input, to. Convert the document input to the to format with the
+          convert tool and report what the conversion loses with the fidelity tool.
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 106
+        term: review-diff
+        terms:
+        - review-diff
+        definitions:
+        - Arguments old, new. Review the changes between two versions of a document
+          with the diff tool (and the fidelity tool when the formats differ).
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 107
+        term: lint-and-fix
+        terms:
+        - lint-and-fix
+        definitions:
+        - Argument document. Lint the document, fix the reported diagnostics and normalise
+          its formatting with the lint and fmt tools.
+        attached_children: []
+    - type: ParagraphBlock
+      source_line: 109
+      children:
+      - type: MonospaceElement
+        source_line: 109
+        children: []
+        content: prompts/get
+        constraint: constrained
+      - type: TextContent
+        text: " takes the prompt "
+      - type: MonospaceElement
+        source_line: 109
+        children: []
+        content: name
+        constraint: constrained
+      - type: TextContent
+        text: " and an optional "
+      - type: MonospaceElement
+        source_line: 109
+        children: []
+        content: arguments
+        constraint: constrained
+      - type: TextContent
+        text: " object (each argument a string) and answers the prompt "
+      - type: MonospaceElement
+        source_line: 110
+        children: []
+        content: description
+        constraint: constrained
+      - type: TextContent
+        text: " and its "
+      - type: MonospaceElement
+        source_line: 111
+        children: []
+        content: messages
+        constraint: constrained
+      - type: TextContent
+        text: ":"
+      content: 'prompts/get takes the prompt name and an optional arguments object
+        (each argument a string) and answers the prompt description and its messages:'
+      lines:
+      - 'prompts/get takes the prompt name and an optional arguments object (each
+        argument a string) and answers the prompt description and its messages:'
+      callouts: []
+    - type: SourceBlock
+      source_line: 113
+      children: []
+      content: |-
+        {
+          "jsonrpc": "2.0",
+          "id": 4,
+          "result": {
+            "description": "...",
+            "messages": [
+              { "role": "user", "content": { "type": "text", "text": "..." } }
+            ]
+          }
+        }
+      lines:
+      - "{"
+      - '  "jsonrpc": "2.0",'
+      - '  "id": 4,'
+      - '  "result": {'
+      - '    "description": "...",'
+      - '    "messages": ['
+      - '      { "role": "user", "content": { "type": "text", "text": "..." } }'
+      - "    ]"
+      - "  }"
+      - "}"
+      language: json
+      callouts: []
+    title_children:
+    - type: TextContent
+      text: Prompts
+  - type: SectionElement
+    id: _resources_and_prompts_resource_and_prompt_errors
+    title: Resource and prompt errors
+    source_line: 127
+    level: 2
+    children:
+    - type: DefinitionList
+      source_line: 129
+      element_attributes:
+      - type: ElementAttribute
+        name: positional
+        value: horizontal
+      items:
+      - type: DefinitionItem
+        source_line: 130
+        term: "-32002"
+        terms:
+        - "-32002"
+        definitions:
+        - resources/read named an unknown resource URI, a docs page that does not
+          exist, or a document path outside the allowed roots.
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 131
+        term: "-32602"
+        terms:
+        - "-32602"
+        definitions:
+        - resources/read without a string uri, an unknown prompt name, or a prompts/get
+          call with a missing or mistyped argument.
+        attached_children: []
+    title_children:
+    - type: TextContent
+      text: Resource and prompt errors
+  title_children:
+  - type: TextContent
+    text: Resources and prompts
+- type: SectionElement
+  id: _results_and_errors
+  title: Results and errors
+  source_line: 133
+  level: 1
+  children:
+  - type: ParagraphBlock
+    source_line: 135
     children:
     - type: TextContent
       text: 'A tool result is a text content block with '
     - type: MonospaceElement
-      source_line: 62
+      source_line: 135
       children: []
       content: isError
       constraint: constrained
@@ -346,7 +845,7 @@ children:
     - 'A tool result is a text content block with isError false:'
     callouts: []
   - type: SourceBlock
-    source_line: 64
+    source_line: 137
     children: []
     content: |-
       {
@@ -369,13 +868,13 @@ children:
     language: json
     callouts: []
   - type: ParagraphBlock
-    source_line: 76
+    source_line: 149
     children:
     - type: TextContent
       text: 'A tool that fails on the document — a parse error, an unsupported format
         — is not a protocol error. The call answers with '
     - type: MonospaceElement
-      source_line: 77
+      source_line: 150
       children: []
       content: isError
       constraint: constrained
@@ -390,7 +889,7 @@ children:
       so the client can show the cause:'
     callouts: []
   - type: SourceBlock
-    source_line: 80
+    source_line: 153
     children: []
     content: |-
       {
@@ -418,7 +917,7 @@ children:
     language: json
     callouts: []
   - type: ParagraphBlock
-    source_line: 94
+    source_line: 167
     children:
     - type: TextContent
       text: 'An unknown tool is reported the same way. Problems with the protocol
@@ -432,14 +931,14 @@ children:
       are JSON-RPC errors, and the server keeps serving the next line after each one:'
     callouts: []
   - type: DefinitionList
-    source_line: 98
+    source_line: 171
     element_attributes:
     - type: ElementAttribute
       name: positional
       value: horizontal
     items:
     - type: DefinitionItem
-      source_line: 99
+      source_line: 172
       term: "-32700"
       terms:
       - "-32700"
@@ -447,7 +946,7 @@ children:
       - A line that is not JSON (parse error).
       attached_children: []
     - type: DefinitionItem
-      source_line: 100
+      source_line: 173
       term: "-32600"
       terms:
       - "-32600"
@@ -455,7 +954,7 @@ children:
       - A message that is not a JSON-RPC 2.0 request object.
       attached_children: []
     - type: DefinitionItem
-      source_line: 101
+      source_line: 174
       term: "-32601"
       terms:
       - "-32601"
@@ -463,28 +962,37 @@ children:
       - An unknown method.
       attached_children: []
     - type: DefinitionItem
-      source_line: 102
+      source_line: 175
       term: "-32602"
       terms:
       - "-32602"
       definitions:
-      - A tools/call whose parameters or arguments do not match the tool's schema.
+      - A tools/call, resources/read or prompts/get whose parameters or arguments
+        do not match the schema, or an unknown prompt.
       attached_children: []
     - type: DefinitionItem
-      source_line: 103
+      source_line: 176
       term: "-32603"
       terms:
       - "-32603"
       definitions:
       - An unexpected server fault.
       attached_children: []
+    - type: DefinitionItem
+      source_line: 177
+      term: "-32002"
+      terms:
+      - "-32002"
+      definitions:
+      - A resources/read URI that names no resource.
+      attached_children: []
   - type: ParagraphBlock
-    source_line: 105
+    source_line: 179
     children:
     - type: TextContent
       text: 'A message without an '
     - type: MonospaceElement
-      source_line: 105
+      source_line: 179
       children: []
       content: id
       constraint: constrained
