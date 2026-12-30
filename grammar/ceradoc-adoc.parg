@@ -476,6 +476,7 @@ grammar CeradocAdoc version "0.2.0" {
   # entries whose reference text wraps with a `+` hard break (ITU Editing
   # Guidelines) — ceradoc/ceradoc-rs#78.
   bibliography_tag = ("[" "bibliography" ("]" / ("," (*(!("]" / "\n") any_char)) "]")))
+  bibliography_title_anchor = ((("[[" (keyword) as anchor_title "]]") / ("[#" (keyword) as anchor_title "]")) newline)
   bibliography_anchor = ((("[[" (keyword) as anchor_id "]]") / ("[#" (keyword) as anchor_id "]")) newline)
   # The optional intro paragraph between the title and the entry list: a
   # paragraph whose lines stop at a bibliography entry (`* [[[`), which the
@@ -484,7 +485,7 @@ grammar CeradocAdoc version "0.2.0" {
   bibliography_intro_guard = (line_not_text !(ulist_marker_1 [space] "[[[") [(element_id_inline) [*literal_space]])
   bibliography_intro_line = (bibliography_intro_guard ((text_any)) as text ((line_ending) as line_break / (!(any_char))))
   bibliography_intro = (block_header (((1*(bibliography_intro_line)) [(1*1(paragraph_text_line_m) ((newline) as line_break / (!(any_char))))]) as lines *(newline)) as paragraph)
-  bibliography = (([(element_id)] &(bibliography_tag line_ending) (attribute_list line_ending) [(bibliography_anchor)] ((section_title_1 / section_title_2) as title) [(bibliography_anchor)] [((bibliography_intro) as intro)] ((1*(list_item_separator bibliography_entry)) as entries)) as bibliography)
+  bibliography = (([(element_id)] &(bibliography_tag line_ending) (attribute_list line_ending) [(bibliography_title_anchor)] ((section_title_1 / section_title_2) as title) [(bibliography_anchor)] [((bibliography_intro) as intro)] ((1*(list_item_separator bibliography_entry)) as entries)) as bibliography)
 
   # ---- text.rb block_image ----
   attribute_list_macro = (&("[") "[" !("[") (((named_many / positional_one_named_many / positional_many_named_many / positional_many / positional_zero_or_one) as attribute_array) as attribute_list_macro) "]")
