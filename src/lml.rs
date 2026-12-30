@@ -1,14 +1,27 @@
-//! LML model-schema import and fill-in (ceradoc/ceradoc-rs#33).
+//! LML model-schema import and fill-in (ceradoc/ceradoc-rs#33, #56).
 //!
 //! Selagraph is a model-authoring language: a document imports a model
 //! schema written in **LML** (the LutaML Model Language) as its
 //! vocabulary and then fills that schema in — the document is the data,
 //! the imported model is the shape.
 //!
+//! # Scope (ceradoc/ceradoc-rs#73)
+//!
+//! This module is a Ceradoc-owned compatibility and processor surface for
+//! the LutaML Model Language (LML) model-schema lane. It is not the
+//! document-profile mechanism of Selagraph and parses no Selagraph syntax:
+//! a *document profile* (the Metanorma flavour document scheme) belongs to
+//! the Selagraph/Ceradoc layer and is consumed by Metanorma; LML is a
+//! model-schema language, not a document profile. The Selagraph language
+//! engine is `selagraph-rs`; Ceradoc owns carrier-syntax processing.
+//!
 //! Everything in this module delegates to `lutaml_rs::lml::LmlRuntime`
 //! (`lutaml-rs`'s own LML parser, compiled model, executable codecs,
-//! schema generator and transfers): no LML text is parsed in this crate.
-//! The wire is JSON in / JSON out, following `crate::wire` conventions.
+//! schema generator and transfers): no LML text is parsed in this crate,
+//! and no LutaML parser reads Selagraph profile syntax. The wire is JSON in
+//! / JSON out, following `crate::wire` conventions, and stays the same
+//! across the bindings until the `selagraph-rs` engine is exposed to the
+//! Ceradoc runtimes (README, "Scope and ownership").
 //!
 //! - [`lml_import`] compiles LML schema text into a sealed **vocabulary
 //!   table**: namespaces, classes with their attributes (resolved type,
