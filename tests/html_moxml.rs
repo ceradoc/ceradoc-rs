@@ -144,4 +144,31 @@ fn engine_converters_route_html_through_moxml() {
         .expect("md -> html");
     assert!(md_html.contains("<h1>Title</h1>"), "{md_html}");
     assert!(md_html.contains("<strong>world</strong>"), "{md_html}");
+
+    // Every other lane routes through the same hub -> HTML serializer.
+    let selagraph = ceradoc::Engine::new(ceradoc::SELAGRAPH_ARTIFACT).expect("engine");
+    let selagraph_html = selagraph
+        .convert_selagraph_to_html("= Title\n\nHello world.\n")
+        .expect("selagraph -> html");
+    assert!(selagraph_html.contains("Hello world"), "{selagraph_html}");
+
+    let latex = ceradoc::Engine::new(ceradoc::LATEX_ARTIFACT).expect("engine");
+    let latex_html = latex
+        .convert_latex_to_html(
+            "\\documentclass{article}\n\\begin{document}\n\nHello world.\n\\end{document}\n",
+        )
+        .expect("latex -> html");
+    assert!(latex_html.contains("Hello world"), "{latex_html}");
+
+    let rst = ceradoc::Engine::new(ceradoc::RST_ARTIFACT).expect("engine");
+    let rst_html = rst
+        .convert_rst_to_html("Title\n=====\n\nHello world.\n")
+        .expect("rst -> html");
+    assert!(rst_html.contains("Hello world"), "{rst_html}");
+
+    let cham = ceradoc::Engine::new(ceradoc::CHAM_ARTIFACT).expect("engine");
+    let cham_html = cham
+        .convert_cham_to_html("Just text\n")
+        .expect("cham -> html");
+    assert!(cham_html.contains("Just text"), "{cham_html}");
 }
