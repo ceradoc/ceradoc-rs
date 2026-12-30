@@ -548,7 +548,7 @@ impl Engine {
 
     /// Bytes-in → bytes-out CHAM to HTML conversion through the shared
     /// engine and the moxml HTML serializer.
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     pub fn convert_cham_to_html(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_cham_to_core(input)?;
         crate::html::core_to_html(&core)
