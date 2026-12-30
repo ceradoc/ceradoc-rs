@@ -9,11 +9,12 @@
 //!
 //! This module is a Ceradoc-owned compatibility and processor surface for
 //! the LutaML Model Language (LML) model-schema lane. It is not the
-//! document-profile mechanism of Selagraph and parses no Selagraph syntax:
-//! a *document profile* (the Metanorma flavour document scheme) belongs to
-//! the Selagraph/Ceradoc layer and is consumed by Metanorma; LML is a
-//! model-schema language, not a document profile. The Selagraph language
-//! engine is `selagraph-rs`; Ceradoc owns carrier-syntax processing.
+//! document-profile mechanism and parses no Selagraph syntax: a *document
+//! profile* is the Metanorma flavour document scheme — the labels Ceradoc
+//! assigns to CoreModel nodes for downstream processing, whatever carrier
+//! syntax the document arrived in — and is not LutaML LML. The Selagraph
+//! language engine is `selagraph-rs`; Ceradoc owns carrier-syntax
+//! processing.
 //!
 //! Everything in this module delegates to `lutaml_rs::lml::LmlRuntime`
 //! (`lutaml-rs`'s own LML parser, compiled model, executable codecs,
