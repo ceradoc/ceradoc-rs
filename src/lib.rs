@@ -13,10 +13,11 @@
 //! assertions, LML vocabulary tables and instance materialization) belongs
 //! to the Selagraph engine (`selagraph-rs`); Metanorma consumes the
 //! canonical model. A document profile (the Metanorma flavour document
-//! scheme) belongs to the Selagraph/Ceradoc layer and is not LutaML LML;
-//! the opt-in `lml` module is a Ceradoc-owned compatibility surface that
-//! delegates LML model-schema compilation to `lutaml-rs`, and no LutaML
-//! parser reads Selagraph profile syntax.
+//! scheme — the labels Ceradoc assigns to CoreModel nodes for downstream
+//! processing, whatever carrier syntax the document arrived in) is not
+//! LutaML LML; the opt-in `lml` module is a Ceradoc-owned compatibility
+//! surface that delegates LML model-schema compilation to `lutaml-rs`, and
+//! no LutaML parser reads Selagraph profile syntax.
 //!
 //! ```no_run
 //! use std::fs;

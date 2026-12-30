@@ -35,15 +35,18 @@ CoreModel hub, and carries the container, HTML, Mirror and OSCAL lanes above.
 - **Metanorma** is the publishing document, model and graph toolchain that
   consumes Ceradoc's canonical model.
 
-A **document profile** — the Metanorma flavour document scheme that
-determines what a document can or cannot contain (for example the
-`iso-standard` clauses, figures, tables and bibliographic items of a
-Metanorma ISO document) — belongs to the Selagraph/Ceradoc layer: it is
-authored in Selagraph (a module, or the `type:` lines of a typed document)
-and consumed within Metanorma. A document profile is **not** LutaML LML. LML
-is the model-schema language of the `lml` feature below, which delegates
-wholly to `lutaml-rs`; no surface of this crate asks `lutaml-rs` or any other
-LutaML parser to read Selagraph profile syntax.
+A **document profile** is the Metanorma flavour document scheme — the labels
+that say what a node means for downstream processing — assigned at the
+Ceradoc layer whatever syntax the document arrived in: an AsciiDoc section
+heading `Bibliography` (or the `[bibliography]` style) labels the section
+`bibliography`, a `NOTE:` admonition labels the block `note`, an example
+block labels it `example`, and a Selagraph typed section carries the same
+kind of label (`type: iso-standard.section.scope`). A document profile
+belongs to the Ceradoc layer and is consumed within Metanorma. It is **not**
+LutaML LML: LML is the model-schema language of the `lml` feature below,
+which delegates wholly to `lutaml-rs`; no surface of this crate asks
+`lutaml-rs` or any other LutaML parser to read Selagraph profile syntax. The
+cross-syntax label layer is tracked in ceradoc/ceradoc-ruby#783.
 
 ### The `lml` feature: a Ceradoc-owned compatibility surface
 
@@ -249,7 +252,9 @@ compatibility surface for the LML (LutaML Model Language) model-schema lane
 delegates to `lutaml-rs`'s `LmlRuntime` (its parser, compiled model,
 executable codecs and schema generator): no LML text is parsed in this crate.
 LML is a model-schema language, not a document profile (see "Scope and
-ownership"); this lane imports LML model schemas, and no LutaML parser reads
+ownership": a document profile is the Metanorma flavour document scheme —
+labels assigned at the Ceradoc layer for any carrier syntax and consumed
+downstream); this lane imports LML model schemas, and no LutaML parser reads
 Selagraph profile syntax.
 
 ```rust
