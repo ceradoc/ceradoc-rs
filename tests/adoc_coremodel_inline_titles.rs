@@ -80,8 +80,7 @@ fn document_title_carries_typed_inline_children() {
 }
 
 #[test]
-fn inline_anchor_inside_emphasis_keeps_the_surrounding_text() {
-    let core = parse(
+fn inline_anchor_inside_emphasis_keeps_the_surrounding_text() {    let core = parse(
         &engine(),
         "= T\n\n== S\n\nbefore *bold [[mark]] text* after\n",
     );
@@ -193,4 +192,44 @@ fn a_delimited_block_paragraph_with_a_block_header_keeps_its_anchor() {
     assert_eq!(children[0]["type"], "ParagraphBlock");
     assert_eq!(children[0]["id"], "_note_anchor");
     assert_eq!(children[0]["content"], "Note text here.");
+}
+
+#[test]
+fn inline_constructs_serialize_back_to_asciidoc() {
+    let engine = engine();
+    let cases = [
+        (
+            "A ((visible term)) B (((concealed term))) C index-range:see[range] D index:see[primary,target] end.\n",
+            "((visible term))",
+        ),
+        (
+            "A ((visible term)) B (((concealed term))) C index-range:see[range] D index:see[primary,target] end.\n",
+            "(((concealed term)))",
+        ),
+        (
+            "A ((visible term)) B (((concealed term))) C index-range:see[range] D index:see[primary,target] end.\n",
+            "index-range:see[range]",
+        ),
+        (
+            "A ((visible term)) B (((concealed term))) C index-range:see[range] D index:see[primary,target] end.\n",
+            "index:see[primary,target]",
+        ),
+        ("A {{term,display}} B inherit:[<<ref1>>] end.\n", "term:[term,display]"),
+        ("A {{term,display}} B inherit:[<<ref1>>] end.\n", "inherit:[<<ref1>>]"),
+        (
+            "* `Inline::Anchor` - Cross-reference target (`[[id]]`)\n",
+            "(`[[id]]`)",
+        ),
+        ("* [[[ref10,9]]], Standard No I.C.C 167.\n", "[[[ref10,9]]]"),
+    ];
+    for (body, needle) in cases {
+        let input = format!("= T\n\n== S\n\n{body}");
+        let core = parse(&engine, &input);
+        let adoc = engine.serialize_core_to_adoc(&core).expect("serialize");
+        assert!(adoc.contains(needle), "expected {needle:?} in {adoc:?}");
+        // The serialized form is a fixed point of parse + serialize.
+        let again = parse(&engine, &adoc);
+        let adoc2 = engine.serialize_core_to_adoc(&again).expect("serialize");
+        assert_eq!(adoc, adoc2, "serialized form is not a fixed point for {body:?}");
+    }
 }

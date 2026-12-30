@@ -1813,6 +1813,34 @@ fn transform_inline(
                 ],
             ))
         }
+        Some("anchor") => {
+            let id = get(inline, "target").cloned().unwrap_or(Value::Null);
+            Ok(adoc_model("Inline::Anchor", vec![("id", id)]))
+        }
+        Some("index-visible") | Some("index-concealed") | Some("concept") | Some("inherit") => {
+            let name = format_type.as_deref().unwrap_or("");
+            let markup = converted_inline_markup(inline)?;
+            Ok(adoc_model(
+                "Inline::Macro",
+                vec![
+                    ("name", sv(name)),
+                    ("target", sv("")),
+                    ("text", sv(&markup)),
+                ],
+            ))
+        }
+        Some("index-range") => {
+            let target = get(inline, "target").map(value_to_s).unwrap_or_default();
+            let markup = converted_inline_markup(inline)?;
+            Ok(adoc_model(
+                "Inline::Macro",
+                vec![
+                    ("name", sv("index-range")),
+                    ("target", sv(&target)),
+                    ("text", sv(&markup)),
+                ],
+            ))
+        }
         _ => {
             let payload = inline_content_payload(inline)?;
             Ok(adoc_model("TextElement", vec![("content", payload)]))
