@@ -8,13 +8,15 @@ nav_order: 22
 
 `ceradoc lsp` runs a Language Server Protocol server on stdio, so an editor
 shows lint findings while the author types, formats with the `ceradoc fmt`
-semantics, and lists the section outline — for every syntax Ceradoc reads.
-The server owns only the protocol: its diagnostics are the model-driven rule
-sets published through the lint LSP channel, its formatting is the canonical
-formatter, its outline is the CoreModel — the same calls that `ceradoc lint`,
-`ceradoc fmt` and `ceradoc parse` make, with nothing implemented twice.
+semantics, lists the section outline, and navigates anchors, includes and
+cross-references — for every syntax Ceradoc reads. The server owns only the
+protocol: its diagnostics are the model-driven rule sets published through
+the lint LSP channel, its formatting is the canonical formatter, its outline
+is the CoreModel, and its navigation resolves through the library's anchor
+and reference vocabulary — the same calls that `ceradoc lint`, `ceradoc fmt`
+and `ceradoc parse` make, with nothing implemented twice.
 
-Issue: ceradoc/ceradoc-ruby#710.
+Issue: ceradoc/ceradoc-ruby#710, navigation ceradoc/ceradoc-ruby#764.
 
 == Running the server
 
@@ -47,10 +49,32 @@ the session without one.
   section (kind 3, Namespace), named by its title, ranging from the heading's
   source line to the next section at the same or a shallower level, with the
   subsections nested under it.
+`textDocument/definition`:: The target of the +<<anchor>>+ or `xref:target[]`
+  under the cursor — the anchor's document and line, whether it is in the
+  same document, an included file, or another document in the workspace. An
+  anchor definition under the cursor answers with itself, and a local
+  include/image/link opens its target document.
+`textDocument/documentLink`:: One clickable `DocumentLink` per `include::[]`,
+  `image::[]` and local-path `link:` target, resolved against the document's
+  directory to a file URI.
+`textDocument/references`:: The xrefs pointing at the anchor under the
+  cursor, across the workspace; `context.includeDeclaration` also reports the
+  anchor definition itself.
+`textDocument/prepareRename` / `textDocument/rename`:: Rename an anchor and
+  update every xref to it across the workspace (the anchor definition and
+  each +<<target>>+, `xref:target[]` or `target#anchor` fragment) as a
+  `WorkspaceEdit` carried in typed `documentChanges`.
+`textDocument/codeAction`:: Quick fixes with a mechanical edit: the
+  formatter diff as a whole-document action when the document is not
+  canonical, and any fix a lint rule exposes through `Rule#fixes` for the
+  diagnostics the client named in the request context.
 
 `initialize` advertises full-document text sync (`textDocumentSync: 1`),
-`documentFormattingProvider` and `documentSymbolProvider`, and reports
-`ceradoc` with its version as the `serverInfo`. Every method runs
+`documentFormattingProvider`, `documentSymbolProvider`, `definitionProvider`,
+`documentLinkProvider`, `referencesProvider`, `renameProvider` with
+`prepareProvider`, and `codeActionProvider`, and reports `ceradoc` with its
+version as the `serverInfo`. The navigation workspace is the set of documents
+the server has opened, plus the files they `include::`. Every method runs
 synchronously on the message it arrived in; a document of editor size lints,
 formats and outlines in milliseconds.
 
@@ -60,7 +84,7 @@ A document's format is its editor language id, mapped through the same alias
 table the CLI uses (`adoc` to `asciidoc`, `md` to `markdown`); when the
 language id names nothing this install reads, the extension of the document
 URI is tried instead. A format this install cannot parse gets no diagnostics,
-no formatting and no symbols.
+no formatting, no symbols and no navigation.
 
 [cols="1,2,2"]
 |===
@@ -147,4 +171,7 @@ translation every lint channel makes. Symbol ranges are exact where the
 format's CoreModel records source lines (AsciiDoc does); the Markdown
 CoreModel records none today, so its outline nests correctly but every symbol
 spans the whole document. Character offsets count UTF-16 code units, the
-protocol's default position encoding.
+protocol's default position encoding. Anchor definitions come from the source
+(`[[id]]`, `[#id]`, `anchor:id[]`, Markdown `{#id}`) and from node ids the
+CoreModel records (AsciiDoc section headings); navigation covers the open
+documents and the files they include, not an unopened corpus on disk.

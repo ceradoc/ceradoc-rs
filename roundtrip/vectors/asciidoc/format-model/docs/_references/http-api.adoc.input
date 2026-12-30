@@ -1,0 +1,251 @@
+---
+title: HTTP API
+parent: References
+nav_order: 24
+---
+
+= HTTP API
+
+`ceradoc serve` runs a dependency-free HTTP/1.1 JSON service over Ruby's
+`socket` standard library (`TCPServer` — no extra gem). Build systems, CI
+jobs and services in any language call the same Ceradoc library operations
+as the CLI and the MCP server across a process boundary: each endpoint is a
+thin adapter over the library call its CLI command makes, and the server
+owns only the protocol.
+
+== Starting the server
+
+[source,bash]
+----
+ceradoc serve                       # http://127.0.0.1:9292
+ceradoc serve --port 8080 --token secret
+----
+
+.Options
+[horizontal]
+`--host ADDR`:: Bind address (default: `127.0.0.1`, loopback only)
+`--port PORT`:: TCP port to listen on (default: `9292`; `0` lets the kernel choose)
+`--token TOKEN`:: Require `Authorization: Bearer TOKEN` on every request
+
+The server binds loopback by default. `--token` compares the presented
+bearer token with the configured one in constant time (over fixed-length
+SHA-256 digests); a missing or wrong token answers `401`. Request bodies are
+limited to 10 MiB (`413` above it). Connections close after every response
+(`Connection: close`).
+
+== Conventions
+
+Every request and response body is JSON (`application/json`). `POST`
+endpoints take a JSON object whose fields are the options the matching CLI
+command exposes; unknown fields, missing required fields, wrong types and
+enum values outside their list are rejected with `400`.
+
+[source,bash]
+----
+curl -sS -X POST http://127.0.0.1:9292/convert \
+  -H 'Content-Type: application/json' \
+  -d '{"input":"= Title\n\nHello *world*.\n","from":"asciidoc","to":"markdown"}'
+----
+
+[source,json]
+----
+{"output":"# Title\n\nHello **world**.\n"}
+----
+
+== Errors
+
+A failed request answers with the JSON error envelope `{error: {code, message}}`:
+
+[source,json]
+----
+{"error":{"code":"conversion_refused","message":"Format 'nonesuch' is not registered. Available formats: ..."}}
+----
+
+[horizontal]
+`400` `invalid_request`:: Malformed JSON, a missing required field, an unknown field, a wrong type, or an enum value outside its list
+`401` `unauthorized`:: The server runs with `--token` and `Authorization: Bearer TOKEN` is missing or wrong
+`404` `not_found`:: No endpoint at this path
+`405` `method_not_allowed`:: The path exists for a different HTTP method; the `Allow` response header names the allowed methods
+`413` `payload_too_large`:: The request body exceeds the 10 MiB limit
+`422` `conversion_refused`:: The request is well formed but Ceradoc refused the operation — an unregistered format, a parse error, a format with no formatter, an invalid selector
+`500` `internal_error`:: An unexpected server fault
+
+== Endpoints
+
+=== GET /formats
+
+The `ceradoc formats` capability table as JSON.
+
+[source,json]
+----
+{"formats":[{"name":"asciidoc","parse":true,"serialize":true},{"name":"markdown","parse":true,"serialize":true}]}
+----
+
+=== GET /version
+
+The Ceradoc version, the supported formats and whether the native engine is
+available.
+
+[source,json]
+----
+{"version":"3.0.49","formats":[...],"native":true}
+----
+
+=== GET /openapi.json
+
+The OpenAPI 3.1 description of the service (JSON Schema 2020-12 dialect),
+generated from the same endpoint and request-model definitions the server
+validates with — the paths, operation ids, request body schemas (with
+descriptions, required fields and enums), response schemas, the error
+envelope and the `bearerAuth` security scheme. When the server runs with
+`--token`, the document carries `security: [{"bearerAuth": []}]`.
+
+[source,bash]
+----
+curl -sS http://127.0.0.1:9292/openapi.json
+----
+
+=== POST /convert
+
+The `ceradoc convert` operation over text: parse `input` from `from` and
+serialize it to `to`. Format aliases (`adoc`, `md`) are accepted.
+
+.Request fields
+[horizontal]
+`input` (required):: Source document text
+`from` (required):: Source format
+`to` (required):: Target format
+`toc`, `section_numbers`, `allow_unresolved_includes`:: Boolean serialization options
+`toc_levels`, `section_number_levels`:: Integer serialization options
+`lang`:: Document language code
+`theme`:: `classic` (default) or `modern`
+`asset_delivery`:: `embedded` (default) or `external`
+
+[source,json]
+----
+{"output":"converted document text"}
+----
+
+=== POST /parse
+
+The `ceradoc parse` operation: the document parsed to the canonical CoreModel
+(`model`: `core`, the default) or to the format's own model (`model`:
+`format`), returned as that model's generated JSON.
+
+.Request fields
+[horizontal]
+`input` (required):: Document text
+`format` (required):: Source format
+`model`:: `core` (default) or `format`
+
+=== POST /lint
+
+The `ceradoc lint` rule set over text, emitted through the lint JSON channel.
+
+.Request fields
+[horizontal]
+`input` (required):: Document text
+`format` (required):: Source format
+`only`:: Array of rule ids to run (for example `["MD025"]`)
+`except`:: Array of rule ids to skip
+`policy_layers`:: Array of policy layer YAML documents, later documents win
+
+[source,json]
+----
+{"diagnostics":[...]}
+----
+
+=== POST /fmt
+
+The `ceradoc fmt` operation: the canonical text of the document.
+
+.Request fields
+[horizontal]
+`input` (required):: Document text
+`format` (required):: Source format (asciidoc, markdown, latex, rst, selagraph)
+
+[source,json]
+----
+{"output":"canonical document text"}
+----
+
+=== POST /validate
+
+The `ceradoc validate` operation: whether the document is valid, with its
+errors and warnings.
+
+.Request fields
+[horizontal]
+`input` (required):: Document text
+`format` (required):: Source format
+
+[source,json]
+----
+{"valid":true,"error_count":0,"warning_count":0,"errors":[],"warnings":[]}
+----
+
+Each error or warning carries `message`, and `path` and `code` when known.
+
+=== POST /query
+
+The `ceradoc query --output json` operation: the matching elements as
+one-line descriptions (`Ceradoc.describe_element`), in document order.
+
+.Request fields
+[horizontal]
+`input` (required):: Document text
+`format` (required):: Source format
+`selector` (required):: CSS-like selector (`section`, `paragraph`, `#id`, `.class`)
+
+[source,json]
+----
+{"matches":["ParagraphBlock: P1.","ParagraphBlock: P2."]}
+----
+
+=== POST /diff
+
+The `ceradoc diff --format json` operation: both documents parse to the
+CoreModel (they may be in different formats) and every change is reported at
+its structural path with its kind (`added`, `removed`, `changed`, `moved`).
+
+.Request fields
+[horizontal]
+`a` (required):: Old document text
+`b` (required):: New document text
+`from_a` (required):: Format of `a`
+`from_b` (required):: Format of `b`
+
+[source,json]
+----
+{"changes":[{"kind":"changed","path":"paragraph[2]","before":"Two.","after":"Two changed."}]}
+----
+
+=== POST /fidelity
+
+The `ceradoc convert --report` fidelity report: whether the conversion from
+`from` to `to` is lossless and, for a lossy conversion, each loss with its
+path, element class, treatment and reason.
+
+.Request fields
+[horizontal]
+`input` (required):: Source document text
+`from` (required):: Source format
+`to` (required):: Target format
+
+[source,json]
+----
+{"source_format":"asciidoc","target_format":"markdown","lossless":false,"losses":[...],"summary":{...}}
+----
+
+== OpenAPI clients
+
+Any OpenAPI 3.1 tool can read the description at `GET /openapi.json` (for
+example to generate a typed client or validate requests). The document is
+served by the same server that enforces it: an operation cannot be listed
+without its request model, and a request field cannot be accepted unless the
+model declares it.
+
+== See Also
+
+* link:/ceradoc/references/cli-commands/[CLI Commands] - the `ceradoc serve` command entry
+* link:/ceradoc/references/mcp/[MCP Server] - the same operations as MCP tools on stdio

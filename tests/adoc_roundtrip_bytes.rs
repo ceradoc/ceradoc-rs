@@ -47,8 +47,8 @@ fn engine_to_adoc_matches_every_input_vector() {
     files.sort();
     assert_eq!(
         files.len(),
-        124,
-        "expected the sealed input vector set (124), got {}",
+        127,
+        "expected the sealed input vector set (127), got {}",
         files.len()
     );
 
@@ -97,7 +97,7 @@ fn engine_to_adoc_matches_every_input_vector() {
             .collect::<Vec<_>>()
             .join("\n")
     );
-    assert_eq!(checked, 124, "expected 124 checked input vectors");
+    assert_eq!(checked, 127, "expected 127 checked input vectors");
     println!("checked {checked} input vectors, 0 diffs");
 }
 

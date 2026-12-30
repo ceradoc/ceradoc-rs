@@ -1144,6 +1144,16 @@ fn serialize_bibliography(v: &Value) -> Result<String, String> {
     };
     adoc.push_str("[bibliography]\n");
     adoc.push_str(&format!("== {}\n\n", attr_string(v, "title")));
+    // The optional intro paragraph before the entries (#78).
+    if let Some(content) = get(v, "content") {
+        if !content.is_null() {
+            let intro = serialize_children(content, &Ctx::default())?;
+            if !intro.trim().is_empty() {
+                adoc.push_str(intro.trim_end());
+                adoc.push_str("\n\n");
+            }
+        }
+    }
     if let Some(Value::Array(entries)) = get(v, "entries") {
         for entry in entries {
             let serialized = serialize_child(entry, &Ctx::default())?;
@@ -1697,7 +1707,7 @@ fn serialize_table(v: &Value, ctx: &Ctx) -> Result<String, String> {
 fn serialize_table_row(v: &Value) -> Result<String, String> {
     let columns = attr_array(v, "columns");
     let asciidoc = columns.iter().any(|c| cell_asciidoc(c));
-    let delim = if asciidoc { "\n" } else { " " };
+    let delim = " ";
     let mut rendered = Vec::new();
     for cell in &columns {
         let m = model_of(cell).unwrap_or("TableCell");

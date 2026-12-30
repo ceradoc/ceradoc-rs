@@ -65,6 +65,9 @@ ceradoc convert INPUT [OPTIONS]
 `--report`:: Print a fidelity report of the conversion on stderr — what the target format dropped, downgraded or added (see link:/ceradoc/references/fidelity-report/[Fidelity Report])
 `--report-format FORMAT`:: Fidelity report channel: `text` (default) or `json`
 `--require-lossless`:: Exit 1 when the conversion dropped or downgraded anything (or its losslessness is unknown)
+`--cache DIR`:: Content-addressed conversion cache directory; a repeated conversion of the same input and options is served from the cache (see link:/ceradoc/references/conversion-cache/[Conversion Cache])
+`--no-cache`:: Disable the cache even when `--cache DIR` is given
+`--stats`:: Print cache statistics (`cache: hits=N misses=N size=N`) to stderr
 
 .Supported Formats
 [horizontal]
@@ -121,6 +124,12 @@ ceradoc convert input.adoc --to markdown --report --report-format json
 
 # CI gate: fail when the conversion dropped or downgraded anything
 ceradoc convert input.adoc --to markdown --require-lossless -o output.md
+
+# Reuse converted output through the content-addressed cache
+ceradoc convert input.adoc --to html -o build/input.html --cache .ceradoc-cache --stats
+
+# Force a fresh conversion even when a cache directory is configured
+ceradoc convert input.adoc --to html --cache .ceradoc-cache --no-cache
 ----
 
 .Exit Codes
@@ -148,6 +157,9 @@ ceradoc convert --batch GLOB|MANIFEST --to FORMAT [--from FORMAT] [--workers N] 
 `--to`, `-t FORMAT`:: Target format (required; a manifest's `to` is the fallback)
 `--workers N`:: Worker Ractors (default: the processor count)
 `--output-dir DIR`:: Write each output here under its source name with the target extension
+`--cache DIR`:: Content-addressed conversion cache directory; each document is looked up and stored by its own key
+`--no-cache`:: Disable the cache even when `--cache DIR` is given
+`--stats`:: Print cache statistics to stderr
 `--verbose`:: Log the worker pool and written paths
 
 The batch converts through `Ceradoc::Batch`: one result per input in input
@@ -184,6 +196,9 @@ ceradoc convert --batch 'spec/fixtures/**/*.adoc' --from asciidoc --to markdown 
 
 # A manifest with per-entry formats, options and output names
 ceradoc convert --batch manifest.yml --output-dir build
+
+# Cache each document's output across batch runs
+ceradoc convert --batch 'docs/*.md' --from markdown --to html --output-dir build --cache .ceradoc-cache --stats
 ----
 
 ---
@@ -763,6 +778,55 @@ ceradoc watch 'docs/**/*.adoc' --to html --output-dir build --once --lint --fail
 [horizontal]
 `0`:: Success, or Ctrl-C (SIGINT)
 `1`:: A conversion failed, a file is not canonically formatted under `--fmt-check`, a lint diagnostic is at or above `--fail-on` under `--once`, or an error
+
+---
+
+=== serve
+
+Run the HTTP conversion API: an HTTP/1.1 JSON service over Ruby's `socket`
+standard library (`TCPServer`, no extra gem) that exposes the same library
+operations as the CLI and the MCP server. See
+link:/ceradoc/references/http-api/[HTTP API] for the endpoints, request and
+response shapes, and the OpenAPI 3.1 description.
+
+.Syntax
+----
+ceradoc serve [--host 127.0.0.1] [--port 9292] [--token TOKEN]
+----
+
+.Options
+[horizontal]
+`--host ADDR`:: Bind address (default: `127.0.0.1`, loopback only)
+`--port PORT`:: TCP port to listen on (default: `9292`; `0` lets the kernel choose)
+`--token TOKEN`:: Require `Authorization: Bearer TOKEN` on every request (compared in constant time)
+
+The service answers `GET /formats`, `GET /version`, `GET /openapi.json` and
+`POST /convert`, `/parse`, `/lint`, `/fmt`, `/validate`, `/query`, `/diff`
+and `/fidelity`. Errors are JSON `{error: {code, message}}` with the proper
+status: `400` invalid request, `401` missing or wrong token, `422` conversion
+refused. Request bodies are limited to 10 MiB.
+
+.Examples
+----
+# Serve locally on the default 127.0.0.1:9292
+ceradoc serve
+
+# Require a bearer token
+ceradoc serve --port 8080 --token secret
+
+# Convert a document over HTTP
+curl -sS -X POST http://127.0.0.1:9292/convert \
+  -H 'Content-Type: application/json' \
+  -d '{"input":"= Title\n\nHello *world*.\n","from":"asciidoc","to":"markdown"}'
+
+# Fetch the OpenAPI 3.1 description
+curl -sS http://127.0.0.1:9292/openapi.json
+----
+
+.Exit Codes
+[horizontal]
+`0`:: Success, or Ctrl-C (SIGINT)
+`1`:: The server could not bind (for example the port is in use) or an error
 
 ---
 

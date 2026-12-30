@@ -320,16 +320,41 @@ children:
         - Exit 1 when the conversion dropped or downgraded anything (or its losslessness
           is unknown)
         attached_children: []
+      - type: DefinitionItem
+        source_line: 62
+        term: "--cache DIR"
+        terms:
+        - "--cache DIR"
+        definitions:
+        - Content-addressed conversion cache directory; a repeated conversion of the
+          same input and options is served from the cache (see Conversion Cache)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 63
+        term: "--no-cache"
+        terms:
+        - "--no-cache"
+        definitions:
+        - Disable the cache even when --cache DIR is given
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 64
+        term: "--stats"
+        terms:
+        - "--stats"
+        definitions:
+        - 'Print cache statistics (cache: hits=N misses=N size=N) to stderr'
+        attached_children: []
     - type: DefinitionList
       title: Supported Formats
-      source_line: 63
+      source_line: 66
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 65
+        source_line: 68
         term: asciidoc, adoc
         terms:
         - asciidoc, adoc
@@ -337,7 +362,7 @@ children:
         - AsciiDoc format (.adoc, .asciidoc)
         attached_children: []
       - type: DefinitionItem
-        source_line: 66
+        source_line: 69
         term: markdown, md
         terms:
         - markdown, md
@@ -345,7 +370,7 @@ children:
         - CommonMark Markdown (.md, .markdown, .mdown, .mkd)
         attached_children: []
       - type: DefinitionItem
-        source_line: 67
+        source_line: 70
         term: html
         terms:
         - html
@@ -353,7 +378,7 @@ children:
         - HTML (.html, .htm)
         attached_children: []
       - type: DefinitionItem
-        source_line: 68
+        source_line: 71
         term: docx
         terms:
         - docx
@@ -361,7 +386,7 @@ children:
         - Microsoft Word DOCX (.docx)
         attached_children: []
       - type: DefinitionItem
-        source_line: 69
+        source_line: 72
         term: cham
         terms:
         - cham
@@ -369,7 +394,7 @@ children:
         - CHAM (.cham, .cham.md, .cham.adoc)
         attached_children: []
       - type: DefinitionItem
-        source_line: 70
+        source_line: 73
         term: latex, tex
         terms:
         - latex, tex
@@ -377,7 +402,7 @@ children:
         - LaTeX (.tex, .latex)
         attached_children: []
       - type: DefinitionItem
-        source_line: 71
+        source_line: 74
         term: rst, restructuredtext
         terms:
         - rst, restructuredtext
@@ -385,7 +410,7 @@ children:
         - reStructuredText (.rst)
         attached_children: []
       - type: DefinitionItem
-        source_line: 72
+        source_line: 75
         term: selagraph, sel
         terms:
         - selagraph, sel
@@ -393,7 +418,7 @@ children:
         - Selagraph (.sel)
         attached_children: []
       - type: DefinitionItem
-        source_line: 73
+        source_line: 76
         term: odt
         terms:
         - odt
@@ -401,7 +426,7 @@ children:
         - ODT (.odt) — parse only
         attached_children: []
       - type: DefinitionItem
-        source_line: 74
+        source_line: 77
         term: oscal
         terms:
         - oscal
@@ -410,7 +435,7 @@ children:
           — output only
         attached_children: []
       - type: DefinitionItem
-        source_line: 75
+        source_line: 78
         term: mirror_json, mirror_yaml
         terms:
         - mirror_json, mirror_yaml
@@ -418,12 +443,12 @@ children:
         - Mirror JSON and YAML output — output only
         attached_children: []
     - type: ParagraphBlock
-      source_line: 77
+      source_line: 80
       children:
       - type: TextContent
         text: 'Run '
       - type: MonospaceElement
-        source_line: 77
+        source_line: 80
         children: []
         content: ceradoc formats
         constraint: constrained
@@ -431,7 +456,7 @@ children:
         text: " for the list a given install reports; the per-feature detail is in
           the feature support matrix: "
       - type: LinkElement
-        source_line: 79
+        source_line: 82
         children: []
         content: https://www.ceradoc.org/ceradoc-ruby/references/feature-matrix
         target: https://www.ceradoc.org/ceradoc-ruby/references/feature-matrix
@@ -451,7 +476,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Examples
-      source_line: 81
+      source_line: 84
       children: []
       content: |-
         # Convert Markdown to HTML (output to stdout)
@@ -478,6 +503,10 @@ children:
         ceradoc convert input.adoc --to markdown --report --report-format json
         # CI gate: fail when the conversion dropped or downgraded anything
         ceradoc convert input.adoc --to markdown --require-lossless -o output.md
+        # Reuse converted output through the content-addressed cache
+        ceradoc convert input.adoc --to html -o build/input.html --cache .ceradoc-cache --stats
+        # Force a fresh conversion even when a cache directory is configured
+        ceradoc convert input.adoc --to html --cache .ceradoc-cache --no-cache
       lines:
       - "# Convert Markdown to HTML (output to stdout)"
       - ceradoc convert document.md
@@ -503,17 +532,22 @@ children:
       - ceradoc convert input.adoc --to markdown --report --report-format json
       - "# CI gate: fail when the conversion dropped or downgraded anything"
       - ceradoc convert input.adoc --to markdown --require-lossless -o output.md
+      - "# Reuse converted output through the content-addressed cache"
+      - ceradoc convert input.adoc --to html -o build/input.html --cache .ceradoc-cache
+        --stats
+      - "# Force a fresh conversion even when a cache directory is configured"
+      - ceradoc convert input.adoc --to html --cache .ceradoc-cache --no-cache
       callouts: []
     - type: DefinitionList
       title: Exit Codes
-      source_line: 120
+      source_line: 129
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 122
+        source_line: 131
         term: '0'
         terms:
         - '0'
@@ -521,7 +555,7 @@ children:
         - 'Success (with --require-lossless: the conversion was verified lossless)'
         attached_children: []
       - type: DefinitionItem
-        source_line: 123
+        source_line: 132
         term: '1'
         terms:
         - '1'
@@ -530,7 +564,7 @@ children:
           or --require-lossless saw a loss or unknown losslessness
         attached_children: []
       - type: DefinitionItem
-        source_line: 124
+        source_line: 133
         term: '2'
         terms:
         - '2'
@@ -538,7 +572,7 @@ children:
         - Validation error
         attached_children: []
       - type: DefinitionItem
-        source_line: 125
+        source_line: 134
         term: '3'
         terms:
         - '3'
@@ -546,7 +580,7 @@ children:
         - Unsupported format
         attached_children: []
     - type: ParagraphBlock
-      source_line: 127
+      source_line: 136
       children:
       - type: TextContent
         text: "---"
@@ -560,11 +594,11 @@ children:
   - type: SectionElement
     id: _commands_convert_batch
     title: convert --batch
-    source_line: 129
+    source_line: 138
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 131
+      source_line: 140
       children:
       - type: TextContent
         text: Convert many documents in parallel across Ractors (#674).
@@ -574,7 +608,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 133
+      source_line: 142
       children: []
       content: ceradoc convert --batch GLOB|MANIFEST --to FORMAT [--from FORMAT] [--workers
         N] [--output-dir DIR]
@@ -584,14 +618,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Options
-      source_line: 138
+      source_line: 147
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 140
+        source_line: 149
         term: "--batch GLOB|MANIFEST"
         terms:
         - "--batch GLOB|MANIFEST"
@@ -599,7 +633,7 @@ children:
         - 'Documents to convert: a file glob, or a YAML manifest (from, to, inputs)'
         attached_children: []
       - type: DefinitionItem
-        source_line: 141
+        source_line: 150
         term: "--from, -f FORMAT"
         terms:
         - "--from, -f FORMAT"
@@ -608,7 +642,7 @@ children:
           format overrides it)
         attached_children: []
       - type: DefinitionItem
-        source_line: 142
+        source_line: 151
         term: "--to, -t FORMAT"
         terms:
         - "--to, -t FORMAT"
@@ -616,7 +650,7 @@ children:
         - Target format (required; a manifest's to is the fallback)
         attached_children: []
       - type: DefinitionItem
-        source_line: 143
+        source_line: 152
         term: "--workers N"
         terms:
         - "--workers N"
@@ -624,7 +658,7 @@ children:
         - 'Worker Ractors (default: the processor count)'
         attached_children: []
       - type: DefinitionItem
-        source_line: 144
+        source_line: 153
         term: "--output-dir DIR"
         terms:
         - "--output-dir DIR"
@@ -632,7 +666,32 @@ children:
         - Write each output here under its source name with the target extension
         attached_children: []
       - type: DefinitionItem
-        source_line: 145
+        source_line: 154
+        term: "--cache DIR"
+        terms:
+        - "--cache DIR"
+        definitions:
+        - Content-addressed conversion cache directory; each document is looked up
+          and stored by its own key
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 155
+        term: "--no-cache"
+        terms:
+        - "--no-cache"
+        definitions:
+        - Disable the cache even when --cache DIR is given
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 156
+        term: "--stats"
+        terms:
+        - "--stats"
+        definitions:
+        - Print cache statistics to stderr
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 157
         term: "--verbose"
         terms:
         - "--verbose"
@@ -640,12 +699,12 @@ children:
         - Log the worker pool and written paths
         attached_children: []
     - type: ParagraphBlock
-      source_line: 147
+      source_line: 159
       children:
       - type: TextContent
         text: 'The batch converts through '
       - type: MonospaceElement
-        source_line: 147
+        source_line: 159
         children: []
         content: Ceradoc::Batch
         constraint: constrained
@@ -656,7 +715,7 @@ children:
           — on stdout. A failing input is a data row in the summary, never a lost
           batch; the exit code is "
       - type: MonospaceElement
-        source_line: 151
+        source_line: 163
         children: []
         content: '1'
         constraint: constrained
@@ -684,7 +743,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Manifest
-      source_line: 156
+      source_line: 168
       children: []
       content: |-
         from: markdown        # fallback for --from
@@ -712,7 +771,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Examples
-      source_line: 171
+      source_line: 183
       children: []
       content: |-
         # Markdown to HTML across Ractors, outputs written to build/
@@ -721,6 +780,8 @@ children:
         ceradoc convert --batch 'spec/fixtures/**/*.adoc' --from asciidoc --to markdown --workers 4 --output-dir out
         # A manifest with per-entry formats, options and output names
         ceradoc convert --batch manifest.yml --output-dir build
+        # Cache each document's output across batch runs
+        ceradoc convert --batch 'docs/*.md' --from markdown --to html --output-dir build --cache .ceradoc-cache --stats
       lines:
       - "# Markdown to HTML across Ractors, outputs written to build/"
       - ceradoc convert --batch 'docs/*.md' --from markdown --to html --output-dir
@@ -730,9 +791,12 @@ children:
         --workers 4 --output-dir out
       - "# A manifest with per-entry formats, options and output names"
       - ceradoc convert --batch manifest.yml --output-dir build
+      - "# Cache each document's output across batch runs"
+      - ceradoc convert --batch 'docs/*.md' --from markdown --to html --output-dir
+        build --cache .ceradoc-cache --stats
       callouts: []
     - type: ParagraphBlock
-      source_line: 183
+      source_line: 198
       children:
       - type: TextContent
         text: "---"
@@ -746,11 +810,11 @@ children:
   - type: SectionElement
     id: _commands_parse
     title: parse
-    source_line: 185
+    source_line: 200
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 187
+      source_line: 202
       children:
       - type: TextContent
         text: Parse a document and output the document structure.
@@ -760,7 +824,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 189
+      source_line: 204
       children: []
       content: ceradoc parse INPUT [OPTIONS]
       lines:
@@ -768,14 +832,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Arguments
-      source_line: 194
+      source_line: 209
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 196
+        source_line: 211
         term: INPUT
         terms:
         - INPUT
@@ -784,14 +848,14 @@ children:
         attached_children: []
     - type: DefinitionList
       title: Options
-      source_line: 198
+      source_line: 213
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 200
+        source_line: 215
         term: "--format, -f FORMAT"
         terms:
         - "--format, -f FORMAT"
@@ -799,7 +863,7 @@ children:
         - Source format (auto-detected)
         attached_children: []
       - type: DefinitionItem
-        source_line: 201
+        source_line: 216
         term: "--output, -o FILE"
         terms:
         - "--output, -o FILE"
@@ -807,7 +871,7 @@ children:
         - Output file for structure dump
         attached_children: []
       - type: DefinitionItem
-        source_line: 202
+        source_line: 217
         term: "--json"
         terms:
         - "--json"
@@ -815,7 +879,7 @@ children:
         - Output as JSON
         attached_children: []
       - type: DefinitionItem
-        source_line: 203
+        source_line: 218
         term: "--yaml"
         terms:
         - "--yaml"
@@ -823,7 +887,7 @@ children:
         - Output as YAML
         attached_children: []
       - type: DefinitionItem
-        source_line: 204
+        source_line: 219
         term: "--show-model"
         terms:
         - "--show-model"
@@ -831,7 +895,7 @@ children:
         - Show CoreModel structure
         attached_children: []
       - type: DefinitionItem
-        source_line: 205
+        source_line: 220
         term: "--show-ast"
         terms:
         - "--show-ast"
@@ -840,7 +904,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Examples
-      source_line: 207
+      source_line: 222
       children: []
       content: |-
         # Parse and show document structure
@@ -862,7 +926,7 @@ children:
       - ceradoc parse input.md --show-ast
       callouts: []
     - type: ParagraphBlock
-      source_line: 222
+      source_line: 237
       children:
       - type: TextContent
         text: "---"
@@ -876,11 +940,11 @@ children:
   - type: SectionElement
     id: _commands_formats
     title: formats
-    source_line: 224
+    source_line: 239
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 226
+      source_line: 241
       children:
       - type: TextContent
         text: List supported formats and their capabilities.
@@ -890,7 +954,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 228
+      source_line: 243
       children: []
       content: ceradoc formats [OPTIONS]
       lines:
@@ -898,14 +962,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Options
-      source_line: 233
+      source_line: 248
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 235
+        source_line: 250
         term: "--json"
         terms:
         - "--json"
@@ -913,7 +977,7 @@ children:
         - Output as JSON
         attached_children: []
       - type: DefinitionItem
-        source_line: 236
+        source_line: 251
         term: "--detailed"
         terms:
         - "--detailed"
@@ -922,7 +986,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Examples
-      source_line: 238
+      source_line: 253
       children: []
       content: |-
         # List supported formats
@@ -941,7 +1005,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Output Format
-      source_line: 250
+      source_line: 265
       children: []
       content: |-
         Supported formats:
@@ -981,17 +1045,17 @@ children:
       - "    - ..."
       callouts: []
     - type: AnnotationBlock
-      source_line: 273
+      source_line: 288
       children:
       - type: ParagraphBlock
-        source_line: 273
+        source_line: 288
         children:
         - type: TextContent
           text: 'The read list reports every format whose module defines a parse entry
             point, so OSCAL and Mirror JSON/YAML appear there even though they are
             output-only — parsing them raises '
         - type: MonospaceElement
-          source_line: 275
+          source_line: 290
           children: []
           content: Ceradoc::UnsupportedFormatError
           constraint: constrained
@@ -1007,7 +1071,7 @@ children:
       callouts: []
       annotation_type: NOTE
     - type: ParagraphBlock
-      source_line: 277
+      source_line: 292
       children:
       - type: TextContent
         text: "---"
@@ -1021,11 +1085,11 @@ children:
   - type: SectionElement
     id: _commands_fmt
     title: fmt
-    source_line: 279
+    source_line: 294
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 281
+      source_line: 296
       children:
       - type: TextContent
         text: 'Canonical-format files with the format''s own formatter — AsciiDoc,
@@ -1034,7 +1098,7 @@ children:
           collapse to one blank line and the file ends with exactly one newline. Blank
           lines inside a verbatim region (a code fence, a '
       - type: MonospaceElement
-        source_line: 285
+        source_line: 300
         children: []
         content: verbatim
         constraint: constrained
@@ -1056,19 +1120,19 @@ children:
         a delimited block) are content and are never touched.'
       callouts: []
     - type: ParagraphBlock
-      source_line: 288
+      source_line: 303
       children:
       - type: TextContent
         text: 'Formatting is a fixed point — '
       - type: MonospaceElement
-        source_line: 288
+        source_line: 303
         children: []
         content: fmt(fmt(x)) == fmt(x)
         constraint: constrained
       - type: TextContent
         text: " — and it is deliberately not "
       - type: MonospaceElement
-        source_line: 289
+        source_line: 304
         children: []
         content: fmt(x) == x
         constraint: constrained
@@ -1076,7 +1140,7 @@ children:
         text: ": source text has many spellings of one construct, and canonicalization
           is allowed to normalize them. See "
       - type: LinkElement
-        source_line: 291
+        source_line: 306
         children: []
         content: Formatting and Linting
         target: "/ceradoc/references/formatting-linting/"
@@ -1100,7 +1164,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 293
+      source_line: 308
       children: []
       content: ceradoc fmt [FILES...] [OPTIONS]
       lines:
@@ -1108,14 +1172,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Arguments
-      source_line: 298
+      source_line: 313
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 300
+        source_line: 315
         term: FILES...
         terms:
         - FILES...
@@ -1124,14 +1188,14 @@ children:
         attached_children: []
     - type: DefinitionList
       title: Options
-      source_line: 302
+      source_line: 317
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 304
+        source_line: 319
         term: "--format, -f FORMAT"
         terms:
         - "--format, -f FORMAT"
@@ -1139,7 +1203,7 @@ children:
         - Force the format instead of detecting it (required for stdin)
         attached_children: []
       - type: DefinitionItem
-        source_line: 305
+        source_line: 320
         term: "--check"
         terms:
         - "--check"
@@ -1147,7 +1211,7 @@ children:
         - Exit 1 when a file is not canonically formatted; never rewrites
         attached_children: []
       - type: DefinitionItem
-        source_line: 306
+        source_line: 321
         term: "--write, -w"
         terms:
         - "--write, -w"
@@ -1155,12 +1219,12 @@ children:
         - Rewrite the files in place
         attached_children: []
     - type: ParagraphBlock
-      source_line: 308
+      source_line: 323
       children:
       - type: TextContent
         text: 'With no files, or with '
       - type: MonospaceElement
-        source_line: 308
+        source_line: 323
         children: []
         content: "-"
         constraint: constrained
@@ -1174,7 +1238,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Examples
-      source_line: 311
+      source_line: 326
       children: []
       content: |-
         # Canonical text of a file, to stdout
@@ -1200,17 +1264,17 @@ children:
       - cat notes.md | ceradoc fmt --format markdown
       callouts: []
     - type: ParagraphBlock
-      source_line: 329
+      source_line: 344
       children:
       - type: MonospaceElement
-        source_line: 329
+        source_line: 344
         children: []
         content: "--check"
         constraint: constrained
       - type: TextContent
         text: " and "
       - type: MonospaceElement
-        source_line: 329
+        source_line: 344
         children: []
         content: "--write"
         constraint: constrained
@@ -1221,7 +1285,7 @@ children:
       - "--check and --write are mutually exclusive."
       callouts: []
     - type: ParagraphBlock
-      source_line: 331
+      source_line: 346
       children:
       - type: TextContent
         text: "---"
@@ -1235,59 +1299,59 @@ children:
   - type: SectionElement
     id: _commands_lint
     title: lint
-    source_line: 333
+    source_line: 348
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 335
+      source_line: 350
       children:
       - type: TextContent
         text: 'Report model-driven findings without changing the document. Each rule
           reads the format model tree, never the source text, and emits a '
       - type: MonospaceElement
-        source_line: 336
+        source_line: 351
         children: []
         content: Diagnostic
         constraint: constrained
       - type: TextContent
         text: " whose identity is a stable namespaced code ("
       - type: MonospaceElement
-        source_line: 337
+        source_line: 352
         children: []
         content: ADOC001
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 337
+        source_line: 352
         children: []
         content: MD024
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 337
+        source_line: 352
         children: []
         content: LATEX003
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 338
+        source_line: 353
         children: []
         content: RST002
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 338
+        source_line: 353
         children: []
         content: SEL001
         constraint: constrained
       - type: TextContent
         text: "). The rule catalogue is in "
       - type: LinkElement
-        source_line: 339
+        source_line: 354
         children: []
         content: Formatting and Linting
         target: "/ceradoc/references/formatting-linting/"
@@ -1313,7 +1377,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 341
+      source_line: 356
       children: []
       content: ceradoc lint FILE... [OPTIONS]
       lines:
@@ -1321,14 +1385,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Arguments
-      source_line: 346
+      source_line: 361
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 348
+        source_line: 363
         term: FILE...
         terms:
         - FILE...
@@ -1337,14 +1401,14 @@ children:
         attached_children: []
     - type: DefinitionList
       title: Options
-      source_line: 350
+      source_line: 365
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 352
+        source_line: 367
         term: "--format"
         terms:
         - "--format"
@@ -1352,7 +1416,7 @@ children:
         - 'Output channel: text (default), json, sarif, lsp'
         attached_children: []
       - type: DefinitionItem
-        source_line: 353
+        source_line: 368
         term: "--source_format, -f FORMAT"
         terms:
         - "--source_format, -f FORMAT"
@@ -1360,7 +1424,7 @@ children:
         - Force the source format instead of detecting it
         attached_children: []
       - type: DefinitionItem
-        source_line: 354
+        source_line: 369
         term: "--fail_on SEVERITY"
         terms:
         - "--fail_on SEVERITY"
@@ -1369,7 +1433,7 @@ children:
           any)'
         attached_children: []
       - type: DefinitionItem
-        source_line: 356
+        source_line: 371
         term: "--only CODE..."
         terms:
         - "--only CODE..."
@@ -1377,7 +1441,7 @@ children:
         - Run only these rule codes
         attached_children: []
       - type: DefinitionItem
-        source_line: 357
+        source_line: 372
         term: "--except CODE..."
         terms:
         - "--except CODE..."
@@ -1385,7 +1449,7 @@ children:
         - Skip these rule codes
         attached_children: []
       - type: DefinitionItem
-        source_line: 358
+        source_line: 373
         term: "--policy_layers FILE..."
         terms:
         - "--policy_layers FILE..."
@@ -1393,20 +1457,20 @@ children:
         - Policy layer YAML files, later files win
         attached_children: []
     - type: AnnotationBlock
-      source_line: 360
+      source_line: 375
       children:
       - type: ParagraphBlock
-        source_line: 360
+        source_line: 375
         children:
         - type: MonospaceElement
-          source_line: 360
+          source_line: 375
           children: []
           content: "--format"
           constraint: constrained
         - type: TextContent
           text: " names the OUTPUT channel; the source format is "
         - type: MonospaceElement
-          source_line: 361
+          source_line: 376
           children: []
           content: "--source_format"
           constraint: constrained
@@ -1421,7 +1485,7 @@ children:
       annotation_type: NOTE
     - type: SourceBlock
       title: Examples
-      source_line: 364
+      source_line: 379
       children: []
       content: |-
         # Findings of every rule set, by extension
@@ -1445,7 +1509,7 @@ children:
       - ceradoc lint --format json document.md
       callouts: []
     - type: ParagraphBlock
-      source_line: 380
+      source_line: 395
       children:
       - type: TextContent
         text: "---"
@@ -1459,11 +1523,11 @@ children:
   - type: SectionElement
     id: _commands_validate
     title: validate
-    source_line: 382
+    source_line: 397
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 384
+      source_line: 399
       children:
       - type: TextContent
         text: Validate a document against its format specification.
@@ -1473,7 +1537,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 386
+      source_line: 401
       children: []
       content: ceradoc validate INPUT [OPTIONS]
       lines:
@@ -1481,14 +1545,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Arguments
-      source_line: 391
+      source_line: 406
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 393
+        source_line: 408
         term: INPUT
         terms:
         - INPUT
@@ -1497,14 +1561,14 @@ children:
         attached_children: []
     - type: DefinitionList
       title: Options
-      source_line: 395
+      source_line: 410
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 397
+        source_line: 412
         term: "--format, -f FORMAT"
         terms:
         - "--format, -f FORMAT"
@@ -1512,7 +1576,7 @@ children:
         - Source format (auto-detected)
         attached_children: []
       - type: DefinitionItem
-        source_line: 398
+        source_line: 413
         term: "--schema FILE"
         terms:
         - "--schema FILE"
@@ -1520,7 +1584,7 @@ children:
         - Custom validation schema
         attached_children: []
       - type: DefinitionItem
-        source_line: 399
+        source_line: 414
         term: "--strict"
         terms:
         - "--strict"
@@ -1528,7 +1592,7 @@ children:
         - Enable strict validation
         attached_children: []
       - type: DefinitionItem
-        source_line: 400
+        source_line: 415
         term: "--warnings"
         terms:
         - "--warnings"
@@ -1537,7 +1601,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Examples
-      source_line: 402
+      source_line: 417
       children: []
       content: |-
         # Validate a document
@@ -1556,14 +1620,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Exit Codes
-      source_line: 414
+      source_line: 429
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 416
+        source_line: 431
         term: '0'
         terms:
         - '0'
@@ -1571,7 +1635,7 @@ children:
         - Valid
         attached_children: []
       - type: DefinitionItem
-        source_line: 417
+        source_line: 432
         term: '1'
         terms:
         - '1'
@@ -1579,7 +1643,7 @@ children:
         - Invalid (errors found)
         attached_children: []
       - type: DefinitionItem
-        source_line: 418
+        source_line: 433
         term: '2'
         terms:
         - '2'
@@ -1587,7 +1651,7 @@ children:
         - Schema error
         attached_children: []
     - type: ParagraphBlock
-      source_line: 420
+      source_line: 435
       children:
       - type: TextContent
         text: "---"
@@ -1601,11 +1665,11 @@ children:
   - type: SectionElement
     id: _commands_version
     title: version
-    source_line: 422
+    source_line: 437
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 424
+      source_line: 439
       children:
       - type: TextContent
         text: Show version information.
@@ -1615,7 +1679,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 426
+      source_line: 441
       children: []
       content: ceradoc version [OPTIONS]
       lines:
@@ -1623,14 +1687,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Options
-      source_line: 431
+      source_line: 446
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 433
+        source_line: 448
         term: "--short"
         terms:
         - "--short"
@@ -1638,7 +1702,7 @@ children:
         - Show version number only
         attached_children: []
       - type: DefinitionItem
-        source_line: 434
+        source_line: 449
         term: "--all"
         terms:
         - "--all"
@@ -1647,7 +1711,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Examples
-      source_line: 436
+      source_line: 451
       children: []
       content: |-
         # Full version info
@@ -1679,16 +1743,16 @@ children:
 - type: SectionElement
   id: _configuration_file
   title: Configuration File
-  source_line: 450
+  source_line: 465
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 452
+    source_line: 467
     children:
     - type: TextContent
       text: 'Create '
     - type: MonospaceElement
-      source_line: 452
+      source_line: 467
       children: []
       content: ".ceradoc.yml"
       constraint: constrained
@@ -1699,7 +1763,7 @@ children:
     - 'Create .ceradoc.yml in your project directory:'
     callouts: []
   - type: SourceBlock
-    source_line: 454
+    source_line: 469
     children: []
     content: |-
       # Default format settings
@@ -1745,18 +1809,18 @@ children:
 - type: SectionElement
   id: _environment_variables
   title: Environment Variables
-  source_line: 478
+  source_line: 493
   level: 1
   children:
   - type: DefinitionList
-    source_line: 480
+    source_line: 495
     element_attributes:
     - type: ElementAttribute
       name: positional
       value: horizontal
     items:
     - type: DefinitionItem
-      source_line: 481
+      source_line: 496
       term: CERADOC_CONFIG
       terms:
       - CERADOC_CONFIG
@@ -1764,7 +1828,7 @@ children:
       - Path to configuration file
       attached_children: []
     - type: DefinitionItem
-      source_line: 482
+      source_line: 497
       term: CERADOC_THEME
       terms:
       - CERADOC_THEME
@@ -1772,7 +1836,7 @@ children:
       - Default HTML theme
       attached_children: []
     - type: DefinitionItem
-      source_line: 483
+      source_line: 498
       term: CERADOC_VERBOSE
       terms:
       - CERADOC_VERBOSE
@@ -1780,7 +1844,7 @@ children:
       - Enable verbose mode (1 or 0)
       attached_children: []
     - type: DefinitionItem
-      source_line: 484
+      source_line: 499
       term: CERADOC_FORMAT
       terms:
       - CERADOC_FORMAT
@@ -1789,7 +1853,7 @@ children:
       attached_children: []
   - type: SourceBlock
     title: Example
-    source_line: 486
+    source_line: 501
     children: []
     content: |-
       export CERADOC_THEME=modern
@@ -1807,17 +1871,17 @@ children:
 - type: SectionElement
   id: _shell_integration
   title: Shell Integration
-  source_line: 494
+  source_line: 509
   level: 1
   children:
   - type: SectionElement
     id: _shell_integration_diff
     title: diff
-    source_line: 496
+    source_line: 511
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 498
+      source_line: 513
       children:
       - type: TextContent
         text: 'Compare two documents by meaning, not bytes. Both sides are parsed
@@ -1825,35 +1889,35 @@ children:
           not by itself a change, and the two documents may be in different formats.
           Each change is reported at a structural path (for example '
       - type: MonospaceElement
-        source_line: 502
+        source_line: 517
         children: []
         content: section[1]/paragraph[2]
         constraint: constrained
       - type: TextContent
         text: ") with a kind: "
       - type: MonospaceElement
-        source_line: 502
+        source_line: 517
         children: []
         content: added
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 502
+        source_line: 517
         children: []
         content: removed
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 502
+        source_line: 517
         children: []
         content: changed
         constraint: constrained
       - type: TextContent
         text: " or "
       - type: MonospaceElement
-        source_line: 503
+        source_line: 518
         children: []
         content: moved
         constraint: constrained
@@ -1861,7 +1925,7 @@ children:
         text: ". The path grammar, the matching rule and the cross-format caveat are
           in "
       - type: LinkElement
-        source_line: 504
+        source_line: 519
         children: []
         content: Semantic Diff
         target: "/ceradoc/references/semantic-diff/"
@@ -1891,7 +1955,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 506
+      source_line: 521
       children: []
       content: ceradoc diff OLD NEW [OPTIONS]
       lines:
@@ -1899,14 +1963,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Arguments
-      source_line: 511
+      source_line: 526
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 513
+        source_line: 528
         term: OLD
         terms:
         - OLD
@@ -1914,7 +1978,7 @@ children:
         - The old document (a file path)
         attached_children: []
       - type: DefinitionItem
-        source_line: 514
+        source_line: 529
         term: NEW
         terms:
         - NEW
@@ -1923,14 +1987,14 @@ children:
         attached_children: []
     - type: DefinitionList
       title: Options
-      source_line: 516
+      source_line: 531
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 518
+        source_line: 533
         term: "--from-a, -a FORMAT"
         terms:
         - "--from-a, -a FORMAT"
@@ -1938,7 +2002,7 @@ children:
         - Format of OLD (auto-detected from extension)
         attached_children: []
       - type: DefinitionItem
-        source_line: 519
+        source_line: 534
         term: "--from-b, -b FORMAT"
         terms:
         - "--from-b, -b FORMAT"
@@ -1946,7 +2010,7 @@ children:
         - Format of NEW (auto-detected from extension)
         attached_children: []
       - type: DefinitionItem
-        source_line: 520
+        source_line: 535
         term: "--format"
         terms:
         - "--format"
@@ -1954,7 +2018,7 @@ children:
         - 'Output channel: text (default) or json'
         attached_children: []
       - type: DefinitionItem
-        source_line: 521
+        source_line: 536
         term: "--exit-code"
         terms:
         - "--exit-code"
@@ -1963,7 +2027,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Examples
-      source_line: 523
+      source_line: 538
       children: []
       content: |-
         # Semantic diff of two AsciiDoc files
@@ -1986,14 +2050,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Exit Codes
-      source_line: 538
+      source_line: 553
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 540
+        source_line: 555
         term: '0'
         terms:
         - '0'
@@ -2001,7 +2065,7 @@ children:
         - Semantically equal, or differences found without --exit-code
         attached_children: []
       - type: DefinitionItem
-        source_line: 541
+        source_line: 556
         term: '1'
         terms:
         - '1'
@@ -2009,7 +2073,7 @@ children:
         - Differences found with --exit-code, or an error
         attached_children: []
     - type: ParagraphBlock
-      source_line: 543
+      source_line: 558
       children:
       - type: TextContent
         text: "---"
@@ -2023,17 +2087,17 @@ children:
   - type: SectionElement
     id: _shell_integration_hash
     title: hash
-    source_line: 545
+    source_line: 560
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 547
+      source_line: 562
       children:
       - type: TextContent
         text: 'Print the semantic fingerprint of each document: a SHA-256 digest of
           the canonical CoreModel tree with the volatile position attributes ('
       - type: MonospaceElement
-        source_line: 549
+        source_line: 564
         children: []
         content: source_line
         constraint: constrained
@@ -2043,7 +2107,7 @@ children:
           a document and its lossless conversion in another format share a fingerprint.
           See "
       - type: LinkElement
-        source_line: 553
+        source_line: 568
         children: []
         content: Semantic Diff
         target: "/ceradoc/references/semantic-diff/"
@@ -2073,7 +2137,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 555
+      source_line: 570
       children: []
       content: ceradoc hash FILE... [OPTIONS]
       lines:
@@ -2081,14 +2145,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Arguments
-      source_line: 560
+      source_line: 575
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 562
+        source_line: 577
         term: FILE...
         terms:
         - FILE...
@@ -2097,14 +2161,14 @@ children:
         attached_children: []
     - type: DefinitionList
       title: Options
-      source_line: 564
+      source_line: 579
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 566
+        source_line: 581
         term: "--from, -f FORMAT"
         terms:
         - "--from, -f FORMAT"
@@ -2112,7 +2176,7 @@ children:
         - Source format (auto-detected from extension)
         attached_children: []
       - type: DefinitionItem
-        source_line: 567
+        source_line: 582
         term: "--format"
         terms:
         - "--format"
@@ -2121,7 +2185,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Examples
-      source_line: 569
+      source_line: 584
       children: []
       content: |-
         # Fingerprint one document: "<fingerprint>  <path>"
@@ -2143,26 +2207,26 @@ children:
       - ceradoc hash --from asciidoc manual.txt
       callouts: []
     - type: ParagraphBlock
-      source_line: 584
+      source_line: 599
       children:
       - type: TextContent
         text: 'Text output is one '
       - type: MonospaceElement
-        source_line: 584
+        source_line: 599
         children: []
         content: "<fingerprint>  <path>"
         constraint: constrained
       - type: TextContent
         text: " line per file (two spaces, the checksum-file convention). "
       - type: MonospaceElement
-        source_line: 585
+        source_line: 600
         children: []
         content: "--format json"
         constraint: constrained
       - type: TextContent
         text: " emits the typed report ("
       - type: MonospaceElement
-        source_line: 586
+        source_line: 601
         children: []
         content: Ceradoc::Fingerprint::Report
         constraint: constrained
@@ -2175,7 +2239,7 @@ children:
         convention). --format json emits the typed report (Ceradoc::Fingerprint::Report):'
       callouts: []
     - type: SourceBlock
-      source_line: 588
+      source_line: 603
       children: []
       content: |-
         {
@@ -2201,14 +2265,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Exit Codes
-      source_line: 601
+      source_line: 616
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 603
+        source_line: 618
         term: '0'
         terms:
         - '0'
@@ -2216,7 +2280,7 @@ children:
         - All files hashed
         attached_children: []
       - type: DefinitionItem
-        source_line: 604
+        source_line: 619
         term: '1'
         terms:
         - '1'
@@ -2224,7 +2288,7 @@ children:
         - A file is missing, its format is unknown, or an option is invalid
         attached_children: []
     - type: ParagraphBlock
-      source_line: 606
+      source_line: 621
       children:
       - type: TextContent
         text: "---"
@@ -2238,17 +2302,17 @@ children:
   - type: SectionElement
     id: _shell_integration_refs
     title: refs
-    source_line: 608
+    source_line: 623
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 610
+      source_line: 625
       children:
       - type: TextContent
         text: 'Check a set of documents for broken references: an unresolved cross-reference
           ('
       - type: MonospaceElement
-        source_line: 611
+        source_line: 626
         children:
         - type: CrossReferenceElement
           source_line: 1
@@ -2269,21 +2333,21 @@ children:
       - type: TextContent
         text: " or "
       - type: MonospaceElement
-        source_line: 611
+        source_line: 626
         children: []
         content: xref:target[]
         constraint: constrained
       - type: TextContent
         text: "), an unresolvable "
       - type: MonospaceElement
-        source_line: 611
+        source_line: 626
         children: []
         content: 'include::'
         constraint: constrained
       - type: TextContent
         text: " directive, a duplicate explicit anchor ("
       - type: MonospaceElement
-        source_line: 612
+        source_line: 627
         children:
         - type: InlineElement
           source_line: 1
@@ -2296,7 +2360,7 @@ children:
       - type: TextContent
         text: " / "
       - type: MonospaceElement
-        source_line: 612
+        source_line: 627
         children: []
         content: "[#id]"
         constraint: constrained
@@ -2306,7 +2370,7 @@ children:
           through the document set and the source graph. Includes resolve with the
           same resolver and base-directory rules as "
       - type: MonospaceElement
-        source_line: 616
+        source_line: 631
         children: []
         content: ceradoc convert
         constraint: constrained
@@ -2314,7 +2378,7 @@ children:
         text: "; relative image paths resolve against the assembled document's root
           directory (honouring "
       - type: MonospaceElement
-        source_line: 617
+        source_line: 632
         children: []
         content: imagesdir
         constraint: constrained
@@ -2340,7 +2404,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 619
+      source_line: 634
       children: []
       content: ceradoc refs FILE... [OPTIONS]
       lines:
@@ -2348,14 +2412,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Arguments
-      source_line: 624
+      source_line: 639
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 626
+        source_line: 641
         term: FILE...
         terms:
         - FILE...
@@ -2364,14 +2428,14 @@ children:
         attached_children: []
     - type: DefinitionList
       title: Options
-      source_line: 628
+      source_line: 643
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 630
+        source_line: 645
         term: "--format"
         terms:
         - "--format"
@@ -2380,7 +2444,7 @@ children:
           typed Ceradoc::Refs::Report)'
         attached_children: []
       - type: DefinitionItem
-        source_line: 631
+        source_line: 646
         term: "--exit-code"
         terms:
         - "--exit-code"
@@ -2388,7 +2452,7 @@ children:
         - Exit 1 when any finding exists; 0 when the set is clean
         attached_children: []
       - type: DefinitionItem
-        source_line: 632
+        source_line: 647
         term: "--base-dir DIR"
         terms:
         - "--base-dir DIR"
@@ -2396,7 +2460,7 @@ children:
         - 'Base directory for root include resolution (default: dirname of each FILE)'
         attached_children: []
       - type: DefinitionItem
-        source_line: 633
+        source_line: 648
         term: "--allow-unsafe-includes"
         terms:
         - "--allow-unsafe-includes"
@@ -2405,7 +2469,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Examples
-      source_line: 635
+      source_line: 650
       children: []
       content: |-
         # Report broken references in a document set
@@ -2424,14 +2488,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Exit Codes
-      source_line: 647
+      source_line: 662
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 649
+        source_line: 664
         term: '0'
         terms:
         - '0'
@@ -2439,7 +2503,7 @@ children:
         - No findings, or findings without --exit-code
         attached_children: []
       - type: DefinitionItem
-        source_line: 650
+        source_line: 665
         term: '1'
         terms:
         - '1'
@@ -2447,7 +2511,7 @@ children:
         - Findings found with --exit-code, or an error
         attached_children: []
     - type: ParagraphBlock
-      source_line: 652
+      source_line: 667
       children:
       - type: TextContent
         text: "---"
@@ -2461,11 +2525,11 @@ children:
   - type: SectionElement
     id: _shell_integration_mcp
     title: mcp
-    source_line: 654
+    source_line: 669
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 656
+      source_line: 671
       children:
       - type: TextContent
         text: Run the Model Context Protocol server on stdio.
@@ -2475,70 +2539,70 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 658
+      source_line: 673
       children: []
       content: ceradoc mcp
       lines:
       - ceradoc mcp
       callouts: []
     - type: ParagraphBlock
-      source_line: 663
+      source_line: 678
       children:
       - type: TextContent
         text: 'The server reads newline-delimited JSON-RPC 2.0 from stdin and writes
           one reply per line to stdout, so an MCP client (Claude Code, a desktop client,
           an IDE agent) can list and call the document operations as tools: '
       - type: MonospaceElement
-        source_line: 665
+        source_line: 680
         children: []
         content: convert
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 666
+        source_line: 681
         children: []
         content: parse
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 666
+        source_line: 681
         children: []
         content: lint
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 666
+        source_line: 681
         children: []
         content: fmt
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 666
+        source_line: 681
         children: []
         content: validate
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 666
+        source_line: 681
         children: []
         content: query
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 666
+        source_line: 681
         children: []
         content: info
         constraint: constrained
       - type: TextContent
         text: " and "
       - type: MonospaceElement
-        source_line: 666
+        source_line: 681
         children: []
         content: formats
         constraint: constrained
@@ -2559,7 +2623,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Example
-      source_line: 670
+      source_line: 685
       children: []
       content: |-
         # Handshake, then the tool catalogue
@@ -2572,12 +2636,12 @@ children:
       - '  ''{"jsonrpc":"2.0","id":2,"method":"tools/list"}'' | ceradoc mcp'
       callouts: []
     - type: ParagraphBlock
-      source_line: 677
+      source_line: 692
       children:
       - type: TextContent
         text: 'The tools, their arguments and the error envelopes are in '
       - type: LinkElement
-        source_line: 678
+        source_line: 693
         children: []
         content: MCP Server
         target: "/ceradoc/references/mcp/"
@@ -2596,7 +2660,7 @@ children:
       - The tools, their arguments and the error envelopes are in MCP Server.
       callouts: []
     - type: ParagraphBlock
-      source_line: 680
+      source_line: 695
       children:
       - type: TextContent
         text: "---"
@@ -2610,17 +2674,17 @@ children:
   - type: SectionElement
     id: _shell_integration_lsp
     title: lsp
-    source_line: 682
+    source_line: 697
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 684
+      source_line: 699
       children:
       - type: TextContent
         text: 'Run a Language Server Protocol 3.17 server on stdio: Content-Length-framed
           JSON-RPC 2.0 that gives an editor live lint diagnostics (the '
       - type: MonospaceElement
-        source_line: 685
+        source_line: 700
         children: []
         content: ceradoc lint
         constraint: constrained
@@ -2629,7 +2693,7 @@ children:
           `ceradoc fmt` semantics) and the section outline, for every supported syntax.
           See "
       - type: LinkElement
-        source_line: 688
+        source_line: 703
         children: []
         content: Language Server
         target: "/ceradoc/references/lsp/"
@@ -2657,7 +2721,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 690
+      source_line: 705
       children: []
       content: ceradoc lsp
       lines:
@@ -2665,7 +2729,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Examples
-      source_line: 695
+      source_line: 710
       children: []
       content: |-
         # Start the server (what an editor's LSP client runs)
@@ -2675,12 +2739,12 @@ children:
       - ceradoc lsp
       callouts: []
     - type: ParagraphBlock
-      source_line: 701
+      source_line: 716
       children:
       - type: TextContent
         text: 'The other '
       - type: MonospaceElement
-        source_line: 701
+        source_line: 716
         children: []
         content: ceradoc
         constraint: constrained
@@ -2688,14 +2752,14 @@ children:
         text: " subcommands are separate processes and never share this stdio stream:
           the server exits on the "
       - type: MonospaceElement
-        source_line: 702
+        source_line: 717
         children: []
         content: exit
         constraint: constrained
       - type: TextContent
         text: " notification, with status 1 when "
       - type: MonospaceElement
-        source_line: 703
+        source_line: 718
         children: []
         content: shutdown
         constraint: constrained
@@ -2710,7 +2774,7 @@ children:
         shutdown was not requested first.'
       callouts: []
     - type: ParagraphBlock
-      source_line: 705
+      source_line: 720
       children:
       - type: TextContent
         text: "---"
@@ -2724,16 +2788,16 @@ children:
   - type: SectionElement
     id: _shell_integration_watch
     title: watch
-    source_line: 707
+    source_line: 722
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 709
+      source_line: 724
       children:
       - type: TextContent
         text: 'Watch the files '
       - type: MonospaceElement
-        source_line: 709
+        source_line: 724
         children: []
         content: GLOB...
         constraint: constrained
@@ -2742,7 +2806,7 @@ children:
           the edited files plus every document that includes them, transitively —
           the reparse set "
       - type: MonospaceElement
-        source_line: 711
+        source_line: 726
         children: []
         content: Ceradoc::Incremental.plan
         constraint: constrained
@@ -2751,21 +2815,21 @@ children:
           by polling mtimes (stdlib only, no filesystem events), and a burst of saves
           is debounced into one pass. Each pass converts the reparse set with the "
       - type: MonospaceElement
-        source_line: 714
+        source_line: 729
         children: []
         content: convert
         constraint: constrained
       - type: TextContent
         text: " code path, writes the outputs under "
       - type: MonospaceElement
-        source_line: 715
+        source_line: 730
         children: []
         content: "--output-dir"
         constraint: constrained
       - type: TextContent
         text: " and prints one line per rebuilt file. See "
       - type: LinkElement
-        source_line: 716
+        source_line: 731
         children: []
         content: Watch Mode
         target: "/ceradoc/references/watch-mode/"
@@ -2799,7 +2863,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Syntax
-      source_line: 719
+      source_line: 734
       children: []
       content: ceradoc watch GLOB... --to FORMAT [OPTIONS]
       lines:
@@ -2807,14 +2871,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Arguments
-      source_line: 724
+      source_line: 739
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 726
+        source_line: 741
         term: GLOB...
         terms:
         - GLOB...
@@ -2823,14 +2887,14 @@ children:
         attached_children: []
     - type: DefinitionList
       title: Options
-      source_line: 728
+      source_line: 743
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 730
+        source_line: 745
         term: "--to, -t FORMAT"
         terms:
         - "--to, -t FORMAT"
@@ -2838,7 +2902,7 @@ children:
         - Target format (required)
         attached_children: []
       - type: DefinitionItem
-        source_line: 731
+        source_line: 746
         term: "--from, -f FORMAT"
         terms:
         - "--from, -f FORMAT"
@@ -2846,7 +2910,7 @@ children:
         - Source format (auto-detected from each extension)
         attached_children: []
       - type: DefinitionItem
-        source_line: 732
+        source_line: 747
         term: "--output-dir DIR"
         terms:
         - "--output-dir DIR"
@@ -2855,7 +2919,7 @@ children:
           watched set's root
         attached_children: []
       - type: DefinitionItem
-        source_line: 733
+        source_line: 748
         term: "--lint"
         terms:
         - "--lint"
@@ -2863,7 +2927,7 @@ children:
         - Lint each rebuilt file and print its diagnostics
         attached_children: []
       - type: DefinitionItem
-        source_line: 734
+        source_line: 749
         term: "--fmt-check"
         terms:
         - "--fmt-check"
@@ -2871,7 +2935,7 @@ children:
         - Name rebuilt files that are not canonically formatted (never rewrites)
         attached_children: []
       - type: DefinitionItem
-        source_line: 735
+        source_line: 750
         term: "--interval SECONDS"
         terms:
         - "--interval SECONDS"
@@ -2879,7 +2943,7 @@ children:
         - Seconds between mtime sweeps (default 0.5)
         attached_children: []
       - type: DefinitionItem
-        source_line: 736
+        source_line: 751
         term: "--debounce SECONDS"
         terms:
         - "--debounce SECONDS"
@@ -2887,7 +2951,7 @@ children:
         - Quiet window that ends a burst of saves (default 0.1)
         attached_children: []
       - type: DefinitionItem
-        source_line: 737
+        source_line: 752
         term: "--once"
         terms:
         - "--once"
@@ -2895,7 +2959,7 @@ children:
         - Run a single cold pass and exit (CI / pre-commit)
         attached_children: []
       - type: DefinitionItem
-        source_line: 738
+        source_line: 753
         term: "--fail-on SEVERITY"
         terms:
         - "--fail-on SEVERITY"
@@ -2904,7 +2968,7 @@ children:
           info, hint or any'
         attached_children: []
       - type: DefinitionItem
-        source_line: 739
+        source_line: 754
         term: "--resolve-includes, --no-resolve-includes"
         terms:
         - "--resolve-includes, --no-resolve-includes"
@@ -2912,7 +2976,7 @@ children:
         - 'Resolve include directives inline (default: on)'
         attached_children: []
       - type: DefinitionItem
-        source_line: 740
+        source_line: 755
         term: "--missing_include POLICY"
         terms:
         - "--missing_include POLICY"
@@ -2920,7 +2984,7 @@ children:
         - 'Policy for missing includes: error (default), warn, silent, passthrough'
         attached_children: []
       - type: DefinitionItem
-        source_line: 741
+        source_line: 756
         term: "--verbose"
         terms:
         - "--verbose"
@@ -2929,7 +2993,7 @@ children:
         attached_children: []
     - type: SourceBlock
       title: Examples
-      source_line: 743
+      source_line: 758
       children: []
       content: |-
         # Rebuild the docs tree into build/ as pages are saved
@@ -2951,14 +3015,14 @@ children:
       callouts: []
     - type: DefinitionList
       title: Exit Codes
-      source_line: 756
+      source_line: 771
       element_attributes:
       - type: ElementAttribute
         name: positional
         value: horizontal
       items:
       - type: DefinitionItem
-        source_line: 758
+        source_line: 773
         term: '0'
         terms:
         - '0'
@@ -2966,7 +3030,7 @@ children:
         - Success, or Ctrl-C (SIGINT)
         attached_children: []
       - type: DefinitionItem
-        source_line: 759
+        source_line: 774
         term: '1'
         terms:
         - '1'
@@ -2975,7 +3039,7 @@ children:
           a lint diagnostic is at or above --fail-on under --once, or an error
         attached_children: []
     - type: ParagraphBlock
-      source_line: 761
+      source_line: 776
       children:
       - type: TextContent
         text: "---"
@@ -2987,18 +3051,296 @@ children:
     - type: TextContent
       text: watch
   - type: SectionElement
-    id: _shell_integration_bash_completion
-    title: Bash Completion
-    source_line: 763
+    id: _shell_integration_serve
+    title: serve
+    source_line: 778
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 765
+      source_line: 780
+      children:
+      - type: TextContent
+        text: 'Run the HTTP conversion API: an HTTP/1.1 JSON service over Ruby''s '
+      - type: MonospaceElement
+        source_line: 780
+        children: []
+        content: socket
+        constraint: constrained
+      - type: TextContent
+        text: " standard library ("
+      - type: MonospaceElement
+        source_line: 781
+        children: []
+        content: TCPServer
+        constraint: constrained
+      - type: TextContent
+        text: ", no extra gem) that exposes the same library operations as the CLI
+          and the MCP server. See "
+      - type: LinkElement
+        source_line: 783
+        children: []
+        content: HTTP API
+        target: "/ceradoc/references/http-api/"
+        edges:
+        - kind: link
+          address:
+            scheme: path
+            target: "/ceradoc/references/http-api/"
+          label: HTTP API
+          options:
+            type: LinkOptions
+      - type: TextContent
+        text: " for the endpoints, request and response shapes, and the OpenAPI 3.1
+          description."
+      content: 'Run the HTTP conversion API: an HTTP/1.1 JSON service over Ruby''s
+        socket standard library (TCPServer, no extra gem) that exposes the same library
+        operations as the CLI and the MCP server. See HTTP API for the endpoints,
+        request and response shapes, and the OpenAPI 3.1 description.'
+      lines:
+      - 'Run the HTTP conversion API: an HTTP/1.1 JSON service over Ruby''s socket
+        standard library (TCPServer, no extra gem) that exposes the same library operations
+        as the CLI and the MCP server. See HTTP API for the endpoints, request and
+        response shapes, and the OpenAPI 3.1 description.'
+      callouts: []
+    - type: SourceBlock
+      title: Syntax
+      source_line: 786
+      children: []
+      content: ceradoc serve [--host 127.0.0.1] [--port 9292] [--token TOKEN]
+      lines:
+      - ceradoc serve [--host 127.0.0.1] [--port 9292] [--token TOKEN]
+      callouts: []
+    - type: DefinitionList
+      title: Options
+      source_line: 791
+      element_attributes:
+      - type: ElementAttribute
+        name: positional
+        value: horizontal
+      items:
+      - type: DefinitionItem
+        source_line: 793
+        term: "--host ADDR"
+        terms:
+        - "--host ADDR"
+        definitions:
+        - 'Bind address (default: 127.0.0.1, loopback only)'
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 794
+        term: "--port PORT"
+        terms:
+        - "--port PORT"
+        definitions:
+        - 'TCP port to listen on (default: 9292; 0 lets the kernel choose)'
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 795
+        term: "--token TOKEN"
+        terms:
+        - "--token TOKEN"
+        definitions:
+        - 'Require Authorization: Bearer TOKEN on every request (compared in constant
+          time)'
+        attached_children: []
+    - type: ParagraphBlock
+      source_line: 797
+      children:
+      - type: TextContent
+        text: 'The service answers '
+      - type: MonospaceElement
+        source_line: 797
+        children: []
+        content: GET /formats
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 797
+        children: []
+        content: GET /version
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 797
+        children: []
+        content: GET /openapi.json
+        constraint: constrained
+      - type: TextContent
+        text: " and "
+      - type: MonospaceElement
+        source_line: 798
+        children: []
+        content: POST /convert
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 798
+        children: []
+        content: "/parse"
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 798
+        children: []
+        content: "/lint"
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 798
+        children: []
+        content: "/fmt"
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 798
+        children: []
+        content: "/validate"
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 798
+        children: []
+        content: "/query"
+        constraint: constrained
+      - type: TextContent
+        text: ", "
+      - type: MonospaceElement
+        source_line: 798
+        children: []
+        content: "/diff"
+        constraint: constrained
+      - type: TextContent
+        text: " and "
+      - type: MonospaceElement
+        source_line: 799
+        children: []
+        content: "/fidelity"
+        constraint: constrained
+      - type: TextContent
+        text: ". Errors are JSON "
+      - type: MonospaceElement
+        source_line: 799
+        children: []
+        content: "{error: {code, message}}"
+        constraint: constrained
+      - type: TextContent
+        text: " with the proper status: "
+      - type: MonospaceElement
+        source_line: 800
+        children: []
+        content: '400'
+        constraint: constrained
+      - type: TextContent
+        text: " invalid request, "
+      - type: MonospaceElement
+        source_line: 800
+        children: []
+        content: '401'
+        constraint: constrained
+      - type: TextContent
+        text: " missing or wrong token, "
+      - type: MonospaceElement
+        source_line: 800
+        children: []
+        content: '422'
+        constraint: constrained
+      - type: TextContent
+        text: " conversion refused. Request bodies are limited to 10 MiB."
+      content: 'The service answers GET /formats, GET /version, GET /openapi.json
+        and POST /convert, /parse, /lint, /fmt, /validate, /query, /diff and /fidelity.
+        Errors are JSON {error: {code, message}} with the proper status: 400 invalid
+        request, 401 missing or wrong token, 422 conversion refused. Request bodies
+        are limited to 10 MiB.'
+      lines:
+      - 'The service answers GET /formats, GET /version, GET /openapi.json and POST
+        /convert, /parse, /lint, /fmt, /validate, /query, /diff and /fidelity. Errors
+        are JSON {error: {code, message}} with the proper status: 400 invalid request,
+        401 missing or wrong token, 422 conversion refused. Request bodies are limited
+        to 10 MiB.'
+      callouts: []
+    - type: SourceBlock
+      title: Examples
+      source_line: 803
+      children: []
+      content: |-
+        # Serve locally on the default 127.0.0.1:9292
+        ceradoc serve
+        # Require a bearer token
+        ceradoc serve --port 8080 --token secret
+        # Convert a document over HTTP
+        curl -sS -X POST http://127.0.0.1:9292/convert \
+          -H 'Content-Type: application/json' \
+          -d '{"input":"= Title\n\nHello *world*.\n","from":"asciidoc","to":"markdown"}'
+        # Fetch the OpenAPI 3.1 description
+        curl -sS http://127.0.0.1:9292/openapi.json
+      lines:
+      - "# Serve locally on the default 127.0.0.1:9292"
+      - ceradoc serve
+      - "# Require a bearer token"
+      - ceradoc serve --port 8080 --token secret
+      - "# Convert a document over HTTP"
+      - curl -sS -X POST http://127.0.0.1:9292/convert \
+      - "  -H 'Content-Type: application/json' \\"
+      - '  -d ''{"input":"= Title\n\nHello *world*.\n","from":"asciidoc","to":"markdown"}'''
+      - "# Fetch the OpenAPI 3.1 description"
+      - curl -sS http://127.0.0.1:9292/openapi.json
+      callouts: []
+    - type: DefinitionList
+      title: Exit Codes
+      source_line: 820
+      element_attributes:
+      - type: ElementAttribute
+        name: positional
+        value: horizontal
+      items:
+      - type: DefinitionItem
+        source_line: 822
+        term: '0'
+        terms:
+        - '0'
+        definitions:
+        - Success, or Ctrl-C (SIGINT)
+        attached_children: []
+      - type: DefinitionItem
+        source_line: 823
+        term: '1'
+        terms:
+        - '1'
+        definitions:
+        - The server could not bind (for example the port is in use) or an error
+        attached_children: []
+    - type: ParagraphBlock
+      source_line: 825
+      children:
+      - type: TextContent
+        text: "---"
+      content: "---"
+      lines:
+      - "---"
+      callouts: []
+    title_children:
+    - type: TextContent
+      text: serve
+  - type: SectionElement
+    id: _shell_integration_bash_completion
+    title: Bash Completion
+    source_line: 827
+    level: 2
+    children:
+    - type: ParagraphBlock
+      source_line: 829
       children:
       - type: TextContent
         text: 'Add to '
       - type: MonospaceElement
-        source_line: 765
+        source_line: 829
         children: []
         content: "~/.bashrc"
         constraint: constrained
@@ -3009,7 +3351,7 @@ children:
       - 'Add to ~/.bashrc:'
       callouts: []
     - type: SourceBlock
-      source_line: 767
+      source_line: 831
       children: []
       content: eval "$(ceradoc completion bash)"
       lines:
@@ -3022,16 +3364,16 @@ children:
   - type: SectionElement
     id: _shell_integration_zsh_completion
     title: Zsh Completion
-    source_line: 772
+    source_line: 836
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 774
+      source_line: 838
       children:
       - type: TextContent
         text: 'Add to '
       - type: MonospaceElement
-        source_line: 774
+        source_line: 838
         children: []
         content: "~/.zshrc"
         constraint: constrained
@@ -3042,7 +3384,7 @@ children:
       - 'Add to ~/.zshrc:'
       callouts: []
     - type: SourceBlock
-      source_line: 776
+      source_line: 840
       children: []
       content: eval "$(ceradoc completion zsh)"
       lines:
@@ -3058,17 +3400,17 @@ children:
 - type: SectionElement
   id: _cicd_integration
   title: CI/CD Integration
-  source_line: 781
+  source_line: 845
   level: 1
   children:
   - type: SectionElement
     id: _cicd_integration_github_actions
     title: GitHub Actions
-    source_line: 783
+    source_line: 847
     level: 2
     children:
     - type: SourceBlock
-      source_line: 785
+      source_line: 849
       children: []
       content: |-
         name: Convert Docs
@@ -3118,11 +3460,11 @@ children:
   - type: SectionElement
     id: _cicd_integration_gitlab_ci
     title: GitLab CI
-    source_line: 809
+    source_line: 873
     level: 2
     children:
     - type: SourceBlock
-      source_line: 811
+      source_line: 875
       children: []
       content: |-
         convert-docs:
@@ -3155,11 +3497,11 @@ children:
   - type: SectionElement
     id: _cicd_integration_makefile
     title: Makefile
-    source_line: 825
+    source_line: 889
     level: 2
     children:
     - type: SourceBlock
-      source_line: 827
+      source_line: 891
       children: []
       content: ".SUFFIXES: .adoc .html .md\nADOC_FILES := $(wildcard docs/*.adoc)\nHTML_FILES
         := $(patsubst %.adoc,build/%.html,$(ADOC_FILES))\nall: $(HTML_FILES)\nbuild/%.html:
@@ -3187,25 +3529,25 @@ children:
 - type: SectionElement
   id: _troubleshooting
   title: Troubleshooting
-  source_line: 846
+  source_line: 910
   level: 1
   children:
   - type: SectionElement
     id: _troubleshooting_common_errors
     title: Common Errors
-    source_line: 848
+    source_line: 912
     level: 2
     children:
     - type: SourceBlock
       title: File Not Found
-      source_line: 850
+      source_line: 914
       children: []
       content: 'Error: File not found: document.adoc'
       lines:
       - 'Error: File not found: document.adoc'
       callouts: []
     - type: ParagraphBlock
-      source_line: 854
+      source_line: 918
       children:
       - type: TextContent
         text: Check file path and current directory.
@@ -3215,19 +3557,19 @@ children:
       callouts: []
     - type: SourceBlock
       title: Unsupported Format
-      source_line: 856
+      source_line: 920
       children: []
       content: 'Error: Unsupported format: .xyz'
       lines:
       - 'Error: Unsupported format: .xyz'
       callouts: []
     - type: ParagraphBlock
-      source_line: 860
+      source_line: 924
       children:
       - type: TextContent
         text: 'Use '
       - type: MonospaceElement
-        source_line: 860
+        source_line: 924
         children: []
         content: ceradoc formats
         constraint: constrained
@@ -3239,7 +3581,7 @@ children:
       callouts: []
     - type: SourceBlock
       title: Parse Error
-      source_line: 862
+      source_line: 926
       children: []
       content: |-
         Parse error at line 42, column 15:
@@ -3251,7 +3593,7 @@ children:
       - "              ^"
       callouts: []
     - type: ParagraphBlock
-      source_line: 868
+      source_line: 932
       children:
       - type: TextContent
         text: Check syntax in the input file.
@@ -3261,19 +3603,19 @@ children:
       callouts: []
     - type: SourceBlock
       title: Validation Error
-      source_line: 870
+      source_line: 934
       children: []
       content: 'Validation error: Missing required attribute ''title'''
       lines:
       - 'Validation error: Missing required attribute ''title'''
       callouts: []
     - type: ParagraphBlock
-      source_line: 874
+      source_line: 938
       children:
       - type: TextContent
         text: 'Fix the document or use '
       - type: MonospaceElement
-        source_line: 874
+        source_line: 938
         children: []
         content: "--no-validate"
         constraint: constrained
@@ -3289,16 +3631,16 @@ children:
   - type: SectionElement
     id: _troubleshooting_debugging
     title: Debugging
-    source_line: 876
+    source_line: 940
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 878
+      source_line: 942
       children:
       - type: TextContent
         text: 'Use '
       - type: MonospaceElement
-        source_line: 878
+        source_line: 942
         children: []
         content: "--verbose"
         constraint: constrained
@@ -3309,7 +3651,7 @@ children:
       - 'Use --verbose for detailed output:'
       callouts: []
     - type: SourceBlock
-      source_line: 880
+      source_line: 944
       children: []
       content: ceradoc convert input.adoc -o output.html --verbose
       lines:
@@ -3317,7 +3659,7 @@ children:
       language: bash
       callouts: []
     - type: ParagraphBlock
-      source_line: 885
+      source_line: 949
       children:
       - type: TextContent
         text: 'Check document structure:'
@@ -3326,7 +3668,7 @@ children:
       - 'Check document structure:'
       callouts: []
     - type: SourceBlock
-      source_line: 887
+      source_line: 951
       children: []
       content: ceradoc parse input.adoc --show-model
       lines:
@@ -3339,11 +3681,11 @@ children:
   - type: SectionElement
     id: _troubleshooting_getting_help
     title: Getting Help
-    source_line: 892
+    source_line: 956
     level: 2
     children:
     - type: SourceBlock
-      source_line: 894
+      source_line: 958
       children: []
       content: |-
         # General help

@@ -1,0 +1,108 @@
+---
+title: Conversion Cache
+parent: References
+nav_order: 24
+---
+
+= Conversion Cache
+
+`ceradoc convert --cache DIR` reuses converted output across runs through
+`Ceradoc::Cache`, a content-addressed result store. A documentation pipeline
+or static-site build that converts the same documents on every commit pays
+the conversion cost once: an unchanged input with the same formats, options,
+version and sealed grammar artifacts is served from the cache, byte-identical
+to a fresh conversion.
+
+Issue: ceradoc/ceradoc-ruby#763.
+
+== The key
+
+Every cache entry is addressed by a SHA-256 digest over everything that
+determines the converted bytes:
+
+* the input bytes;
+* the source format and the target format (aliases normalized, so `adoc` and
+  `asciidoc` key the same lane);
+* the conversion options, normalized (string keys sorted recursively, symbol
+  values as strings, so option order and symbol-vs-string spelling do not
+  change the key);
+* the Ceradoc version (`Ceradoc::VERSION`);
+* the sealed grammar artifact checksums of the formats involved — the
+  parsers' `ARTIFACT_PATH` files (`Ceradoc::AsciiDoc::Parser::GrammarBackend::ARTIFACT_PATH`
+  for AsciiDoc, and the matching artifact for Markdown, CHAM, LaTeX, RST and
+  Selagraph). A format without a sealed artifact (HTML, DOCX, ...)
+  contributes none.
+
+The same inputs always give the same key; a different input byte, format,
+option, version or artifact gives a different key. Bump the key encoding's
+`VERSION` when the encoding changes so older entries never match.
+
+== Storage layout and atomic writes
+
+Entries live at:
+
+----
+DIR/<2 hex>/<digest>.json
+----
+
+where `<2 hex>` is the first two hex digits of the digest, so a large cache
+stays flat. Each entry is a JSON record carrying the converted text plus a
+small metadata record: `key`, `source_format`, `target_format`, `created`
+(UTC ISO 8601) and `content`.
+
+Writes are atomic: the entry is written to a temp file in the entry's own
+directory and renamed into place, so a concurrent `ceradoc watch` or a crash
+cannot leave a torn entry. A missing, unreadable or corrupt entry is a miss
+and is recomputed.
+
+== CLI
+
+.`ceradoc convert --cache DIR`
+----
+ceradoc convert document.adoc --to html -o build/document.html --cache .ceradoc-cache --stats
+----
+
+* `--cache DIR` consults the cache per document and stores each computed
+  output; the output is byte-identical with and without the cache.
+* `--no-cache` disables the cache even when `--cache DIR` is given.
+* `--stats` prints `cache: hits=N misses=N size=N` to stderr (stdout stays the
+  converted document, or the `--batch` summary).
+* `--batch` looks up and stores each document by its own key on the caller
+  Ractor; worker Ractors convert only cache misses.
+
+Include resolution (`--resolve-includes`) reads other files the key does not
+capture, and registered hooks can change the output, so both bypass the
+cache. `--stats` requires an active `--cache`.
+
+== Ruby API
+
+[source,ruby]
+----
+cache = Ceradoc::Cache.new('tmp/cache')
+
+key = Ceradoc::Cache.key(input: text, from: :markdown, to: :html,
+                         options: { toc: true })
+html = cache.fetch(key, from: :markdown, to: :html) do
+  Ceradoc.convert(text, from: :markdown, to: :html, toc: true)
+end
+
+cache.lookup(key)   # cached text, or nil (counts a hit or a miss)
+cache.store(key, html, from: :markdown, to: :html)
+cache.stats.hits    # 0
+cache.stats.to_s    # "hits=0 misses=1 size=1"
+cache.clear         # remove every entry, reset the counters
+----
+
+* `Cache.key(input:, from:, to:, options: {}, version:, artifacts:)` derives
+  the deterministic key. `artifacts:` overrides the sealed artifact checksums
+  (a `{format => checksum}` map); by default the real grammar artifacts of the
+  formats involved are hashed.
+* `Cache#fetch(key, from: nil, to: nil) { ... }` returns the cached value or
+  computes, stores and returns it.
+* `Cache#lookup(key)` reads an entry without computing; `Cache#store(key,
+  value, from: nil, to: nil)` writes one atomically.
+* `Cache#clear` removes every entry and resets the counters; `Cache#stats`
+  returns the hits, misses and on-disk entry count; `Cache#size` is the entry
+  count alone.
+* The entry record is a lutaml model (`Ceradoc::Cache::Entry`); its JSON
+  mapping and loading are generated from the declarations.

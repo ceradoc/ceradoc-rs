@@ -1,0 +1,154 @@
+---
+type: DocumentElement
+title: ODT Title
+children:
+- type: SectionElement
+  title: Heading One
+  level: 1
+  children:
+  - type: ParagraphBlock
+    children:
+    - type: TextContent
+      text: 'Hello '
+    - type: BoldElement
+      children:
+      - type: UnderlineElement
+        children:
+        - type: TextContent
+          text: bold
+    - type: TextContent
+      text: "\n        and "
+    - type: ItalicElement
+      children:
+      - type: UnderlineElement
+        children:
+        - type: TextContent
+          text: italic
+    - type: TextContent
+      text: "\n        and "
+    - type: LinkElement
+      children:
+      - type: TextContent
+        text: link
+      target: https://example.org
+      edges:
+      - kind: link
+        address:
+          scheme: url
+          target: https://example.org
+        options:
+          type: LinkOptions
+    - type: TextContent
+      text: "."
+    - type: Footnote
+      content: Footnote text.
+      inline_content:
+      - Footnote text.
+      backlink: true
+    content: |-
+      Hello bold
+              and italic
+              and link.Footnote text.
+    callouts: []
+  - type: ListBlock
+    marker_type: ordered
+    marker_level: 1
+    items:
+    - type: ListItem
+      children:
+      - type: ParagraphBlock
+        children:
+        - type: TextContent
+          text: First
+        content: First
+        callouts: []
+      content: First
+    - type: ListItem
+      children:
+      - type: ParagraphBlock
+        children:
+        - type: TextContent
+          text: Second
+        content: Second
+        callouts: []
+      content: Second
+  - type: Table
+    rows:
+    - type: TableRow
+      cells:
+      - type: TableCell
+        children:
+        - type: ParagraphBlock
+          children:
+          - type: TextContent
+            text: Name
+          content: Name
+          callouts: []
+        content: Name
+        header: true
+      - type: TableCell
+        children:
+        - type: ParagraphBlock
+          children:
+          - type: TextContent
+            text: Value
+          content: Value
+          callouts: []
+        content: Value
+        header: true
+      header: true
+    - type: TableRow
+      cells:
+      - type: TableCell
+        children:
+        - type: ParagraphBlock
+          children:
+          - type: TextContent
+            text: Alpha
+          content: Alpha
+          callouts: []
+        content: Alpha
+        header: false
+      - type: TableCell
+        children:
+        - type: ParagraphBlock
+          children:
+          - type: TextContent
+            text: '1'
+          content: '1'
+          callouts: []
+        content: '1'
+        header: false
+      header: false
+  - type: ParagraphBlock
+    children:
+    - type: Image
+      src: Pictures/plot.png
+      alt: Pictures/plot.png
+      inline: true
+      edges:
+      - kind: image_ref
+        address:
+          scheme: path
+          target: Pictures/plot.png
+        label: Pictures/plot.png
+        options:
+          type: ImageRefOptions
+          alt_text: Pictures/plot.png
+    content: Pictures/plot.png
+    callouts: []
+attributes:
+  type: Metadata
+  entries:
+  - type: MetadataEntry
+    key: odt-title
+    value: ODT Title
+  - type: MetadataEntry
+    key: odt-creator
+    value: Alice
+  - type: MetadataEntry
+    key: odt-language
+    value: en
+  - type: MetadataEntry
+    key: odt-keywords
+    value: alpha

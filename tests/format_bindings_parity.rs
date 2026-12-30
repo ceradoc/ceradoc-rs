@@ -85,7 +85,6 @@ fn first_difference(a: &Value, b: &Value, path: &str) -> Option<String> {
 
 /// Every sealed `<format>` format-model vector, parsed through the format's
 /// sealed artifact, must equal the vector's JSON. A vector named in
-/// `divergences` is compared by its own test instead.
 fn assert_format_parity(format: &str, artifact: &str, minimum: usize) {
     let engine = engine(artifact);
     let root = repo_root().join(format!("roundtrip/vectors/{format}/format-model"));
@@ -99,7 +98,7 @@ fn assert_format_parity(format: &str, artifact: &str, minimum: usize) {
     );
 
     let mut failures = Vec::new();
-    for path in files.iter().filter(|path| !divergences().contains(path)) {
+    for path in files.iter() {
         let json = fs::read_to_string(path).expect("vector json");
         let expected: Value = serde_json::from_str(&json).expect("vector parses");
         let input = fs::read_to_string(path.with_extension("input")).expect("vector input");
@@ -117,7 +116,7 @@ fn assert_format_parity(format: &str, artifact: &str, minimum: usize) {
             Err(err) => failures.push(format!("{name}: parse failed: {err}")),
         }
     }
-    let compared = files.len() - divergences().len();
+    let compared = files.len();
     assert!(
         failures.is_empty(),
         "{format}: {} of {compared} vectors diverge:\n{}",
@@ -155,52 +154,35 @@ fn selagraph_inflated_tree_matches_every_sealed_vector() {
     );
 }
 
-/// Sealed vectors the two PARG engines disagree on before any binding runs
-/// (ceradoc/ceradoc-ruby#669), each difference pinned by its own test.
-/// Never add an entry to make a test pass.
-fn divergences() -> Vec<PathBuf> {
-    vec![repo_root().join(
-        "roundtrip/vectors/selagraph/format-model/ceradoc/spec/fixtures/selagraph/rice.sel.json",
-    )]
-}
-
 #[test]
-fn selagraph_table_comment_row_divergence_stays_pinned() {
-    // The Ruby PARG engine that sealed the vectors swallows a PSV table row
-    // that follows a comment line between rows; the Rust engine keeps both
-    // (ceradoc/ceradoc-ruby#669). The row the Rust engine recovers is real
-    // content (`| Extraneous matter: inorganic …` in rice.sel), so this side
-    // is not wrong — the vector is lossy. Everything else in the 27 KB
-    // document must agree, so remove that one row and compare hard.
-    let path = &divergences()[0];
+fn selagraph_table_row_after_comment_is_kept() {
+    // The Ruby PARG engine that sealed the vectors once swallowed a PSV table
+    // row that follows a comment line between rows; the Rust engine keeps both
+    // (ceradoc/ceradoc-ruby#669). The re-sealed vector now carries the row
+    // (`| Extraneous matter: inorganic …` in rice.sel), so this pins it as a
+    // regression on both the vector and the Rust parse.
+    let path = repo_root().join(
+        "roundtrip/vectors/selagraph/format-model/ceradoc/spec/fixtures/selagraph/rice.sel.json",
+    );
     let expected: Value =
-        serde_json::from_str(&fs::read_to_string(path).expect("vector json")).expect("vector");
+        serde_json::from_str(&fs::read_to_string(&path).expect("vector json")).expect("vector");
     let input = fs::read_to_string(path.with_extension("input")).expect("vector input");
-    let mut actual = engine(ceradoc::SELAGRAPH_ARTIFACT)
+    let actual = engine(ceradoc::SELAGRAPH_ARTIFACT)
         .parse("document", &input)
         .expect("parses");
 
-    let rows = actual
-        .pointer_mut("/blocks/17/blocks/1/blocks/1/blocks/1/rows")
-        .and_then(Value::as_array_mut)
-        .expect("the annex table");
-    let sealed_rows = expected
-        .pointer("/blocks/17/blocks/1/blocks/1/blocks/1/rows")
+    let pointer = "/blocks/17/blocks/1/blocks/1/blocks/1/rows";
+    let rows = expected
+        .pointer(pointer)
         .and_then(Value::as_array)
-        .expect("the sealed annex table")
-        .len();
+        .expect("the sealed annex table");
+    assert_eq!(rows.len(), 19, "the sealed annex table keeps the row");
     assert_eq!(
-        rows.len(),
-        sealed_rows + 1,
-        "the recovered row count changed — retire this divergence"
-    );
-    let recovered = rows.remove(3);
-    assert_eq!(
-        recovered.pointer("/cells/0/text").and_then(Value::as_str),
+        rows[3].pointer("/cells/0/text").and_then(Value::as_str),
         Some(
             "Extraneous matter: inorganic footnote:[Inorganic extraneous matter includes stones, sand, dust, etc.]"
         ),
-        "a different row diverged"
+        "the row after the comment line is kept"
     );
     assert_eq!(actual, expected);
 }

@@ -2599,12 +2599,22 @@ impl<'a> Xf<'a> {
         let (children, content_opt) = self.build_typed_block_children(&lines_val)?;
         let title = self.extract_title_text(&field_or_null(block, "title"));
         let language = self.extract_block_language(block);
+        // The AnnotationBlock wire carries no delimiter: FromCoreModel
+        // collapses a single-paragraph delimited admonition to the
+        // `NOTE:` line form, so recording the fence here would break the
+        // round trip (ceradoc/ceradoc-rs#79).
+        let delimiter_type = if core_type == "AnnotationBlock" {
+            None
+        } else {
+            block_delimiter_type(block)
+        };
         let mut attrs: Vec<(&str, Value)> = vec![
             ("id", field_or_null(block, "id")),
             ("title", sopt(title)),
             ("content", sopt(content_opt)),
             ("children", Value::Array(children)),
             ("language", sopt(language)),
+            ("delimiter_type", sopt(delimiter_type)),
             ("source_line", field_or_null(block, "source_line")),
         ];
         attrs.extend(extra);
@@ -3088,7 +3098,7 @@ impl<'a> Xf<'a> {
             if transformed.is_empty() {
                 continue;
             }
-            if line_break_between(previous, item) {
+            if line_break_between(previous, item) && !ends_with_hard_line_break(&result) {
                 fold_soft_break(&mut result, transformed);
             } else {
                 result.extend(transformed);
@@ -3739,15 +3749,24 @@ impl<'a> Xf<'a> {
             entries.push(self.transform_bibliography_entry(entry)?);
         }
         let title = value_to_s(get(bib, "title"));
-        Ok(core(
-            "Bibliography",
-            vec![
-                ("id", field_or_null(bib, "id")),
-                ("title", sv(&title)),
-                ("entries", Value::Array(entries)),
-                ("source_line", field_or_null(bib, "source_line")),
-            ],
-        ))
+        // An intro paragraph between the title and the entries rides the
+        // Bibliography's children as its inline runs (ceradoc/ceradoc-rs#78).
+        let content_val = field_or_null(bib, "content");
+        let children = if content_val.is_null() {
+            Vec::new()
+        } else {
+            self.transform_inline_content(&content_val)?
+        };
+        let mut attrs: Vec<(&str, Value)> = vec![
+            ("id", field_or_null(bib, "id")),
+            ("title", sv(&title)),
+            ("entries", Value::Array(entries)),
+            ("source_line", field_or_null(bib, "source_line")),
+        ];
+        if !children.is_empty() {
+            attrs.push(("children", Value::Array(children)));
+        }
+        Ok(core("Bibliography", attrs))
     }
 
     fn transform_bibliography_entry(&self, entry: &Value) -> Result<Value, String> {
@@ -3842,6 +3861,15 @@ fn opt_string_field(v: &Value, key: &str) -> Option<String> {
         Some(Value::Null) | None => None,
         Some(other) => Some(value_to_s(Some(other))),
     }
+}
+
+/// A hard line break already separates the next inline run; a soft-wrap
+/// space must not be inserted after it (ceradoc/ceradoc-rs#76).
+fn ends_with_hard_line_break(result: &[Value]) -> bool {
+    result
+        .last()
+        .map(|v| type_of(v) == Some("HardLineBreakElement"))
+        .unwrap_or(false)
 }
 
 fn line_break_between(previous: Option<&Value>, current: &Value) -> bool {
@@ -5457,6 +5485,31 @@ fn extract_source_line(items: &[Value]) -> Option<Value> {
         }
     }
     None
+}
+
+/// The source delimiter run of a delimited block model (`delimiter` when
+/// present, else `delimiter_char` repeated `delimiter_len` times). Carried
+/// into the CoreModel `delimiter_type` so a nested delimited block re-emits
+/// its own fence length (ceradoc/ceradoc-rs#79).
+fn block_delimiter_type(block: &Value) -> Option<String> {
+    if let Some(Value::String(d)) = get(block, "delimiter") {
+        if !d.is_empty() {
+            return Some(d.clone());
+        }
+    }
+    let ch = match get(block, "delimiter_char") {
+        Some(Value::String(s)) => s.chars().next(),
+        _ => None,
+    }?;
+    let len = match get(block, "delimiter_len") {
+        Some(Value::Number(n)) => n.as_i64().unwrap_or(0),
+        Some(Value::String(s)) => s.parse::<i64>().unwrap_or(0),
+        _ => 0,
+    };
+    if len <= 0 {
+        return None;
+    }
+    Some(ch.to_string().repeat(len as usize))
 }
 
 fn asciidoc_delimiter_to_semantic(delimiter: &str) -> &'static str {

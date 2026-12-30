@@ -45,32 +45,37 @@ sections:
   - model: TextElement
     source_line: 5
     content:
-    - Ceradoc's document operations as tools, with nothing to install beyond the
+    - Ceradoc's document operations as tools, reads its format catalogue,
     line_break: "\n"
   - model: TextElement
     source_line: 6
     content:
-    - gem.
+    - documentation and documents as resources, and offers reusable conversion
+    line_break: "\n"
+  - model: TextElement
+    source_line: 7
+    content:
+    - workflows as prompts, with nothing to install beyond the gem.
     line_break: "\n"
   attributes:
   tdsinglepara: false
   trailing_newlines:
 - model: Section
-  source_line: 8
+  source_line: 9
   title:
     model: Title
-    source_line: 8
+    source_line: 9
     content: Starting the server
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Block::SourceCode
-    source_line: 10
+    source_line: 11
     title:
     attributes:
       model: AttributeList
-      source_line: 10
+      source_line: 11
       positional:
       - model: AttributeListAttribute
         value: source
@@ -81,47 +86,24 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 12
+      source_line: 13
       content:
       - ceradoc mcp
       line_break: "\n"
     delimiter_char: "-"
     delimiter_len: 4
   - model: Paragraph
-    source_line: 15
+    source_line: 16
     content:
     - model: TextElement
-      source_line: 15
+      source_line: 16
       content:
       - The server speaks newline-delimited JSON-RPC 2.0 (MCP specification revision
       line_break: "\n"
     - model: TextElement
-      source_line: 16
-      content:
-      - '2025-06-18): it reads one JSON message per line from stdin and writes one'
-      line_break: "\n"
-    - model: TextElement
       source_line: 17
       content:
-      - model: TextElement
-        source_line: 17
-        content:
-        - 'reply line per request to stdout. It answers the '
-        line_break: ''
-      - model: Inline::Monospace
-        source_line: 17
-        content:
-        - model: TextElement
-          source_line: 17
-          content:
-          - initialize
-          line_break: ''
-        unconstrained: false
-      - model: TextElement
-        source_line: 17
-        content:
-        - " handshake,"
-        line_break: ''
+      - '2025-06-18): it reads one JSON message per line from stdin and writes one'
       line_break: "\n"
     - model: TextElement
       source_line: 18
@@ -129,7 +111,7 @@ sections:
       - model: TextElement
         source_line: 18
         content:
-        - 'ignores notifications, answers '
+        - 'reply line per request to stdout. It answers the '
         line_break: ''
       - model: Inline::Monospace
         source_line: 18
@@ -137,31 +119,22 @@ sections:
         - model: TextElement
           source_line: 18
           content:
-          - ping
+          - initialize
           line_break: ''
         unconstrained: false
       - model: TextElement
         source_line: 18
         content:
-        - " with an empty result, and serves"
+        - " handshake,"
         line_break: ''
       line_break: "\n"
     - model: TextElement
       source_line: 19
       content:
-      - model: Inline::Monospace
-        source_line: 19
-        content:
-        - model: TextElement
-          source_line: 19
-          content:
-          - tools/list
-          line_break: ''
-        unconstrained: false
       - model: TextElement
         source_line: 19
         content:
-        - " and "
+        - 'ignores notifications, answers '
         line_break: ''
       - model: Inline::Monospace
         source_line: 19
@@ -169,11 +142,117 @@ sections:
         - model: TextElement
           source_line: 19
           content:
-          - tools/call
+          - ping
           line_break: ''
         unconstrained: false
       - model: TextElement
         source_line: 19
+        content:
+        - " with an empty result, and serves"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 20
+      content:
+      - model: Inline::Monospace
+        source_line: 20
+        content:
+        - model: TextElement
+          source_line: 20
+          content:
+          - tools/list
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 20
+        content:
+        - " and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 20
+        content:
+        - model: TextElement
+          source_line: 20
+          content:
+          - tools/call
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 20
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 20
+        content:
+        - model: TextElement
+          source_line: 20
+          content:
+          - resources/list
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 20
+        content:
+        - ", "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 20
+        content:
+        - model: TextElement
+          source_line: 20
+          content:
+          - resources/read
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 20
+        content:
+        - " and"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 21
+      content:
+      - model: Inline::Monospace
+        source_line: 21
+        content:
+        - model: TextElement
+          source_line: 21
+          content:
+          - resources/templates/list
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 21
+        content:
+        - ", and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 21
+        content:
+        - model: TextElement
+          source_line: 21
+          content:
+          - prompts/list
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 21
+        content:
+        - " and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 21
+        content:
+        - model: TextElement
+          source_line: 21
+          content:
+          - prompts/get
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 21
         content:
         - "."
         line_break: ''
@@ -184,52 +263,52 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 21
+  source_line: 23
   title:
     model: Title
-    source_line: 21
+    source_line: 23
     content: Client configuration
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 23
+    source_line: 25
     content:
     - model: TextElement
-      source_line: 23
+      source_line: 25
       content:
       - model: TextElement
-        source_line: 23
+        source_line: 25
         content:
         - 'An MCP client starts the server with the '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 23
+        source_line: 25
         content:
         - model: TextElement
-          source_line: 23
+          source_line: 25
           content:
           - ceradoc
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 23
+        source_line: 25
         content:
         - " command and the "
         line_break: ''
       - model: Inline::Monospace
-        source_line: 23
+        source_line: 25
         content:
         - model: TextElement
-          source_line: 23
+          source_line: 25
           content:
           - mcp
           line_break: ''
         unconstrained: false
       line_break: "\n"
     - model: TextElement
-      source_line: 24
+      source_line: 26
       content:
       - 'argument:'
       line_break: "\n"
@@ -237,11 +316,11 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Block::SourceCode
-    source_line: 26
+    source_line: 28
     title:
     attributes:
       model: AttributeList
-      source_line: 26
+      source_line: 28
       positional:
       - model: AttributeListAttribute
         value: source
@@ -252,42 +331,42 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 28
+      source_line: 30
       content:
       - "{"
       line_break: "\n"
     - model: TextElement
-      source_line: 29
+      source_line: 31
       content:
       - '  "mcpServers": {'
       line_break: "\n"
     - model: TextElement
-      source_line: 30
+      source_line: 32
       content:
       - '    "ceradoc": {'
       line_break: "\n"
     - model: TextElement
-      source_line: 31
+      source_line: 33
       content:
       - '      "command": "ceradoc",'
       line_break: "\n"
     - model: TextElement
-      source_line: 32
+      source_line: 34
       content:
       - '      "args": ["mcp"]'
       line_break: "\n"
     - model: TextElement
-      source_line: 33
+      source_line: 35
       content:
       - "    }"
       line_break: "\n"
     - model: TextElement
-      source_line: 34
+      source_line: 36
       content:
       - "  }"
       line_break: "\n"
     - model: TextElement
-      source_line: 35
+      source_line: 37
       content:
       - "}"
       line_break: "\n"
@@ -296,35 +375,35 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 38
+  source_line: 40
   title:
     model: Title
-    source_line: 38
+    source_line: 40
     content: Tools
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 40
+    source_line: 42
     content:
     - model: TextElement
-      source_line: 40
+      source_line: 42
       content:
       - Every tool is a thin adapter over the same library call its CLI command
       line_break: "\n"
     - model: TextElement
-      source_line: 41
+      source_line: 43
       content:
       - makes; nothing is implemented twice. The tools take document text where the
       line_break: "\n"
     - model: TextElement
-      source_line: 42
+      source_line: 44
       content:
       - CLI takes a file path, and every argument is a string. An argument is
       line_break: "\n"
     - model: TextElement
-      source_line: 43
+      source_line: 45
       content:
       - required unless the tool's schema lists it as optional.
       line_break: "\n"
@@ -332,10 +411,10 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: List::Definition
-    source_line: 45
+    source_line: 47
     attrs:
       model: AttributeList
-      source_line: 45
+      source_line: 47
       positional:
       - model: AttributeListAttribute
         value: horizontal
@@ -344,128 +423,9 @@ sections:
       rejected_named: []
     items:
     - model: List::DefinitionItem
-      source_line: 46
-      terms:
-      - "`convert`"
-      contents:
-      - model: TextElement
-        source_line: 46
-        content:
-        - model: TextElement
-          source_line: 46
-          content:
-          - 'Arguments '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 46
-          content:
-          - model: TextElement
-            source_line: 46
-            content:
-            - text
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 46
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 46
-          content:
-          - model: TextElement
-            source_line: 46
-            content:
-            - from
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 46
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 46
-          content:
-          - model: TextElement
-            source_line: 46
-            content:
-            - to
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 46
-          content:
-          - ". Returns the document converted from the source format to the target
-            format — the "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 46
-          content:
-          - model: TextElement
-            source_line: 46
-            content:
-            - convert
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 46
-          content:
-          - " command."
-          line_break: ''
-        line_break: "\n"
-      delimiter: "::"
-      attached: []
-      nested: []
-    - model: List::DefinitionItem
-      source_line: 47
-      terms:
-      - "`parse`"
-      contents:
-      - model: TextElement
-        source_line: 47
-        content:
-        - model: TextElement
-          source_line: 47
-          content:
-          - 'Arguments '
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 47
-          content:
-          - model: TextElement
-            source_line: 47
-            content:
-            - text
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 47
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 47
-          content:
-          - model: TextElement
-            source_line: 47
-            content:
-            - format
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 47
-          content:
-          - ". Returns the canonical CoreModel as JSON."
-          line_break: ''
-        line_break: "\n"
-      delimiter: "::"
-      attached: []
-      nested: []
-    - model: List::DefinitionItem
       source_line: 48
       terms:
-      - "`lint`"
+      - "`convert`"
       contents:
       - model: TextElement
         source_line: 48
@@ -495,13 +455,13 @@ sections:
           - model: TextElement
             source_line: 48
             content:
-            - format
+            - from
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 48
           content:
-          - ". Returns the diagnostics as JSON — the "
+          - ", "
           line_break: ''
         - model: Inline::Monospace
           source_line: 48
@@ -509,13 +469,28 @@ sections:
           - model: TextElement
             source_line: 48
             content:
-            - lint --format json
+            - to
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 48
           content:
-          - " channel."
+          - ". Returns the document converted from the source format to the target
+            format — the "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 48
+          content:
+          - model: TextElement
+            source_line: 48
+            content:
+            - convert
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 48
+          content:
+          - " command."
           line_break: ''
         line_break: "\n"
       delimiter: "::"
@@ -524,7 +499,7 @@ sections:
     - model: List::DefinitionItem
       source_line: 49
       terms:
-      - "`fmt`"
+      - "`parse`"
       contents:
       - model: TextElement
         source_line: 49
@@ -560,21 +535,7 @@ sections:
         - model: TextElement
           source_line: 49
           content:
-          - ". Returns the canonical text — the "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 49
-          content:
-          - model: TextElement
-            source_line: 49
-            content:
-            - fmt
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 49
-          content:
-          - " command."
+          - ". Returns the canonical CoreModel as JSON."
           line_break: ''
         line_break: "\n"
       delimiter: "::"
@@ -583,7 +544,7 @@ sections:
     - model: List::DefinitionItem
       source_line: 50
       terms:
-      - "`validate`"
+      - "`lint`"
       contents:
       - model: TextElement
         source_line: 50
@@ -619,7 +580,7 @@ sections:
         - model: TextElement
           source_line: 50
           content:
-          - ". Returns the validation result as JSON: "
+          - ". Returns the diagnostics as JSON — the "
           line_break: ''
         - model: Inline::Monospace
           source_line: 50
@@ -627,41 +588,13 @@ sections:
           - model: TextElement
             source_line: 50
             content:
-            - valid
+            - lint --format json
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 50
           content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 50
-          content:
-          - model: TextElement
-            source_line: 50
-            content:
-            - errors
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 50
-          content:
-          - " and "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 50
-          content:
-          - model: TextElement
-            source_line: 50
-            content:
-            - warnings
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 50
-          content:
-          - "."
+          - " channel."
           line_break: ''
         line_break: "\n"
       delimiter: "::"
@@ -670,7 +603,7 @@ sections:
     - model: List::DefinitionItem
       source_line: 51
       terms:
-      - "`query`"
+      - "`fmt`"
       contents:
       - model: TextElement
         source_line: 51
@@ -706,7 +639,7 @@ sections:
         - model: TextElement
           source_line: 51
           content:
-          - ", "
+          - ". Returns the canonical text — the "
           line_break: ''
         - model: Inline::Monospace
           source_line: 51
@@ -714,27 +647,13 @@ sections:
           - model: TextElement
             source_line: 51
             content:
-            - selector
+            - fmt
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 51
           content:
-          - ". Returns the matching elements as a JSON array — "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 51
-          content:
-          - model: TextElement
-            source_line: 51
-            content:
-            - query --output json
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 51
-          content:
-          - "."
+          - " command."
           line_break: ''
         line_break: "\n"
       delimiter: "::"
@@ -743,7 +662,7 @@ sections:
     - model: List::DefinitionItem
       source_line: 52
       terms:
-      - "`info`"
+      - "`validate`"
       contents:
       - model: TextElement
         source_line: 52
@@ -779,8 +698,49 @@ sections:
         - model: TextElement
           source_line: 52
           content:
-          - ". Returns the format, size in bytes, line count, title, child count and
-            element counts as JSON."
+          - ". Returns the validation result as JSON: "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 52
+          content:
+          - model: TextElement
+            source_line: 52
+            content:
+            - valid
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 52
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 52
+          content:
+          - model: TextElement
+            source_line: 52
+            content:
+            - errors
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 52
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 52
+          content:
+          - model: TextElement
+            source_line: 52
+            content:
+            - warnings
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 52
+          content:
+          - "."
           line_break: ''
         line_break: "\n"
       delimiter: "::"
@@ -789,7 +749,7 @@ sections:
     - model: List::DefinitionItem
       source_line: 53
       terms:
-      - "`formats`"
+      - "`query`"
       contents:
       - model: TextElement
         source_line: 53
@@ -797,7 +757,7 @@ sections:
         - model: TextElement
           source_line: 53
           content:
-          - 'No arguments. Returns every format this install supports, each with its '
+          - 'Arguments '
           line_break: ''
         - model: Inline::Monospace
           source_line: 53
@@ -805,13 +765,13 @@ sections:
           - model: TextElement
             source_line: 53
             content:
-            - parse
+            - text
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 53
           content:
-          - " and "
+          - ", "
           line_break: ''
         - model: Inline::Monospace
           source_line: 53
@@ -819,13 +779,41 @@ sections:
           - model: TextElement
             source_line: 53
             content:
-            - serialize
+            - format
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 53
           content:
-          - " capabilities."
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 53
+          content:
+          - model: TextElement
+            source_line: 53
+            content:
+            - selector
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 53
+          content:
+          - ". Returns the matching elements as a JSON array — "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 53
+          content:
+          - model: TextElement
+            source_line: 53
+            content:
+            - query --output json
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 53
+          content:
+          - "."
           line_break: ''
         line_break: "\n"
       delimiter: "::"
@@ -834,7 +822,7 @@ sections:
     - model: List::DefinitionItem
       source_line: 54
       terms:
-      - "`diff`"
+      - "`info`"
       contents:
       - model: TextElement
         source_line: 54
@@ -850,237 +838,28 @@ sections:
           - model: TextElement
             source_line: 54
             content:
-            - a
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - b
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ", and the optional "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - from_a
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - from_b
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - format
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ". Compares the old document "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - a
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - " with the new document "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - b
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - " by meaning, in the same or different formats — the "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - diff
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - " command. Returns two text blocks: a summary line ("
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - '1 change: 0 added, 0 removed, 1 changed, 0 moved'
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ") and the report JSON ("
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - changes
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ", each with "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - path
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - kind
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - element_class
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - before
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - " and "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - after
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - "). With "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
-            - format
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 54
-          content:
-          - " "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 54
-          content:
-          - model: TextElement
-            source_line: 54
-            content:
             - text
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 54
           content:
-          - " the second block is the text-channel line per change instead."
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 54
+          content:
+          - model: TextElement
+            source_line: 54
+            content:
+            - format
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 54
+          content:
+          - ". Returns the format, size in bytes, line count, title, child count and
+            element counts as JSON."
           line_break: ''
         line_break: "\n"
       delimiter: "::"
@@ -1089,7 +868,7 @@ sections:
     - model: List::DefinitionItem
       source_line: 55
       terms:
-      - "`fidelity`"
+      - "`formats`"
       contents:
       - model: TextElement
         source_line: 55
@@ -1097,7 +876,7 @@ sections:
         - model: TextElement
           source_line: 55
           content:
-          - 'Arguments '
+          - 'No arguments. Returns every format this install supports, each with its '
           line_break: ''
         - model: Inline::Monospace
           source_line: 55
@@ -1105,161 +884,7 @@ sections:
           - model: TextElement
             source_line: 55
             content:
-            - text
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - from
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - to
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - ". Reports what the conversion loses — the "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - convert --report
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - " report. Returns the report JSON: "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - source_format
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - target_format
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - lossless
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - losses
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - " (each with "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - path
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - element_class
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - source_line
-            line_break: ''
-          unconstrained: false
-        - model: TextElement
-          source_line: 55
-          content:
-          - ", "
-          line_break: ''
-        - model: Inline::Monospace
-          source_line: 55
-          content:
-          - model: TextElement
-            source_line: 55
-            content:
-            - treatment
+            - parse
             line_break: ''
           unconstrained: false
         - model: TextElement
@@ -1273,39 +898,493 @@ sections:
           - model: TextElement
             source_line: 55
             content:
-            - reason
+            - serialize
             line_break: ''
           unconstrained: false
         - model: TextElement
           source_line: 55
           content:
+          - " capabilities."
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 56
+      terms:
+      - "`diff`"
+      contents:
+      - model: TextElement
+        source_line: 56
+        content:
+        - model: TextElement
+          source_line: 56
+          content:
+          - 'Arguments '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - a
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - b
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ", and the optional "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - from_a
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - from_b
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - format
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ". Compares the old document "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - a
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - " with the new document "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - b
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - " by meaning, in the same or different formats — the "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - diff
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - " command. Returns two text blocks: a summary line ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - '1 change: 0 added, 0 removed, 1 changed, 0 moved'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ") and the report JSON ("
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - changes
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ", each with "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - path
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - kind
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - element_class
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - before
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - after
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - "). With "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - format
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - " "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 56
+          content:
+          - model: TextElement
+            source_line: 56
+            content:
+            - text
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 56
+          content:
+          - " the second block is the text-channel line per change instead."
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
+    - model: List::DefinitionItem
+      source_line: 57
+      terms:
+      - "`fidelity`"
+      contents:
+      - model: TextElement
+        source_line: 57
+        content:
+        - model: TextElement
+          source_line: 57
+          content:
+          - 'Arguments '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - text
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - from
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - to
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - ". Reports what the conversion loses — the "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - convert --report
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - " report. Returns the report JSON: "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - source_format
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - target_format
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - lossless
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - losses
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - " (each with "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - path
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - element_class
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - source_line
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - treatment
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 57
+          content:
+          - model: TextElement
+            source_line: 57
+            content:
+            - reason
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 57
+          content:
           - "), "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 55
+          source_line: 57
           content:
           - model: TextElement
-            source_line: 55
+            source_line: 57
             content:
             - summary
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 55
+          source_line: 57
           content:
           - ", and "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 55
+          source_line: 57
           content:
           - model: TextElement
-            source_line: 55
+            source_line: 57
             content:
             - note
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 55
+          source_line: 57
           content:
           - " when the output could not be re-parsed. A lossy conversion is a successful
             result, not an error."
@@ -1315,57 +1394,57 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 56
+      source_line: 58
       terms:
       - "`version`"
       contents:
       - model: TextElement
-        source_line: 56
+        source_line: 58
         content:
         - model: TextElement
-          source_line: 56
+          source_line: 58
           content:
           - 'No arguments. Returns the Ceradoc '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 56
+          source_line: 58
           content:
           - model: TextElement
-            source_line: 56
+            source_line: 58
             content:
             - version
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 56
+          source_line: 58
           content:
           - ", the "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 56
+          source_line: 58
           content:
           - model: TextElement
-            source_line: 56
+            source_line: 58
             content:
             - formats
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 56
+          source_line: 58
           content:
           - " capability table and "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 56
+          source_line: 58
           content:
           - model: TextElement
-            source_line: 56
+            source_line: 58
             content:
             - native
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 56
+          source_line: 58
           content:
           - ", whether the native engine is available."
           line_break: ''
@@ -1375,22 +1454,22 @@ sections:
       nested: []
     delimiter: "::"
   - model: Paragraph
-    source_line: 58
+    source_line: 60
     content:
     - model: TextElement
-      source_line: 58
+      source_line: 60
       content:
       - model: Inline::Monospace
-        source_line: 58
+        source_line: 60
         content:
         - model: TextElement
-          source_line: 58
+          source_line: 60
           content:
           - tools/list
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 58
+        source_line: 60
         content:
         - " carries each tool's description and JSON Schema."
         line_break: ''
@@ -1401,37 +1480,1294 @@ sections:
   sections: []
   attribute_list:
 - model: Section
-  source_line: 60
+  source_line: 62
   title:
     model: Title
-    source_line: 60
+    source_line: 62
+    content: Resources and prompts
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 64
+    content:
+    - model: TextElement
+      source_line: 64
+      content:
+      - model: TextElement
+        source_line: 64
+        content:
+        - 'The '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 64
+        content:
+        - model: TextElement
+          source_line: 64
+          content:
+          - initialize
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 64
+        content:
+        - " handshake advertises the "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 64
+        content:
+        - model: TextElement
+          source_line: 64
+          content:
+          - resources
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 64
+        content:
+        - " and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 64
+        content:
+        - model: TextElement
+          source_line: 64
+          content:
+          - prompts
+          line_break: ''
+        unconstrained: false
+      line_break: "\n"
+    - model: TextElement
+      source_line: 65
+      content:
+      - model: TextElement
+        source_line: 65
+        content:
+        - 'capabilities alongside '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 65
+        content:
+        - model: TextElement
+          source_line: 65
+          content:
+          - tools
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 65
+        content:
+        - "."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections:
+  - model: Section
+    source_line: 67
+    title:
+      model: Title
+      source_line: 67
+      content: Resources
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 69
+      content:
+      - model: TextElement
+        source_line: 69
+        content:
+        - A resource is data an MCP client can list and read without calling a tool.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 71
+      content:
+      - model: TextElement
+        source_line: 71
+        content:
+        - model: Inline::Monospace
+          source_line: 71
+          content:
+          - model: TextElement
+            source_line: 71
+            content:
+            - resources/list
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 71
+          content:
+          - " returns the concrete resources — the format catalogue and"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 72
+        content:
+        - model: TextElement
+          source_line: 72
+          content:
+          - the reference documentation pages (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 72
+          content:
+          - model: TextElement
+            source_line: 72
+            content:
+            - docs/_references
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 72
+          content:
+          - ") — and"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 73
+        content:
+        - model: Inline::Monospace
+          source_line: 73
+          content:
+          - model: TextElement
+            source_line: 73
+            content:
+            - resources/templates/list
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 73
+          content:
+          - " returns the two URI templates:"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Definition
+      source_line: 75
+      attrs:
+        model: AttributeList
+        source_line: 75
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 76
+        terms:
+        - "`ceradoc://formats`"
+        contents:
+        - model: TextElement
+          source_line: 76
+          content:
+          - model: TextElement
+            source_line: 76
+            content:
+            - 'The format catalogue: a JSON document with a '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 76
+            content:
+            - model: TextElement
+              source_line: 76
+              content:
+              - formats
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 76
+            content:
+            - " array, each entry carrying "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 76
+            content:
+            - model: TextElement
+              source_line: 76
+              content:
+              - name
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 76
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 76
+            content:
+            - model: TextElement
+              source_line: 76
+              content:
+              - extensions
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 76
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 76
+            content:
+            - model: TextElement
+              source_line: 76
+              content:
+              - parse
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 76
+            content:
+            - " and "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 76
+            content:
+            - model: TextElement
+              source_line: 76
+              content:
+              - serialize
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 76
+            content:
+            - "."
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 77
+        terms:
+        - "`ceradoc://docs/<page>`"
+        contents:
+        - model: TextElement
+          source_line: 77
+          content:
+          - model: TextElement
+            source_line: 77
+            content:
+            - 'A documentation page as its source text (AsciiDoc or Markdown), e.g. '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 77
+            content:
+            - model: TextElement
+              source_line: 77
+              content:
+              - ceradoc://docs/mcp
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 77
+            content:
+            - " or "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 77
+            content:
+            - model: TextElement
+              source_line: 77
+              content:
+              - ceradoc://docs/_references/mcp
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 77
+            content:
+            - ". A page is resolved by name in the docs collections ("
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 77
+            content:
+            - model: TextElement
+              source_line: 77
+              content:
+              - docs/_references
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 77
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 77
+            content:
+            - model: TextElement
+              source_line: 77
+              content:
+              - docs/_guides
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 77
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 77
+            content:
+            - model: TextElement
+              source_line: 77
+              content:
+              - docs/_tutorials
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 77
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 77
+            content:
+            - model: TextElement
+              source_line: 77
+              content:
+              - docs/_pages
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 77
+            content:
+            - ") or by a docs-relative path from the docs directory. The docs directory
+              is "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 77
+            content:
+            - model: TextElement
+              source_line: 77
+              content:
+              - CERADOC_DOCS_DIR
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 77
+            content:
+            - " when set, else the repository's "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 77
+            content:
+            - model: TextElement
+              source_line: 77
+              content:
+              - docs/
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 77
+            content:
+            - " directory."
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 78
+        terms:
+        - "`ceradoc://document/<path>`"
+        contents:
+        - model: TextElement
+          source_line: 78
+          content:
+          - model: TextElement
+            source_line: 78
+            content:
+            - A local document parsed to its canonical CoreModel, as the generated
+              JSON. The path is URL-encoded; a relative path resolves against the
+              first allowed root. Reads are confined to the server's allowed roots
+              — the working directory by default — after symlink resolution, so a
+              path outside them answers as an unknown resource.
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Paragraph
+      source_line: 80
+      content:
+      - model: TextElement
+        source_line: 80
+        content:
+        - model: Inline::Monospace
+          source_line: 80
+          content:
+          - model: TextElement
+            source_line: 80
+            content:
+            - resources/read
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 80
+          content:
+          - " takes the "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 80
+          content:
+          - model: TextElement
+            source_line: 80
+            content:
+            - uri
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 80
+          content:
+          - " and answers one content entry:"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 82
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 82
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: json
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 84
+        content:
+        - "{"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 85
+        content:
+        - '  "jsonrpc": "2.0",'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 86
+        content:
+        - '  "id": 3,'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 87
+        content:
+        - '  "result": {'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 88
+        content:
+        - '    "contents": ['
+        line_break: "\n"
+      - model: TextElement
+        source_line: 89
+        content:
+        - '      { "uri": "ceradoc://formats", "mimeType": "application/json", "text":
+          "{ ... }" }'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 90
+        content:
+        - "    ]"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 91
+        content:
+        - "  }"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 92
+        content:
+        - "}"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 95
+      content:
+      - model: TextElement
+        source_line: 95
+        content:
+        - model: Inline::Monospace
+          source_line: 95
+          content:
+          - model: TextElement
+            source_line: 95
+            content:
+            - resources/templates/list
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 95
+          content:
+          - " carries "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 95
+          content:
+          - model: TextElement
+            source_line: 95
+            content:
+            - ceradoc://docs/{page}
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 95
+          content:
+          - " (name "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 95
+          content:
+          - model: TextElement
+            source_line: 95
+            content:
+            - docs
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 95
+          content:
+          - ") and"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 96
+        content:
+        - model: Inline::Monospace
+          source_line: 96
+          content:
+          - model: TextElement
+            source_line: 96
+            content:
+            - ceradoc://document/{path}
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 96
+          content:
+          - " (name "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 96
+          content:
+          - model: TextElement
+            source_line: 96
+            content:
+            - document
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 96
+          content:
+          - ")."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 98
+    title:
+      model: Title
+      source_line: 98
+      content: Prompts
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: Paragraph
+      source_line: 100
+      content:
+      - model: TextElement
+        source_line: 100
+        content:
+        - model: TextElement
+          source_line: 100
+          content:
+          - 'A prompt is a reusable workflow template with arguments. '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 100
+          content:
+          - model: TextElement
+            source_line: 100
+            content:
+            - prompts/list
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 101
+        content:
+        - model: TextElement
+          source_line: 101
+          content:
+          - 'returns each prompt''s '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 101
+          content:
+          - model: TextElement
+            source_line: 101
+            content:
+            - name
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 101
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 101
+          content:
+          - model: TextElement
+            source_line: 101
+            content:
+            - description
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 101
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 101
+          content:
+          - model: TextElement
+            source_line: 101
+            content:
+            - arguments
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 101
+          content:
+          - " (each with"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 102
+        content:
+        - model: Inline::Monospace
+          source_line: 102
+          content:
+          - model: TextElement
+            source_line: 102
+            content:
+            - name
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 102
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 102
+          content:
+          - model: TextElement
+            source_line: 102
+            content:
+            - description
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 102
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 102
+          content:
+          - model: TextElement
+            source_line: 102
+            content:
+            - required
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 102
+          content:
+          - "):"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: List::Definition
+      source_line: 104
+      attrs:
+        model: AttributeList
+        source_line: 104
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 105
+        terms:
+        - "`convert-document`"
+        contents:
+        - model: TextElement
+          source_line: 105
+          content:
+          - model: TextElement
+            source_line: 105
+            content:
+            - 'Arguments '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 105
+            content:
+            - model: TextElement
+              source_line: 105
+              content:
+              - input
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 105
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 105
+            content:
+            - model: TextElement
+              source_line: 105
+              content:
+              - to
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 105
+            content:
+            - ". Convert the document "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 105
+            content:
+            - model: TextElement
+              source_line: 105
+              content:
+              - input
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 105
+            content:
+            - " to the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 105
+            content:
+            - model: TextElement
+              source_line: 105
+              content:
+              - to
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 105
+            content:
+            - " format with the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 105
+            content:
+            - model: TextElement
+              source_line: 105
+              content:
+              - convert
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 105
+            content:
+            - " tool and report what the conversion loses with the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 105
+            content:
+            - model: TextElement
+              source_line: 105
+              content:
+              - fidelity
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 105
+            content:
+            - " tool."
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 106
+        terms:
+        - "`review-diff`"
+        contents:
+        - model: TextElement
+          source_line: 106
+          content:
+          - model: TextElement
+            source_line: 106
+            content:
+            - 'Arguments '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 106
+            content:
+            - model: TextElement
+              source_line: 106
+              content:
+              - old
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 106
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 106
+            content:
+            - model: TextElement
+              source_line: 106
+              content:
+              - new
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 106
+            content:
+            - ". Review the changes between two versions of a document with the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 106
+            content:
+            - model: TextElement
+              source_line: 106
+              content:
+              - diff
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 106
+            content:
+            - " tool (and the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 106
+            content:
+            - model: TextElement
+              source_line: 106
+              content:
+              - fidelity
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 106
+            content:
+            - " tool when the formats differ)."
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 107
+        terms:
+        - "`lint-and-fix`"
+        contents:
+        - model: TextElement
+          source_line: 107
+          content:
+          - model: TextElement
+            source_line: 107
+            content:
+            - 'Argument '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 107
+            content:
+            - model: TextElement
+              source_line: 107
+              content:
+              - document
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 107
+            content:
+            - ". Lint the document, fix the reported diagnostics and normalise its
+              formatting with the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 107
+            content:
+            - model: TextElement
+              source_line: 107
+              content:
+              - lint
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 107
+            content:
+            - " and "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 107
+            content:
+            - model: TextElement
+              source_line: 107
+              content:
+              - fmt
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 107
+            content:
+            - " tools."
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    - model: Paragraph
+      source_line: 109
+      content:
+      - model: TextElement
+        source_line: 109
+        content:
+        - model: Inline::Monospace
+          source_line: 109
+          content:
+          - model: TextElement
+            source_line: 109
+            content:
+            - prompts/get
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 109
+          content:
+          - " takes the prompt "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 109
+          content:
+          - model: TextElement
+            source_line: 109
+            content:
+            - name
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 109
+          content:
+          - " and an optional "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 109
+          content:
+          - model: TextElement
+            source_line: 109
+            content:
+            - arguments
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 109
+          content:
+          - " object"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 110
+        content:
+        - model: TextElement
+          source_line: 110
+          content:
+          - "(each argument a string) and answers the prompt "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 110
+          content:
+          - model: TextElement
+            source_line: 110
+            content:
+            - description
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 110
+          content:
+          - " and its"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 111
+        content:
+        - model: Inline::Monospace
+          source_line: 111
+          content:
+          - model: TextElement
+            source_line: 111
+            content:
+            - messages
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 111
+          content:
+          - ":"
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 113
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 113
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: json
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 115
+        content:
+        - "{"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 116
+        content:
+        - '  "jsonrpc": "2.0",'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 117
+        content:
+        - '  "id": 4,'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 118
+        content:
+        - '  "result": {'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 119
+        content:
+        - '    "description": "...",'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 120
+        content:
+        - '    "messages": ['
+        line_break: "\n"
+      - model: TextElement
+        source_line: 121
+        content:
+        - '      { "role": "user", "content": { "type": "text", "text": "..." } }'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 122
+        content:
+        - "    ]"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 123
+        content:
+        - "  }"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 124
+        content:
+        - "}"
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    sections: []
+    attribute_list:
+  - model: Section
+    source_line: 127
+    title:
+      model: Title
+      source_line: 127
+      content: Resource and prompt errors
+      level_int: 2
+      line_break: "\n\n"
+    attrs: []
+    contents:
+    - model: List::Definition
+      source_line: 129
+      attrs:
+        model: AttributeList
+        source_line: 129
+        positional:
+        - model: AttributeListAttribute
+          value: horizontal
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      items:
+      - model: List::DefinitionItem
+        source_line: 130
+        terms:
+        - "`-32002`"
+        contents:
+        - model: TextElement
+          source_line: 130
+          content:
+          - model: Inline::Monospace
+            source_line: 130
+            content:
+            - model: TextElement
+              source_line: 130
+              content:
+              - resources/read
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 130
+            content:
+            - " named an unknown resource URI, a docs page that does not exist, or
+              a document path outside the allowed roots."
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      - model: List::DefinitionItem
+        source_line: 131
+        terms:
+        - "`-32602`"
+        contents:
+        - model: TextElement
+          source_line: 131
+          content:
+          - model: Inline::Monospace
+            source_line: 131
+            content:
+            - model: TextElement
+              source_line: 131
+              content:
+              - resources/read
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 131
+            content:
+            - " without a string "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 131
+            content:
+            - model: TextElement
+              source_line: 131
+              content:
+              - uri
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 131
+            content:
+            - ", an unknown prompt name, or a "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 131
+            content:
+            - model: TextElement
+              source_line: 131
+              content:
+              - prompts/get
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 131
+            content:
+            - " call with a missing or mistyped argument."
+            line_break: ''
+          line_break: "\n"
+        delimiter: "::"
+        attached: []
+        nested: []
+      delimiter: "::"
+    sections: []
+    attribute_list:
+  attribute_list:
+- model: Section
+  source_line: 133
+  title:
+    model: Title
+    source_line: 133
     content: Results and errors
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 62
+    source_line: 135
     content:
     - model: TextElement
-      source_line: 62
+      source_line: 135
       content:
       - model: TextElement
-        source_line: 62
+        source_line: 135
         content:
         - 'A tool result is a text content block with '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 62
+        source_line: 135
         content:
         - model: TextElement
-          source_line: 62
+          source_line: 135
           content:
           - isError
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 62
+        source_line: 135
         content:
         - " false:"
         line_break: ''
@@ -1440,11 +2776,11 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Block::SourceCode
-    source_line: 64
+    source_line: 137
     title:
     attributes:
       model: AttributeList
-      source_line: 64
+      source_line: 137
       positional:
       - model: AttributeListAttribute
         value: source
@@ -1455,80 +2791,80 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 66
+      source_line: 139
       content:
       - "{"
       line_break: "\n"
     - model: TextElement
-      source_line: 67
+      source_line: 140
       content:
       - '  "jsonrpc": "2.0",'
       line_break: "\n"
     - model: TextElement
-      source_line: 68
+      source_line: 141
       content:
       - '  "id": 1,'
       line_break: "\n"
     - model: TextElement
-      source_line: 69
+      source_line: 142
       content:
       - '  "result": {'
       line_break: "\n"
     - model: TextElement
-      source_line: 70
+      source_line: 143
       content:
       - '    "content": [{ "type": "text", "text": "= Title\n\nHello *world*.\n" }],'
       line_break: "\n"
     - model: TextElement
-      source_line: 71
+      source_line: 144
       content:
       - '    "isError": false'
       line_break: "\n"
     - model: TextElement
-      source_line: 72
+      source_line: 145
       content:
       - "  }"
       line_break: "\n"
     - model: TextElement
-      source_line: 73
+      source_line: 146
       content:
       - "}"
       line_break: "\n"
     delimiter_char: "-"
     delimiter_len: 4
   - model: Paragraph
-    source_line: 76
+    source_line: 149
     content:
     - model: TextElement
-      source_line: 76
+      source_line: 149
       content:
       - A tool that fails on the document — a parse error, an unsupported format —
       line_break: "\n"
     - model: TextElement
-      source_line: 77
+      source_line: 150
       content:
       - model: TextElement
-        source_line: 77
+        source_line: 150
         content:
         - 'is not a protocol error. The call answers with '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 77
+        source_line: 150
         content:
         - model: TextElement
-          source_line: 77
+          source_line: 150
           content:
           - isError
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 77
+        source_line: 150
         content:
         - " true and a readable"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 78
+      source_line: 151
       content:
       - 'message, so the client can show the cause:'
       line_break: "\n"
@@ -1536,11 +2872,11 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: Block::SourceCode
-    source_line: 80
+    source_line: 153
     title:
     attributes:
       model: AttributeList
-      source_line: 80
+      source_line: 153
       positional:
       - model: AttributeListAttribute
         value: source
@@ -1551,73 +2887,73 @@ sections:
       rejected_named: []
     lines:
     - model: TextElement
-      source_line: 82
+      source_line: 155
       content:
       - "{"
       line_break: "\n"
     - model: TextElement
-      source_line: 83
+      source_line: 156
       content:
       - '  "jsonrpc": "2.0",'
       line_break: "\n"
     - model: TextElement
-      source_line: 84
+      source_line: 157
       content:
       - '  "id": 2,'
       line_break: "\n"
     - model: TextElement
-      source_line: 85
+      source_line: 158
       content:
       - '  "result": {'
       line_break: "\n"
     - model: TextElement
-      source_line: 86
+      source_line: 159
       content:
       - '    "content": ['
       line_break: "\n"
     - model: TextElement
-      source_line: 87
+      source_line: 160
       content:
       - '      { "type": "text", "text": "UnsupportedFormatError: Format ''bogus''
         is not registered. Available formats: asciidoc, markdown, html" }'
       line_break: "\n"
     - model: TextElement
-      source_line: 88
+      source_line: 161
       content:
       - "    ],"
       line_break: "\n"
     - model: TextElement
-      source_line: 89
+      source_line: 162
       content:
       - '    "isError": true'
       line_break: "\n"
     - model: TextElement
-      source_line: 90
+      source_line: 163
       content:
       - "  }"
       line_break: "\n"
     - model: TextElement
-      source_line: 91
+      source_line: 164
       content:
       - "}"
       line_break: "\n"
     delimiter_char: "-"
     delimiter_len: 4
   - model: Paragraph
-    source_line: 94
+    source_line: 167
     content:
     - model: TextElement
-      source_line: 94
+      source_line: 167
       content:
       - An unknown tool is reported the same way. Problems with the protocol itself
       line_break: "\n"
     - model: TextElement
-      source_line: 95
+      source_line: 168
       content:
       - are JSON-RPC errors, and the server keeps serving the next line after each
       line_break: "\n"
     - model: TextElement
-      source_line: 96
+      source_line: 169
       content:
       - 'one:'
       line_break: "\n"
@@ -1625,10 +2961,10 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: List::Definition
-    source_line: 98
+    source_line: 171
     attrs:
       model: AttributeList
-      source_line: 98
+      source_line: 171
       positional:
       - model: AttributeListAttribute
         value: horizontal
@@ -1637,15 +2973,15 @@ sections:
       rejected_named: []
     items:
     - model: List::DefinitionItem
-      source_line: 99
+      source_line: 172
       terms:
       - "`-32700`"
       contents:
       - model: TextElement
-        source_line: 99
+        source_line: 172
         content:
         - model: TextElement
-          source_line: 99
+          source_line: 172
           content:
           - A line that is not JSON (parse error).
           line_break: ''
@@ -1654,15 +2990,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 100
+      source_line: 173
       terms:
       - "`-32600`"
       contents:
       - model: TextElement
-        source_line: 100
+        source_line: 173
         content:
         - model: TextElement
-          source_line: 100
+          source_line: 173
           content:
           - A message that is not a JSON-RPC 2.0 request object.
           line_break: ''
@@ -1671,15 +3007,15 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 101
+      source_line: 174
       terms:
       - "`-32601`"
       contents:
       - model: TextElement
-        source_line: 101
+        source_line: 174
         content:
         - model: TextElement
-          source_line: 101
+          source_line: 174
           content:
           - An unknown method.
           line_break: ''
@@ -1688,46 +3024,75 @@ sections:
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 102
+      source_line: 175
       terms:
       - "`-32602`"
       contents:
       - model: TextElement
-        source_line: 102
+        source_line: 175
         content:
         - model: TextElement
-          source_line: 102
+          source_line: 175
           content:
           - 'A '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 102
+          source_line: 175
           content:
           - model: TextElement
-            source_line: 102
+            source_line: 175
             content:
             - tools/call
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 102
+          source_line: 175
           content:
-          - " whose parameters or arguments do not match the tool's schema."
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 175
+          content:
+          - model: TextElement
+            source_line: 175
+            content:
+            - resources/read
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 175
+          content:
+          - " or "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 175
+          content:
+          - model: TextElement
+            source_line: 175
+            content:
+            - prompts/get
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 175
+          content:
+          - " whose parameters or arguments do not match the schema, or an unknown
+            prompt."
           line_break: ''
         line_break: "\n"
       delimiter: "::"
       attached: []
       nested: []
     - model: List::DefinitionItem
-      source_line: 103
+      source_line: 176
       terms:
       - "`-32603`"
       contents:
       - model: TextElement
-        source_line: 103
+        source_line: 176
         content:
         - model: TextElement
-          source_line: 103
+          source_line: 176
           content:
           - An unexpected server fault.
           line_break: ''
@@ -1735,29 +3100,60 @@ sections:
       delimiter: "::"
       attached: []
       nested: []
+    - model: List::DefinitionItem
+      source_line: 177
+      terms:
+      - "`-32002`"
+      contents:
+      - model: TextElement
+        source_line: 177
+        content:
+        - model: TextElement
+          source_line: 177
+          content:
+          - 'A '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 177
+          content:
+          - model: TextElement
+            source_line: 177
+            content:
+            - resources/read
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 177
+          content:
+          - " URI that names no resource."
+          line_break: ''
+        line_break: "\n"
+      delimiter: "::"
+      attached: []
+      nested: []
     delimiter: "::"
   - model: Paragraph
-    source_line: 105
+    source_line: 179
     content:
     - model: TextElement
-      source_line: 105
+      source_line: 179
       content:
       - model: TextElement
-        source_line: 105
+        source_line: 179
         content:
         - 'A message without an '
         line_break: ''
       - model: Inline::Monospace
-        source_line: 105
+        source_line: 179
         content:
         - model: TextElement
-          source_line: 105
+          source_line: 179
           content:
           - id
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 105
+        source_line: 179
         content:
         - " is a notification and never gets a reply."
         line_break: ''
