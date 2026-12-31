@@ -24,6 +24,11 @@ grammar CeradocAdoc version "0.2.0" {
   # Asciidoctor accepts trailing spaces/tabs on block delimiter lines.
   block_delim_newline = (*(" " / "\t") newline)
   empty_line = "\n"
+  # A blank line may carry only spaces or tabs. Inside a non-verbatim
+  # delimited block it separates paragraphs like an empty line; treating it
+  # as paragraph text stopped the run early and let the closing delimiter
+  # open a new block that swallowed the following section.
+  blank_line = (*(" " / "\t") newline_single)
   keyword = 1*(%x41-5A / %x61-7A / %x30-39 / "_" / "-" / "." / ",")
   file_path = 1*(!"[" any_char)
 
@@ -589,9 +594,9 @@ grammar CeradocAdoc version "0.2.0" {
   # delimiter keeps the paragraph boundary check O(1).
   block_open_delim = (((3*"`") md_lang newline) / ((4*"=") block_delim_newline) / ((4*"_") block_delim_newline) / ((4*"*") block_delim_newline) / ((4*"-") block_delim_newline) / ((4*"+") block_delim_newline) / ((4*".") block_delim_newline) / ((2"-") block_delim_newline))
   block_open = (block_header block_open_delim)
-  container_para_line_3 = (!(table) !(block_image) !(block_open) !(empty_line) !(fence_close) !(page_break) text_line_u)
-  container_para_line_2 = (!(table) !(block_image) !(block_open) !(empty_line) !(fence_close) !(page_break) text_line_u)
-  container_para_line_1 = (!(table) !(block_image) !(empty_line) !(fence_close) !(page_break) text_line_u)
+  container_para_line_3 = (!(table) !(block_image) !(block_open) !(empty_line) !(blank_line) !(fence_close) !(page_break) text_line_u)
+  container_para_line_2 = (!(table) !(block_image) !(block_open) !(empty_line) !(blank_line) !(fence_close) !(page_break) text_line_u)
+  container_para_line_1 = (!(table) !(block_image) !(empty_line) !(blank_line) !(fence_close) !(page_break) text_line_u)
   # A paragraph with a block header (an anchor, a block title or a block
   # attribute list) is a headed paragraph; a bare text run stays a
   # container paragraph so that list markers after a paragraph line
@@ -600,9 +605,9 @@ grammar CeradocAdoc version "0.2.0" {
   container_para_3 = (text_line_u *(container_para_line_3))
   container_para_2 = (text_line_u *(container_para_line_2))
   container_para_1 = (text_line_u *(container_para_line_1))
-  container_3 = ((table as table) / block_image / block_2 / list_1 / (page_break as page_break) / headed_paragraph / container_para_3 / (empty_line as line_break))
-  container_2 = ((table as table) / block_image / block_1 / list_1 / (page_break as page_break) / headed_paragraph / container_para_2 / (empty_line as line_break))
-  container_1 = ((table as table) / block_image / list_1 / (page_break as page_break) / headed_paragraph / container_para_1 / (empty_line as line_break))
+  container_3 = ((table as table) / block_image / block_2 / list_1 / (page_break as page_break) / headed_paragraph / container_para_3 / (empty_line as line_break) / (blank_line as line_break))
+  container_2 = ((table as table) / block_image / block_1 / list_1 / (page_break as page_break) / headed_paragraph / container_para_2 / (empty_line as line_break) / (blank_line as line_break))
+  container_1 = ((table as table) / block_image / list_1 / (page_break as page_break) / headed_paragraph / container_para_1 / (empty_line as line_break) / (blank_line as line_break))
   example_block_3 = (block_header ((set eq_fence_3 = (4*"=")) as delimiter) block_delim_newline ((*(!((state eq_fence_3) block_delim_newline) (container_3 / (empty_line as line_break)))) as lines) [(state eq_fence_3) block_delim_newline])
   quote_block_3 = (block_header ((set us_fence_3 = (4*"_")) as delimiter) block_delim_newline ((*(!((state us_fence_3) block_delim_newline) (container_3 / (empty_line as line_break)))) as lines) [(state us_fence_3) block_delim_newline])
   sidebar_block_3 = (block_header ((set ast_fence_3 = (4*"*")) as delimiter) block_delim_newline ((*(!((state ast_fence_3) block_delim_newline) (container_3 / (empty_line as line_break)))) as lines) [(state ast_fence_3) block_delim_newline])
