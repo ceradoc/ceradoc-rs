@@ -56,7 +56,10 @@ grammar CeradocAdoc version "0.2.0" {
   attribute_list = (&("[") "[" !("[") (((((named_many / positional_one_named_many / positional_many_named_many / positional_many / positional_zero_or_one))) as attribute_array)) as attribute_list "]")
 
   # ---- content.rb: element_id / block_header.rb ----
-  element_id = ((("[[" (keyword) as id "]]") / ("[#" (keyword) as id "]")) newline)
+  # One or more consecutive block-anchor lines before a block or heading;
+  # the last anchor wins as the authored id, matching Asciidoctor.
+  element_id_ref = (("[[" keyword "]]") / ("[#" keyword "]"))
+  element_id = (*(element_id_ref newline &(element_id_ref)) ((("[[" (keyword) as id "]]") / ("[#" (keyword) as id "]")) newline))
 
   # A block header must be followed by something: an attribute list left
   # dangling at EOF has no block to attach to and is paragraph text
