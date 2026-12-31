@@ -972,7 +972,9 @@ impl<'a> Xf<'a> {
         let title_text = self.extract_title_text(&title_value);
         let title_children = self.title_inline_children(&title_value)?;
 
-        let section_id: Option<String> = match get(section, "id") {
+        let raw_id = get(section, "id");
+        let explicit_id = matches!(raw_id, Some(Value::String(s)) if !s.is_empty());
+        let section_id: Option<String> = match raw_id {
             Some(Value::String(s)) => Some(s.clone()),
             Some(Value::Null) | None => generate_id(title_text.as_deref(), parent_id),
             Some(other) => generate_id(title_text.as_deref(), parent_id)
@@ -1026,6 +1028,9 @@ impl<'a> Xf<'a> {
             ("lang", sopt(lang)),
             ("source_line", field_or_null(section, "source_line")),
         ];
+        if explicit_id {
+            attrs.push(("explicit_id", Value::Bool(true)));
+        }
         if !title_children.is_empty() {
             attrs.push(("title_children", Value::Array(title_children)));
         }

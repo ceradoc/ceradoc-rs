@@ -221,3 +221,72 @@ fn link_target_drops_trailing_sentence_punctuation() {
         "See https://www.iec.ch/dyn/www/f?p=103:47:0::::FSP_ORG_ID,FSP_LANG_ID:3228,25."
     );
 }
+
+#[test]
+fn whitespace_only_line_inside_example_block_keeps_following_section() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\n=== Top\n\n====\nfoo\n \nbar\n====\n\n==== Next\n\ntext\n",
+    );
+    let mut sections = Vec::new();
+    find_all_type(&core, "SectionElement", &mut sections);
+    let titles: Vec<&str> = sections
+        .iter()
+        .filter_map(|section| section["title"].as_str())
+        .collect();
+    assert_eq!(titles, vec!["Top", "Next"]);
+    let example = find_type(&core, "ExampleBlock").expect("example block");
+    let paragraphs: Vec<&str> = example["children"]
+        .as_array()
+        .expect("children")
+        .iter()
+        .filter_map(|child| child["content"].as_str())
+        .collect();
+    assert_eq!(paragraphs, vec!["foo", "bar"]);
+}
+
+#[test]
+fn consecutive_block_anchors_keep_section_with_last_authored_id() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n:docfile: t.adoc\n\n\
+[[SE_Part_Art_Sect_Div]]\n\
+[[SE_Part]]\n\
+[[SE_Art]]\n\
+[[SE_Sect]]\n\
+[[SE_Div]]\n\
+==== Part Art\n\nText.\n\n== Next\n\nNext text.\n",
+    );
+    let mut sections = Vec::new();
+    find_all_type(&core, "SectionElement", &mut sections);
+    let titles: Vec<&str> = sections
+        .iter()
+        .filter_map(|section| section["title"].as_str())
+        .collect();
+    assert_eq!(titles, vec!["Part Art", "Next"]);
+    let part = sections
+        .iter()
+        .find(|section| section["title"] == "Part Art")
+        .expect("Part Art section");
+    assert_eq!(part["id"], "SE_Div");
+    assert_eq!(part["explicit_id"], true);
+    let next = sections
+        .iter()
+        .find(|section| section["title"] == "Next")
+        .expect("Next section");
+    assert_eq!(next["id"], "_next");
+    assert!(
+        next.get("explicit_id").is_none(),
+        "generated section omits explicit_id: {next}"
+    );
+    assert!(
+        !core["children"]
+            .as_array()
+            .expect("children")
+            .iter()
+            .any(|child| child["content"] == "[SE_Part_Art_Sect_Div]]"),
+        "anchor lines must not be paragraph text: {core}"
+    );
+}

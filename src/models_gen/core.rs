@@ -1704,6 +1704,8 @@ pub struct CoreSectionElement {
     #[serde(default)]
     pub lang: Option<String>,
     #[serde(default)]
+    pub explicit_id: Option<bool>,
+    #[serde(default)]
     pub title_children: Option<Vec<CoreModel>>,
 }
 
