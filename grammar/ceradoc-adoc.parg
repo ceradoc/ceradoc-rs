@@ -21,6 +21,8 @@ grammar CeradocAdoc version "0.2.0" {
   line_ending = ("\n" / "\r\n")
   newline = 1*("\n" / "\r\n")
   newline_single = ("\n" / "\r\n")
+  # Asciidoctor accepts trailing spaces/tabs on block delimiter lines.
+  block_delim_newline = (*(" " / "\t") newline)
   empty_line = "\n"
   keyword = 1*(%x41-5A / %x61-7A / %x30-39 / "_" / "-" / "." / ",")
   file_path = 1*(!"[" any_char)
@@ -72,7 +74,7 @@ grammar CeradocAdoc version "0.2.0" {
 
   # ---- block.rb: delimiters + title ----
   block_delim_run = 4*(("*" / "=" / "_" / "+" / "." / "-"))
-  block_delimiter = ((block_delim_run / (2"-") / (3*"`")) newline)
+  block_delimiter = ((block_delim_run / (2"-") / (3*"`")) block_delim_newline)
   block_title = (!(block_delimiter) "." !(space / ".") (text) as title newline)
   # A block title stays pending across blank lines: `.Foreword` / `` / Text
   # titles the paragraph, as AsciiDoctor reads it (ceradoc-ruby#727).
@@ -82,7 +84,7 @@ grammar CeradocAdoc version "0.2.0" {
   # and the block attribute lines — in any order (ceradoc-ruby#727: the
   # `[[id]]` / `.title` / `[cols]` table header). Enumerate the orderings;
   # the all-optional last alternative also covers the empty header.
-  block_header = ((block_title_gap) (element_id) (attribute_blocks) / (block_title_gap) (attribute_blocks) (element_id) / (element_id) (block_title_gap) (attribute_blocks) / (element_id) (attribute_blocks) (block_title_gap) / (attribute_blocks) (block_title_gap) (element_id) / (attribute_blocks) (element_id) (block_title_gap) / (attribute_blocks_before_title) (block_title_gap) (attribute_blocks) / (block_title_gap) (element_id) / (block_title_gap) (attribute_blocks) / (element_id) (block_title_gap) / (element_id) (attribute_blocks) / (attribute_blocks) (block_title_gap) / (attribute_blocks) (element_id) / [(block_title_gap)] [(element_id)] [(attribute_blocks)])
+  block_header = ((attribute_blocks_before_title) (element_id) (block_title_gap) (attribute_blocks) / (element_id) (attribute_blocks_before_title) (block_title_gap) (attribute_blocks) / (attribute_blocks_before_title) (block_title_gap) (element_id) (attribute_blocks) / (attribute_blocks_before_title) (block_title_gap) (attribute_blocks) (element_id) / (block_title_gap) (element_id) (attribute_blocks) / (block_title_gap) (attribute_blocks) (element_id) / (element_id) (block_title_gap) (attribute_blocks) / (element_id) (attribute_blocks) (block_title_gap) / (attribute_blocks) (block_title_gap) (element_id) / (attribute_blocks) (element_id) (block_title_gap) / (attribute_blocks_before_title) (block_title_gap) (attribute_blocks) / (block_title_gap) (element_id) / (block_title_gap) (attribute_blocks) / (element_id) (block_title_gap) / (element_id) (attribute_blocks) / (attribute_blocks) (block_title_gap) / (attribute_blocks) (element_id) / [(block_title_gap)] [(element_id)] [(attribute_blocks)])
 
   # ---- text.rb: comment_line / tag / comment_block / include ----
   tag_shape = ("//" !( "/") [1*" "] ("tag" / "end") "::" !( ":") 1*(!"[" any_char))
@@ -141,27 +143,27 @@ grammar CeradocAdoc version "0.2.0" {
   state plus_fence: string
   state dot_fence: string
 
-  eq_content = (!(((state eq_fence_3) newline)) verbatim_line)
-  dash_content = (!(((state dash_fence) newline)) verbatim_line)
-  us_content = (!(((state us_fence_3) newline)) verbatim_line)
-  ast_content = (!(((state ast_fence_3) newline)) verbatim_line)
-  plus_content = (!(((state plus_fence) newline)) verbatim_line)
-  dot_content = (!(((state dot_fence) newline)) verbatim_line)
+  eq_content = (!(((state eq_fence_3) block_delim_newline)) verbatim_line)
+  dash_content = (!(((state dash_fence) block_delim_newline)) verbatim_line)
+  us_content = (!(((state us_fence_3) block_delim_newline)) verbatim_line)
+  ast_content = (!(((state ast_fence_3) block_delim_newline)) verbatim_line)
+  plus_content = (!(((state plus_fence) block_delim_newline)) verbatim_line)
+  dot_content = (!(((state dot_fence) block_delim_newline)) verbatim_line)
   vbreak = (empty_line as line_break)
 
-  # superseded by depth-unrolled forms: example_block = (block_header ((set eq_fence = (4*"=")) as delimiter newline (1*(eq_content / vbreak)) as lines (state eq_fence) newline))
-  source_block = (block_header ((set dash_fence = (4*"-")) as delimiter newline (*(dash_content / vbreak)) as lines [(state dash_fence) newline]))
-  # superseded by depth-unrolled forms: quote_block = (block_header ((set us_fence = (4*"_")) as delimiter newline (1*(us_content / vbreak)) as lines (state us_fence) newline))
-  # superseded by depth-unrolled forms: sidebar_block = (block_header ((set ast_fence = (4*"*")) as delimiter newline (1*(ast_content / vbreak)) as lines (state ast_fence) newline))
-  pass_block = (block_header ((set plus_fence = (4*"+")) as delimiter newline (*(plus_content / vbreak)) as lines [(state plus_fence) newline]))
-  literal_block = (block_header ((set dot_fence = (4*".")) as delimiter newline (*(dot_content / vbreak)) as lines [(state dot_fence) newline]))
+  # superseded by depth-unrolled forms: example_block = (block_header ((set eq_fence = (4*"=")) as delimiter block_delim_newline (1*(eq_content / vbreak)) as lines (state eq_fence) newline))
+  source_block = (block_header ((set dash_fence = (4*"-")) as delimiter block_delim_newline (*(dash_content / vbreak)) as lines [(state dash_fence) block_delim_newline]))
+  # superseded by depth-unrolled forms: quote_block = (block_header ((set us_fence = (4*"_")) as delimiter block_delim_newline (1*(us_content / vbreak)) as lines (state us_fence) newline))
+  # superseded by depth-unrolled forms: sidebar_block = (block_header ((set ast_fence = (4*"*")) as delimiter block_delim_newline (1*(ast_content / vbreak)) as lines (state ast_fence) newline))
+  pass_block = (block_header ((set plus_fence = (4*"+")) as delimiter block_delim_newline (*(plus_content / vbreak)) as lines [(state plus_fence) block_delim_newline]))
+  literal_block = (block_header ((set dot_fence = (4*".")) as delimiter block_delim_newline (*(dot_content / vbreak)) as lines [(state dot_fence) block_delim_newline]))
 
   # block_style_exact: open block — EXACTLY 2 dashes
   state open_fence_3: string
   state open_fence_2: string
   state open_fence_1: string
-  open_content = (!(((state open_fence_3) newline)) verbatim_line)
-  # superseded by depth-unrolled forms: open_block = (block_header ((set open_fence = (2"-")) as delimiter newline (1*(open_content / vbreak)) as lines (state open_fence) newline))
+  open_content = (!(((state open_fence_3) block_delim_newline)) verbatim_line)
+  # superseded by depth-unrolled forms: open_block = (block_header ((set open_fence = (2"-")) as delimiter block_delim_newline (1*(open_content / vbreak)) as lines (state open_fence) newline))
 
   # superseded by depth-unrolled block_3/block_2/block_1
 
@@ -284,13 +286,13 @@ grammar CeradocAdoc version "0.2.0" {
   list_prefix = ((("*" 1*5("*")) / ("." 1*5("."))) " ")
   # Any-depth list markers stop continuation text: a nested list
   # (`** b` under `* a`) attaches as `nested`, not continuation.
-  line_not_text = (!(ulist_head_1 / olist_head_1 / dlist_exact) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(page_break) !(section_prefix))
-  line_not_text_h = (!(ulist_head_1 / olist_head_1 / dlist_head) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(page_break) !(section_prefix))
+  line_not_text = (!(ulist_head_1 / olist_head_1 / dlist_exact) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" block_delim_newline)) !(element_id) !(comment_line) !(tag) !(page_break) !(section_prefix))
+  line_not_text_h = (!(ulist_head_1 / olist_head_1 / dlist_head) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" block_delim_newline)) !(element_id) !(comment_line) !(tag) !(page_break) !(section_prefix))
   # line_not_text with no definition-list detection at all. Only a
   # definition-list item's own first body line uses it: the text after a
   # term's delimiter is that item's definition and is never re-scanned for
   # terms (#703), so a `::` in it must not read as a new list head.
-  line_not_text_nd = (!(ulist_head_1 / olist_head_1) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" newline)) !(element_id) !(comment_line) !(tag) !(page_break) !(section_prefix))
+  line_not_text_nd = (!(ulist_head_1 / olist_head_1) !(ulist_item_head_1) !(ulist_head_2 / olist_head_2) !(ulist_head_3 / olist_head_3) !(ulist_head_4 / olist_head_4) !(ulist_head_5 / olist_head_5) !(list_prefix) !(list_continuation) !(attribute_line) !(block_delimiter) !(("|" "=" "=" "=" block_delim_newline)) !(element_id) !(comment_line) !(tag) !(page_break) !(section_prefix))
   asciidoc_char = ("*" / "_" / ":" / "+" / "=" / "-")
   asciidoc_char_with_id = (asciidoc_char / ("[" "#") / ("[" "["))
   element_id_inline = (("[" "[" (keyword) as id "]" "]") / ("[" "#" (keyword) as id "]"))
@@ -305,6 +307,11 @@ grammar CeradocAdoc version "0.2.0" {
   paragraph_text_line_s = (ptl_guard ((text_any)) as text ((line_ending) as line_break / (!(any_char))))
   paragraph_text_line_m = (ptl_guard ((text_any)) as text ((newline) as line_break / (!(any_char))))
   paragraph = (block_header ((((1*1(paragraph_text_line_0)) ((newline) as line_break / (!(any_char)))) / ((1*(paragraph_text_line_s)) [(1*1(paragraph_text_line_m) ((newline) as line_break / (!(any_char))))]))) as lines *(newline)) as paragraph
+  # A standalone `+` line after a paragraph is a paragraph in Asciidoctor
+  # (the block-continuation line only attaches to list items); parsing it
+  # keeps the enclosing section open instead of dropping its tail.
+  plus_paragraph_line = ((("+" [*(" " / "\t")]) as text) ((newline_single) as line_break / (!(any_char))))
+  plus_paragraph = ((block_header ((1*1(plus_paragraph_line)) as lines) *(newline)) as paragraph)
 
   # ---- admonition.rb ----
   admonition_type = ((("N" / "n") ("O" / "o") ("T" / "t") ("E" / "e")) / (("T" / "t") ("I" / "i") ("P" / "p")) / (("W" / "w") ("A" / "a") ("R" / "r") ("N" / "n") ("I" / "i") ("N" / "n") ("G" / "g")) / (("C" / "c") ("A" / "a") ("U" / "u") ("T" / "t") ("I" / "i") ("O" / "o") ("N" / "n")) / (("I" / "i") ("M" / "m") ("P" / "p") ("O" / "o") ("R" / "r") ("T" / "t") ("A" / "a") ("N" / "n") ("T" / "t")) / (("E" / "e") ("D" / "d") ("I" / "i") ("T" / "t") ("O" / "o") ("R" / "r")) / (("T" / "t") ("O" / "o") ("D" / "d") ("O" / "o")) / (("A" / "a") ("D" / "d") ("M" / "m") ("O" / "o") ("N" / "n") ("I" / "i") ("T" / "t") ("I" / "i") ("O" / "o") ("N" / "n")))
@@ -341,7 +348,10 @@ grammar CeradocAdoc version "0.2.0" {
   list_body_text_line = ([*literal_space] (list_body_text_any as text) list_body_line_ending)
   list_item_continuation_lines = (*(line_not_text list_body_text_line))
   list_attached_block = (admonition_line / unordered_list_1 / ordered_list_1 / paragraph / block_3)
-  list_item_attached = ((*(&(list_continuation) list_continuation list_attached_block)) as attached)
+  # Asciidoctor allows blank (or comment) lines between a list item and
+  # its `+` continuation marker; the separator is only consumed when a
+  # continuation actually follows.
+  list_item_attached = ((*(&(list_item_separator list_continuation) list_item_separator list_continuation list_attached_block)) as attached)
   # a bare marker line is an empty list item — without this
   # arm it falls through to a continuation text line and corrupts
   # the preceding item.
@@ -547,7 +557,7 @@ grammar CeradocAdoc version "0.2.0" {
   section_title_6 = ((((6*8("="))) as level) !("=") [*" "] (text as text) endline_r)
   section_title_7 = ((((7*8("="))) as level) !("=") [*" "] (text as text) endline_r)
   section_title_8 = ((((8*8("="))) as level) !("=") [*" "] (text as text) endline_r)
-  contents_r = ((1*(bibliography / block_image / tag / comment_block / comment_line / include_directive / embed_directive / admonition_line / block_3 / (table as table) / (page_break as page_break) / paragraph / list_1 / (empty_line as line_break))) as contents)
+  contents_r = ((1*(bibliography / block_image / tag / comment_block / comment_line / include_directive / embed_directive / admonition_line / plus_paragraph / block_3 / (table as table) / (page_break as page_break) / paragraph / list_1 / (empty_line as line_break))) as contents)
   section_block_2 = (section_header (section_title_2 as title) [(contents_r)])
   section_block_3 = (section_header (section_title_3 as title) [(contents_r)])
   section_block_4 = (section_header (section_title_4 as title) [(contents_r)])
@@ -571,13 +581,13 @@ grammar CeradocAdoc version "0.2.0" {
   # as text until a blank line or another block starts (ceradoc-ruby#756).
   # A list at the start of the container or after a blank line is matched by
   # the list_1 alternative before the paragraph run.
-  fence_close = ((state eq_fence_3) newline / (state eq_fence_2) newline / (state eq_fence_1) newline / (state dash_fence) newline / (state us_fence_3) newline / (state us_fence_2) newline / (state us_fence_1) newline / (state ast_fence_3) newline / (state ast_fence_2) newline / (state ast_fence_1) newline / (state plus_fence) newline / (state dot_fence) newline / (state open_fence_3) newline / (state open_fence_2) newline / (state open_fence_1) newline / (state md_fence) newline)
+  fence_close = ((state eq_fence_3) block_delim_newline / (state eq_fence_2) block_delim_newline / (state eq_fence_1) block_delim_newline / (state dash_fence) block_delim_newline / (state us_fence_3) block_delim_newline / (state us_fence_2) block_delim_newline / (state us_fence_1) block_delim_newline / (state ast_fence_3) block_delim_newline / (state ast_fence_2) block_delim_newline / (state ast_fence_1) block_delim_newline / (state plus_fence) block_delim_newline / (state dot_fence) block_delim_newline / (state open_fence_3) block_delim_newline / (state open_fence_2) block_delim_newline / (state open_fence_1) block_delim_newline / (state md_fence) newline)
   # Lookahead for the start of a nested delimited block. Parsing the whole
   # `block_2`/`block_1` here re-parses the nested block body on every
   # paragraph line (quadratic on large documents: the SMOL part-41
   # preprocessed AsciiDoc stalled); matching only the header and opening
   # delimiter keeps the paragraph boundary check O(1).
-  block_open_delim = (((3*"`") md_lang newline) / ((4*"=") newline) / ((4*"_") newline) / ((4*"*") newline) / ((4*"-") newline) / ((4*"+") newline) / ((4*".") newline) / ((2"-") newline))
+  block_open_delim = (((3*"`") md_lang newline) / ((4*"=") block_delim_newline) / ((4*"_") block_delim_newline) / ((4*"*") block_delim_newline) / ((4*"-") block_delim_newline) / ((4*"+") block_delim_newline) / ((4*".") block_delim_newline) / ((2"-") block_delim_newline))
   block_open = (block_header block_open_delim)
   container_para_line_3 = (!(table) !(block_image) !(block_open) !(empty_line) !(fence_close) !(page_break) text_line_u)
   container_para_line_2 = (!(table) !(block_image) !(block_open) !(empty_line) !(fence_close) !(page_break) text_line_u)
@@ -593,33 +603,33 @@ grammar CeradocAdoc version "0.2.0" {
   container_3 = ((table as table) / block_image / block_2 / list_1 / (page_break as page_break) / headed_paragraph / container_para_3 / (empty_line as line_break))
   container_2 = ((table as table) / block_image / block_1 / list_1 / (page_break as page_break) / headed_paragraph / container_para_2 / (empty_line as line_break))
   container_1 = ((table as table) / block_image / list_1 / (page_break as page_break) / headed_paragraph / container_para_1 / (empty_line as line_break))
-  example_block_3 = (block_header ((set eq_fence_3 = (4*"=")) as delimiter) newline ((*(!((state eq_fence_3) newline) (container_3 / (empty_line as line_break)))) as lines) [(state eq_fence_3) newline])
-  quote_block_3 = (block_header ((set us_fence_3 = (4*"_")) as delimiter) newline ((*(!((state us_fence_3) newline) (container_3 / (empty_line as line_break)))) as lines) [(state us_fence_3) newline])
-  sidebar_block_3 = (block_header ((set ast_fence_3 = (4*"*")) as delimiter) newline ((*(!((state ast_fence_3) newline) (container_3 / (empty_line as line_break)))) as lines) [(state ast_fence_3) newline])
-  open_block_3 = (block_header ((set open_fence_3 = (2"-")) as delimiter) newline ((*(!((state open_fence_3) newline) (container_3 / (empty_line as line_break)))) as lines) [(state open_fence_3) newline])
+  example_block_3 = (block_header ((set eq_fence_3 = (4*"=")) as delimiter) block_delim_newline ((*(!((state eq_fence_3) block_delim_newline) (container_3 / (empty_line as line_break)))) as lines) [(state eq_fence_3) block_delim_newline])
+  quote_block_3 = (block_header ((set us_fence_3 = (4*"_")) as delimiter) block_delim_newline ((*(!((state us_fence_3) block_delim_newline) (container_3 / (empty_line as line_break)))) as lines) [(state us_fence_3) block_delim_newline])
+  sidebar_block_3 = (block_header ((set ast_fence_3 = (4*"*")) as delimiter) block_delim_newline ((*(!((state ast_fence_3) block_delim_newline) (container_3 / (empty_line as line_break)))) as lines) [(state ast_fence_3) block_delim_newline])
+  open_block_3 = (block_header ((set open_fence_3 = (2"-")) as delimiter) block_delim_newline ((*(!((state open_fence_3) block_delim_newline) (container_3 / (empty_line as line_break)))) as lines) [(state open_fence_3) block_delim_newline])
   block_3 = ((markdown_code_block / example_block_3 / sidebar_block_3 / source_block / quote_block_3 / pass_block / literal_block / open_cast_3 / open_block_3) as block)
-  example_block_2 = (block_header ((set eq_fence_2 = (4*"=")) as delimiter) newline ((*(!((state eq_fence_2) newline) (container_2 / (empty_line as line_break)))) as lines) [(state eq_fence_2) newline])
-  quote_block_2 = (block_header ((set us_fence_2 = (4*"_")) as delimiter) newline ((*(!((state us_fence_2) newline) (container_2 / (empty_line as line_break)))) as lines) [(state us_fence_2) newline])
-  sidebar_block_2 = (block_header ((set ast_fence_2 = (4*"*")) as delimiter) newline ((*(!((state ast_fence_2) newline) (container_2 / (empty_line as line_break)))) as lines) [(state ast_fence_2) newline])
-  open_block_2 = (block_header ((set open_fence_2 = (2"-")) as delimiter) newline ((*(!((state open_fence_2) newline) (container_2 / (empty_line as line_break)))) as lines) [(state open_fence_2) newline])
+  example_block_2 = (block_header ((set eq_fence_2 = (4*"=")) as delimiter) block_delim_newline ((*(!((state eq_fence_2) block_delim_newline) (container_2 / (empty_line as line_break)))) as lines) [(state eq_fence_2) block_delim_newline])
+  quote_block_2 = (block_header ((set us_fence_2 = (4*"_")) as delimiter) block_delim_newline ((*(!((state us_fence_2) block_delim_newline) (container_2 / (empty_line as line_break)))) as lines) [(state us_fence_2) block_delim_newline])
+  sidebar_block_2 = (block_header ((set ast_fence_2 = (4*"*")) as delimiter) block_delim_newline ((*(!((state ast_fence_2) block_delim_newline) (container_2 / (empty_line as line_break)))) as lines) [(state ast_fence_2) block_delim_newline])
+  open_block_2 = (block_header ((set open_fence_2 = (2"-")) as delimiter) block_delim_newline ((*(!((state open_fence_2) block_delim_newline) (container_2 / (empty_line as line_break)))) as lines) [(state open_fence_2) block_delim_newline])
   block_2 = ((markdown_code_block / example_block_2 / sidebar_block_2 / source_block / quote_block_2 / pass_block / literal_block / open_cast_2 / open_block_2) as block)
-  example_block_1 = (block_header ((set eq_fence_1 = (4*"=")) as delimiter) newline ((*(!((state eq_fence_1) newline) (container_1 / (empty_line as line_break)))) as lines) [(state eq_fence_1) newline])
-  quote_block_1 = (block_header ((set us_fence_1 = (4*"_")) as delimiter) newline ((*(!((state us_fence_1) newline) (container_1 / (empty_line as line_break)))) as lines) [(state us_fence_1) newline])
-  sidebar_block_1 = (block_header ((set ast_fence_1 = (4*"*")) as delimiter) newline ((*(!((state ast_fence_1) newline) (container_1 / (empty_line as line_break)))) as lines) [(state ast_fence_1) newline])
-  open_block_1 = (block_header ((set open_fence_1 = (2"-")) as delimiter) newline ((*(!((state open_fence_1) newline) (container_1 / (empty_line as line_break)))) as lines) [(state open_fence_1) newline])
+  example_block_1 = (block_header ((set eq_fence_1 = (4*"=")) as delimiter) block_delim_newline ((*(!((state eq_fence_1) block_delim_newline) (container_1 / (empty_line as line_break)))) as lines) [(state eq_fence_1) block_delim_newline])
+  quote_block_1 = (block_header ((set us_fence_1 = (4*"_")) as delimiter) block_delim_newline ((*(!((state us_fence_1) block_delim_newline) (container_1 / (empty_line as line_break)))) as lines) [(state us_fence_1) block_delim_newline])
+  sidebar_block_1 = (block_header ((set ast_fence_1 = (4*"*")) as delimiter) block_delim_newline ((*(!((state ast_fence_1) block_delim_newline) (container_1 / (empty_line as line_break)))) as lines) [(state ast_fence_1) block_delim_newline])
+  open_block_1 = (block_header ((set open_fence_1 = (2"-")) as delimiter) block_delim_newline ((*(!((state open_fence_1) block_delim_newline) (container_1 / (empty_line as line_break)))) as lines) [(state open_fence_1) block_delim_newline])
   block_1 = ((markdown_code_block / example_block_1 / sidebar_block_1 / source_block / quote_block_1 / pass_block / literal_block / open_cast_1 / open_block_1) as block)
 
   # ---- block_style_exact's verbatim cast: a [source]/[listing]/
   # ---- [literal] attribute list turns the open block body verbatim
   source_cast_attr = (&(("[" ("source" / "listing" / "literal"))) attribute_blocks)
-  open_cast_3 = ((source_cast_attr) ((set open_fence_3 = (2"-")) as delimiter) newline ((*(!((state open_fence_3) newline) verbatim_line / (empty_line as line_break))) as lines) [(state open_fence_3) newline])
-  open_cast_2 = ((source_cast_attr) ((set open_fence_2 = (2"-")) as delimiter) newline ((*(!((state open_fence_2) newline) verbatim_line / (empty_line as line_break))) as lines) [(state open_fence_2) newline])
-  open_cast_1 = ((source_cast_attr) ((set open_fence_1 = (2"-")) as delimiter) newline ((*(!((state open_fence_1) newline) verbatim_line / (empty_line as line_break))) as lines) [(state open_fence_1) newline])
+  open_cast_3 = ((source_cast_attr) ((set open_fence_3 = (2"-")) as delimiter) block_delim_newline ((*(!((state open_fence_3) block_delim_newline) verbatim_line / (empty_line as line_break))) as lines) [(state open_fence_3) block_delim_newline])
+  open_cast_2 = ((source_cast_attr) ((set open_fence_2 = (2"-")) as delimiter) block_delim_newline ((*(!((state open_fence_2) block_delim_newline) verbatim_line / (empty_line as line_break))) as lines) [(state open_fence_2) block_delim_newline])
+  open_cast_1 = ((source_cast_attr) ((set open_fence_1 = (2"-")) as delimiter) block_delim_newline ((*(!((state open_fence_1) block_delim_newline) verbatim_line / (empty_line as line_break))) as lines) [(state open_fence_1) block_delim_newline])
 
   # ---- base.rb rule(:document) — ported members in Ruby order ----
   # the repetition itself is the capture: parenthesize so `as` binds to
   # the star, not the body (per-iteration capture would fragment the tree)
-  document = (*(((header) as header) / document_attributes / bibliography / section_2 / admonition_line / block_3 / block_image / comment_block / comment_line / include_directive / embed_directive / list_1 / (table) as table / (page_break) as page_break / paragraph / tag / (empty_line as line_break) / (any_char as unparsed))) as document
+  document = (*(((header) as header) / document_attributes / bibliography / section_2 / admonition_line / plus_paragraph / block_3 / block_image / comment_block / comment_line / include_directive / embed_directive / list_1 / (table) as table / (page_break) as page_break / paragraph / tag / (empty_line as line_break) / (any_char as unparsed))) as document
 
   entry document: document
 
