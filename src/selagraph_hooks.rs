@@ -56,6 +56,7 @@ pub(crate) fn apply(
         "delimited_block" => ctx.delimited_block(payload),
         "tilde_block" => ctx.tilde_block(payload),
         "typed_block" => ctx.typed_block(payload),
+        "typed_brace_block" => ctx.typed_brace_block(payload),
         "block_image" => ctx.block_image(payload),
         "table" => ctx.table(payload),
         "table_row" => ctx.table_row(payload),
@@ -81,6 +82,7 @@ pub(crate) fn apply(
         "nested_inline" => ctx.nested_inline(payload),
         "interpolation" => ctx.interpolation(payload),
         "insertion" => ctx.insertion(payload),
+        "typed_inline" => ctx.typed_inline(payload),
         "cross_reference_xref" => ctx.cross_reference(payload, "xref"),
         "cross_reference_angle" => ctx.cross_reference(payload, "angle"),
         "stem" => ctx.stem(payload),
@@ -119,6 +121,69 @@ fn text_field(payload: &Value, key: &str) -> Value {
         }
         None => Value::Null,
     }
+}
+
+/// `text_of(node, key)&.strip`: the capture's text stripped, nil when it is
+/// absent or empty.
+fn stripped_text_field(payload: &Value, key: &str) -> Value {
+    match text_field(payload, key) {
+        Value::String(text) => Value::String(ruby_strip(&text)),
+        other => other,
+    }
+}
+
+/// `Ceradoc::Selagraph::TypedHead.parse`: the head of an edition 5 typed
+/// brace form is `type` followed by comma-separated `key: value` fields.
+/// Commas inside a quoted value or a nested bracket/brace belong to the
+/// value.
+fn typed_head_parse(head: &str) -> (String, Vec<(String, String)>) {
+    let parts = typed_head_parts(&ruby_strip(head));
+    let mut iter = parts.into_iter();
+    let type_name = iter.next().map(|part| ruby_strip(&part)).unwrap_or_default();
+    let fields = iter
+        .filter_map(|part| {
+            let (key, value) = part.split_once(':')?;
+            Some((ruby_strip(key), ruby_strip(value)))
+        })
+        .collect();
+    (type_name, fields)
+}
+
+fn typed_head_parts(text: &str) -> Vec<String> {
+    let mut parts: Vec<String> = Vec::new();
+    let mut current = String::new();
+    let mut quote = false;
+    let mut escaped = false;
+    let mut depth: i32 = 0;
+    for character in text.chars() {
+        if escaped {
+            current.push(character);
+            escaped = false;
+        } else if character == '\\' {
+            current.push(character);
+            escaped = true;
+        } else if character == '"' {
+            quote = !quote;
+            current.push(character);
+        } else if !quote && matches!(character, '(' | '[' | '{') {
+            depth += 1;
+            current.push(character);
+        } else if !quote && matches!(character, ')' | ']' | '}') {
+            if depth > 0 {
+                depth -= 1;
+            }
+            current.push(character);
+        } else if character == ',' && !quote && depth == 0 {
+            parts.push(std::mem::take(&mut current));
+        } else {
+            current.push(character);
+        }
+    }
+    parts.push(current);
+    parts
+        .into_iter()
+        .filter(|part| !ruby_strip(part).is_empty())
+        .collect()
 }
 
 /// `lines_of(node, key)`: a repeated line capture as the strings it spelled.
@@ -270,7 +335,13 @@ impl Ctx<'_, '_> {
     }
 
     fn module_import(&self, payload: &Value) -> Result<Value, crate::Error> {
-        Ok(self.mat("ModuleImport", [("name", text_field(payload, "module"))]))
+        Ok(self.mat(
+            "ModuleImport",
+            [
+                ("name", text_field(payload, "module")),
+                ("from", text_field(payload, "from")),
+            ],
+        ))
     }
 
     /// `meta { … }` / `iso-standard.meta { … }` is a metadata block, any other
@@ -327,8 +398,13 @@ impl Ctx<'_, '_> {
             }
             stack.push(ConfigFrame {
                 depth,
-                key: text_field(raw, "key"),
-                value: text_field(raw, "value"),
+                key: stripped_text_field(raw, "key"),
+                value: stripped_text_field(raw, "value"),
+                map_value: if field(raw, "map_open").is_some() {
+                    Value::Bool(true)
+                } else {
+                    Value::Null
+                },
                 entries: braced,
             });
         }
@@ -351,6 +427,7 @@ impl Ctx<'_, '_> {
             [
                 ("key", frame.key),
                 ("value", frame.value),
+                ("map_value", frame.map_value),
                 ("entries", Value::Array(frame.entries)),
             ],
         );
@@ -466,6 +543,76 @@ impl Ctx<'_, '_> {
         }
         self.promote_fields(&mut block);
         Ok(block)
+    }
+
+    /// Edition 5 typed brace block (`{ type: … }`; ceradoc-ruby#781). The
+    /// one-line spelling carries only a head; the block spelling carries its
+    /// entry tree and its ordered body run.
+    fn typed_brace_block(&self, payload: &Value) -> Result<Value, crate::Error> {
+        if let Some(head) = field(payload, "head") {
+            let (type_name, fields) = typed_head_parse(&capture_text(head));
+            let entries = fields
+                .into_iter()
+                .map(|(name, value)| {
+                    self.mat(
+                        "ConfigEntry",
+                        [
+                            ("key", Value::String(name)),
+                            ("value", Value::String(value)),
+                        ],
+                    )
+                })
+                .collect();
+            return Ok(self.mat(
+                "TypedBlock",
+                [
+                    ("type_name", Value::String(type_name)),
+                    ("entries", Value::Array(entries)),
+                    ("body", Value::Array(vec![])),
+                ],
+            ));
+        }
+        let mut entries = self.config_tree(field(payload, "entries").unwrap_or(&Value::Null));
+        let type_index = entries
+            .iter()
+            .position(|entry| field(entry, "key").and_then(Value::as_str) == Some("type"));
+        let type_name = type_index
+            .and_then(|index| entries.get(index))
+            .and_then(|entry| field(entry, "value").cloned())
+            .unwrap_or(Value::Null);
+        if let Some(index) = type_index {
+            entries.remove(index);
+        }
+        let body = self.typed_brace_body(field(payload, "body").unwrap_or(&Value::Null));
+        Ok(self.mat(
+            "TypedBlock",
+            [
+                ("type_name", type_name),
+                ("entries", Value::Array(entries)),
+                ("body", Value::Array(body)),
+            ],
+        ))
+    }
+
+    /// The body run of a typed brace block: a raw line is a `Text` node
+    /// (blank lines included, so the authored separation after the fields
+    /// survives), a nested typed brace block is built recursively.
+    fn typed_brace_body(&self, body: &Value) -> Vec<Value> {
+        capture_items(body)
+            .into_iter()
+            .filter_map(|node| {
+                if is_node_named(node, "TypedBlock") {
+                    Some(node.clone())
+                } else if let Some(text) = field(node, "text") {
+                    Some(self.mat(
+                        "Text",
+                        [("text", Value::String(capture_text(text)))],
+                    ))
+                } else {
+                    None
+                }
+            })
+            .collect()
     }
 
     fn block_image(&self, payload: &Value) -> Result<Value, crate::Error> {
@@ -980,6 +1127,35 @@ impl Ctx<'_, '_> {
         Ok(self.mat("Insertion", [("target", text_field(payload, "target"))]))
     }
 
+    /// `{ type: math.formula, surface: asciimath | w_max }` — an edition 5
+    /// typed brace node. The head carries the type and its slots, the run
+    /// after the bar is content (parsed for nested markup and typed nodes).
+    fn typed_inline(&self, payload: &Value) -> Result<Value, crate::Error> {
+        let head = capture_text(field(payload, "head").unwrap_or(&Value::Null));
+        let (type_name, fields) = typed_head_parse(&head);
+        let content = ruby_strip(&capture_text(
+            field(payload, "content").unwrap_or(&Value::Null),
+        ));
+        let inlines = if content.is_empty() {
+            Vec::new()
+        } else {
+            self.parse_inlines(&content)
+        };
+        let fields: Vec<Value> = fields
+            .into_iter()
+            .map(|(name, value)| self.named_value(name, Value::String(value)))
+            .collect();
+        Ok(self.mat(
+            "TypedNode",
+            [
+                ("type_name", Value::String(type_name)),
+                ("fields", Value::Array(fields)),
+                ("content", Value::String(content)),
+                ("inlines", Value::Array(inlines)),
+            ],
+        ))
+    }
+
     /// `<hdk>` and `<<paddy>>`: two spellings, one meaning; the capture name
     /// records which, so the serializer can put each back the way it was
     /// written.
@@ -1219,6 +1395,7 @@ struct ConfigFrame {
     depth: usize,
     key: Value,
     value: Value,
+    map_value: Value,
     entries: Vec<Value>,
 }
 

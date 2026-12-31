@@ -307,6 +307,7 @@ impl Ctx {
                 vec![node("quote", attrs, content, vec![])]
             }
             "ExampleBlock" => self.titled_block(element, "example"),
+            "TypedBlock" => self.typed_block(element),
             "SidebarBlock" => self.titled_block(element, "sidebar"),
             "AbstractBlock" => self.titled_block(element, "abstract_block"),
             "PartintroBlock" => self.titled_block(element, "partintro_block"),
@@ -360,6 +361,10 @@ impl Ctx {
                 attrs.str("title", str_opt(element, "title"));
                 attrs.str("label", str_opt(element, "annotation_label"));
                 attrs.str("id", str_opt(element, "id"));
+                attrs.str(
+                    "document_profile",
+                    str_opt(element, "document_profile"),
+                );
                 vec![node("admonition", attrs, content, vec![])]
             }
             "ListBlock" => self.list(element),
@@ -398,6 +403,10 @@ impl Ctx {
         attrs.str("id", str_opt(element, "id"));
         attrs.str("title", str_opt(element, "title"));
         attrs.int("level", Some(heading_level(element)));
+        attrs.str(
+            "document_profile",
+            str_opt(element, "document_profile"),
+        );
         vec![node("section", attrs, content, vec![])]
     }
 
@@ -409,7 +418,50 @@ impl Ctx {
         let mut attrs = Attrs::new();
         attrs.str("title", str_opt(element, "title"));
         attrs.str("id", str_opt(element, "id"));
+        if type_name == "example" {
+            attrs.str(
+                "document_profile",
+                str_opt(element, "document_profile"),
+            );
+        }
         vec![node(type_name, attrs, content, vec![])]
+    }
+
+    fn typed_block(&mut self, element: &Value) -> Vec<Value> {
+        let mut groups: Vec<Vec<String>> = Vec::new();
+        let mut current: Vec<String> = Vec::new();
+        for item in array(element, "body") {
+            if type_of(item) != "TypedLine" {
+                continue;
+            }
+            let text = raw_str(item, "text");
+            if text.trim().is_empty() {
+                if !current.is_empty() {
+                    groups.push(std::mem::take(&mut current));
+                }
+            } else {
+                current.push(text);
+            }
+        }
+        if !current.is_empty() {
+            groups.push(current);
+        }
+        let content: Vec<Value> = groups
+            .into_iter()
+            .map(|lines| {
+                let text = lines.join("\n");
+                node("paragraph", Attrs::new(), vec![text_node(&text)], vec![])
+            })
+            .collect();
+        let mut attrs = Attrs::new();
+        attrs.str("semantic_type", str_opt(element, "type_name"));
+        attrs.str("title", str_opt(element, "title"));
+        attrs.str("id", str_opt(element, "id"));
+        attrs.str(
+            "document_profile",
+            str_opt(element, "document_profile"),
+        );
+        vec![node("generic_block", attrs, content, vec![])]
     }
 
     fn code_block(&mut self, element: &Value, type_name: &str, passthrough: bool) -> Vec<Value> {
@@ -435,6 +487,10 @@ impl Ctx {
         attrs.str("semantic_type", str_opt(element, "block_semantic_type"));
         attrs.str("title", str_opt(element, "title"));
         attrs.str("id", str_opt(element, "id"));
+        attrs.str(
+            "document_profile",
+            str_opt(element, "document_profile"),
+        );
         vec![node("generic_block", attrs, content, vec![])]
     }
 

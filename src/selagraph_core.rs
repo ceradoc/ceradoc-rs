@@ -33,21 +33,25 @@ use crate::wire;
 /// Transform a Selagraph format-model value (a `Document`, a single node or
 /// an array of nodes) into the CoreModel hub JSON value.
 pub fn selagraph_to_core(format_model: &Value) -> Result<Value, String> {
-    match format_model {
+    let mut result = match format_model {
         Value::Array(items) => {
             let mut out = Vec::new();
             for item in items {
                 out.push(selagraph_to_core(item)?);
             }
-            Ok(Value::Array(out))
+            Value::Array(out)
         }
-        value if model_is(value, "Document") => transform_document(value),
-        value if model_of(value).is_some() => Ok(Value::Array(convert_blocks(&[value.clone()])?)),
-        other => Err(format!(
-            "expected a Selagraph::Model::Document, got {}",
-            summarize(other)
-        )),
-    }
+        value if model_is(value, "Document") => transform_document(value)?,
+        value if model_of(value).is_some() => Value::Array(convert_blocks(&[value.clone()])?),
+        other => {
+            return Err(format!(
+                "expected a Selagraph::Model::Document, got {}",
+                summarize(other)
+            ))
+        }
+    };
+    crate::document_profile::assign(&mut result);
+    Ok(result)
 }
 
 /// Transform a CoreModel hub JSON value into the Selagraph format-model JSON
@@ -351,10 +355,17 @@ fn apply_document_frame(
                 "selagraph.preamble".to_string(),
                 text_of(node, "directive"),
             ),
-            Some("ModuleImport") => element_attributes.push(element_attribute(
-                "use",
-                Some(text_of(node, "name")),
-            )),
+            Some("ModuleImport") => {
+                let name = text_of(node, "name");
+                element_attributes.push(element_attribute("use", Some(name.clone())));
+                let from = text_of(node, "from");
+                if !from.is_empty() {
+                    element_attributes.push(element_attribute(
+                        &format!("use.from.{name}"),
+                        Some(from),
+                    ));
+                }
+            }
             Some("MetadataBlock") => {
                 let namespace = opt_scalar(node, "namespace");
                 let prefix = match namespace {
@@ -601,6 +612,7 @@ fn convert_node(node: &Value) -> Result<Vec<Value>, String> {
         Some("List") => Ok(vec![convert_list(node)?]),
         Some("Bibliography") => Ok(vec![convert_bibliography(node)?]),
         Some("Definition") => Ok(vec![convert_definition(node)?]),
+        Some("TypedBlock") => Ok(vec![convert_typed_block(node)?]),
         Some("DelimitedBlock") => convert_delimited(node),
         // An insertion pulls in a module-declared element, not a file, so it
         // is passed through with its spelling rather than registered as a
@@ -1024,6 +1036,171 @@ fn language_of(node: &Value) -> Option<String> {
     style_attributes(node).get(1).map(|s| ruby_strip(s))
 }
 
+// ---- typed blocks and typed nodes (edition 5) ----
+
+/// Edition 5 typed brace block (`ceradoc-ruby#781`): the declared type, the
+/// entry tree and the ordered body run travel as typed CoreModel nodes.
+fn convert_typed_block(node: &Value) -> Result<Value, String> {
+    let entries = typed_entries(items_of(node, "entries"));
+    let mut body = Vec::new();
+    for item in items_of(node, "body") {
+        if model_is(item, "TypedBlock") {
+            body.push(convert_typed_block(item)?);
+        } else if model_is(item, "Text") {
+            body.push(core(
+                "TypedLine",
+                vec![("text", sv(&text_of(item, "text")))],
+            ));
+        } else {
+            let text = ser::ruby_chomp(&ser::serialize_selagraph_model(item)?);
+            body.push(core("TypedLine", vec![("text", sv(&text))]));
+        }
+    }
+    Ok(core(
+        "TypedBlock",
+        vec![
+            ("type_name", sopt(opt_scalar(node, "type_name"))),
+            ("entries", Value::Array(entries)),
+            ("body", Value::Array(body)),
+        ],
+    ))
+}
+
+fn typed_entries(entries: &[Value]) -> Vec<Value> {
+    entries
+        .iter()
+        .map(|entry| {
+            core(
+                "TypedEntry",
+                vec![
+                    ("key", sopt(opt_scalar(entry, "key"))),
+                    ("value", sopt(opt_scalar(entry, "value"))),
+                    (
+                        "map_value",
+                        if truthy(get(entry, "map_value")) {
+                            Value::Bool(true)
+                        } else {
+                            Value::Null
+                        },
+                    ),
+                    (
+                        "entries",
+                        Value::Array(typed_entries(items_of(entry, "entries"))),
+                    ),
+                ],
+            )
+        })
+        .collect()
+}
+
+/// The element-attribute marker an edition 5 typed inline node carries on
+/// its semantic CoreModel element.
+const TYPED_NODE_KEY: &str = "selagraph.typed_node";
+
+/// Edition 5 typed inline node. The semantic types the CoreModel already
+/// models lift to their element — a footnote to FootnoteElement (a `reuse:`
+/// reference to FootnoteReference), a math formula to StemElement —
+/// carrying the `selagraph.typed_node` attribute and the head fields so the
+/// way back restores the typed brace spelling. Any other type lands on
+/// TypedInline.
+fn convert_typed_node(node: &Value) -> Result<Value, String> {
+    let fields = items_of(node, "fields");
+    let mut attribute_run: Vec<Value> = vec![element_attribute(
+        TYPED_NODE_KEY,
+        opt_scalar(node, "type_name"),
+    )];
+    attribute_run.extend(fields.iter().map(|entry| {
+        element_attribute(&text_of(entry, "name"), opt_scalar(entry, "value"))
+    }));
+    let inlines = convert_inlines(items_of(node, "inlines"))?;
+    let type_name = text_of(node, "type_name");
+    match type_name.as_str() {
+        "footnote" => convert_typed_footnote(node, fields, attribute_run, inlines),
+        "math.formula" => Ok(core(
+            "StemElement",
+            vec![
+                ("content", sopt(opt_scalar(node, "content"))),
+                (
+                    "stem_type",
+                    sv(&typed_field(fields, "surface")
+                        .unwrap_or_else(|| "asciimath".to_string())),
+                ),
+                ("children", Value::Array(vec![])),
+                ("element_attributes", Value::Array(attribute_run)),
+            ],
+        )),
+        _ => {
+            let entries: Vec<Value> = fields
+                .iter()
+                .map(|entry| {
+                    core(
+                        "TypedEntry",
+                        vec![
+                            ("key", sopt(opt_scalar(entry, "name"))),
+                            ("value", sopt(opt_scalar(entry, "value"))),
+                        ],
+                    )
+                })
+                .collect();
+            Ok(core(
+                "TypedInline",
+                vec![
+                    ("type_name", sopt(opt_scalar(node, "type_name"))),
+                    ("content", sopt(opt_scalar(node, "content"))),
+                    ("children", Value::Array(inlines)),
+                    ("fields", Value::Array(entries)),
+                ],
+            ))
+        }
+    }
+}
+
+fn convert_typed_footnote(
+    node: &Value,
+    fields: &[Value],
+    attribute_run: Vec<Value>,
+    inlines: Vec<Value>,
+) -> Result<Value, String> {
+    if let Some(reuse) = typed_field(fields, "reuse") {
+        return Ok(core(
+            "FootnoteReference",
+            vec![
+                ("id", sv(&reuse)),
+                ("element_attributes", Value::Array(attribute_run)),
+            ],
+        ));
+    }
+    let target = typed_field(fields, "id");
+    let mut value = core(
+        "FootnoteElement",
+        vec![
+            ("content", sv(&typed_plain_text(node))),
+            ("target", sopt(target.clone())),
+            ("children", Value::Array(inlines)),
+            ("element_attributes", Value::Array(attribute_run)),
+        ],
+    );
+    let edges = crate::adoc_core::footnote_edges(target.as_deref(), None);
+    set_key(&mut value, "edges", Value::Array(edges));
+    Ok(value)
+}
+
+fn typed_field(fields: &[Value], name: &str) -> Option<String> {
+    fields
+        .iter()
+        .find(|field| text_of(field, "name") == name)
+        .and_then(|field| opt_scalar(field, "value"))
+}
+
+fn typed_plain_text(node: &Value) -> String {
+    let text = plain_text(items_of(node, "inlines"));
+    if text.is_empty() {
+        text_of(node, "content")
+    } else {
+        text
+    }
+}
+
 // ---- inline ----
 
 fn convert_inlines(nodes: &[Value]) -> Result<Vec<Value>, String> {
@@ -1063,13 +1240,19 @@ fn convert_inline(node: &Value) -> Result<Option<Value>, String> {
                 ("stem_type", sv("asciimath")),
             ],
         ),
-        Some("Footnote") => core(
-            "FootnoteElement",
-            vec![
-                ("content", sv(&text_of(node, "content"))),
-                ("target", sopt(opt_scalar(node, "note_id"))),
-            ],
-        ),
+        Some("Footnote") => {
+            let target = opt_scalar(node, "note_id");
+            let mut value = core(
+                "FootnoteElement",
+                vec![
+                    ("content", sv(&text_of(node, "content"))),
+                    ("target", sopt(target.clone())),
+                ],
+            );
+            let edges = crate::adoc_core::footnote_edges(target.as_deref(), None);
+            set_key(&mut value, "edges", Value::Array(edges));
+            value
+        }
         Some("FootnoteReference") => core(
             "FootnoteReference",
             vec![("id", sopt(opt_scalar(node, "target")))],
@@ -1106,6 +1289,7 @@ fn convert_inline(node: &Value) -> Result<Option<Value>, String> {
         ),
         Some("Entity") => text_content(&format!("&{};", text_of(node, "name"))),
         Some("Escape") => text_content(&text_of(node, "text")),
+        Some("TypedNode") => convert_typed_node(node)?,
         _ => return Ok(None),
     };
     Ok(Some(converted))
@@ -1184,6 +1368,7 @@ fn plain_text_of(node: &Value) -> String {
         Some("FootnoteReference") => format!("footnoteref:[{}]", text_of(node, "target")),
         Some("RoleSpan") => text_of(node, "text"),
         Some("Link") => text_of(node, "target"),
+        Some("TypedNode") => typed_plain_text(node),
         Some("Bold") | Some("Italic") | Some("Monospace") | Some("Superscript")
         | Some("Subscript") => plain_text(items_of(node, "children")),
         _ => String::new(),
@@ -1249,12 +1434,30 @@ fn metadata_value(document_element: &Value, key: &str) -> Option<String> {
 /// element attributes, rebuilt in source order.
 fn frame_nodes(document_element: &Value) -> Vec<Value> {
     let mut nodes = Vec::new();
+    let mut use_from: Vec<(String, Option<String>)> = Vec::new();
     for attribute in items_of(document_element, "element_attributes") {
-        if text_of(attribute, "name") == "use" {
+        let name = text_of(attribute, "name");
+        if name == "use" {
             nodes.push(model(
                 "ModuleImport",
                 vec![("name", sv(&text_of(attribute, "value")))],
             ));
+        } else if let Some(rest) = name.strip_prefix("use.from.") {
+            use_from.push((rest.to_string(), opt_scalar(attribute, "value")));
+        }
+    }
+    for node in &mut nodes {
+        if !model_is(node, "ModuleImport") {
+            continue;
+        }
+        let name = text_of(node, "name");
+        let path = use_from
+            .iter()
+            .rev()
+            .find(|(rest, _)| *rest == name)
+            .and_then(|(_, path)| path.clone());
+        if let Some(path) = path {
+            set_key(node, "from", sv(&path));
         }
     }
     nodes.extend(module_configs(items_of(document_element, "element_attributes")));
@@ -1598,6 +1801,7 @@ fn convert_core_node(
         Some("ListBlock") => Ok(vec![convert_core_list(node)?]),
         Some("Bibliography") => Ok(vec![convert_core_bibliography(node)?]),
         Some("DefinitionList") => Ok(convert_core_definition_list(node)),
+        Some("TypedBlock") => Ok(vec![convert_core_typed_block(node)?]),
         Some("SourceBlock") => Ok(vec![delimited_block(
             node,
             "--",
@@ -1977,21 +2181,10 @@ fn convert_core_inline(node: &Value) -> Result<Vec<Value>, String> {
                 ("style", sv("xref")),
             ],
         ),
-        Some("StemElement") => model(
-            "Stem",
-            vec![("content", sv(&text_of(node, "content")))],
-        ),
-        Some("FootnoteElement") => model(
-            "Footnote",
-            vec![
-                ("note_id", sopt(opt_scalar(node, "target"))),
-                ("content", sv(&text_of(node, "content"))),
-            ],
-        ),
-        Some("FootnoteReference") => model(
-            "FootnoteReference",
-            vec![("target", sopt(opt_scalar(node, "id")))],
-        ),
+        Some("StemElement") => return convert_stem_element(node),
+        Some("FootnoteElement") => return convert_footnote_element(node),
+        Some("FootnoteReference") => return Ok(convert_footnote_reference(node)),
+        Some("TypedInline") => return convert_typed_inline(node),
         Some("SpanElement") => return span_inlines(node),
         // Any other inline element carries its flat text and nothing the
         // Selagraph model has a typed slot for.
@@ -2001,6 +2194,211 @@ fn convert_core_inline(node: &Value) -> Result<Vec<Value>, String> {
         _ => return Ok(vec![]),
     };
     Ok(vec![converted])
+}
+
+// ---- typed blocks and typed nodes (edition 5) ----
+
+fn convert_core_typed_block(node: &Value) -> Result<Value, String> {
+    let entries = convert_core_typed_entries(items_of(node, "entries"));
+    let mut body = Vec::new();
+    for item in items_of(node, "body") {
+        if core_is(item, "TypedBlock") {
+            body.push(convert_core_typed_block(item)?);
+        } else if core_is(item, "TypedLine") {
+            body.push(model(
+                "Text",
+                vec![("text", sv(&text_of(item, "text")))],
+            ));
+        } else {
+            let inlines = convert_core_inlines(items_of(item, "children"))?;
+            body.push(model("Text", vec![("text", sv(&inline_text(&inlines)))]));
+        }
+    }
+    Ok(model(
+        "TypedBlock",
+        vec![
+            ("type_name", sopt(opt_scalar(node, "type_name"))),
+            ("entries", Value::Array(entries)),
+            ("body", Value::Array(body)),
+        ],
+    ))
+}
+
+fn convert_core_typed_entries(entries: &[Value]) -> Vec<Value> {
+    entries
+        .iter()
+        .map(|entry| {
+            model(
+                "ConfigEntry",
+                vec![
+                    ("key", sopt(opt_scalar(entry, "key"))),
+                    ("value", sopt(opt_scalar(entry, "value"))),
+                    (
+                        "map_value",
+                        if truthy(get(entry, "map_value")) {
+                            Value::Bool(true)
+                        } else {
+                            Value::Null
+                        },
+                    ),
+                    (
+                        "entries",
+                        Value::Array(convert_core_typed_entries(items_of(entry, "entries"))),
+                    ),
+                ],
+            )
+        })
+        .collect()
+}
+
+/// The `[type_name, fields]` an edition 5 typed node attached to its
+/// semantic CoreModel element, or nil for an ordinary element.
+fn typed_marker(node: &Value) -> Option<(String, Vec<Value>)> {
+    let attributes = items_of(node, "element_attributes");
+    let marker = attributes
+        .iter()
+        .find(|attribute| text_of(attribute, "name") == TYPED_NODE_KEY)?;
+    let fields = attributes
+        .iter()
+        .filter(|attribute| text_of(attribute, "name") != TYPED_NODE_KEY)
+        .map(|attribute| {
+            model(
+                "NamedValue",
+                vec![
+                    ("name", sopt(opt_scalar(attribute, "name"))),
+                    ("value", sopt(opt_scalar(attribute, "value"))),
+                ],
+            )
+        })
+        .collect();
+    Some((text_of(marker, "value"), fields))
+}
+
+fn with_field(mut fields: Vec<Value>, name: &str, value: Option<String>) -> Vec<Value> {
+    let Some(value) = value else {
+        return fields;
+    };
+    if value.is_empty() {
+        return fields;
+    }
+    if fields.iter().any(|field| text_of(field, "name") == name) {
+        return fields;
+    }
+    fields.push(model(
+        "NamedValue",
+        vec![("name", sv(name)), ("value", sv(&value))],
+    ));
+    fields
+}
+
+fn convert_footnote_element(node: &Value) -> Result<Vec<Value>, String> {
+    let ordinary = || {
+        vec![model(
+            "Footnote",
+            vec![
+                ("note_id", sopt(opt_scalar(node, "target"))),
+                ("content", sv(&text_of(node, "content"))),
+            ],
+        )]
+    };
+    let Some((kind, marker_fields)) = typed_marker(node) else {
+        return Ok(ordinary());
+    };
+    if kind != "footnote" {
+        return Ok(ordinary());
+    }
+    let inlines = convert_core_inlines(items_of(node, "children"))?;
+    let content = if inlines.is_empty() {
+        text_of(node, "content")
+    } else {
+        inline_text(&inlines)
+    };
+    let fields = with_field(marker_fields, "id", opt_scalar(node, "target"));
+    Ok(vec![model(
+        "TypedNode",
+        vec![
+            ("type_name", sv("footnote")),
+            ("fields", Value::Array(fields)),
+            ("content", sv(&content)),
+            ("inlines", Value::Array(inlines)),
+        ],
+    )])
+}
+
+fn convert_footnote_reference(node: &Value) -> Vec<Value> {
+    if let Some((kind, marker_fields)) = typed_marker(node) {
+        if kind == "footnote" {
+            let fields = with_field(marker_fields, "reuse", opt_scalar(node, "id"));
+            return vec![model(
+                "TypedNode",
+                vec![
+                    ("type_name", sv("footnote")),
+                    ("fields", Value::Array(fields)),
+                    ("content", sv("")),
+                    ("inlines", Value::Array(vec![])),
+                ],
+            )];
+        }
+    }
+    vec![model(
+        "FootnoteReference",
+        vec![("target", sopt(opt_scalar(node, "id")))],
+    )]
+}
+
+fn convert_stem_element(node: &Value) -> Result<Vec<Value>, String> {
+    let ordinary = || vec![model("Stem", vec![("content", sv(&text_of(node, "content")))])];
+    let Some((kind, marker_fields)) = typed_marker(node) else {
+        return Ok(ordinary());
+    };
+    if kind != "math.formula" {
+        return Ok(ordinary());
+    }
+    let inlines = convert_core_inlines(items_of(node, "children"))?;
+    let content = if inlines.is_empty() {
+        text_of(node, "content")
+    } else {
+        inline_text(&inlines)
+    };
+    Ok(vec![model(
+        "TypedNode",
+        vec![
+            ("type_name", sv("math.formula")),
+            ("fields", Value::Array(marker_fields)),
+            ("content", sv(&content)),
+            ("inlines", Value::Array(inlines)),
+        ],
+    )])
+}
+
+fn convert_typed_inline(node: &Value) -> Result<Vec<Value>, String> {
+    let inlines = convert_core_inlines(items_of(node, "children"))?;
+    let content = if inlines.is_empty() {
+        text_of(node, "content")
+    } else {
+        inline_text(&inlines)
+    };
+    let fields: Vec<Value> = items_of(node, "fields")
+        .iter()
+        .map(|field| {
+            model(
+                "NamedValue",
+                vec![
+                    ("name", sopt(opt_scalar(field, "key"))),
+                    ("value", sopt(opt_scalar(field, "value"))),
+                ],
+            )
+        })
+        .collect();
+    Ok(vec![model(
+        "TypedNode",
+        vec![
+            ("type_name", sopt(opt_scalar(node, "type_name"))),
+            ("fields", Value::Array(fields)),
+            ("content", sv(&content)),
+            ("inlines", Value::Array(inlines)),
+        ],
+    )])
 }
 
 fn styled(model_name: &str, node: &Value) -> Result<Value, String> {
@@ -2107,6 +2505,7 @@ fn inline_text_of(node: &Value) -> String {
         Some("FootnoteReference") => format!("footnoteref:[{}]", text_of(node, "target")),
         Some("Link") => text_of(node, "target"),
         Some("RoleSpan") => text_of(node, "text"),
+        Some("TypedNode") => ser::serialize_selagraph_model(node).unwrap_or_default(),
         Some("Bold") | Some("Italic") | Some("Monospace") | Some("Superscript")
         | Some("Subscript") => inline_text(items_of(node, "children")),
         _ => String::new(),

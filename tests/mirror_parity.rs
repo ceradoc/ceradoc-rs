@@ -32,7 +32,7 @@ fn mirror_matches_the_ruby_lane_for_asciidoc_edge_cases() {
 ==== C
 
 text
-"####, r####"{"type":"doc","content":[{"type":"floating_title","attrs":{"id":"_t","title":"T","level":0}},{"type":"section","content":[{"type":"section","content":[{"type":"section","content":[{"type":"paragraph","content":[{"type":"text","text":"text"}]}],"attrs":{"title":"C","id":"_a_b_c","level":3}}],"attrs":{"title":"B","id":"_a_b","level":2}}],"attrs":{"title":"A","id":"_a","level":1}}],"attrs":{"title":"T"}}"####),
+"####, r####"{"type":"doc","content":[{"type":"floating_title","attrs":{"id":"_t","title":"T","level":0}},{"type":"section","content":[{"type":"section","content":[{"type":"section","content":[{"type":"paragraph","content":[{"type":"text","text":"text"}]}],"attrs":{"title":"C","id":"_a_b_c","level":3,"document_profile":"clause"}}],"attrs":{"title":"B","id":"_a_b","level":2,"document_profile":"clause"}}],"attrs":{"title":"A","id":"_a","level":1,"document_profile":"clause"}}],"attrs":{"title":"T"}}"####),
         (r####"inline-markup"####, r####"Some *bold*, _italic_, `mono`, and ^sup^ ~sub~.
 "####, r####"{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Some "},{"type":"text","marks":[{"type":"strong"}],"text":"bold"},{"type":"text","text":", "},{"type":"text","marks":[{"type":"emphasis"}],"text":"italic"},{"type":"text","text":", "},{"type":"text","marks":[{"type":"code"}],"text":"mono"},{"type":"text","text":", and "},{"type":"text","marks":[{"type":"superscript"}],"text":"sup"},{"type":"text","text":" "},{"type":"text","marks":[{"type":"subscript"}],"text":"sub"},{"type":"text","text":"."}]}]}"####),
         (r####"nested-unordered"####, r####"* a
@@ -52,7 +52,7 @@ puts 1
 |===
 "####, r####"{"type":"doc","content":[{"type":"table","content":[{"type":"table_head","content":[{"type":"table_row","content":[{"type":"table_cell","content":[{"type":"text","text":"a"}]},{"type":"table_cell","content":[{"type":"text","text":"b"}]}],"attrs":{"header":true}}]},{"type":"table_body","content":[{"type":"table_row","content":[{"type":"table_cell","content":[{"type":"text","text":"1"}]},{"type":"table_cell","content":[{"type":"text","text":"2"}]}]}]}]}]}"####),
         (r####"admonition"####, r####"NOTE: be careful
-"####, r####"{"type":"doc","content":[{"type":"admonition","content":[{"type":"paragraph","content":[{"type":"text","text":"be careful"}]}],"attrs":{"type":"NOTE"}}]}"####),
+"####, r####"{"type":"doc","content":[{"type":"admonition","content":[{"type":"paragraph","content":[{"type":"text","text":"be careful"}]}],"attrs":{"type":"NOTE","document_profile":"note"}}]}"####),
         (r####"definition-list"####, r####"term:: definition
 other:: more
 "####, r####"{"type":"doc","content":[{"type":"dl","content":[{"type":"dt","content":[{"type":"text","text":"term"}]},{"type":"dd","content":[{"type":"text","text":"definition"}]},{"type":"dt","content":[{"type":"text","text":"other"}]},{"type":"dd","content":[{"type":"text","text":"more"}]}]}]}"####),

@@ -67,8 +67,12 @@ grammar CeradocSelagraph version "0.1.0" {
   preamble_directive = (("`" (name_segment as name) spaces line_ending) as preamble)
 
   # `use iso-standard` / `use stem` — declare a semantic vocabulary the
-  # document consumes. This is Selagraph's module import.
-  module_import = (("use" 1*" " (dotted_name as module) spaces line_ending) as module_import)
+  # document consumes. This is Selagraph's module import. A `from` clause
+  # names an LML model schema: `use ceramics from "models/ceramics.lml"`
+  # imports its classes as the module's semantic types (edition 4,
+  # Model schema import).
+  import_path_char = (!(%x22 / "\n" / "\r") any_char)
+  module_import = (("use" 1*" " (dotted_name as module) spaces [("from" 1*" " %x22 (1*import_path_char as from) %x22)] spaces line_ending) as module_import)
 
   # ---- named brace blocks: module configuration and metadata ----
   # `iso-standard { … }`, `document { … }`, `meta { … }`,
@@ -85,7 +89,14 @@ grammar CeradocSelagraph version "0.1.0" {
   brace_block = ((dotted_name as name) spaces "{" line_ending (*(brace_entry) as entries) brace_gap spaces "}" line_ending) as brace_block
 
   brace_gap = (*(blank_line))
-  brace_entry = (brace_gap (((*(" ")) as indent) (dotted_name as key) spaces (( ":" spaces [(config_value) as value] line_ending) / ( "{" line_ending (*(brace_entry) as entries) brace_gap spaces "}" line_ending)))) as entry
+  # Edition 5 (syntax v2) brace entries (ceradoc-ruby#781): the map-valued
+  # field `key: { … }` — a map literal, ordered before the scalar value arm
+  # so `title: {` never reads `{` as the value — the one-line group
+  # `key { k: v, … }` and the braced group `key { … }` all nest through
+  # `entries`, the same entry tree the indentation form produces.
+  brace_entry = (brace_gap (((*(" ")) as indent) (dotted_name as key) spaces ((":" spaces (("{" spaces line_ending) as map_open) (*(brace_entry) as entries) brace_gap spaces "}" line_ending) / (":" spaces (("{" spaces) as map_open) ((*one_line_entry) as entries) spaces "}" line_ending) / ( ":" spaces [(config_value) as value] line_ending) / ( "{" spaces (*(one_line_entry) as entries) spaces "}" line_ending) / ( "{" line_ending (*(brace_entry) as entries) brace_gap spaces "}" line_ending)))) as entry
+  one_line_value = (%x22 (*(("\\" any_char) / !(%x22 / "\n" / "\r") any_char)) %x22)
+  one_line_entry = ((((dotted_name as key) spaces ":" spaces ((one_line_value / (1*(!( "," / "}" / "\n" / "\r") any_char))) as value)) as entry) [","] spaces)
 
   config_value = ((1*line_char))
 
@@ -300,7 +311,7 @@ grammar CeradocSelagraph version "0.1.0" {
   list_marker_2 = (olist_marker_2 / ulist_marker_2)
   list_marker_3 = (olist_marker_3 / ulist_marker_3)
 
-  list_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / heading / tilde_block / typed_block / delimited_block / table_start / block_title / block_attribute / anchor_line / comment_line / admonition_line / attribute_line / block_image / mode_directive / module_declaration / rule_declaration / assert_statement)
+  list_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / heading / tilde_block / typed_block / typed_brace_block / typed_brace_line / delimited_block / table_start / block_title / block_attribute / anchor_line / comment_line / admonition_line / attribute_line / block_image / mode_directive / module_declaration / rule_declaration / assert_statement)
   list_text_line = (!(list_interrupt) !(list_marker_1) !("\n" / "\r") (line_text as text) line_ending)
   # The list family is the marker family: an item rule pairs its own marker
   # with its own list, so a `.` item parses as ordered and a `*` item as
@@ -334,13 +345,30 @@ grammar CeradocSelagraph version "0.1.0" {
   # `stem:[w]:: is the mass fraction …` — a definition list item.
   definition_line = (((1*(!("::" / "\n" / "\r") any_char)) as term) "::" spaces [(line_text) as definition] line_ending) as definition
 
+  # ---- edition 5 typed brace nodes and blocks ----
+  # Edition 5 (syntax v2) writes a typed inline node `{ type: footnote,
+  # id: defectsmass | … }` and a typed block `{ type: image, path: … }` or
+  # `{` newline fields [blank line content] `}` (ceradoc-ruby#781). The bar
+  # distinguishes them: the content-carrying form is an inline node, the
+  # content-less form a block. The head is `type` plus comma-separated
+  # `key: value` fields, read by the tree builder and the engine hooks.
+  typed_brace_span = ("{" (*(typed_brace_span / ("\\" any_char) / !("}" / "{" / "\n" / "\r") any_char)) "}")
+  typed_inline_content = ((*(typed_brace_span / ("\\" any_char) / !("}" / "\n" / "\r") any_char)) as content)
+  typed_inline = ("{" spaces "type" spaces ":" ((1*((!("|" / "}" / "\n" / "\r") any_char))) as head) "|" typed_inline_content "}") as typed_inline
+  typed_block_open = ("{" spaces line_ending)
+  typed_block_close = (spaces "}" spaces line_ending)
+  typed_body_line = (!(typed_block_close) ((((*line_char)) as text) line_ending))
+  typed_body_item = ((typed_brace_block / typed_brace_line) / typed_body_line)
+  typed_brace_block = (typed_block_open (*(brace_entry) as entries) (*(typed_body_item) as body) typed_block_close) as typed_brace_block
+  typed_brace_line = ("{" spaces "type" spaces ":" ((1*(!("|" / "}" / "\n" / "\r") any_char)) as head) spaces "}" spaces line_ending) as typed_brace_block
+
   # ---- paragraphs ----
-  paragraph_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / document_title / module_import / brace_block / review_annotation / term_constructor / method_call / assignment / heading / bare_heading / tilde_block / typed_block / delimited_block / table_start / anchor_line / block_title / block_attribute / block_image / comment_line / comment_block / admonition_line / document_attribute / attribute_line / bibliography_entry / definition_line / (list_marker_1 " ") / (list_marker_2 " ") / (list_marker_3 " "))
+  paragraph_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / document_title / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / heading / bare_heading / tilde_block / typed_block / delimited_block / table_start / anchor_line / block_title / block_attribute / block_image / comment_line / comment_block / admonition_line / document_attribute / attribute_line / bibliography_entry / definition_line / (list_marker_1 " ") / (list_marker_2 " ") / (list_marker_3 " "))
   paragraph_line = (!(paragraph_interrupt) (line_text as text) line_ending)
   paragraph = ((1*paragraph_line) as lines) as paragraph
 
   # ---- the document ----
-  block = (blank_line / comment_block / comment_line / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / document_title / module_import / brace_block / review_annotation / term_constructor / method_call / assignment / admonition_line / document_attribute / anchor_line / block_title / typed_block / block_attribute / block_image / definition_line / attribute_line / bibliography / heading / bare_heading / tilde_block / delimited_block / table / list / paragraph)
+  block = (blank_line / comment_block / comment_line / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / document_title / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / admonition_line / document_attribute / anchor_line / block_title / typed_block / block_attribute / block_image / definition_line / attribute_line / bibliography / heading / bare_heading / tilde_block / delimited_block / table / list / paragraph)
 
   document = ([(shebang)] *(block) as blocks) as document
   entry document: document
@@ -382,7 +410,7 @@ grammar CeradocSelagraph version "0.1.0" {
   superscript = ("^" ((1*(!("^" / "\n" / "\r") any_char)) as text) "^") as superscript
   subscript = ("~" ((1*(!("~" / "\n" / "\r") any_char)) as text) "~") as subscript
 
-  inline = (cross_reference_double / cross_reference_single / insertion / interpolation / stem / footnote / footnoteref / role_span / link / entity / escape_char / bold_unconstrained / bold_constrained / italic_unconstrained / italic_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript)
+  inline = (cross_reference_double / cross_reference_single / insertion / typed_inline / interpolation / stem / footnote / footnoteref / role_span / link / entity / escape_char / bold_unconstrained / bold_constrained / italic_unconstrained / italic_constrained / monospace_unconstrained / monospace_constrained / superscript / subscript)
   inline_chars = ("<" / "{" / "*" / "_" / "`" / "[" / "&" / "\\" / "^" / "~" / ("h" "ttp" / "f" "tp") / macro_kw)
   text_formatted = (&(inline_chars) inline)
   # A character in inline_chars only starts markup when the whole inline
@@ -410,5 +438,10 @@ grammar CeradocSelagraph version "0.1.0" {
     accept "[type: iso-standard.requirement]\n~~~~\nobligation: normative\n\n[type: iso-standard.requirement.specification]\n~~~~~\nThe mass fraction shall not be greater than 15 %.\n~~~~~\n~~~~\n"
     accept "[lang: fr, type: iso-standard.note]\n====\nLa fraction massique ne doit pas dépasser 15 %.\n====\n"
     accept "~~~~\n\nThe mass fraction shall not be greater than 15 %.\n~~~~\n"
+    accept "bibdata {\n  title: {\n    en: Rice\n    fr: Riz\n  }\n  docnumber: 17301\n}\n"
+    accept "identifier { type: pubid.iso, docnumber: 712, year: 2009 }\n"
+    accept "The mass fraction is { type: math.formula, surface: asciimath | w_max } and more.\n"
+    accept "{\ntype: admonition\nkind: note\n\nA note with { type: footnote | a footnote }.\n}\n"
+    accept "{ type: image, path: \"rice_images/rice_image1.png\" }\n"
   }
 }

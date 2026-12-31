@@ -12,6 +12,8 @@ pub struct CoreAbbreviation {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -30,6 +32,8 @@ pub struct CoreAbstractBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -59,6 +63,8 @@ pub struct CoreAnnotationBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -93,6 +99,8 @@ pub struct CoreAnnotationMarker {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -124,6 +132,8 @@ pub struct CoreAnnotationParam {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -142,6 +152,8 @@ pub struct CoreAnnotationSpan {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -194,6 +206,8 @@ pub struct CoreAnnotationTextSection {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -219,11 +233,15 @@ pub struct CoreBibliography {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
     #[serde(default)]
     pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub children: Option<Vec<CoreModel>>,
     #[serde(default)]
     pub level: Option<i64>,
     #[serde(default)]
@@ -237,6 +255,8 @@ pub struct CoreBibliographyEntry {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -262,6 +282,8 @@ pub struct CoreBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -292,6 +314,8 @@ pub struct CoreBoldElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -321,6 +345,8 @@ pub struct CoreCallout {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -339,6 +365,8 @@ pub struct CoreCitationElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -379,6 +407,8 @@ pub struct CoreCommentBlock {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -408,6 +438,8 @@ pub struct CoreCommentLine {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -424,6 +456,8 @@ pub struct CoreCrossReferenceElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -458,6 +492,8 @@ pub struct CoreDefinitionItem {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -483,6 +519,8 @@ pub struct CoreDefinitionList {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -499,6 +537,8 @@ pub struct CoreDocumentElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -529,6 +569,8 @@ pub struct CoreElementAttribute {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub name: Option<String>,
@@ -543,6 +585,8 @@ pub struct CoreEmbed {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -568,6 +612,8 @@ pub struct CoreEmbeddedContent {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -608,6 +654,8 @@ pub struct CoreExampleBlock {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -637,6 +685,8 @@ pub struct CoreFootnote {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -657,6 +707,8 @@ pub struct CoreFootnoteElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -689,6 +741,8 @@ pub struct CoreFootnoteReference {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -703,6 +757,8 @@ pub struct CoreFrontmatterBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -737,6 +793,8 @@ pub struct CoreFrontmatterEntry {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -755,6 +813,8 @@ pub struct CoreFrontmatterValue {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -793,6 +853,8 @@ pub struct CoreHardLineBreakElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -822,6 +884,8 @@ pub struct CoreHeaderElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -835,6 +899,8 @@ pub struct CoreHeaderElement {
     pub children: Option<Vec<CoreModel>>,
     #[serde(default)]
     pub attributes: Option<Box<CoreMetadata>>,
+    #[serde(default)]
+    pub title_children: Option<Vec<CoreModel>>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -844,6 +910,8 @@ pub struct CoreHighlightElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -874,6 +942,8 @@ pub struct CoreHorizontalRuleBlock {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -902,6 +972,8 @@ pub struct CoreImage {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -938,6 +1010,8 @@ pub struct CoreInclude {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -963,6 +1037,8 @@ pub struct CoreIncludeLevelOffset {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -981,6 +1057,8 @@ pub struct CoreIncludeOptions {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1011,6 +1089,8 @@ pub struct CoreInlineElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1039,6 +1119,8 @@ pub struct CoreItalicElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1069,6 +1151,8 @@ pub struct CoreLineBreakElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1097,6 +1181,8 @@ pub struct CoreLinkElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1129,6 +1215,8 @@ pub struct CoreListBlock {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1152,6 +1240,8 @@ pub struct CoreListItem {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1174,6 +1264,8 @@ pub struct CoreListingBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1204,6 +1296,8 @@ pub struct CoreLiteralBlock {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1233,6 +1327,8 @@ pub struct CoreMetadata {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1247,6 +1343,8 @@ pub struct CoreMetadataEntry {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1264,6 +1362,8 @@ pub struct CoreMonospaceElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1294,6 +1394,8 @@ pub struct CoreOpenBlock {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1323,6 +1425,8 @@ pub struct CoreOutputArtifact {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1343,6 +1447,8 @@ pub struct CoreParagraphBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1373,6 +1479,8 @@ pub struct CorePartintroBlock {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1401,6 +1509,8 @@ pub struct CorePassBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1431,6 +1541,8 @@ pub struct CorePreambleElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1453,6 +1565,8 @@ pub struct CoreQuoteBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1485,6 +1599,8 @@ pub struct CoreRawInlineElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1514,6 +1630,8 @@ pub struct CoreReferenceArg {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1532,6 +1650,8 @@ pub struct CoreReviewerBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1566,6 +1686,8 @@ pub struct CoreSectionElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1581,6 +1703,8 @@ pub struct CoreSectionElement {
     pub attributes: Option<Box<CoreMetadata>>,
     #[serde(default)]
     pub lang: Option<String>,
+    #[serde(default)]
+    pub title_children: Option<Vec<CoreModel>>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -1590,6 +1714,8 @@ pub struct CoreSidebarBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1620,6 +1746,8 @@ pub struct CoreSourceBlock {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1648,6 +1776,8 @@ pub struct CoreSpanElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1678,6 +1808,8 @@ pub struct CoreStemBlock {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1706,6 +1838,8 @@ pub struct CoreStemElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1736,6 +1870,8 @@ pub struct CoreStrikethroughElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1765,6 +1901,8 @@ pub struct CoreStructuralElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1787,6 +1925,8 @@ pub struct CoreSubscriptElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1817,6 +1957,8 @@ pub struct CoreSuperscriptElement {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1846,6 +1988,8 @@ pub struct CoreTable {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1868,6 +2012,8 @@ pub struct CoreTableCell {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1900,6 +2046,8 @@ pub struct CoreTableRow {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1918,6 +2066,8 @@ pub struct CoreTerm {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1945,6 +2095,8 @@ pub struct CoreTermElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -1975,6 +2127,8 @@ pub struct CoreTextContent {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -1991,6 +2145,8 @@ pub struct CoreTextElement {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -2021,6 +2177,8 @@ pub struct CoreToc {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -2046,6 +2204,8 @@ pub struct CoreTocEntry {
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
     pub element_attributes: Option<Vec<CoreElementAttribute>>,
@@ -2060,12 +2220,130 @@ pub struct CoreTocEntry {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "TypedBlock")]
+pub struct CoreTypedBlock {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub children: Option<Vec<CoreModel>>,
+    #[serde(default)]
+    pub block_semantic_type: Option<String>,
+    #[serde(default)]
+    pub delimiter_type: Option<String>,
+    #[serde(default)]
+    pub content: Option<String>,
+    #[serde(default)]
+    pub lines: Option<Vec<String>>,
+    #[serde(default)]
+    pub language: Option<String>,
+    #[serde(default)]
+    pub callouts: Option<Vec<CoreCallout>>,
+    #[serde(default)]
+    pub type_name: Option<String>,
+    #[serde(default)]
+    pub entries: Option<Vec<CoreTypedEntry>>,
+    #[serde(default)]
+    pub body: Option<Vec<CoreModel>>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "TypedEntry")]
+pub struct CoreTypedEntry {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub key: Option<String>,
+    #[serde(default)]
+    pub value: Option<String>,
+    #[serde(default)]
+    pub map_value: Option<bool>,
+    #[serde(default)]
+    pub entries: Option<Vec<CoreTypedEntry>>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "TypedInline")]
+pub struct CoreTypedInline {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub children: Option<Vec<CoreModel>>,
+    #[serde(default)]
+    pub format_type: Option<String>,
+    #[serde(default)]
+    pub content: Option<String>,
+    #[serde(default)]
+    pub nested_elements: Option<Vec<CoreModel>>,
+    #[serde(default)]
+    pub target: Option<String>,
+    #[serde(default)]
+    pub stem_type: Option<String>,
+    #[serde(default)]
+    pub constraint: Option<String>,
+    #[serde(default)]
+    pub type_name: Option<String>,
+    #[serde(default)]
+    pub fields: Option<Vec<CoreTypedEntry>>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename = "TypedLine")]
+pub struct CoreTypedLine {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
+    #[serde(default)]
+    pub source_line: Option<i64>,
+    #[serde(default)]
+    pub element_attributes: Option<Vec<CoreElementAttribute>>,
+    #[serde(default)]
+    pub metadata_entries: Option<Vec<CoreMetadataEntry>>,
+    #[serde(default)]
+    pub text: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename = "UnderlineElement")]
 pub struct CoreUnderlineElement {
     #[serde(default)]
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -2095,6 +2373,8 @@ pub struct CoreVerseBlock {
     pub id: Option<String>,
     #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
+    pub document_profile: Option<String>,
     #[serde(default)]
     pub source_line: Option<i64>,
     #[serde(default)]
@@ -2284,6 +2564,14 @@ pub enum CoreModel {
     CoreToc(Box<CoreToc>),
     #[serde(rename = "TocEntry")]
     CoreTocEntry(Box<CoreTocEntry>),
+    #[serde(rename = "TypedBlock")]
+    CoreTypedBlock(Box<CoreTypedBlock>),
+    #[serde(rename = "TypedEntry")]
+    CoreTypedEntry(Box<CoreTypedEntry>),
+    #[serde(rename = "TypedInline")]
+    CoreTypedInline(Box<CoreTypedInline>),
+    #[serde(rename = "TypedLine")]
+    CoreTypedLine(Box<CoreTypedLine>),
     #[serde(rename = "UnderlineElement")]
     CoreUnderlineElement(Box<CoreUnderlineElement>),
     #[serde(rename = "VerseBlock")]

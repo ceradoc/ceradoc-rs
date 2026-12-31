@@ -155,12 +155,14 @@ fn selagraph_inflated_tree_matches_every_sealed_vector() {
 }
 
 #[test]
-fn selagraph_table_row_after_comment_is_kept() {
+fn selagraph_typed_table_keeps_every_row() {
     // The Ruby PARG engine that sealed the vectors once swallowed a PSV table
     // row that follows a comment line between rows; the Rust engine keeps both
-    // (ceradoc/ceradoc-ruby#669). The re-sealed vector now carries the row
-    // (`| Extraneous matter: inorganic …` in rice.sel), so this pins it as a
-    // regression on both the vector and the Rust parse.
+    // (ceradoc/ceradoc-ruby#669). Edition 5 re-sealed rice.sel with the defect
+    // table written as a typed brace block whose body is the raw table rows:
+    // the `| Extraneous matter: inorganic …` row the old comment preceded is
+    // still present, so this pins it as a regression on both the vector and
+    // the Rust parse.
     let path = repo_root().join(
         "roundtrip/vectors/selagraph/format-model/ceradoc/spec/fixtures/selagraph/rice.sel.json",
     );
@@ -171,18 +173,19 @@ fn selagraph_table_row_after_comment_is_kept() {
         .parse("document", &input)
         .expect("parses");
 
-    let pointer = "/blocks/17/blocks/1/blocks/1/blocks/1/rows";
-    let rows = expected
+    let pointer = "/blocks/20/blocks/1/blocks/4";
+    let table = expected
         .pointer(pointer)
-        .and_then(Value::as_array)
-        .expect("the sealed annex table");
-    assert_eq!(rows.len(), 19, "the sealed annex table keeps the row");
+        .expect("the sealed typed table block");
+    assert_eq!(table["type_name"], "table");
+    let body = table["body"].as_array().expect("the table row run");
+    assert_eq!(body.len(), 20, "the sealed table body keeps every row");
     assert_eq!(
-        rows[3].pointer("/cells/0/text").and_then(Value::as_str),
+        body[4].pointer("/text").and_then(Value::as_str),
         Some(
-            "Extraneous matter: inorganic footnote:[Inorganic extraneous matter includes stones, sand, dust, etc.]"
+            "| Extraneous matter: inorganic { type: footnote | Inorganic extraneous matter includes stones, sand, dust, etc. } | 0,5 | 0,5 | 0,5 | 0,5 |"
         ),
-        "the row after the comment line is kept"
+        "the row after the former comment line is kept"
     );
     assert_eq!(actual, expected);
 }

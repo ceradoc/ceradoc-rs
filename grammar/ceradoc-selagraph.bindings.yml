@@ -43,6 +43,7 @@ hooks:
   delimited_block: Hooks#delimited_block
   tilde_block: Hooks#tilde_block
   typed_block: Hooks#typed_block
+  typed_brace_block: Hooks#typed_brace_block
   block_image: Hooks#block_image
   table: Hooks#table
   table_row: Hooks#table_row
@@ -64,6 +65,7 @@ hooks:
   nested_inline: Hooks#nested_inline
   interpolation: Hooks#interpolation
   insertion: Hooks#insertion
+  typed_inline: Hooks#typed_inline
   cross_reference_xref: Hooks#cross_reference_xref
   cross_reference_angle: Hooks#cross_reference_angle
   stem: Hooks#stem
@@ -146,6 +148,12 @@ rules:
     keys: [typed_block]
     model: null
     via: typed_block
+  # Edition 5 typed brace block (`{ type: … }`): the multi-line spelling
+  # captures its entry tree and body run, the one-line spelling its head.
+  typed_brace_block:
+    keys: [typed_brace_block]
+    model: null
+    via: typed_brace_block
   image:
     keys: [image]
     model: Image
@@ -259,6 +267,11 @@ rules:
     keys: [insertion]
     model: Insertion
     via: insertion
+  # Edition 5 typed brace inline node (`{ type: … | … }`).
+  typed_inline:
+    keys: [typed_inline]
+    model: null
+    via: typed_inline
   # `<hdk>` and `<<paddy>>`: the capture name records the spelling.
   cross_reference_xref:
     keys: [cross_reference_xref]

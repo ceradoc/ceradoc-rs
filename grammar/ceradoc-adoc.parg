@@ -565,8 +565,15 @@ grammar CeradocAdoc version "0.2.0" {
   # A list at the start of the container or after a blank line is matched by
   # the list_1 alternative before the paragraph run.
   fence_close = ((state eq_fence_3) newline / (state eq_fence_2) newline / (state eq_fence_1) newline / (state dash_fence) newline / (state us_fence_3) newline / (state us_fence_2) newline / (state us_fence_1) newline / (state ast_fence_3) newline / (state ast_fence_2) newline / (state ast_fence_1) newline / (state plus_fence) newline / (state dot_fence) newline / (state open_fence_3) newline / (state open_fence_2) newline / (state open_fence_1) newline / (state md_fence) newline)
-  container_para_line_3 = (!(table) !(block_image) !(block_2) !(empty_line) !(fence_close) !(page_break) text_line_u)
-  container_para_line_2 = (!(table) !(block_image) !(block_1) !(empty_line) !(fence_close) !(page_break) text_line_u)
+  # Lookahead for the start of a nested delimited block. Parsing the whole
+  # `block_2`/`block_1` here re-parses the nested block body on every
+  # paragraph line (quadratic on large documents: the SMOL part-41
+  # preprocessed AsciiDoc stalled); matching only the header and opening
+  # delimiter keeps the paragraph boundary check O(1).
+  block_open_delim = (((3*"`") md_lang newline) / ((4*"=") newline) / ((4*"_") newline) / ((4*"*") newline) / ((4*"-") newline) / ((4*"+") newline) / ((4*".") newline) / ((2"-") newline))
+  block_open = (block_header block_open_delim)
+  container_para_line_3 = (!(table) !(block_image) !(block_open) !(empty_line) !(fence_close) !(page_break) text_line_u)
+  container_para_line_2 = (!(table) !(block_image) !(block_open) !(empty_line) !(fence_close) !(page_break) text_line_u)
   container_para_line_1 = (!(table) !(block_image) !(empty_line) !(fence_close) !(page_break) text_line_u)
   # A paragraph with a block header (an anchor, a block title or a block
   # attribute list) is a headed paragraph; a bare text run stays a
