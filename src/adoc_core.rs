@@ -48,8 +48,11 @@ pub fn transform_with_engine(engine: &Engine, format_model: &Value) -> Result<Va
 pub fn adoc_element_to_core(format_model: &Value) -> Result<Value, String> {
     let engine = embedded_engine()?;
     let xf = Xf { engine, rich: false, doc_attributes: None };
-    xf.transform_value(format_model)?
-        .ok_or_else(|| "transform produced no value".to_string())
+    let mut value = xf
+        .transform_value(format_model)?
+        .ok_or_else(|| "transform produced no value".to_string())?;
+    crate::document_profile::assign(&mut value);
+    Ok(value)
 }
 
 
@@ -868,7 +871,7 @@ impl<'a> Xf<'a> {
             Some(other) => other.clone(),
         };
 
-        Ok(core(
+        let mut result = core(
             "DocumentElement",
             vec![
                 ("id", doc_id_value),
@@ -876,7 +879,9 @@ impl<'a> Xf<'a> {
                 ("attributes", attributes_value),
                 ("children", Value::Array(children)),
             ],
-        ))
+        );
+        crate::document_profile::assign(&mut result);
+        Ok(result)
     }
 
     fn build_document_attributes(

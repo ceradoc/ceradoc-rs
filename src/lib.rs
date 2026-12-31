@@ -42,6 +42,7 @@ pub mod conformance;
 pub mod conformance_runner;
 pub mod diff;
 pub mod docx_core;
+pub mod document_profile;
 pub mod hooks;
 #[cfg(not(target_os = "windows"))]
 pub mod html;

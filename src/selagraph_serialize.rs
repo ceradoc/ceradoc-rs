@@ -136,7 +136,7 @@ fn opt_scalar(v: &Value, key: &str) -> Option<String> {
 }
 
 /// Ruby `String#chomp` (one trailing record separator).
-fn ruby_chomp(s: &str) -> String {
+pub(crate) fn ruby_chomp(s: &str) -> String {
     if let Some(stripped) = s.strip_suffix("\r\n") {
         stripped.to_string()
     } else if let Some(stripped) = s.strip_suffix('\n') {
@@ -244,7 +244,14 @@ fn serialize_body(node: &Value) -> Result<String, String> {
         "DelimitedBlock" => serialize_delimited(node),
         "Insertion" => Ok(format!("<{}>", text_field(node, "target"))),
         "Interpolation" => Ok(format!("{{ {} }}", text_field(node, "path"))),
-        "ModuleImport" => Ok(format!("use {}", text_field(node, "name"))),
+        "ModuleImport" => {
+            let from = text_field(node, "from");
+            if from.is_empty() {
+                Ok(format!("use {}", text_field(node, "name")))
+            } else {
+                Ok(format!("use {} from \"{from}\"", text_field(node, "name")))
+            }
+        }
         "Preamble" => Ok(format!("`{}", text_field(node, "directive"))),
         "ModeDirective" => Ok(format!("mode: {}", text_field(node, "mode"))),
         "ModuleDeclaration" => serialize_module_declaration(node),
@@ -272,6 +279,7 @@ fn serialize_body(node: &Value) -> Result<String, String> {
             serialize_brace_block(node, &name)
         }
         "ModuleConfig" => serialize_brace_block(node, &text_field(node, "module_name")),
+        "TypedBlock" => serialize_typed_block(node),
         "MethodCall" => serialize_method_call(node),
         // Inline nodes share this entry point; `serialize_inline` errors for
         // anything genuinely unknown.
@@ -593,11 +601,19 @@ fn serialize_entries(entries: &[Value], indent: usize) -> Result<String, String>
     for entry in entries {
         let children = items_of(entry, "entries");
         let key = text_field(entry, "key");
+        let map_value = truthy(get(entry, "map_value"));
         if !children.is_empty() {
+            let opener = if map_value {
+                format!("{key}: {{")
+            } else {
+                format!("{key} {{")
+            };
             out.push_str(&format!(
-                "{pad}{key} {{\n{}{pad}}}\n",
+                "{pad}{opener}\n{}{pad}}}\n",
                 serialize_entries(children, indent + 2)?
             ));
+        } else if map_value {
+            out.push_str(&format!("{pad}{key}: {{\n{pad}}}\n"));
         } else {
             let value = opt_scalar(entry, "value");
             match value {
@@ -607,6 +623,52 @@ fn serialize_entries(entries: &[Value], indent: usize) -> Result<String, String>
         }
     }
     Ok(out)
+}
+
+/// Edition 5 typed brace block (`{ type: … }`; ceradoc-ruby#781). The type
+/// line leads, the remaining entries follow at the block's own indentation,
+/// then the body run verbatim (nested typed blocks and blank lines in source
+/// order).
+fn serialize_typed_block(block: &Value) -> Result<String, String> {
+    let mut out = String::from("{\n");
+    if truthy(get(block, "type_name")) {
+        out.push_str(&format!("type: {}\n", text_field(block, "type_name")));
+    }
+    out.push_str(&serialize_entries(items_of(block, "entries"), 0)?);
+    for item in items_of(block, "body") {
+        if is_model(item, "TypedBlock") {
+            out.push_str(&serialize_typed_block(item)?);
+        } else if is_model(item, "Text") {
+            out.push_str(&text_field(item, "text"));
+            out.push('\n');
+        } else {
+            out.push_str(&ruby_chomp(&serialize_node(item)?));
+            out.push('\n');
+        }
+    }
+    out.push_str("}\n");
+    Ok(out)
+}
+
+/// Edition 5 typed brace inline node (`{ type: … | … }`).
+fn serialize_typed_node(node: &Value) -> Result<String, String> {
+    let mut head = format!("type: {}", text_field(node, "type_name"));
+    for field in items_of(node, "fields") {
+        head.push_str(&format!(
+            ", {}: {}",
+            text_field(field, "name"),
+            text_field(field, "value")
+        ));
+    }
+    let mut body = text_field(node, "content");
+    if body.is_empty() {
+        body = serialize_inlines(items_of(node, "inlines"))?;
+    }
+    if body.is_empty() {
+        Ok(format!("{{ {head} | }}"))
+    } else {
+        Ok(format!("{{ {head} | {body} }}"))
+    }
 }
 
 fn serialize_method_call(call: &Value) -> Result<String, String> {
@@ -700,6 +762,7 @@ fn serialize_inline(node: &Value) -> Result<String, String> {
         "Superscript" => wrap(node, "^"),
         "Subscript" => wrap(node, "~"),
         "Link" => Ok(to_s(get(node, "target"))),
+        "TypedNode" => serialize_typed_node(node),
         other => Err(format!("unknown Selagraph inline: {other}")),
     }
 }
