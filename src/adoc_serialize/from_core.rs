@@ -7,7 +7,123 @@ use serde_json::{json, Value};
 /// Transform a CoreModel hub JSON value into an AsciiDoc format-model
 /// `Document` wire JSON value.
 pub fn from_core_model(core: &Value) -> Result<Value, String> {
-    transform_core(core)
+    let mut prepared = core.clone();
+    escape_table_cell_pipes(&mut prepared, false);
+    restore_verbatim_language_style(&mut prepared);
+    transform_core(&prepared)
+}
+
+/// Ruby `Transform::TableCellEscaping` (ceradoc-ruby#628): a literal pipe
+/// in a table cell's text is escaped so it does not split the cell when
+/// the serialized table is parsed again. The parser consumes the escape,
+/// so CoreModel stores the semantic text and serialization restores it.
+/// Only string attributes named content/text/title inside a TableCell are
+/// escaped; an already escaped pipe is left alone.
+fn escape_table_cell_pipes(value: &mut Value, in_cell: bool) {
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                escape_table_cell_pipes(item, in_cell);
+            }
+        }
+        Value::Object(map) => {
+            let in_cell = in_cell
+                || map.get("type").and_then(Value::as_str) == Some("TableCell");
+            if in_cell {
+                for key in ["content", "text", "title"] {
+                    if let Some(Value::String(text)) = map.get(key) {
+                        let escaped = escape_pipes(text);
+                        if escaped != *text {
+                            map.insert(key.to_string(), Value::String(escaped));
+                        }
+                    }
+                }
+            }
+            for child in map.values_mut() {
+                if child.is_array() || child.is_object() {
+                    escape_table_cell_pipes(child, in_cell);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+fn escape_pipes(text: &str) -> String {
+    if !text.contains('|') {
+        return text.to_string();
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut prev: Option<char> = None;
+    for c in text.chars() {
+        if c == '|' && prev != Some('\\') {
+            out.push('\\');
+        }
+        out.push(c);
+        prev = Some(c);
+    }
+    out
+}
+
+/// Ruby `Transform::VerbatimLanguageStyle` (ceradoc-ruby#799): a verbatim
+/// block whose block header carried a style plus a language arrives with
+/// the language repeated as a positional element attribute and the style
+/// discarded. Restore the leading style on the copy so the attribute list
+/// serializes as `[source,language]`. Copy-on-write at the Ruby layer keeps
+/// the caller's tree intact; the clone above gives the same guarantee.
+fn restore_verbatim_language_style(value: &mut Value) {
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                restore_verbatim_language_style(item);
+            }
+        }
+        Value::Object(map) => {
+            let is_verbatim = matches!(
+                map.get("type").and_then(Value::as_str),
+                Some("PassBlock" | "LiteralBlock")
+            );
+            if is_verbatim {
+                let semantic_missing = match map.get("block_semantic_type") {
+                    None | Some(Value::Null) => true,
+                    Some(Value::String(s)) => s.is_empty(),
+                    _ => false,
+                };
+                let language = match map.get("language") {
+                    Some(Value::String(s)) if !s.is_empty() => Some(s.clone()),
+                    _ => None,
+                };
+                if semantic_missing {
+                    if let Some(language) = language {
+                        let repeated_positional = map
+                            .get("element_attributes")
+                            .and_then(Value::as_array)
+                            .is_some_and(|attrs| {
+                                attrs.iter().any(|attr| {
+                                    let is_attribute_class = match get(attr, "type") {
+                                        Some(Value::String(t)) => t == "ElementAttribute",
+                                        None | Some(Value::Null) => true,
+                                        _ => false,
+                                    };
+                                    is_attribute_class
+                                        && get(attr, "name").and_then(Value::as_str)
+                                            == Some("positional")
+                                        && get(attr, "value")
+                                            == Some(&Value::String(language.clone()))
+                                })
+                            });
+                        if repeated_positional {
+                            map.insert("block_semantic_type".to_string(), sv("source"));
+                        }
+                    }
+                }
+            }
+            for child in map.values_mut() {
+                restore_verbatim_language_style(child);
+            }
+        }
+        _ => {}
+    }
 }
 
 fn transform_core(v: &Value) -> Result<Value, String> {

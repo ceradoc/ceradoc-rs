@@ -2499,6 +2499,51 @@ sections:
           colrowattr: ''
           alignattr: ''
         header: false
+      - model: TableRow
+        columns:
+        - model: TableCell
+          source_line: 260
+          content:
+          - model: TextElement
+            content:
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - SEL004
+                line_break: ''
+              unconstrained: false
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 261
+          content:
+          - model: TextElement
+            content:
+            - |-
+              A section typed with a declared type does not conform to it: its title is
+              missing or forbidden, required content is missing, or its content is not
+              allowed. The same `Conformance` checker backs the evaluator's
+              `schema_violation` diagnostic and the Validation schema.
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        - model: TableCell
+          source_line: 265
+          content:
+          - model: TextElement
+            content:
+            - error
+            line_break: ''
+          repeat: false
+          colrowattr: ''
+          alignattr: ''
+        header: false
       attrs:
         model: AttributeList
         source_line: 242
@@ -2511,26 +2556,101 @@ sections:
         rejected_positional: []
         rejected_named: []
     - model: LineBreak
-      source_line: 260
+      source_line: 267
       line_break: "\n"
+    - model: Paragraph
+      source_line: 268
+      content:
+      - model: TextElement
+        source_line: 268
+        content:
+        - A caller with an externally declared module can bind the rules to that
+        line_break: "\n"
+      - model: TextElement
+        source_line: 269
+        content:
+        - model: TextElement
+          source_line: 269
+          content:
+          - 'module''s vocabulary with '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 269
+          content:
+          - model: TextElement
+            source_line: 269
+            content:
+            - Ceradoc::Selagraph::Lint.rules_for(vocabulary)
+            line_break: ''
+          unconstrained: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 270
+        content:
+        - model: TextElement
+          source_line: 270
+          content:
+          - 'or run them through '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 270
+          content:
+          - model: TextElement
+            source_line: 270
+            content:
+            - 'Ceradoc::Selagraph.lint(text, modules: [module])'
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 270
+          content:
+          - ";"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 271
+        content:
+        - model: Inline::Monospace
+          source_line: 271
+          content:
+          - model: TextElement
+            source_line: 271
+            content:
+            - Ceradoc::Selagraph.validate
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 271
+          content:
+          - " runs the same vocabulary's Validation"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 272
+        content:
+        - schema.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
     sections: []
     attribute_list:
   attribute_list:
 - model: Section
-  source_line: 261
+  source_line: 274
   title:
     model: Title
-    source_line: 261
+    source_line: 274
     content: Adding a formatter or a rule
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 263
+    source_line: 276
     content:
     - model: TextElement
-      source_line: 263
+      source_line: 276
       content:
       - 'Both are additive: one file, one registration, nothing else changes.'
       line_break: "\n"
@@ -2538,54 +2658,54 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: List::Unordered
-    source_line: 265
+    source_line: 278
     prefix: "*"
     items:
     - model: List::Item
-      source_line: 265
+      source_line: 278
       content:
       - model: TextElement
-        source_line: 265
+        source_line: 278
         content:
         - model: TextElement
-          source_line: 265
+          source_line: 278
           content:
           - 'A formatter is one class under '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 265
+          source_line: 278
           content:
           - model: TextElement
-            source_line: 265
+            source_line: 278
             content:
             - ceradoc/lib/ceradoc/formatter/
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 265
+          source_line: 278
           content:
           - " declaring"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 266
+        source_line: 279
         content:
         - model: TextElement
-          source_line: 266
+          source_line: 279
           content:
           - 'its format module, plus one entry in '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 266
+          source_line: 279
           content:
           - model: TextElement
-            source_line: 266
+            source_line: 279
             content:
             - Ceradoc::Formatter::FORMATTERS
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 266
+          source_line: 279
           content:
           - "."
           line_break: ''
@@ -2595,119 +2715,119 @@ sections:
       attached: []
       nested:
     - model: List::Item
-      source_line: 267
+      source_line: 280
       content:
       - model: TextElement
-        source_line: 267
+        source_line: 280
         content:
         - model: TextElement
-          source_line: 267
+          source_line: 280
           content:
           - 'A rule is one class under the format''s '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 267
+          source_line: 280
           content:
           - model: TextElement
-            source_line: 267
+            source_line: 280
             content:
             - lint/
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 267
+          source_line: 280
           content:
           - " directory declaring "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 267
+          source_line: 280
           content:
           - model: TextElement
-            source_line: 267
+            source_line: 280
             content:
             - rule_id
             line_break: ''
           unconstrained: false
         line_break: "\n"
       - model: TextElement
-        source_line: 268
+        source_line: 281
         content:
         - model: TextElement
-          source_line: 268
+          source_line: 281
           content:
           - 'and '
           line_break: ''
         - model: Inline::Monospace
-          source_line: 268
+          source_line: 281
           content:
           - model: TextElement
-            source_line: 268
+            source_line: 281
             content:
             - applies_to
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 268
+          source_line: 281
           content:
           - ", plus one entry in that format's "
           line_break: ''
         - model: Inline::Monospace
-          source_line: 268
+          source_line: 281
           content:
           - model: TextElement
-            source_line: 268
+            source_line: 281
             content:
             - Lint::RULES
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 268
+          source_line: 281
           content:
           - ". Reuse the"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 269
+        source_line: 282
         content:
         - model: TextElement
-          source_line: 269
+          source_line: 282
           content:
           - shared invariant templates (
           line_break: ''
         - model: Inline::Monospace
-          source_line: 269
+          source_line: 282
           content:
           - model: TextElement
-            source_line: 269
+            source_line: 282
             content:
             - Ceradoc::Lint::Template
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 269
+          source_line: 282
           content:
           - ") and the shared model"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 270
+        source_line: 283
         content:
         - model: TextElement
-          source_line: 270
+          source_line: 283
           content:
           - walk (
           line_break: ''
         - model: Inline::Monospace
-          source_line: 270
+          source_line: 283
           content:
           - model: TextElement
-            source_line: 270
+            source_line: 283
             content:
             - Ceradoc::Lint::Walker
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 270
+          source_line: 283
           content:
           - ") instead of writing a third traversal."
           line_break: ''
@@ -2718,43 +2838,43 @@ sections:
       nested:
     ol_count: 1
   - model: LineBreak
-    source_line: 271
+    source_line: 284
     line_break: "\n"
   sections: []
   attribute_list:
 - model: Section
-  source_line: 272
+  source_line: 285
   title:
     model: Title
-    source_line: 272
+    source_line: 285
     content: CI gates
     level_int: 1
     line_break: "\n\n"
   attrs: []
   contents:
   - model: Paragraph
-    source_line: 274
+    source_line: 287
     content:
     - model: TextElement
-      source_line: 274
+      source_line: 287
       content:
       - model: Inline::Monospace
-        source_line: 274
+        source_line: 287
         content:
         - model: TextElement
-          source_line: 274
+          source_line: 287
           content:
           - ".github/workflows/formatting-lint.yml"
           line_break: ''
         unconstrained: false
       - model: TextElement
-        source_line: 274
+        source_line: 287
         content:
         - " runs three checks on every pull"
         line_break: ''
       line_break: "\n"
     - model: TextElement
-      source_line: 275
+      source_line: 288
       content:
       - 'request:'
       line_break: "\n"
@@ -2762,68 +2882,68 @@ sections:
     tdsinglepara: false
     trailing_newlines:
   - model: List::Ordered
-    source_line: 277
+    source_line: 290
     prefix: "."
     items:
     - model: List::Item
-      source_line: 277
+      source_line: 290
       content:
       - model: TextElement
-        source_line: 277
+        source_line: 290
         content:
         - model: Inline::Monospace
-          source_line: 277
+          source_line: 290
           content:
           - model: TextElement
-            source_line: 277
+            source_line: 290
             content:
             - ceradoc fmt --check
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 277
+          source_line: 290
           content:
           - " over the canonical corpus"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 278
+        source_line: 291
         content:
         - model: TextElement
-          source_line: 278
+          source_line: 291
           content:
           - "("
           line_break: ''
         - model: Inline::Monospace
-          source_line: 278
+          source_line: 291
           content:
           - model: TextElement
-            source_line: 278
+            source_line: 291
             content:
             - ceradoc/spec/fixtures/canonical/
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 278
+          source_line: 291
           content:
           - "), so the committed corpus cannot drift"
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 279
+        source_line: 292
         content:
         - model: TextElement
-          source_line: 279
+          source_line: 292
           content:
           - away from the formatters and a formatter change that alters its output
             cannot
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 280
+        source_line: 293
         content:
         - model: TextElement
-          source_line: 280
+          source_line: 293
           content:
           - land unnoticed.
           line_break: ''
@@ -2833,22 +2953,22 @@ sections:
       attached: []
       nested:
     - model: List::Item
-      source_line: 281
+      source_line: 294
       content:
       - model: TextElement
-        source_line: 281
+        source_line: 294
         content:
         - model: Inline::Monospace
-          source_line: 281
+          source_line: 294
           content:
           - model: TextElement
-            source_line: 281
+            source_line: 294
             content:
             - ceradoc lint --fail_on error
             line_break: ''
           unconstrained: false
         - model: TextElement
-          source_line: 281
+          source_line: 294
           content:
           - " over the same corpus."
           line_break: ''
@@ -2858,23 +2978,23 @@ sections:
       attached: []
       nested:
     - model: List::Item
-      source_line: 282
+      source_line: 295
       content:
       - model: TextElement
-        source_line: 282
+        source_line: 295
         content:
         - model: TextElement
-          source_line: 282
+          source_line: 295
           content:
           - The formatter and lint spec suites, which pin the fixed-point property
             and
           line_break: ''
         line_break: "\n"
       - model: TextElement
-        source_line: 283
+        source_line: 296
         content:
         - model: TextElement
-          source_line: 283
+          source_line: 296
           content:
           - every rule with real model instances.
           line_break: ''
@@ -2885,37 +3005,37 @@ sections:
       nested:
     ol_count: 1
   - model: LineBreak
-    source_line: 284
+    source_line: 297
     line_break: "\n"
   - model: Paragraph
-    source_line: 285
+    source_line: 298
     content:
     - model: TextElement
-      source_line: 285
+      source_line: 298
       content:
       - The canonical corpus is the set of files the formatters themselves wrote;
         the
       line_break: "\n"
     - model: TextElement
-      source_line: 286
+      source_line: 299
       content:
       - other fixtures are deliberately non-canonical parser inputs, and the wider
       line_break: "\n"
     - model: TextElement
-      source_line: 287
+      source_line: 300
       content:
       - committed corpus is recorded as a gap rather than silently excluded — see
       line_break: "\n"
     - model: TextElement
-      source_line: 288
+      source_line: 301
       content:
       - model: Inline::Link
-        source_line: 288
+        source_line: 301
         path: "/ceradoc/references/limitations/"
         name: Known Limitations
         right_constrain: false
       - model: TextElement
-        source_line: 288
+        source_line: 301
         content:
         - "."
         line_break: ''

@@ -1,0 +1,203 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Paragraph
+  attributes: []
+  text: This is [^paragraph][^header][^blockquote][^codeblock][^list][^table][^hrule][^mathblock][^html]
+  children:
+  - model: Text
+    attributes: []
+    content: This is [^paragraph][^header][^blockquote][^codeblock][^list][^table][^hrule][^mathblock][^html]
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^paragraph]:
+    A paragraph
+  children:
+  - model: Text
+    attributes: []
+    content: "[^paragraph]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: A paragraph
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^header]:
+    # A header
+  children:
+  - model: Text
+    attributes: []
+    content: "[^header]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "# A header"
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^blockquote]:
+    > blockquote
+    >
+    > paragraph
+  children:
+  - model: Text
+    attributes: []
+    content: "[^blockquote]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "> blockquote"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: ">"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "> paragraph"
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^codeblock]:
+    codeblock
+  children:
+  - model: Text
+    attributes: []
+    content: "[^codeblock]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: codeblock
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^list]:
+    * item 1
+    * item 2
+    * sub item
+  children:
+  - model: Text
+    attributes: []
+    content: "[^list]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "*"
+  - model: Text
+    attributes: []
+    content: " item 1"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "*"
+  - model: Text
+    attributes: []
+    content: " item 2"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "*"
+  - model: Text
+    attributes: []
+    content: " sub item"
+- model: CodeBlock
+  attributes: []
+  code: |2-
+        > blockquote
+        >
+        > # header
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^table]:
+    | a | b |
+    | c | d |
+  children:
+  - model: Text
+    attributes: []
+    content: "[^table]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| a | b |"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "| c | d |"
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^hrule]:
+    ***
+  children:
+  - model: Text
+    attributes: []
+    content: "[^hrule]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "***"
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^mathblock]:
+    $$x + 2$$
+  children:
+  - model: Text
+    attributes: []
+    content: "[^mathblock]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "$$x + 2$$"
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^html]:
+    <div>test
+    </div>
+  children:
+  - model: Text
+    attributes: []
+    content: "[^html]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "<div>test"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "</div>"

@@ -1,0 +1,1992 @@
+---
+model: Document
+source_line: 1
+header:
+  model: Header
+  source_line: 1
+  title:
+    model: Title
+    content:
+      model: TextElement
+      content:
+      - Metanorma now supports LaTeX input (`tex2mn` in alpha!)
+      line_break: ''
+    level_int: 0
+    line_break: "\n"
+  author:
+  revision:
+sections:
+- model: Paragraph
+  source_line: 3
+  content:
+  - model: TextElement
+    source_line: 3
+    content:
+    - Standards authors, especially those who have been writing exclusively
+    line_break: "\n"
+  - model: TextElement
+    source_line: 4
+    content:
+    - in LaTeX/TeX in their lives (you know who you are, cryptographers),
+    line_break: "\n"
+  - model: TextElement
+    source_line: 5
+    content:
+    - have long requested for the ability to create Metanorma output using LaTeX
+    line_break: "\n"
+  - model: TextElement
+    source_line: 6
+    content:
+    - syntax instead of our beloved AsciiDoc.
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Paragraph
+  source_line: 8
+  content:
+  - model: TextElement
+    source_line: 8
+    content:
+    - This has been particularly challenging for us since they have been constant
+    line_break: "\n"
+  - model: TextElement
+    source_line: 9
+    content:
+    - 'in their feedback: comments, suggestions, recommendations, and eventually the'
+    line_break: "\n"
+  - model: TextElement
+    source_line: 10
+    content:
+    - very strongly worded demands...
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Paragraph
+  source_line: 12
+  content:
+  - model: TextElement
+    source_line: 12
+    content:
+    - Today we finally acknowledge their request with actions and finally free
+    line_break: "\n"
+  - model: TextElement
+    source_line: 13
+    content:
+    - ourselves from TeXtual abuse (just kidding).
+    line_break: "\n"
+  attributes:
+  tdsinglepara: false
+  trailing_newlines:
+- model: Section
+  source_line: 15
+  title:
+    model: Title
+    source_line: 15
+    content: Introducing tex2mn
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 17
+    content:
+    - model: TextElement
+      source_line: 17
+      content:
+      - model: Inline::Monospace
+        source_line: 17
+        content:
+        - model: TextElement
+          source_line: 17
+          content:
+          - tex2mn
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 17
+        content:
+        - ", as you would have guessed, stands for "
+        line_break: ''
+      - model: Inline::Italic
+        source_line: 17
+        content:
+        - model: TextElement
+          source_line: 17
+          content:
+          - LaTeX to Metanorma
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 17
+        content:
+        - "."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 19
+    content:
+    - model: TextElement
+      source_line: 19
+      content:
+      - With this new tool we will help LaTeX authors write Metanorma documents
+      line_break: "\n"
+    - model: TextElement
+      source_line: 20
+      content:
+      - without abandoning the comforts of their beloved language.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 22
+    content:
+    - model: TextElement
+      source_line: 22
+      content:
+      - model: TextElement
+        source_line: 22
+        content:
+        - 'The function of '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 22
+        content:
+        - model: TextElement
+          source_line: 22
+          content:
+          - tex2mn
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 22
+        content:
+        - " is twofold:"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Ordered
+    source_line: 24
+    prefix: "."
+    items:
+    - model: List::Item
+      source_line: 24
+      content:
+      - model: TextElement
+        source_line: 24
+        content:
+        - model: TextElement
+          source_line: 24
+          content:
+          - mapping the semantics of the Metanorma standard onto a LaTeX document
+            class, and
+          line_break: ''
+        line_break: "\n"
+      marker: "."
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 25
+      content:
+      - model: TextElement
+        source_line: 25
+        content:
+        - model: TextElement
+          source_line: 25
+          content:
+          - providing a simple command to convert LaTeX documents to Metanorma-flavoured
+            AsciiDoc.
+          line_break: ''
+        line_break: "\n"
+      marker: "."
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 26
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 27
+    content:
+    - model: TextElement
+      source_line: 27
+      content:
+      - Effectively, this means that *LaTeX will become a first-class citizen among
+      line_break: "\n"
+    - model: TextElement
+      source_line: 28
+      content:
+      - Metanorma input formats* -- on par with AsciiDoc!
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 30
+    content:
+    - model: TextElement
+      source_line: 30
+      content:
+      - model: TextElement
+        source_line: 30
+        content:
+        - 'We just released version '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 30
+        content:
+        - model: TextElement
+          source_line: 30
+          content:
+          - 0.1.0
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 30
+        content:
+        - "."
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 31
+      content:
+      - It's an alpha but you can already compile simple documents.
+      line_break: "\n"
+    - model: TextElement
+      source_line: 32
+      content:
+      - Watch the screencast below to take a quick peek before we delve into the details.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Image::BlockImage
+    source_line: 34
+    title: Generating a Metanorma document using `tex2mn`
+    src: "/assets/blog/2019-10-08-tex2mn_screencast.gif"
+    alt: Generating a Metanorma document using `tex2mn`
+    attributes:
+      model: AttributeList
+      positional: []
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    line_break: "\n"
+    colons: "::"
+  - model: Admonition
+    source_line: 39
+    content:
+      model: TextElement
+      source_line: 39
+      content:
+      - model: TextElement
+        source_line: 39
+        content:
+        - 'See the full screencast at '
+        line_break: ''
+      - model: Inline::Link
+        source_line: 39
+        path: https://youtu.be/p12BwLK3mw4
+        name: YouTube
+        right_constrain: false
+      - model: TextElement
+        source_line: 39
+        content:
+        - "!"
+        line_break: ''
+      line_break: "\n"
+    type: NOTE
+    line_break: ''
+  - model: LineBreak
+    source_line: 40
+    line_break: "\n"
+  - model: LineBreak
+    source_line: 41
+    line_break: "\n"
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 42
+  title:
+    model: Title
+    source_line: 42
+    content: Usage of LaTeX Metanorma
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 44
+    content:
+    - model: TextElement
+      source_line: 44
+      content:
+      - model: TextElement
+        source_line: 44
+        content:
+        - 'To start, get the Metanorma LaTeX document class '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 44
+        content:
+        - model: TextElement
+          source_line: 44
+          content:
+          - Metanorma.cls
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 44
+        content:
+        - " from"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 45
+      content:
+      - model: Inline::Link
+        source_line: 45
+        path: https://github.com/metanorma/tex2mn/tree/v0.1.0
+        name: the repository
+        right_constrain: false
+      - model: TextElement
+        source_line: 45
+        content:
+        - "."
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 46
+      content:
+      - 'Once it''s in your work folder, you can start writing your document:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 48
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 48
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: latex
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 50
+      content:
+      - "\\documentclass{Metanorma}"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 51
+      line_break: "\n"
+    - model: TextElement
+      source_line: 52
+      content:
+      - "\\title{Sample document}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 53
+      content:
+      - "\\set{author}{John Doe}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 54
+      content:
+      - "\\set{author-phonetic}{jän dō}"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 55
+      line_break: "\n"
+    - model: TextElement
+      source_line: 56
+      content:
+      - "\\begin{document}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 57
+      content:
+      - "  \\maketitle"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 58
+      content:
+      - "  \\tableofcontents"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 59
+      content:
+      - "  \\bigskip"
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 60
+      line_break: "\n"
+    - model: TextElement
+      source_line: 61
+      content:
+      - "  This is the beginning of our sample document."
+      line_break: "\n"
+    - model: TextElement
+      source_line: 62
+      content:
+      - "  The author is \\get{author}, which is pronounced \\get{author-phonetic}."
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 63
+      line_break: "\n"
+    - model: TextElement
+      source_line: 64
+      content:
+      - "  % ..."
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 65
+      line_break: "\n"
+    - model: TextElement
+      source_line: 66
+      content:
+      - "\\end{document}"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 69
+    content:
+    - model: TextElement
+      source_line: 69
+      content:
+      - 'There are only two surprising macros:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 71
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 71
+      content:
+      - model: TextElement
+        source_line: 71
+        content:
+        - model: Inline::Monospace
+          source_line: 71
+          content:
+          - model: TextElement
+            source_line: 71
+            content:
+            - "\\set{<attribute>}{<value>}"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 71
+          content:
+          - " sets the value for a"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 72
+        content:
+        - model: Inline::Link
+          source_line: 72
+          path: "/author/ref/document-attributes/"
+          name: document attribute
+          right_constrain: false
+        line_break: "\n"
+      - model: TextElement
+        source_line: 73
+        content:
+        - model: TextElement
+          source_line: 73
+          content:
+          - which will get passed to Metanorma.
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 74
+      content:
+      - model: TextElement
+        source_line: 74
+        content:
+        - model: TextElement
+          source_line: 74
+          content:
+          - 'Using '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 74
+          content:
+          - model: TextElement
+            source_line: 74
+            content:
+            - "\\get{<attribute>}"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 74
+          content:
+          - " you can read the value of an attribute and use it in the document."
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 75
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 76
+    content:
+    - model: TextElement
+      source_line: 76
+      content:
+      - 'To write the document contents, many customary macros and environments are
+        available:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 78
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 78
+      content:
+      - model: TextElement
+        source_line: 78
+        content:
+        - model: TextElement
+          source_line: 78
+          content:
+          - 'all sectioning macros from '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 78
+          content:
+          - model: TextElement
+            source_line: 78
+            content:
+            - "\\section"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 78
+          content:
+          - " downwards,"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 79
+      content:
+      - model: TextElement
+        source_line: 79
+        content:
+        - model: Inline::Monospace
+          source_line: 79
+          content:
+          - model: TextElement
+            source_line: 79
+            content:
+            - "\\label"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 79
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 79
+          content:
+          - model: TextElement
+            source_line: 79
+            content:
+            - "\\ref"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 79
+          content:
+          - " to place anchor and reference them,"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 80
+      content:
+      - model: TextElement
+        source_line: 80
+        content:
+        - model: Inline::Monospace
+          source_line: 80
+          content:
+          - model: TextElement
+            source_line: 80
+            content:
+            - "\\footnote"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 80
+          content:
+          - " to render footnotes,"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 81
+      content:
+      - model: TextElement
+        source_line: 81
+        content:
+        - model: Inline::Monospace
+          source_line: 81
+          content:
+          - model: TextElement
+            source_line: 81
+            content:
+            - quote
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 81
+          content:
+          - " environment to render quotes,"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 82
+      content:
+      - model: TextElement
+        source_line: 82
+        content:
+        - model: Inline::Monospace
+          source_line: 82
+          content:
+          - model: TextElement
+            source_line: 82
+            content:
+            - "\\textbf"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 82
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 82
+          content:
+          - model: TextElement
+            source_line: 82
+            content:
+            - "\\textit"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 82
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 82
+          content:
+          - model: TextElement
+            source_line: 82
+            content:
+            - "\\textsc"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 82
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 82
+          content:
+          - model: TextElement
+            source_line: 82
+            content:
+            - "\\textst"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 82
+          content:
+          - " (strikethrough) macros for text formatting,"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 83
+      content:
+      - model: TextElement
+        source_line: 83
+        content:
+        - model: Inline::Monospace
+          source_line: 83
+          content:
+          - model: TextElement
+            source_line: 83
+            content:
+            - flushleft
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 83
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 83
+          content:
+          - model: TextElement
+            source_line: 83
+            content:
+            - center
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 83
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 83
+          content:
+          - model: TextElement
+            source_line: 83
+            content:
+            - flushright
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 83
+          content:
+          - " environments for paragraph alignment,"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 84
+      content:
+      - model: TextElement
+        source_line: 84
+        content:
+        - model: Inline::Monospace
+          source_line: 84
+          content:
+          - model: TextElement
+            source_line: 84
+            content:
+            - itemize
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 84
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 84
+          content:
+          - model: TextElement
+            source_line: 84
+            content:
+            - enumerate
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 84
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 84
+          content:
+          - model: TextElement
+            source_line: 84
+            content:
+            - description
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 84
+          content:
+          - " environments for lists,"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 85
+      content:
+      - model: TextElement
+        source_line: 85
+        content:
+        - model: Inline::Monospace
+          source_line: 85
+          content:
+          - model: TextElement
+            source_line: 85
+            content:
+            - equation
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 85
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 85
+          content:
+          - model: TextElement
+            source_line: 85
+            content:
+            - gather
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 85
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 85
+          content:
+          - model: TextElement
+            source_line: 85
+            content:
+            - align
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 85
+          content:
+          - " environments for display math,"
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 86
+      content:
+      - model: TextElement
+        source_line: 86
+        content:
+        - model: Inline::Monospace
+          source_line: 86
+          content:
+          - model: TextElement
+            source_line: 86
+            content:
+            - "\\ref"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 86
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 86
+          content:
+          - model: TextElement
+            source_line: 86
+            content:
+            - "\\hyperref"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 86
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 86
+          content:
+          - model: TextElement
+            source_line: 86
+            content:
+            - "\\url"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 86
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 86
+          content:
+          - model: TextElement
+            source_line: 86
+            content:
+            - "\\hyperref"
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 86
+          content:
+          - " for cross referencing."
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 87
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 88
+    content:
+    - model: TextElement
+      source_line: 88
+      content:
+      - model: TextElement
+        source_line: 88
+        content:
+        - 'Figures and tables can be also be captioned, labelled and '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 88
+        content:
+        - model: TextElement
+          source_line: 88
+          content:
+          - "\\ref"
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 88
+        content:
+        - 'erred to as usual:'
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 90
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 90
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: latex
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 92
+      content:
+      - "\\begin{figure}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 93
+      content:
+      - "  \\label{fig:example}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 94
+      content:
+      - "  \\caption{This is an example figure}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 95
+      content:
+      - "  \\includegraphics{example-figure}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 96
+      content:
+      - "\\end{figure}"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Block::SourceCode
+    source_line: 99
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 99
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: latex
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 101
+      content:
+      - "\\begin{table}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 102
+      content:
+      - "  \\label{tab:example}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 103
+      content:
+      - "  \\caption{This is an example table}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 104
+      content:
+      - "  \\begin{tabular}{ll} A & B \\\\ C & D \\end{tabular}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 105
+      content:
+      - "\\end{table}"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 108
+    content:
+    - model: TextElement
+      source_line: 108
+      content:
+      - 'New environments introduced by Metanorma LaTeX include:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 110
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 110
+      content:
+      - model: TextElement
+        source_line: 110
+        content:
+        - model: Inline::Monospace
+          source_line: 110
+          content:
+          - model: TextElement
+            source_line: 110
+            content:
+            - tip
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 110
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 110
+          content:
+          - model: TextElement
+            source_line: 110
+            content:
+            - note
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 110
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 110
+          content:
+          - model: TextElement
+            source_line: 110
+            content:
+            - important
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 110
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 110
+          content:
+          - model: TextElement
+            source_line: 110
+            content:
+            - warning
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 110
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 110
+          content:
+          - model: TextElement
+            source_line: 110
+            content:
+            - caution
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 110
+          content:
+          - " environments"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 111
+        content:
+        - model: TextElement
+          source_line: 111
+          content:
+          - to render color coded admonition boxes
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 113
+      content:
+      - model: TextElement
+        source_line: 113
+        content:
+        - model: Inline::Monospace
+          source_line: 113
+          content:
+          - model: TextElement
+            source_line: 113
+            content:
+            - requirement
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 113
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 113
+          content:
+          - model: TextElement
+            source_line: 113
+            content:
+            - recommendation
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 113
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 113
+          content:
+          - model: TextElement
+            source_line: 113
+            content:
+            - permission
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 113
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 113
+          content:
+          - model: TextElement
+            source_line: 113
+            content:
+            - specification
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 113
+          content:
+          - ","
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 114
+        content:
+        - model: Inline::Monospace
+          source_line: 114
+          content:
+          - model: TextElement
+            source_line: 114
+            content:
+            - measurement-target
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 114
+          content:
+          - ", "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 114
+          content:
+          - model: TextElement
+            source_line: 114
+            content:
+            - verification
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 114
+          content:
+          - " and "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 114
+          content:
+          - model: TextElement
+            source_line: 114
+            content:
+            - import
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 114
+          content:
+          - " environments"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 115
+        content:
+        - model: TextElement
+          source_line: 115
+          content:
+          - to render boxes with the relative meaning (note that all of
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 116
+        content:
+        - model: TextElement
+          source_line: 116
+          content:
+          - them can be nested in the first three)
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 117
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 118
+    content:
+    - model: TextElement
+      source_line: 118
+      content:
+      - 'Bibliographies are currently supported only in the embedded form:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 120
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 120
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: latex
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 122
+      content:
+      - "\\cite{latexcompanion} is an essential book about \\LaTeX,"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 123
+      content:
+      - while \cite{ISO7301} gives the minimum specifications
+      line_break: "\n"
+    - model: TextElement
+      source_line: 124
+      content:
+      - for rice subject to international trade.
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 125
+      line_break: "\n"
+    - model: TextElement
+      source_line: 126
+      content:
+      - "\\begin{thebibliography}{2}"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 127
+      content:
+      - "  \\bibitem{latexcompanion} Michel Goossens, Frank Mittelbach,"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 128
+      content:
+      - "    and Alexander Samarin. \\textit{The \\LaTeX\\ Companion}."
+      line_break: "\n"
+    - model: TextElement
+      source_line: 129
+      content:
+      - "    Addison-Wesley, Reading, Massachusetts, 1993."
+      line_break: "\n"
+    - model: TextElement
+      source_line: 130
+      content:
+      - "  \\bibitem[ISO 7301]{ISO7301} Rice -- Specification"
+      line_break: "\n"
+    - model: TextElement
+      source_line: 131
+      content:
+      - "\\end{thebibliography}"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 134
+    content:
+    - model: TextElement
+      source_line: 134
+      content:
+      - model: TextElement
+        source_line: 134
+        content:
+        - 'Note that the optional label provided to '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 134
+        content:
+        - model: TextElement
+          source_line: 134
+          content:
+          - "\\bibitem[<label>]{<key>}"
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 134
+        content:
+        - " will be"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 135
+      content:
+      - used by Metanorma to automatically fetch the citation from online databases
+      line_break: "\n"
+    - model: TextElement
+      source_line: 136
+      content:
+      - if it references any standard known to have one.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 138
+    content:
+    - model: TextElement
+      source_line: 138
+      content:
+      - Most of what's listed above is either standard LaTeX or very simple extensions.
+      line_break: "\n"
+    - model: TextElement
+      source_line: 139
+      content:
+      - Metanorma LaTeX is designed to be as close as possible to standard LaTeX while
+      line_break: "\n"
+    - model: TextElement
+      source_line: 140
+      content:
+      - being faithful to the structures the Metanorma standard needs to represent.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 143
+  title:
+    model: Title
+    source_line: 143
+    content: Document compilation
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 145
+    content:
+    - model: TextElement
+      source_line: 145
+      content:
+      - Your Metanorma LaTeX document can be compiled directly to PDF just like any
+        other
+      line_break: "\n"
+    - model: TextElement
+      source_line: 146
+      content:
+      - model: TextElement
+        source_line: 146
+        content:
+        - 'LaTeX document (we recommend '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 146
+        content:
+        - model: TextElement
+          source_line: 146
+          content:
+          - latexmk -pdf input.tex
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 146
+        content:
+        - " if your distribution includes it)."
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 148
+    content:
+    - model: TextElement
+      source_line: 148
+      content:
+      - model: TextElement
+        source_line: 148
+        content:
+        - 'To run '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 148
+        content:
+        - model: TextElement
+          source_line: 148
+          content:
+          - tex2mn
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 148
+        content:
+        - " and use your document as an input for "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 148
+        content:
+        - model: TextElement
+          source_line: 148
+          content:
+          - metanorma
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 148
+        content:
+        - ", you"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 149
+      content:
+      - model: TextElement
+        source_line: 149
+        content:
+        - 'first need to install '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 149
+        content:
+        - model: TextElement
+          source_line: 149
+          content:
+          - latexml
+          line_break: ''
+        unconstrained: true
+      - model: TextElement
+        source_line: 149
+        content:
+        - ":"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 151
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 151
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: bash
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 153
+      content:
+      - sudo cpanm git://github.com/brucemiller/LaTeXML.git
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Block::Example
+    source_line: 156
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 156
+      positional:
+      - model: AttributeListAttribute
+        value: NOTE
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 158
+      content:
+      - 'Or if you want to pinpoint the earliest compatible version, do this:'
+      line_break: "\n"
+    - model: LineBreak
+      source_line: 159
+      line_break: "\n"
+    - model: Block::SourceCode
+      source_line: 160
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 160
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: bash
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 162
+        content:
+        - sudo cpanm git://github.com/brucemiller/LaTeXML.git@9a0e7dc5
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    delimiter_char: "="
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 166
+    content:
+    - model: TextElement
+      source_line: 166
+      content:
+      - model: TextElement
+        source_line: 166
+        content:
+        - 'After that, get '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 166
+        content:
+        - model: TextElement
+          source_line: 166
+          content:
+          - Metanorma.cls.ltxml
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 166
+        content:
+        - " and "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 166
+        content:
+        - model: TextElement
+          source_line: 166
+          content:
+          - Metanorma.xsl
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 166
+        content:
+        - " from"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 167
+      content:
+      - model: Inline::Link
+        source_line: 167
+        path: https://github.com/metanorma/tex2mn/tree/v0.1.0
+        name: the repository
+        right_constrain: false
+      line_break: "\n"
+    - model: TextElement
+      source_line: 168
+      content:
+      - and put them into your project folder.
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Paragraph
+    source_line: 170
+    content:
+    - model: TextElement
+      source_line: 170
+      content:
+      - model: TextElement
+        source_line: 170
+        content:
+        - 'You''re now ready to convert '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 170
+        content:
+        - model: TextElement
+          source_line: 170
+          content:
+          - input.tex
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 170
+        content:
+        - " to "
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 170
+        content:
+        - model: TextElement
+          source_line: 170
+          content:
+          - output.adoc
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 170
+        content:
+        - " with this one liner"
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 171
+      content:
+      - model: TextElement
+        source_line: 171
+        content:
+        - 'representing  the core function of '
+        line_break: ''
+      - model: Inline::Monospace
+        source_line: 171
+        content:
+        - model: TextElement
+          source_line: 171
+          content:
+          - tex2mn
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 171
+        content:
+        - ":"
+        line_break: ''
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 173
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 173
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: bash
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 175
+      content:
+      - latexml input.tex  --nocomments | \
+      line_break: "\n"
+    - model: TextElement
+      source_line: 176
+      content:
+      - "  latexmlpost - --stylesheet=Metanorma.xsl --nocrossref --nodefaultresources
+        --destination=output.adoc"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  - model: Paragraph
+    source_line: 179
+    content:
+    - model: TextElement
+      source_line: 179
+      content:
+      - 'Finally, you can use Metanorma to target any output type and file format
+        you want:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: Block::SourceCode
+    source_line: 181
+    title:
+    attributes:
+      model: AttributeList
+      source_line: 181
+      positional:
+      - model: AttributeListAttribute
+        value: source
+      - model: AttributeListAttribute
+        value: bash
+      named: []
+      rejected_positional: []
+      rejected_named: []
+    lines:
+    - model: TextElement
+      source_line: 183
+      content:
+      - "$ metanorma -t iec output.adoc"
+      line_break: "\n"
+    delimiter_char: "-"
+    delimiter_len: 4
+  sections: []
+  attribute_list:
+- model: Section
+  source_line: 186
+  title:
+    model: Title
+    source_line: 186
+    content: Conclusion and next steps
+    level_int: 1
+    line_break: "\n\n"
+  attrs: []
+  contents:
+  - model: Paragraph
+    source_line: 188
+    content:
+    - model: TextElement
+      source_line: 188
+      content:
+      - model: Inline::Monospace
+        source_line: 188
+        content:
+        - model: TextElement
+          source_line: 188
+          content:
+          - tex2mn
+          line_break: ''
+        unconstrained: false
+      - model: TextElement
+        source_line: 188
+        content:
+        - " is still in alpha but we're confident it's a solid approach to the problem."
+        line_break: ''
+      line_break: "\n"
+    - model: TextElement
+      source_line: 189
+      content:
+      - 'We have a clear roadmap to maximize the value this tool will bring to the
+        community:'
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  - model: List::Unordered
+    source_line: 191
+    prefix: "*"
+    items:
+    - model: List::Item
+      source_line: 191
+      content:
+      - model: TextElement
+        source_line: 191
+        content:
+        - model: TextElement
+          source_line: 191
+          content:
+          - extend Metanorma LaTeX until it is feature-complete with respect to Metanorma
+            AsciiDoc
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    - model: List::Item
+      source_line: 192
+      content:
+      - model: TextElement
+        source_line: 192
+        content:
+        - model: TextElement
+          source_line: 192
+          content:
+          - 'seamlessly integrate '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 192
+          content:
+          - model: TextElement
+            source_line: 192
+            content:
+            - tex2mn
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 192
+          content:
+          - " into "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 192
+          content:
+          - model: TextElement
+            source_line: 192
+            content:
+            - metanorma-cli
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 192
+          content:
+          - " so you can run it with a single, simple command."
+          line_break: ''
+        line_break: "\n"
+      marker: "*"
+      line_break:
+      attached: []
+      nested:
+    ol_count: 1
+  - model: LineBreak
+    source_line: 193
+    line_break: "\n"
+  - model: Paragraph
+    source_line: 194
+    content:
+    - model: TextElement
+      source_line: 194
+      content:
+      - Ciao, for now!
+      line_break: "\n"
+    attributes:
+    tdsinglepara: false
+    trailing_newlines:
+  sections: []
+  attribute_list:
+frontmatter: |
+  layout: post
+  title:  "Metanorma now supports LaTeX input (`tex2mn` in alpha!)"
+  date: 2019-10-08
+  categories: about
+  authors:
+    -
+      name: Paolo Brasolin
+      email: paolo.brasolin@ribose.com
+      use_picture: assets
+      social_links:
+        - https://github.com/paolobrasolin
+    -
+      name: Ronald Tse
+      email: tse@ribose.com
+      use_picture: assets
+      social_links:
+        - https://www.linkedin.com/in/rhtse/
+        - https://github.com/ronaldtse
+  # card_image: /assets/blog/2019-09-02.png
+  excerpt: >-
+      Metanorma now supports LaTeX input, in alpha!
+  extra_scripts:
+    - src: /assets/js/hoverable-illustrations.js

@@ -501,6 +501,39 @@ Ceradoc::Output::Adoc::ElementRegistry.register(
 )
 ----
 
+## Syntax Convention Tables
+
+Per-format syntax conventions — admonition styles, paragraph prefixes,
+block delimiters, macros — live in `Ceradoc::Conventions`, a layered data
+registry. Built-in tables are frozen and shared read-only across Ractors;
+extensions and overrides are plain data and return a new frozen registry.
+The module-level registry is per Ractor.
+
+[source,ruby]
+----
+Ceradoc::Conventions.fetch(:asciidoc, :admonition_styles)
+Ceradoc::Conventions.known?(:asciidoc, :admonition_styles, "note")
+
+Ceradoc::Conventions.register(:asciidoc, layer: :house,
+                              admonition_styles: %w[danger safety])
+Ceradoc::Conventions.override(:markdown, layer: :house,
+                              admonition_styles: %w[note warning])
+
+result = Ceradoc::Conventions.query(:asciidoc, :admonition_styles, "danger",
+                                    line: 4, column: 1)
+result.known?      # => true
+result.layer       # => :house
+
+unknown = Ceradoc::Conventions.query(:asciidoc, :admonition_styles, "weird",
+                                     line: 4, column: 1)
+unknown.diagnostics.first  # => Ceradoc::Conventions::Diagnostic
+                           #    format "asciidoc", layer "house", line 4, column 1
+----
+
+A diagnostic carries the format, the layer origin of the convention table,
+and the caller's position (`line`/`column`/`path`). `register` appends
+unseen values (or merges unseen keys); `override` replaces the whole kind.
+
 ## Related Documentation
 
 * link:/ceradoc/guides/custom-blocks[Custom Blocks Guide] - Creating custom blocks

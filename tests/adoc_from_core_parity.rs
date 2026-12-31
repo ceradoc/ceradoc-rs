@@ -97,8 +97,8 @@ fn from_core_model_matches_every_hub_vector() {
     files.sort();
     assert_eq!(
         files.len(),
-        127,
-        "expected the sealed hub vector set (127), got {}",
+        130,
+        "expected the sealed hub vector set (130), got {}",
         files.len()
     );
 
@@ -142,6 +142,6 @@ fn from_core_model_matches_every_hub_vector() {
             .collect::<Vec<_>>()
             .join("\n")
     );
-    assert_eq!(checked, 127, "expected 127 checked hub vectors");
+    assert_eq!(checked, 130, "expected 130 checked hub vectors");
     println!("checked {checked} hub vectors, 0 diffs");
 }

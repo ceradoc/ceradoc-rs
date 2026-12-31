@@ -56,6 +56,13 @@ grammar CeradocAdoc version "0.2.0" {
   # (ceradoc-ruby#719).
   attribute_blocks = (((1*((attribute_list newline))) as attribute_list) &(any_char))
 
+  # Attribute list lines on the far side of a block title
+  # (`[.role]` / `.Title` / `[link=...]`): Asciidoctor reads both lists as
+  # one block header. Captured under its own key so the alternative can
+  # hold two attribute blocks without a duplicate capture name
+  # (ceradoc-ruby#798).
+  attribute_blocks_before_title = (((1*((attribute_list newline))) as attribute_list_before) &(any_char))
+
   # A block attribute line that has content after it (a following block,
   # title, id or another attribute line). An attribute line left dangling
   # at EOF has no block to attach to, so the paragraph guard must not
@@ -75,7 +82,7 @@ grammar CeradocAdoc version "0.2.0" {
   # and the block attribute lines — in any order (ceradoc-ruby#727: the
   # `[[id]]` / `.title` / `[cols]` table header). Enumerate the orderings;
   # the all-optional last alternative also covers the empty header.
-  block_header = ((block_title_gap) (element_id) (attribute_blocks) / (block_title_gap) (attribute_blocks) (element_id) / (element_id) (block_title_gap) (attribute_blocks) / (element_id) (attribute_blocks) (block_title_gap) / (attribute_blocks) (block_title_gap) (element_id) / (attribute_blocks) (element_id) (block_title_gap) / (block_title_gap) (element_id) / (block_title_gap) (attribute_blocks) / (element_id) (block_title_gap) / (element_id) (attribute_blocks) / (attribute_blocks) (block_title_gap) / (attribute_blocks) (element_id) / [(block_title_gap)] [(element_id)] [(attribute_blocks)])
+  block_header = ((block_title_gap) (element_id) (attribute_blocks) / (block_title_gap) (attribute_blocks) (element_id) / (element_id) (block_title_gap) (attribute_blocks) / (element_id) (attribute_blocks) (block_title_gap) / (attribute_blocks) (block_title_gap) (element_id) / (attribute_blocks) (element_id) (block_title_gap) / (attribute_blocks_before_title) (block_title_gap) (attribute_blocks) / (block_title_gap) (element_id) / (block_title_gap) (attribute_blocks) / (element_id) (block_title_gap) / (element_id) (attribute_blocks) / (attribute_blocks) (block_title_gap) / (attribute_blocks) (element_id) / [(block_title_gap)] [(element_id)] [(attribute_blocks)])
 
   # ---- text.rb: comment_line / tag / comment_block / include ----
   tag_shape = ("//" !( "/") [1*" "] ("tag" / "end") "::" !( ":") 1*(!"[" any_char))

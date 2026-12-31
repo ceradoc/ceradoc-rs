@@ -91,18 +91,18 @@ CoreModel-level answer: the target format produced a different model.
 === When losslessness is unknown
 
 Some target formats cannot be re-parsed — output-only formats such as
-`mirror_json`, `mirror_yaml` and `oscal`, or a serializer that does not
-produce text. The report then says so instead of guessing: `lossless` is
+`oscal`, or a serializer that does not produce text. The report then
+says so instead of guessing: `lossless` is
 `null`, `losses` is empty, and `note` names the reason.
 
 [source,json]
 ----
 {
   "source_format": "asciidoc",
-  "target_format": "mirror_json",
+  "target_format": "oscal",
   "lossless": null,
   "losses": [],
-  "note": "the mirror_json output cannot be re-parsed: ...",
+  "note": "the oscal output cannot be re-parsed: ...",
   "summary": { "dropped": 0, "downgraded": 0, "added": 0, "total": 0 }
 }
 ----

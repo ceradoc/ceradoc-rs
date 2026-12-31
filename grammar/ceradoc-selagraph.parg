@@ -164,9 +164,18 @@ grammar CeradocSelagraph version "0.1.0" {
   meta_declaration = (("meta" 1*" " (name_segment as name) spaces "{" (meta_body) "}" spaces) as meta_declaration)
   meta_body = ((*(!("}" / "\n" / "\r") any_char)) as body)
 
-  fn_declaration = (("fn" 1*" " (name_segment as name) spaces "(" (*(fn_parameter) as params) spaces ")" spaces "->" spaces (name_segment as result)) as fn_declaration)
+  # `fn name(params) -> result` or `fn name(params) -> result { body }`.
+  # The body is an expression (`{ expr }`) or a block (one expression per
+  # line); the parser reads its lines into the model's expression AST. A
+  # function may also be declared at the top level of the document
+  # (`fn_statement`), where it is a document-local function (edition 5).
+  fn_declaration = (("fn" 1*" " (name_segment as name) spaces "(" (*(fn_parameter) as params) spaces ")" spaces "->" spaces (name_segment as result) spaces [(fn_body)]) as fn_declaration)
   fn_parameter = ((((name_segment as name) spaces ":" spaces (fn_param_type as type)) as param) [","])
   fn_param_type = (1*(!("," / ")" / "\n" / "\r") any_char))
+  fn_body = ((("{" spaces line_ending (*(fn_body_line) as lines) brace_gap spaces "}") / ("{" spaces ((*fn_inline_char) as body) spaces "}")) as fn_body)
+  fn_body_line = (brace_gap (((*(" ")) as indent) !("}" spaces line_ending) ((1*line_char) as expression) line_ending)) as statement
+  fn_inline_char = (brace_group / !("}" / "\n" / "\r") any_char)
+  fn_statement = ((fn_declaration) spaces line_ending) as fn_statement
 
   # `rule toc { … }` — a derivation. Each non-blank body line is one
   # expression; the lines are held in source order. An optional
@@ -257,7 +266,7 @@ grammar CeradocSelagraph version "0.1.0" {
   # `++`). The body is captured line-verbatim.
   state fence: string
   delimited_block = ((set fence = ((2*"-" / 2*"+" / 2*"_" / 2*"="))) as delimiter line_ending (*(fence_line) as lines) (state fence) spaces line_ending) as delimited_block
-  fence_line = (!(((state fence) spaces line_ending)) ((line_text as text) line_ending / (spaces line_ending_raw)))
+  fence_line = (!(((state fence) spaces line_ending)) (((line_text as text) line_ending) / (((*space) as text) line_ending_raw)))
 
   # A bare tilde run on its own line — `~~~~` — delimits a block whose
   # body is markup, so the body is parsed as blocks (rice.sel:677-687 and
@@ -311,7 +320,7 @@ grammar CeradocSelagraph version "0.1.0" {
   list_marker_2 = (olist_marker_2 / ulist_marker_2)
   list_marker_3 = (olist_marker_3 / ulist_marker_3)
 
-  list_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / heading / tilde_block / typed_block / typed_brace_block / typed_brace_line / delimited_block / table_start / block_title / block_attribute / anchor_line / comment_line / admonition_line / attribute_line / block_image / mode_directive / module_declaration / rule_declaration / assert_statement)
+  list_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / heading / tilde_block / typed_block / typed_brace_block / typed_brace_line / delimited_block / table_start / block_title / block_attribute / anchor_line / comment_line / admonition_line / attribute_line / block_image / mode_directive / module_declaration / rule_declaration / assert_statement / fn_statement)
   list_text_line = (!(list_interrupt) !(list_marker_1) !("\n" / "\r") (line_text as text) line_ending)
   # The list family is the marker family: an item rule pairs its own marker
   # with its own list, so a `.` item parses as ordered and a `*` item as
@@ -363,12 +372,12 @@ grammar CeradocSelagraph version "0.1.0" {
   typed_brace_line = ("{" spaces "type" spaces ":" ((1*(!("|" / "}" / "\n" / "\r") any_char)) as head) spaces "}" spaces line_ending) as typed_brace_block
 
   # ---- paragraphs ----
-  paragraph_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / document_title / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / heading / bare_heading / tilde_block / typed_block / delimited_block / table_start / anchor_line / block_title / block_attribute / block_image / comment_line / comment_block / admonition_line / document_attribute / attribute_line / bibliography_entry / definition_line / (list_marker_1 " ") / (list_marker_2 " ") / (list_marker_3 " "))
+  paragraph_interrupt = (blank_line / ((peek tilde_fence) spaces line_ending) / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / fn_statement / document_title / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / heading / bare_heading / tilde_block / typed_block / delimited_block / table_start / anchor_line / block_title / block_attribute / block_image / comment_line / comment_block / admonition_line / document_attribute / attribute_line / bibliography_entry / definition_line / (list_marker_1 " ") / (list_marker_2 " ") / (list_marker_3 " "))
   paragraph_line = (!(paragraph_interrupt) (line_text as text) line_ending)
   paragraph = ((1*paragraph_line) as lines) as paragraph
 
   # ---- the document ----
-  block = (blank_line / comment_block / comment_line / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / document_title / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / admonition_line / document_attribute / anchor_line / block_title / typed_block / block_attribute / block_image / definition_line / attribute_line / bibliography / heading / bare_heading / tilde_block / delimited_block / table / list / paragraph)
+  block = (blank_line / comment_block / comment_line / shebang / preamble_directive / mode_directive / module_declaration / rule_declaration / assert_statement / fn_statement / document_title / module_import / typed_brace_block / typed_brace_line / brace_block / review_annotation / term_constructor / method_call / assignment / admonition_line / document_attribute / anchor_line / block_title / typed_block / block_attribute / block_image / definition_line / attribute_line / bibliography / heading / bare_heading / tilde_block / delimited_block / table / list / paragraph)
 
   document = ([(shebang)] *(block) as blocks) as document
   entry document: document
@@ -431,6 +440,9 @@ grammar CeradocSelagraph version "0.1.0" {
     accept "~~\ntype: iso-standard.section.normref\ntitle: Normative References\n"
     accept "mode: interpretive\n"
     accept "module m {\n  type clause extends section { requires: title, allows: [paragraph, list] }\n}\n"
+    accept "module m {\n  fn f(x: number) -> number { x }\n}\n"
+    accept "fn f(x: number) -> number {\n  x\n}\n"
+    accept "----\na\n\nb\n----\n"
     accept "rule toc {\n  for s in sections { entry(s.title, s.id) }\n}\n"
     accept "rule expand depth: 2 {\n  for s in sections { section(s.title) }\n}\n"
     accept "assert count(sections) > 0\n"

@@ -74,12 +74,14 @@ selects the pure-Ruby fallback lane.
 |Selagraph (`.sel`) |✓ |✓ |Partial
 |ODT (`.odt`) |✓ |- |-
 |OSCAL (YAML/JSON/XML) |- |✓ |-
-|Mirror JSON (`.mirror.json`) |- |✓ |-
-|Mirror YAML (`.mirror.yaml`, `.mirror.yml`) |- |✓ |-
+|Mirror JSON (`.mirror.json`) |✓ |✓ |Partial
+|Mirror YAML (`.mirror.yaml`, `.mirror.yml`) |✓ |✓ |Partial
 |===
 
-NOTE: Mirror JSON/YAML are output formats; read a Mirror document with
-`Ceradoc::Mirror.from_hash` directly. ODT is input-only. HTML rendering uses
+NOTE: Mirror JSON/YAML are read with `Ceradoc.parse(text, format: :mirror_json)`
+(or `:mirror_yaml`) or `Ceradoc::Mirror.from_json`/`from_yaml`, which decode
+the typed node tree and transform it to CoreModel through the reverse
+builders. ODT is input-only. HTML rendering uses
 Liquid and runs on the main Ractor only; HTML parsing and every text-format
 conversion work in any Ractor.
 
@@ -107,7 +109,7 @@ What differs between formats is the lane that runs the artifact.
 
 |Native engine, Mirror serializer
 |Mirror (CoreModel → Mirror JSON/YAML)
-|`Ceradoc::Native::Engine#core_to_mirror` projects the CoreModel hub to the ProseMirror-compatible Mirror node tree; there is no Mirror parse lane. Pinned against the sealed Mirror vectors in `native_shadow_spec.rb` for the formats that seal them (AsciiDoc, Markdown, HTML).
+|`Ceradoc::Native::Engine#core_to_mirror` projects the CoreModel hub to the ProseMirror-compatible Mirror node tree. The input side is the Ruby Mirror lane: `Ceradoc::Mirror::Parser` decodes Mirror JSON/YAML into the typed `Mirror::Node` tree (`Mirror.from_hash`) and `MirrorToCoreModel` transforms it to CoreModel, exposed through `Ceradoc.parse(..., format: :mirror_json/:mirror_yaml)`. Serialization is pinned against the sealed Mirror vectors in `native_shadow_spec.rb` for the formats that seal them (AsciiDoc, Markdown, HTML).
 
 |Native engine, container hub lane
 |ODT, DOCX
@@ -281,19 +283,24 @@ canonical CoreModel.
   and a bound that stopped further derivation is reported as a diagnostic.
 * *Conformance* — `assert <expression>` is evaluated; a failure names the
   assertion (`assertion failed: <expression>`).
+* *Functions* — `fn name(params) -> type { body }` (module member or
+  document-local) executes its body: parameters are bound, calls check
+  arity and parameter/result types, and recursion is bounded by the depth
+  budget (`max_depth`, default `8`). Body expressions survive the format
+  model and CoreModel round trip.
+* *Call arguments* — a method-call or review-annotation argument value is
+  evaluated in the caller's context (`this`/`parent`/`root` paths and
+  `{ … }` interpolations); an unresolved path is a diagnostic, and the
+  source spelling is preserved on the round trip.
+* *Module-driven Validation and Lint* — a declared module supplies the
+  schema the generic `Ceradoc::Validation` and `Ceradoc::Lint` subsystems
+  check a document against: `Vocabulary#validation_schema` (bound to the
+  shared `Conformance` checker), `Ceradoc::Selagraph.validate` and
+  `Ceradoc::Selagraph.lint(…, modules: […])`; the same checker is
+  `SEL004`.
 * *Round trip* — the program is the document: a mode directive, a module,
-  a rule and an assert all serialize back to the source spelling and survive
-  CoreModel.
-
-=== Interpretive mode, not implemented
-
-* *Function bodies* — `fn` declares a signature only; a call to a declared
-  function reports an unknown function rather than invoking a body.
-* *Call arguments* — an argument on a method call (`from: this.foreword`) is
-  carried as written and is not evaluated; an interpolation `{ … }` is.
-* *Driving `Validation` and `Lint` from a declared module* — the declared
-  type check runs in `Selagraph.evaluate`; the generic `Validation` and
-  `Lint` subsystems are not yet driven from a module.
+  a rule, a function, an assert and a call all serialize back to the source
+  spelling and survive CoreModel.
 
 == Document Structure Features
 
@@ -392,7 +399,7 @@ canonical CoreModel.
 
 |Block images |✓ |✓ |✓ |✓ |✓ |✓ |✓ |LaTeX: a `figure` float; RST: the `image` and `figure` directives
 |Inline images |✓ |✓ |✓ |✓ |- |- |- |
-|Alt text |✓ |✓ |✓ |- |- |Partial |✓ |RST reads `:alt:` but does not write it back; Selagraph: the first positional attribute
+|Alt text |✓ |✓ |✓ |- |- |✓ |✓ |Selagraph: the first positional attribute
 |Image sizing |✓ |- |✓ |✓ |- |✓ |- |Width/height; RST: the `:width:` and `:height:` options
 |Image links |✓ |- |✓ |- |- |- |- |Clickable images
 |Image captions |✓ |- |✓ |- |✓ |✓ |✓ |LaTeX: `\caption` inside a float; Selagraph: a block title
@@ -549,7 +556,7 @@ the sealed vectors.
 3. **Verbatim passthrough** - An external target and a substitution definition travel through CoreModel as verbatim source and come back unchanged
 4. **Roles** - An interpreted-text role travels as an element attribute, so `:sub:` and `:sup:` are not a typed subscript or superscript
 5. **Citations** - A citation reference is a cross-reference with a citation argument, not the typed citation node
-6. **Images** - Only the `image` and `figure` directives are read; `:alt:` is read but not written back, and there are no inline images
+6. **Images** - Only the `image` and `figure` directives are read, and there are no inline images
 7. **Internal targets** - An internal target becomes the id of the block it anchors and is written back before that block
 8. **Section adornments** - Adornments are regenerated, so a `---` underline can come back as `-`
 
@@ -564,8 +571,7 @@ vectors like the other five carrier syntaxes.
 3. **Document title attributes** - An attribute line written directly under a `= Title` line is not carried: the title becomes the document element's own title and the blocks under it become the body
 4. **Tables** - The `cols=` attribute and the per-cell format specifiers are read but not written back
 5. **Delimiters** - Fences are normalized: a `----` listing comes back as `--`, and a `____` quote as `_____`
-6. **Interpretive mode** - Authored modules, model schema import (LML `use … from`), evaluation, contexts, introspection, rules and assertions are implemented; function bodies and call-argument evaluation are not — see the Selagraph Modes section
-7. **Edition 5 spelling normalizations** - The `rice.sel` fixture is the edition 5 model fill-in corpus (`ceradoc-ruby#781`). Through the CoreModel hub a map-valued field (`key: { … }`) or a one-line group (`key { k: v }`) is written back in the multi-line group spelling (`key {
+6. **Edition 5 spelling normalizations** - The `rice.sel` fixture is the edition 5 model fill-in corpus (`ceradoc-ruby#781`). Through the CoreModel hub a map-valued field (`key: { … }`) or a one-line group (`key { k: v }`) is written back in the multi-line group spelling (`key {
   k: v
 }`), because the hub flattens module configuration to dotted element attributes; the format model itself keeps both spellings, and parse → serialize is byte-stable
 

@@ -83,13 +83,13 @@ fn markdown_from_core_matches_every_expected_fixture() {
     let expected_all: BTreeMap<String, Value> =
         serde_json::from_str(&fs::read_to_string(&fixture_path).expect("fixture"))
             .expect("fixture parses");
-    assert_eq!(expected_all.len(), 250, "expected 250 from_core fixtures");
+    assert_eq!(expected_all.len(), 254, "expected 254 from_core fixtures");
 
     let hub_root = repo_root().join("roundtrip/vectors/markdown/hub");
     let mut files = Vec::new();
     collect_json(&hub_root, &mut files);
     files.sort();
-    assert_eq!(files.len(), 250, "expected 250 sealed hub vectors");
+    assert_eq!(files.len(), 254, "expected 254 sealed hub vectors");
 
     let mut failures = Vec::new();
     for path in &files {

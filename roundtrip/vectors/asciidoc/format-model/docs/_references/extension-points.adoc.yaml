@@ -2454,11 +2454,267 @@ sections:
       - model: TextElement
         source_line: 498
         content:
-        - model: Inline::Highlight
-          source_line: 498
+        - "## Syntax Convention Tables"
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 500
+      content:
+      - model: TextElement
+        source_line: 500
+        content:
+        - Per-format syntax conventions — admonition styles, paragraph prefixes,
+        line_break: "\n"
+      - model: TextElement
+        source_line: 501
+        content:
+        - model: TextElement
+          source_line: 501
+          content:
+          - 'block delimiters, macros — live in '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 501
           content:
           - model: TextElement
-            source_line: 498
+            source_line: 501
+            content:
+            - Ceradoc::Conventions
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 501
+          content:
+          - ", a layered data"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 502
+        content:
+        - registry. Built-in tables are frozen and shared read-only across Ractors;
+        line_break: "\n"
+      - model: TextElement
+        source_line: 503
+        content:
+        - extensions and overrides are plain data and return a new frozen registry.
+        line_break: "\n"
+      - model: TextElement
+        source_line: 504
+        content:
+        - The module-level registry is per Ractor.
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Block::SourceCode
+      source_line: 506
+      title:
+      attributes:
+        model: AttributeList
+        source_line: 506
+        positional:
+        - model: AttributeListAttribute
+          value: source
+        - model: AttributeListAttribute
+          value: ruby
+        named: []
+        rejected_positional: []
+        rejected_named: []
+      lines:
+      - model: TextElement
+        source_line: 508
+        content:
+        - Ceradoc::Conventions.fetch(:asciidoc, :admonition_styles)
+        line_break: "\n"
+      - model: TextElement
+        source_line: 509
+        content:
+        - Ceradoc::Conventions.known?(:asciidoc, :admonition_styles, "note")
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 510
+        line_break: "\n"
+      - model: TextElement
+        source_line: 511
+        content:
+        - 'Ceradoc::Conventions.register(:asciidoc, layer: :house,'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 512
+        content:
+        - "                              admonition_styles: %w[danger safety])"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 513
+        content:
+        - 'Ceradoc::Conventions.override(:markdown, layer: :house,'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 514
+        content:
+        - "                              admonition_styles: %w[note warning])"
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 515
+        line_break: "\n"
+      - model: TextElement
+        source_line: 516
+        content:
+        - result = Ceradoc::Conventions.query(:asciidoc, :admonition_styles, "danger",
+        line_break: "\n"
+      - model: TextElement
+        source_line: 517
+        content:
+        - "                                    line: 4, column: 1)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 518
+        content:
+        - 'result.known?      # => true'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 519
+        content:
+        - 'result.layer       # => :house'
+        line_break: "\n"
+      - model: LineBreak
+        source_line: 520
+        line_break: "\n"
+      - model: TextElement
+        source_line: 521
+        content:
+        - unknown = Ceradoc::Conventions.query(:asciidoc, :admonition_styles, "weird",
+        line_break: "\n"
+      - model: TextElement
+        source_line: 522
+        content:
+        - "                                     line: 4, column: 1)"
+        line_break: "\n"
+      - model: TextElement
+        source_line: 523
+        content:
+        - 'unknown.diagnostics.first  # => Ceradoc::Conventions::Diagnostic'
+        line_break: "\n"
+      - model: TextElement
+        source_line: 524
+        content:
+        - '                           #    format "asciidoc", layer "house", line
+          4, column 1'
+        line_break: "\n"
+      delimiter_char: "-"
+      delimiter_len: 4
+    - model: Paragraph
+      source_line: 527
+      content:
+      - model: TextElement
+        source_line: 527
+        content:
+        - A diagnostic carries the format, the layer origin of the convention table,
+        line_break: "\n"
+      - model: TextElement
+        source_line: 528
+        content:
+        - model: TextElement
+          source_line: 528
+          content:
+          - and the caller's position (
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 528
+          content:
+          - model: TextElement
+            source_line: 528
+            content:
+            - line
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 528
+          content:
+          - "/"
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 528
+          content:
+          - model: TextElement
+            source_line: 528
+            content:
+            - column
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 528
+          content:
+          - "/"
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 528
+          content:
+          - model: TextElement
+            source_line: 528
+            content:
+            - path
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 528
+          content:
+          - "). "
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 528
+          content:
+          - model: TextElement
+            source_line: 528
+            content:
+            - register
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 528
+          content:
+          - " appends"
+          line_break: ''
+        line_break: "\n"
+      - model: TextElement
+        source_line: 529
+        content:
+        - model: TextElement
+          source_line: 529
+          content:
+          - 'unseen values (or merges unseen keys); '
+          line_break: ''
+        - model: Inline::Monospace
+          source_line: 529
+          content:
+          - model: TextElement
+            source_line: 529
+            content:
+            - override
+            line_break: ''
+          unconstrained: false
+        - model: TextElement
+          source_line: 529
+          content:
+          - " replaces the whole kind."
+          line_break: ''
+        line_break: "\n"
+      attributes:
+      tdsinglepara: false
+      trailing_newlines:
+    - model: Paragraph
+      source_line: 531
+      content:
+      - model: TextElement
+        source_line: 531
+        content:
+        - model: Inline::Highlight
+          source_line: 531
+          content:
+          - model: TextElement
+            source_line: 531
             content:
             - |2+
                Related Documentation
@@ -2471,7 +2727,7 @@ sections:
             line_break: ''
           unconstrained: true
         - model: TextElement
-          source_line: 505
+          source_line: 538
           content:
           - " Bibliography"
           line_break: ''
@@ -2480,17 +2736,17 @@ sections:
       tdsinglepara: false
       trailing_newlines:
     - model: List::Unordered
-      source_line: 507
+      source_line: 540
       prefix: "*"
       items:
       - model: List::Item
-        source_line: 507
+        source_line: 540
         content:
         - model: TextElement
-          source_line: 507
+          source_line: 540
           content:
           - model: Inline::Link
-            source_line: 507
+            source_line: 540
             path: https://github.com/ceradoc/ceradoc/tree/main/lib/ceradoc/output/adoc/element_registry.rb
             name: ElementRegistry Source
             right_constrain: false
@@ -2500,13 +2756,13 @@ sections:
         attached: []
         nested:
       - model: List::Item
-        source_line: 508
+        source_line: 541
         content:
         - model: TextElement
-          source_line: 508
+          source_line: 541
           content:
           - model: Inline::Link
-            source_line: 508
+            source_line: 541
             path: https://github.com/lutaml/lutaml
             name: lutaml documentation
             right_constrain: false

@@ -223,26 +223,10 @@ model gap, closed by fixing the model, not by adding a rule:
 
 === Serializer Fidelity Gaps Found While Building the Formatters
 
-Recorded, not papered over — the formatter's own contract is stated so these
-stay outside it:
-
-[cols="2,3"]
-|===
-| Gap | Effect
-
-| RST table header rows
-| `ceradoc/spec/fixtures/rst/document.rst` loses its `header_rows` on
-  serialize-parse, so a formatted table comes back with no header row. A
-  serializer fidelity gap, independent of formatting.
-
-| Selagraph term field order
-| `ceradoc/spec/fixtures/selagraph/rice.sel` re-orders its term fields on
-  serialize-parse. A serializer fidelity gap, independent of formatting.
-
-| Selagraph blank lines inside a delimited block
-| The serializer drops them, so a `--` block's body loses its internal blank
-  lines. The formatter cannot preserve what the serializer does not emit.
-|===
+The serializer gaps recorded here earlier — RST table header rows,
+Selagraph term field order, and blank lines inside Selagraph delimited
+blocks — are fixed: each now survives serialize-parse, so the formatter
+preserves the authored structure.
 
 == Ractor Limitations
 
@@ -323,14 +307,10 @@ md = Ceradoc.convert("input.docx", from: :docx, to: :markdown)
 
 == Non-Working Patterns
 
-=== HTML Serialization Bug
-
-[WARNING]
-====
-When using `Ceradoc::Html.serialize_static()`, complex documents may output Ruby object representations instead of proper HTML elements. This affects table cells and some nested structures.
-====
-
-This is a known issue in the HTML serializer. The parsing works correctly, but the serialization layer needs improvement to properly handle all model types.
+No known non-working patterns at present. Complex CoreModel documents
+serialize every node to HTML; editorial comments are omitted, and unknown
+CoreModel nodes render their escaped display text instead of Ruby object
+representations.
 
 === Reporting Issues
 

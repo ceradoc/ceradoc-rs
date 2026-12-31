@@ -658,13 +658,19 @@ fn span_width(widths: &[usize], index: usize, span: usize) -> usize {
     widths[index..index + span].iter().sum::<usize>() + 3 * (span - 1)
 }
 
-/// The border closing a header row is the header separator, but only when the
-/// next row is body: consecutive header rows keep going.
-fn closes_header(rows: &[Value], index: usize) -> bool {
-    truthy(get(&rows[index], "header"))
-        && !rows
-            .get(index + 1)
-            .is_some_and(|next| truthy(get(next, "header")))
+/// The border closing a header row is the header separator. The explicit
+/// `header_rows` count decides the boundary for a parsed table (whose rows
+/// carry no per-row flag); when the model carries no count, the row flags
+/// decide, and consecutive header rows keep going until the last one.
+fn closes_header(rows: &[Value], index: usize, header_rows: i64) -> bool {
+    if header_rows > 0 {
+        index + 1 == (header_rows as usize).min(rows.len())
+    } else {
+        truthy(get(&rows[index], "header"))
+            && !rows
+                .get(index + 1)
+                .is_some_and(|next| truthy(get(next, "header")))
+    }
 }
 
 /// Grid table: `+---+` borders, `|`-delimited cells.
@@ -673,13 +679,18 @@ fn serialize_grid_table(node: &Value) -> Result<String, String> {
     if rows.is_empty() {
         return Ok(String::new());
     }
+    let header_rows = int_of(node, "header_rows");
     let widths = column_widths(rows, TABLE_MIN_WIDTH);
     let mut lines = vec![grid_border(&widths, '-')];
     for (index, row) in rows.iter().enumerate() {
         lines.push(grid_row_line(row, &widths));
         lines.push(grid_border(
             &widths,
-            if closes_header(rows, index) { '=' } else { '-' },
+            if closes_header(rows, index, header_rows) {
+                '='
+            } else {
+                '-'
+            },
         ));
     }
     Ok(lines.join("\n"))
@@ -720,11 +731,12 @@ fn serialize_simple_table(node: &Value) -> Result<String, String> {
     if rows.is_empty() {
         return Ok(String::new());
     }
+    let header_rows = int_of(node, "header_rows");
     let widths = column_widths(rows, TABLE_MIN_WIDTH);
     let mut lines = vec![simple_border(&widths)];
     for (index, row) in rows.iter().enumerate() {
         lines.push(simple_row_line(row, &widths));
-        if closes_header(rows, index) {
+        if closes_header(rows, index, header_rows) {
             lines.push(simple_border(&widths));
         }
     }

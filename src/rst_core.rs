@@ -1413,6 +1413,12 @@ fn core_image(node: &Value) -> Value {
             ));
         }
     }
+    if let Some(alt) = image_alt(node) {
+        options.push(rst(
+            "DirectiveOption",
+            vec![("name", sv("alt")), ("value", sv(&alt))],
+        ));
+    }
     options.extend(core_image_options(node));
     let caption = text_of(node, "caption");
     rst(
@@ -1527,13 +1533,36 @@ fn core_directive_options(node: &Value) -> Vec<Value> {
         .collect()
 }
 
+/// The authored `:alt:` option. A parsed image keeps the explicit option in
+/// element_attributes (to_core_model also derives a default alt from the
+/// path); write back only the explicit one, or an alt a caller set to a
+/// value different from the path.
+fn image_alt(node: &Value) -> Option<String> {
+    if let Some(explicit) = items_of(node, "element_attributes")
+        .iter()
+        .find(|attribute| text_of(attribute, "name") == "alt")
+    {
+        return get(explicit, "value")
+            .filter(|value| !value.is_null())
+            .map(|value| to_s(Some(value)));
+    }
+    let alt = get(node, "alt")?;
+    if alt.is_null() {
+        return None;
+    }
+    let alt = to_s(Some(alt));
+    if alt == text_of(node, "src") {
+        return None;
+    }
+    Some(alt)
+}
+
 /// The image directive options the parse lifted into `element_attributes`
 /// because no typed slot of their own exists (`:align:`, a misspelt
 /// `:wi—dth:`). Dropped on the way back, the option silently leaves the
 /// document and the image re-parses with fewer attributes than it was read
 /// with (ceradoc/ceradoc-ruby#731). The options a typed slot carries are
-/// written by that slot instead — `:alt:` is the documented downgrade
-/// (docs/_references/feature-matrix.adoc, RST limitations 7).
+/// written by that slot instead.
 fn core_image_options(node: &Value) -> Vec<Value> {
     items_of(node, "element_attributes")
         .iter()
