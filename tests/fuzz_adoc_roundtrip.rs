@@ -32,7 +32,7 @@ fn strip_source_line(value: &Value) -> Value {
     match value {
         Value::Object(map) => Value::Object(
             map.iter()
-                .filter(|(k, _)| k.as_str() != "source_line")
+                .filter(|(k, _)| k.as_str() != "source_line" && k.as_str() != "explicit_id")
                 .map(|(k, v)| (k.clone(), strip_source_line(v)))
                 .collect(),
         ),

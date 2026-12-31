@@ -47,8 +47,10 @@ use crate::wire;
 pub const KINDS: [&str; 4] = ["added", "removed", "changed", "moved"];
 
 /// Bookkeeping attributes, not meaning: a reformat moves source lines
-/// without changing the document.
-const VOLATILE: [&str; 1] = ["source_line"];
+/// without changing the document, and `explicit_id` records whether the
+/// authored source spelled an anchor for an id that serialization emits
+/// either way.
+const VOLATILE: [&str; 2] = ["source_line", "explicit_id"];
 
 /// The schema layer the CoreModel classes are declared in.
 const CORE_LAYER: &str = "core";

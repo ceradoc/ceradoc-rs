@@ -15,6 +15,7 @@ fn strip_source_lines(v: &mut Value) {
     match v {
         Value::Object(map) => {
             map.remove("source_line");
+            map.remove("explicit_id");
             for child in map.values_mut() {
                 strip_source_lines(child);
             }
