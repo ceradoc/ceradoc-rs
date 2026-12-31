@@ -1463,10 +1463,82 @@ children:
           content: error
           header: false
         header: false
+      - type: TableRow
+        cells:
+        - type: TableCell
+          source_line: 260
+          children:
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: SEL004
+            constraint: constrained
+          content: SEL004
+          header: false
+        - type: TableCell
+          source_line: 261
+          children:
+          - type: TextContent
+            text: |-
+              A section typed with a declared type does not conform to it: its title is
+              missing or forbidden, required content is missing, or its content is not
+              allowed. The same `Conformance` checker backs the evaluator's
+              `schema_violation` diagnostic and the Validation schema.
+          content: |-
+            A section typed with a declared type does not conform to it: its title is
+            missing or forbidden, required content is missing, or its content is not
+            allowed. The same `Conformance` checker backs the evaluator's
+            `schema_violation` diagnostic and the Validation schema.
+          header: false
+        - type: TableCell
+          source_line: 265
+          children:
+          - type: TextContent
+            text: error
+          content: error
+          header: false
+        header: false
       cols:
       - '1'
       - '4'
       - '1'
+    - type: ParagraphBlock
+      source_line: 268
+      children:
+      - type: TextContent
+        text: 'A caller with an externally declared module can bind the rules to that
+          module''s vocabulary with '
+      - type: MonospaceElement
+        source_line: 269
+        children: []
+        content: Ceradoc::Selagraph::Lint.rules_for(vocabulary)
+        constraint: constrained
+      - type: TextContent
+        text: " or run them through "
+      - type: MonospaceElement
+        source_line: 270
+        children: []
+        content: 'Ceradoc::Selagraph.lint(text, modules: [module])'
+        constraint: constrained
+      - type: TextContent
+        text: "; "
+      - type: MonospaceElement
+        source_line: 271
+        children: []
+        content: Ceradoc::Selagraph.validate
+        constraint: constrained
+      - type: TextContent
+        text: " runs the same vocabulary's Validation schema."
+      content: 'A caller with an externally declared module can bind the rules to
+        that module''s vocabulary with Ceradoc::Selagraph::Lint.rules_for(vocabulary)
+        or run them through Ceradoc::Selagraph.lint(text, modules: [module]); Ceradoc::Selagraph.validate
+        runs the same vocabulary''s Validation schema.'
+      lines:
+      - 'A caller with an externally declared module can bind the rules to that module''s
+        vocabulary with Ceradoc::Selagraph::Lint.rules_for(vocabulary) or run them
+        through Ceradoc::Selagraph.lint(text, modules: [module]); Ceradoc::Selagraph.validate
+        runs the same vocabulary''s Validation schema.'
+      callouts: []
     title_children:
     - type: TextContent
       text: Selagraph
@@ -1477,11 +1549,11 @@ children:
   id: _adding_a_formatter_or_a_rule
   title: Adding a formatter or a rule
   document_profile: clause
-  source_line: 261
+  source_line: 274
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 263
+    source_line: 276
     children:
     - type: TextContent
       text: 'Both are additive: one file, one registration, nothing else changes.'
@@ -1490,24 +1562,24 @@ children:
     - 'Both are additive: one file, one registration, nothing else changes.'
     callouts: []
   - type: ListBlock
-    source_line: 265
+    source_line: 278
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 265
+      source_line: 278
       children:
       - type: TextContent
         text: 'A formatter is one class under '
       - type: MonospaceElement
-        source_line: 265
+        source_line: 278
         children: []
         content: ceradoc/lib/ceradoc/formatter/
         constraint: constrained
       - type: TextContent
         text: " declaring its format module, plus one entry in "
       - type: MonospaceElement
-        source_line: 266
+        source_line: 279
         children: []
         content: Ceradoc::Formatter::FORMATTERS
         constraint: constrained
@@ -1517,47 +1589,47 @@ children:
       content: A formatter is one class under ceradoc/lib/ceradoc/formatter/ declaring
         its format module, plus one entry in Ceradoc::Formatter::FORMATTERS.
     - type: ListItem
-      source_line: 267
+      source_line: 280
       children:
       - type: TextContent
         text: 'A rule is one class under the format''s '
       - type: MonospaceElement
-        source_line: 267
+        source_line: 280
         children: []
         content: lint/
         constraint: constrained
       - type: TextContent
         text: " directory declaring "
       - type: MonospaceElement
-        source_line: 267
+        source_line: 280
         children: []
         content: rule_id
         constraint: constrained
       - type: TextContent
         text: " and "
       - type: MonospaceElement
-        source_line: 268
+        source_line: 281
         children: []
         content: applies_to
         constraint: constrained
       - type: TextContent
         text: ", plus one entry in that format's "
       - type: MonospaceElement
-        source_line: 268
+        source_line: 281
         children: []
         content: Lint::RULES
         constraint: constrained
       - type: TextContent
         text: ". Reuse the shared invariant templates ("
       - type: MonospaceElement
-        source_line: 269
+        source_line: 282
         children: []
         content: Ceradoc::Lint::Template
         constraint: constrained
       - type: TextContent
         text: ") and the shared model walk ("
       - type: MonospaceElement
-        source_line: 270
+        source_line: 283
         children: []
         content: Ceradoc::Lint::Walker
         constraint: constrained
@@ -1575,14 +1647,14 @@ children:
   id: _ci_gates
   title: CI gates
   document_profile: clause
-  source_line: 272
+  source_line: 285
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 274
+    source_line: 287
     children:
     - type: MonospaceElement
-      source_line: 274
+      source_line: 287
       children: []
       content: ".github/workflows/formatting-lint.yml"
       constraint: constrained
@@ -1594,22 +1666,22 @@ children:
     - ".github/workflows/formatting-lint.yml runs three checks on every pull request:"
     callouts: []
   - type: ListBlock
-    source_line: 277
+    source_line: 290
     marker_type: ordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 277
+      source_line: 290
       children:
       - type: MonospaceElement
-        source_line: 277
+        source_line: 290
         children: []
         content: ceradoc fmt --check
         constraint: constrained
       - type: TextContent
         text: " over the canonical corpus ("
       - type: MonospaceElement
-        source_line: 278
+        source_line: 291
         children: []
         content: ceradoc/spec/fixtures/canonical/
         constraint: constrained
@@ -1621,10 +1693,10 @@ children:
         so the committed corpus cannot drift away from the formatters and a formatter
         change that alters its output cannot land unnoticed.
     - type: ListItem
-      source_line: 281
+      source_line: 294
       children:
       - type: MonospaceElement
-        source_line: 281
+        source_line: 294
         children: []
         content: ceradoc lint --fail_on error
         constraint: constrained
@@ -1633,7 +1705,7 @@ children:
       marker: "."
       content: ceradoc lint --fail_on error over the same corpus.
     - type: ListItem
-      source_line: 282
+      source_line: 295
       children:
       - type: TextContent
         text: The formatter and lint spec suites, which pin the fixed-point property
@@ -1642,14 +1714,14 @@ children:
       content: The formatter and lint spec suites, which pin the fixed-point property
         and every rule with real model instances.
   - type: ParagraphBlock
-    source_line: 285
+    source_line: 298
     children:
     - type: TextContent
       text: 'The canonical corpus is the set of files the formatters themselves wrote;
         the other fixtures are deliberately non-canonical parser inputs, and the wider
         committed corpus is recorded as a gap rather than silently excluded — see '
     - type: LinkElement
-      source_line: 288
+      source_line: 301
       children: []
       content: Known Limitations
       target: "/ceradoc/references/limitations/"

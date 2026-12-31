@@ -27,21 +27,22 @@ pub const BLOCK_ATTRIBUTE_KEY: &str = "selagraph.block_attribute";
 /// undeclared declaration and is carried the same way.
 const DECLARATION_KEYS: [&str; 4] = ["type", "lang", "script", "tag"];
 
-/// The field names `TermFields` maps to typed term attributes; every other
-/// field line is carried through as an extra field.
-const TERM_KNOWN_FIELDS: [&str; 11] = [
-    "r",
-    "anchor",
-    "term",
-    "alt",
-    "deprecated",
-    "domain",
-    "def",
-    "definition",
-    "example",
-    "language",
-    "source",
-];
+/// A source term field name mapped to its canonical field name
+/// (`TermFields::CANONICAL_NAMES`); `None` is an extra field. `term` is
+/// skipped outright, not mapped.
+fn canonical_term_field(name: &str) -> Option<&'static str> {
+    match name {
+        "r" | "anchor" => Some("r"),
+        "alt" => Some("alt"),
+        "deprecated" => Some("deprecated"),
+        "domain" => Some("domain"),
+        "def" | "definition" => Some("def"),
+        "example" => Some("example"),
+        "language" => Some("language"),
+        "source" => Some("source"),
+        _ => None,
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Public entry points
@@ -422,50 +423,72 @@ fn serialize_term(term: &Value) -> Result<String, String> {
     Ok(out)
 }
 
-/// The canonical field lines of a Selagraph term (`TermFields.of`), in the
-/// order the serializer writes them. Both the serializer and the hub use
-/// this one canonical list, so either spelling writes the same field lines
-/// and re-reads to the same typed attributes.
+/// The canonical field lines of a Selagraph term (`TermFields.of`). The
+/// authored field order of `term.fields` leads, mapped to canonical names
+/// and filled from the typed slots; any typed field the source lacked is
+/// appended in canonical order. Both the serializer and the hub use this one
+/// canonical list, so either spelling writes the same field lines and
+/// re-reads to the same typed attributes.
 pub fn term_fields(term: &Value) -> Vec<(String, Option<String>)> {
-    let mut fields: Vec<(String, Option<String>)> = Vec::new();
-    let mut add = |name: &str, value: Option<String>| {
-        if let Some(value) = value {
-            if !value.is_empty() {
-                fields.push((name.to_string(), Some(value)));
-            }
-        }
+    let alternatives = match get(term, "alternatives") {
+        Some(Value::Array(items)) => items
+            .iter()
+            .map(|item| to_s(Some(item)))
+            .collect::<Vec<_>>()
+            .join(", "),
+        None | Some(Value::Null) => String::new(),
+        Some(other) => to_s(Some(other)),
     };
-    add("r", opt_scalar(term, "anchor"));
-    add(
-        "alt",
-        Some(
-            items_of(term, "alternatives")
-                .iter()
-                .map(|a| to_s(Some(a)))
-                .collect::<Vec<_>>()
-                .join(", "),
-        ),
-    );
-    add("deprecated", opt_scalar(term, "deprecated"));
-    add("domain", opt_scalar(term, "domain"));
-    add("def", opt_scalar(term, "definition"));
-    add("example", opt_scalar(term, "example"));
-    add("language", opt_scalar(term, "language"));
-    add("source", opt_scalar(term, "source"));
-
-    // Field lines the model has no typed slot for. The reserved
-    // block-attribute channel is restored as `[...]` lines, not as a term
-    // field.
+    let typed: Vec<(&str, Option<String>)> = vec![
+        ("r", opt_scalar(term, "anchor")),
+        ("alt", Some(alternatives)),
+        ("deprecated", opt_scalar(term, "deprecated")),
+        ("domain", opt_scalar(term, "domain")),
+        ("def", opt_scalar(term, "definition")),
+        ("example", opt_scalar(term, "example")),
+        ("language", opt_scalar(term, "language")),
+        ("source", opt_scalar(term, "source")),
+    ];
+    let mut fields: Vec<(String, Option<String>)> = Vec::new();
+    let mut seen: Vec<&str> = Vec::new();
     if attribute_exist("Term", "fields") {
         for field in items_of(term, "fields") {
-            let name = text_field(field, "name");
-            if name == BLOCK_ATTRIBUTE_KEY || TERM_KNOWN_FIELDS.contains(&name.as_str()) {
+            let raw = text_field(field, "name");
+            if raw == BLOCK_ATTRIBUTE_KEY || raw == "term" {
                 continue;
             }
-            fields.push((name, opt_scalar(field, "value")));
+            if let Some(canonical) = canonical_term_field(&raw) {
+                if seen.contains(&canonical) {
+                    continue;
+                }
+                seen.push(canonical);
+                let typed_value = typed
+                    .iter()
+                    .find(|(name, _)| *name == canonical)
+                    .and_then(|(_, value)| value.clone());
+                let value = typed_value.or_else(|| opt_scalar(field, "value"));
+                add_term_field(&mut fields, canonical, value);
+            } else {
+                add_term_field(&mut fields, &raw, opt_scalar(field, "value"));
+            }
         }
     }
+    for (name, value) in &typed {
+        if seen.contains(name) {
+            continue;
+        }
+        add_term_field(&mut fields, name, value.clone());
+    }
     fields
+}
+
+/// `TermFields.add`: a nil or empty value writes no field line.
+fn add_term_field(fields: &mut Vec<(String, Option<String>)>, name: &str, value: Option<String>) {
+    if let Some(value) = value {
+        if !value.is_empty() {
+            fields.push((name.to_string(), Some(value)));
+        }
+    }
 }
 
 fn serialize_review(review: &Value) -> Result<String, String> {

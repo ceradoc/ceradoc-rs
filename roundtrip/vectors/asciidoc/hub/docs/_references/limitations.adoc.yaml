@@ -1612,102 +1612,20 @@ children:
       source_line: 220
       children:
       - type: TextContent
-        text: 'Recorded, not papered over — the formatter''s own contract is stated
-          so these stay outside it:'
-      content: 'Recorded, not papered over — the formatter''s own contract is stated
-        so these stay outside it:'
+        text: 'The serializer gaps recorded here earlier — RST table header rows,
+          Selagraph term field order, and blank lines inside Selagraph delimited blocks
+          — are fixed: each now survives serialize-parse, so the formatter preserves
+          the authored structure.'
+      content: 'The serializer gaps recorded here earlier — RST table header rows,
+        Selagraph term field order, and blank lines inside Selagraph delimited blocks
+        — are fixed: each now survives serialize-parse, so the formatter preserves
+        the authored structure.'
       lines:
-      - 'Recorded, not papered over — the formatter''s own contract is stated so these
-        stay outside it:'
+      - 'The serializer gaps recorded here earlier — RST table header rows, Selagraph
+        term field order, and blank lines inside Selagraph delimited blocks — are
+        fixed: each now survives serialize-parse, so the formatter preserves the authored
+        structure.'
       callouts: []
-    - type: Table
-      source_line: 223
-      rows:
-      - type: TableRow
-        cells:
-        - type: TableCell
-          source_line: 225
-          children:
-          - type: TextContent
-            text: Gap
-          content: Gap
-          header: false
-        - type: TableCell
-          source_line: 225
-          children:
-          - type: TextContent
-            text: Effect
-          content: Effect
-          header: false
-        header: true
-      - type: TableRow
-        cells:
-        - type: TableCell
-          source_line: 227
-          children:
-          - type: TextContent
-            text: RST table header rows
-          content: RST table header rows
-          header: false
-        - type: TableCell
-          source_line: 228
-          children:
-          - type: TextContent
-            text: |-
-              `ceradoc/spec/fixtures/rst/document.rst` loses its `header_rows` on
-                serialize-parse, so a formatted table comes back with no header row. A
-                serializer fidelity gap, independent of formatting.
-          content: |-
-            `ceradoc/spec/fixtures/rst/document.rst` loses its `header_rows` on
-              serialize-parse, so a formatted table comes back with no header row. A
-              serializer fidelity gap, independent of formatting.
-          header: false
-        header: false
-      - type: TableRow
-        cells:
-        - type: TableCell
-          source_line: 232
-          children:
-          - type: TextContent
-            text: Selagraph term field order
-          content: Selagraph term field order
-          header: false
-        - type: TableCell
-          source_line: 233
-          children:
-          - type: TextContent
-            text: |-
-              `ceradoc/spec/fixtures/selagraph/rice.sel` re-orders its term fields on
-                serialize-parse. A serializer fidelity gap, independent of formatting.
-          content: |-
-            `ceradoc/spec/fixtures/selagraph/rice.sel` re-orders its term fields on
-              serialize-parse. A serializer fidelity gap, independent of formatting.
-          header: false
-        header: false
-      - type: TableRow
-        cells:
-        - type: TableCell
-          source_line: 236
-          children:
-          - type: TextContent
-            text: Selagraph blank lines inside a delimited block
-          content: Selagraph blank lines inside a delimited block
-          header: false
-        - type: TableCell
-          source_line: 237
-          children:
-          - type: TextContent
-            text: |-
-              The serializer drops them, so a `--` block's body loses its internal blank
-                lines. The formatter cannot preserve what the serializer does not emit.
-          content: |-
-            The serializer drops them, so a `--` block's body loses its internal blank
-              lines. The formatter cannot preserve what the serializer does not emit.
-          header: false
-        header: false
-      cols:
-      - '2'
-      - '3'
     title_children:
     - type: TextContent
       text: Serializer Fidelity Gaps Found While Building the Formatters
@@ -1718,11 +1636,11 @@ children:
   id: _ractor_limitations
   title: Ractor Limitations
   document_profile: clause
-  source_line: 241
+  source_line: 225
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 243
+    source_line: 227
     children:
     - type: TextContent
       text: 'Conversion runs in any Ractor except these three operations, which need
@@ -1737,22 +1655,22 @@ children:
       of an isolation error:'
     callouts: []
   - type: ListBlock
-    source_line: 247
+    source_line: 231
     marker_type: unordered
     marker_level: 1
     items:
     - type: ListItem
-      source_line: 247
+      source_line: 231
       children:
       - type: BoldElement
-        source_line: 247
+        source_line: 231
         children: []
         content: HTML serialization (classic renderer)
         constraint: unconstrained
       - type: TextContent
         text: " -- rendering goes through Liquid, which cannot run in a non-main Ractor; "
       - type: MonospaceElement
-        source_line: 248
+        source_line: 232
         children: []
         content: Ceradoc::Html.serialize
         constraint: constrained
@@ -1763,10 +1681,10 @@ children:
         which cannot run in a non-main Ractor; Ceradoc::Html.serialize reports "serialize
         to HTML from the main Ractor"
     - type: ListItem
-      source_line: 250
+      source_line: 234
       children:
       - type: BoldElement
-        source_line: 250
+        source_line: 234
         children: []
         content: DOCX save-to-file
         constraint: unconstrained
@@ -1774,14 +1692,14 @@ children:
         text: " -- building the document model works in any Ractor, but writing the
           package ("
       - type: MonospaceElement
-        source_line: 251
+        source_line: 235
         children: []
         content: 'output_path:'
         constraint: constrained
       - type: TextContent
         text: ", "
       - type: MonospaceElement
-        source_line: 251
+        source_line: 235
         children: []
         content: 'to_io:'
         constraint: constrained
@@ -1792,17 +1710,17 @@ children:
         but writing the package (output_path:, to_io:) needs Lutaml import state only
         the main Ractor can read (lutaml/lutaml#1927)
     - type: ListItem
-      source_line: 253
+      source_line: 237
       children:
       - type: BoldElement
-        source_line: 253
+        source_line: 237
         children: []
         content: Markdown schema generation
         constraint: unconstrained
       - type: TextContent
         text: " -- "
       - type: MonospaceElement
-        source_line: 253
+        source_line: 237
         children: []
         content: Ceradoc::Markdown::Schema
         constraint: constrained
@@ -1815,10 +1733,10 @@ children:
         classes from schema templates the main Ractor owns (lutaml/lutaml#1927); ordinary
         Markdown parsing and serialization do not come here
   - type: ParagraphBlock
-    source_line: 258
+    source_line: 242
     children:
     - type: MonospaceElement
-      source_line: 258
+      source_line: 242
       children: []
       content: Ceradoc::Batch
       constraint: constrained
@@ -1826,7 +1744,7 @@ children:
       text: " runs inputs that need the main Ractor on the caller Ractor: those matching
         its "
     - type: MonospaceElement
-      source_line: 259
+      source_line: 243
       children: []
       content: 'main_ractor_only:'
       constraint: constrained
@@ -1834,7 +1752,7 @@ children:
       text: " rules (by format, or a Proc rule), and any input whose options a Ractor
         cannot receive. HTML and HTM targets are excluded by default; pass "
     - type: MonospaceElement
-      source_line: 261
+      source_line: 245
       children: []
       content: 'main_ractor_only: [:docx]'
       constraint: constrained
@@ -1862,11 +1780,11 @@ children:
   id: _working_patterns
   title: Working Patterns
   document_profile: clause
-  source_line: 265
+  source_line: 249
   level: 1
   children:
   - type: ParagraphBlock
-    source_line: 267
+    source_line: 251
     children:
     - type: TextContent
       text: 'These patterns are verified to work:'
@@ -1875,7 +1793,7 @@ children:
     - 'These patterns are verified to work:'
     callouts: []
   - type: SourceBlock
-    source_line: 269
+    source_line: 253
     children: []
     content: |-
       # Parse AsciiDoc and convert to HTML
@@ -1956,69 +1874,33 @@ children:
   id: _nonworking_patterns
   title: Non-Working Patterns
   document_profile: clause
-  source_line: 318
+  source_line: 302
   level: 1
   children:
-  - type: SectionElement
-    id: _nonworking_patterns_html_serialization_bug
-    title: HTML Serialization Bug
-    document_profile: clause
-    source_line: 320
-    level: 2
+  - type: ParagraphBlock
+    source_line: 304
     children:
-    - type: AnnotationBlock
-      document_profile: warning
-      source_line: 322
-      children:
-      - type: ParagraphBlock
-        source_line: 324
-        children:
-        - type: TextContent
-          text: 'When using '
-        - type: MonospaceElement
-          source_line: 324
-          children: []
-          content: Ceradoc::Html.serialize_static()
-          constraint: constrained
-        - type: TextContent
-          text: ", complex documents may output Ruby object representations instead
-            of proper HTML elements. This affects table cells and some nested structures."
-        content: When using Ceradoc::Html.serialize_static(), complex documents may
-          output Ruby object representations instead of proper HTML elements. This
-          affects table cells and some nested structures.
-        callouts: []
-      content: When using Ceradoc::Html.serialize_static(), complex documents may
-        output Ruby object representations instead of proper HTML elements. This affects
-        table cells and some nested structures.
-      callouts: []
-      annotation_type: WARNING
-    - type: ParagraphBlock
-      source_line: 327
-      children:
-      - type: TextContent
-        text: This is a known issue in the HTML serializer. The parsing works correctly,
-          but the serialization layer needs improvement to properly handle all model
-          types.
-      content: This is a known issue in the HTML serializer. The parsing works correctly,
-        but the serialization layer needs improvement to properly handle all model
-        types.
-      lines:
-      - This is a known issue in the HTML serializer. The parsing works correctly,
-        but the serialization layer needs improvement to properly handle all model
-        types.
-      callouts: []
-    title_children:
     - type: TextContent
-      text: HTML Serialization Bug
+      text: No known non-working patterns at present. Complex CoreModel documents
+        serialize every node to HTML; editorial comments are omitted, and unknown
+        CoreModel nodes render their escaped display text instead of Ruby object representations.
+    content: No known non-working patterns at present. Complex CoreModel documents
+      serialize every node to HTML; editorial comments are omitted, and unknown CoreModel
+      nodes render their escaped display text instead of Ruby object representations.
+    lines:
+    - No known non-working patterns at present. Complex CoreModel documents serialize
+      every node to HTML; editorial comments are omitted, and unknown CoreModel nodes
+      render their escaped display text instead of Ruby object representations.
+    callouts: []
   - type: SectionElement
     id: _nonworking_patterns_reporting_issues
     title: Reporting Issues
     document_profile: clause
-    source_line: 329
+    source_line: 309
     level: 2
     children:
     - type: ParagraphBlock
-      source_line: 331
+      source_line: 311
       children:
       - type: TextContent
         text: 'If you encounter issues not listed here, please report them at:'
@@ -2027,10 +1909,10 @@ children:
       - 'If you encounter issues not listed here, please report them at:'
       callouts: []
     - type: ParagraphBlock
-      source_line: 333
+      source_line: 313
       children:
       - type: LinkElement
-        source_line: 333
+        source_line: 313
         children: []
         content: https://github.com/ceradoc/ceradoc/issues
         target: https://github.com/ceradoc/ceradoc/issues

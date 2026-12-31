@@ -30,11 +30,17 @@ pub fn md_to_core(format_model: &Value) -> Result<Value, String> {
             Value::Array(out)
         }
         Value::Object(map) if map.get("model").and_then(Value::as_str) == Some("Document") => {
-            ToCore.transform_document(format_model)?
+            let mut core = ToCore.transform_document(format_model)?;
+            postprocess_to_core(format_model, &mut core);
+            core
         }
-        Value::Object(_) => ToCore
-            .transform_node(format_model)
-            .ok_or_else(|| "unsupported Markdown model node".to_string())?,
+        Value::Object(_) => {
+            let mut core = ToCore
+                .transform_node(format_model)
+                .ok_or_else(|| "unsupported Markdown model node".to_string())?;
+            postprocess_to_core(format_model, &mut core);
+            core
+        }
         other => other.clone(),
     };
     crate::document_profile::assign(&mut result);
@@ -46,8 +52,370 @@ pub fn md_to_core(format_model: &Value) -> Result<Value, String> {
 /// nested block content with `MDTBL001`, the Ruby
 /// `Ceradoc::Markdown.guard_nested_table_cell_content!` policy.
 pub fn md_from_core(core: &Value) -> Result<Value, String> {
+    if let Value::Array(items) = core {
+        let mut out = Vec::new();
+        for item in items {
+            out.push(md_from_core(item)?);
+        }
+        return Ok(Value::Array(out));
+    }
     guard_nested_table_cell_content(core)?;
-    FromCore.transform_value(core).map(Res::into_value)
+    let mut value = FromCore.transform_value(core).map(Res::into_value)?;
+    postprocess_from_core(core, &mut value);
+    Ok(value)
+}
+
+// ---------------------------------------------------------------------------
+// CoreModel <-> Markdown postprocessing (Ruby `ToCoreModel` /
+// `FromCoreModel` fix-ups, ceradoc #800, #801, #802)
+// ---------------------------------------------------------------------------
+
+/// The kramdown `{::comment}...{:/}` extension spelling recorded on a
+/// CoreModel `CommentBlock` (`ToCoreModel::COMMENT_EXTENSION_DELIMITER`).
+const COMMENT_EXTENSION_DELIMITER: &str = "{::comment}";
+
+/// A model node's discriminator for `layer` (`core` uses `type`, the
+/// format layers use `model`).
+fn layer_node_model<'a>(layer: &str, value: &'a Value) -> Option<&'a str> {
+    match layer {
+        "core" => ctype(value),
+        _ => model_of(value),
+    }
+}
+
+/// The keys of `value` whose values are nested models or collections, in
+/// the Ruby model's attribute declaration order (`Traversal.collect` walks
+/// `node.class.attributes`). Unknown models fall back to the JSON keys
+/// present.
+fn traversal_child_keys(layer: &str, value: &Value) -> Vec<String> {
+    let Some(map) = value.as_object() else {
+        return Vec::new();
+    };
+    let mut keys: Vec<String> = Vec::new();
+    if let Some(model) = layer_node_model(layer, value) {
+        for name in wire::attr_names(layer, model) {
+            let wire_name = wire::attribute_wire_name(layer, model, &name);
+            if keys.contains(&wire_name) {
+                continue;
+            }
+            if map
+                .get(&wire_name)
+                .is_some_and(|child| child.is_array() || child.is_object())
+            {
+                keys.push(wire_name);
+            }
+        }
+    }
+    let discriminator = if layer == "core" { "type" } else { "model" };
+    for (key, child) in map {
+        if key == discriminator || keys.contains(key) {
+            continue;
+        }
+        if child.is_array() || child.is_object() {
+            keys.push(key.clone());
+        }
+    }
+    keys
+}
+
+/// Collect every model node matching `pred` in document order
+/// (`Ceradoc::Markdown::Transform::Traversal.collect`).
+fn collect_models<'a>(
+    value: &'a Value,
+    layer: &str,
+    pred: &dyn Fn(&Value) -> bool,
+    out: &mut Vec<&'a Value>,
+) {
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                collect_models(item, layer, pred, out);
+            }
+        }
+        Value::Object(_) => {
+            if pred(value) {
+                out.push(value);
+            }
+            for key in traversal_child_keys(layer, value) {
+                if let Some(child) = get(value, &key) {
+                    collect_models(child, layer, pred, out);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Visit every model node in document order, mutating it in place. The
+/// callback returns `true` to stop descending into the node (a replacement
+/// node's children are not visited — Ruby `replace_nodes` returns the
+/// replacement directly).
+fn walk_models<F>(value: &mut Value, layer: &str, visit: &mut F)
+where
+    F: FnMut(&mut Value) -> bool,
+{
+    match value {
+        Value::Array(items) => {
+            for item in items.iter_mut() {
+                walk_models(item, layer, visit);
+            }
+        }
+        Value::Object(_) => {
+            let keys = traversal_child_keys(layer, value);
+            if visit(value) {
+                return;
+            }
+            for key in keys {
+                if let Value::Object(map) = value {
+                    if let Some(child) = map.get_mut(&key) {
+                        walk_models(child, layer, visit);
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+fn tally_remaining(contents: Vec<String>) -> Vec<(String, usize)> {
+    let mut remaining: Vec<(String, usize)> = Vec::new();
+    for content in contents {
+        match remaining.iter_mut().find(|(key, _)| *key == content) {
+            Some((_, count)) => *count += 1,
+            None => remaining.push((content, 1)),
+        }
+    }
+    remaining
+}
+
+fn take_remaining(remaining: &mut [(String, usize)], key: &str) -> bool {
+    match remaining.iter_mut().find(|(name, _)| name == key) {
+        Some((_, count)) if *count > 0 => {
+            *count -= 1;
+            true
+        }
+        _ => false,
+    }
+}
+
+fn postprocess_to_core(format_model: &Value, core: &mut Value) {
+    mark_comment_extensions(format_model, core);
+    normalize_list_item_text(core);
+}
+
+/// Tag the CoreModel `CommentBlock`s that a kramdown `{::comment}`
+/// extension produced with the raw delimiter marker, matching extension
+/// contents to comment blocks in document order (#801).
+fn mark_comment_extensions(format_model: &Value, core: &mut Value) {
+    let mut extensions: Vec<&Value> = Vec::new();
+    collect_models(
+        format_model,
+        "md",
+        &|node| {
+            model_of(node) == Some("Extension")
+                && get(node, "name").and_then(Value::as_str) == Some("comment")
+        },
+        &mut extensions,
+    );
+    let contents: Vec<String> = extensions
+        .iter()
+        .map(|ext| str_or_empty(get(ext, "content")))
+        .collect();
+    if contents.is_empty() {
+        return;
+    }
+    let mut remaining = tally_remaining(contents);
+    walk_models(core, "core", &mut |node| {
+        if ctype(node) == Some("CommentBlock") {
+            let key = str_or_empty(get(node, "content"));
+            if take_remaining(&mut remaining, &key) {
+                if let Value::Object(map) = node {
+                    map.insert(
+                        "delimiter_type".to_string(),
+                        sv(COMMENT_EXTENSION_DELIMITER),
+                    );
+                }
+            }
+        }
+        false
+    });
+}
+
+/// `*\t...` leaves the tab inside the item's inline text while the parser
+/// trims the item content: align the leading whitespace so the item
+/// re-serializes to the same child text (#800).
+fn normalize_list_item_text(core: &mut Value) {
+    walk_models(core, "core", &mut |node| {
+        if ctype(node) == Some("ListItem") {
+            normalize_list_item(node);
+        }
+        false
+    });
+}
+
+fn normalize_list_item(node: &mut Value) {
+    let (all_text, joined) = match get(node, "children") {
+        Some(Value::Array(children)) if !children.is_empty() => {
+            let all_text = children
+                .iter()
+                .all(|child| ctype(child) == Some("TextContent"));
+            if !all_text {
+                return;
+            }
+            let joined: String = children
+                .iter()
+                .map(|child| str_or_empty(get(child, "text")))
+                .collect();
+            (true, joined)
+        }
+        _ => return,
+    };
+    let _ = all_text;
+    let content = str_or_empty(get(node, "content"));
+    if joined == content {
+        return;
+    }
+    let trimmed = joined.trim_start_matches(|c| c == ' ' || c == '\t');
+    if trimmed != content {
+        return;
+    }
+    let excess = joined.chars().count() - trimmed.chars().count();
+    let mut remaining = excess;
+    let Value::Object(map) = node else {
+        return;
+    };
+    let Some(Value::Array(children)) = map.get_mut("children") else {
+        return;
+    };
+    for child in children.iter_mut() {
+        if remaining == 0 {
+            break;
+        }
+        let text = str_or_empty(get(child, "text"));
+        let take = remaining.min(text.chars().count());
+        let rest: String = text.chars().skip(take).collect();
+        if let Value::Object(child_map) = child {
+            child_map.insert("text".to_string(), Value::String(rest));
+        }
+        remaining -= take;
+    }
+}
+
+fn postprocess_from_core(core: &Value, md_model: &mut Value) {
+    restore_extension_comments(core, md_model);
+    protect_paragraph_continuations(md_model);
+}
+
+/// A kramdown `{::comment}` block keeps its extension spelling on the way
+/// back to Markdown, so the re-parse yields the same CommentBlock instead
+/// of the comment-suppression policy dropping it (#801).
+fn restore_extension_comments(core: &Value, md_model: &mut Value) {
+    let mut blocks: Vec<&Value> = Vec::new();
+    collect_models(core, "core", &|node| ctype(node) == Some("CommentBlock"), &mut blocks);
+    let marked: Vec<String> = blocks
+        .iter()
+        .filter(|block| {
+            get(block, "delimiter_type").and_then(Value::as_str)
+                == Some(COMMENT_EXTENSION_DELIMITER)
+        })
+        .map(|block| str_or_empty(get(block, "content")))
+        .collect();
+    if marked.is_empty() {
+        return;
+    }
+    let mut remaining = tally_remaining(marked);
+    walk_models(md_model, "md", &mut |node| {
+        if model_of(node) == Some("Comment") {
+            let key = str_or_empty(get(node, "text"));
+            if take_remaining(&mut remaining, &key) {
+                *node = md(
+                    "Extension",
+                    vec![("name", sv("comment")), ("content", sv(&key))],
+                );
+                return true;
+            }
+        }
+        false
+    });
+}
+
+/// The parser strips a paragraph continuation line's indentation; the
+/// canonical form has to put it back on a line that would otherwise open a
+/// new block on re-parse (#800, #802).
+fn protect_paragraph_continuations(md_model: &mut Value) {
+    walk_models(md_model, "md", &mut |node| {
+        if model_of(node) == Some("Paragraph") {
+            protect_paragraph(node);
+        }
+        false
+    });
+}
+
+fn protect_paragraph(node: &mut Value) {
+    let children_empty = match get(node, "children") {
+        None | Some(Value::Null) => true,
+        Some(Value::Array(children)) => children.is_empty(),
+        Some(_) => false,
+    };
+    if !children_empty {
+        return;
+    }
+    let text = match get(node, "text") {
+        Some(Value::String(text)) => text.clone(),
+        _ => return,
+    };
+    if !text.contains('\n') {
+        return;
+    }
+    let protected = protect_lines(&text);
+    if protected == text {
+        return;
+    }
+    if let Value::Object(map) = node {
+        map.insert("text".to_string(), Value::String(protected));
+    }
+}
+
+/// Line starts the Markdown block grammar reads as a paragraph interrupt
+/// (`FromCoreModel::PARAGRAPH_INTERRUPT_STARTS`).
+fn paragraph_interrupt_patterns() -> &'static [Regex] {
+    static PATTERNS: OnceLock<Vec<Regex>> = OnceLock::new();
+    PATTERNS.get_or_init(|| {
+        [
+            r"\A {0,3}#{1,6}(?:[ \t]|\z)",      // ATX heading
+            r"\A {0,3}(?:-[ \t]*){3,}\z",       // thematic break
+            r"\A {0,3}(?:_[ \t]*){3,}\z",
+            r"\A {0,3}(?:\*[ \t]*){3,}\z",
+            r"\A {0,3}(?:`{3,}|~{3,})",         // fenced code
+            r"\A {0,3}>",                       // block quote
+            r"\A {0,3}\{::",                    // kramdown extension
+            r"\A {0,3}\{[ \t]*:?[.#]",          // IAL (class / id)
+            r"\A {0,3}\{[ \t]*:?[ \t]*[A-Za-z0-9_-]+[ \t]*[=:]", // IAL / ALD key
+            r"\A {0,3}:{3}",                    // ::: extension block
+            r"\A {0,3}[-*+] +",                 // unordered list marker
+            r"\A {0,3}[1-9][0-9]*[.)] +",       // ordered list marker
+            r"\A {0,3}: +",                     // definition marker
+        ]
+        .iter()
+        .map(|pattern| Regex::new(pattern).expect("paragraph interrupt regex"))
+        .collect()
+    })
+}
+
+fn starts_paragraph_interrupt(line: &str) -> bool {
+    paragraph_interrupt_patterns()
+        .iter()
+        .any(|pattern| pattern.is_match(line))
+}
+
+fn protect_lines(text: &str) -> String {
+    let mut lines = ruby_split_newline_all(text);
+    for line in lines.iter_mut().skip(1) {
+        if starts_paragraph_interrupt(line) {
+            *line = format!("    {line}");
+        }
+    }
+    lines.join("\n")
 }
 
 // ---------------------------------------------------------------------------

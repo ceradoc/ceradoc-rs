@@ -1367,8 +1367,129 @@ children:
     - type: ParagraphBlock
       source_line: 498
       children:
+      - type: TextContent
+        text: "## Syntax Convention Tables"
+      content: "## Syntax Convention Tables"
+      lines:
+      - "## Syntax Convention Tables"
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 500
+      children:
+      - type: TextContent
+        text: 'Per-format syntax conventions — admonition styles, paragraph prefixes,
+          block delimiters, macros — live in '
+      - type: MonospaceElement
+        source_line: 501
+        children: []
+        content: Ceradoc::Conventions
+        constraint: constrained
+      - type: TextContent
+        text: ", a layered data registry. Built-in tables are frozen and shared read-only
+          across Ractors; extensions and overrides are plain data and return a new
+          frozen registry. The module-level registry is per Ractor."
+      content: Per-format syntax conventions — admonition styles, paragraph prefixes,
+        block delimiters, macros — live in Ceradoc::Conventions, a layered data registry.
+        Built-in tables are frozen and shared read-only across Ractors; extensions
+        and overrides are plain data and return a new frozen registry. The module-level
+        registry is per Ractor.
+      lines:
+      - Per-format syntax conventions — admonition styles, paragraph prefixes, block
+        delimiters, macros — live in Ceradoc::Conventions, a layered data registry.
+        Built-in tables are frozen and shared read-only across Ractors; extensions
+        and overrides are plain data and return a new frozen registry. The module-level
+        registry is per Ractor.
+      callouts: []
+    - type: SourceBlock
+      source_line: 506
+      children: []
+      content: |-
+        Ceradoc::Conventions.fetch(:asciidoc, :admonition_styles)
+        Ceradoc::Conventions.known?(:asciidoc, :admonition_styles, "note")
+        Ceradoc::Conventions.register(:asciidoc, layer: :house,
+                                      admonition_styles: %w[danger safety])
+        Ceradoc::Conventions.override(:markdown, layer: :house,
+                                      admonition_styles: %w[note warning])
+        result = Ceradoc::Conventions.query(:asciidoc, :admonition_styles, "danger",
+                                            line: 4, column: 1)
+        result.known?      # => true
+        result.layer       # => :house
+        unknown = Ceradoc::Conventions.query(:asciidoc, :admonition_styles, "weird",
+                                             line: 4, column: 1)
+        unknown.diagnostics.first  # => Ceradoc::Conventions::Diagnostic
+                                   #    format "asciidoc", layer "house", line 4, column 1
+      lines:
+      - Ceradoc::Conventions.fetch(:asciidoc, :admonition_styles)
+      - Ceradoc::Conventions.known?(:asciidoc, :admonition_styles, "note")
+      - 'Ceradoc::Conventions.register(:asciidoc, layer: :house,'
+      - "                              admonition_styles: %w[danger safety])"
+      - 'Ceradoc::Conventions.override(:markdown, layer: :house,'
+      - "                              admonition_styles: %w[note warning])"
+      - result = Ceradoc::Conventions.query(:asciidoc, :admonition_styles, "danger",
+      - "                                    line: 4, column: 1)"
+      - 'result.known?      # => true'
+      - 'result.layer       # => :house'
+      - unknown = Ceradoc::Conventions.query(:asciidoc, :admonition_styles, "weird",
+      - "                                     line: 4, column: 1)"
+      - 'unknown.diagnostics.first  # => Ceradoc::Conventions::Diagnostic'
+      - '                           #    format "asciidoc", layer "house", line 4,
+        column 1'
+      language: ruby
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 527
+      children:
+      - type: TextContent
+        text: A diagnostic carries the format, the layer origin of the convention
+          table, and the caller's position (
+      - type: MonospaceElement
+        source_line: 528
+        children: []
+        content: line
+        constraint: constrained
+      - type: TextContent
+        text: "/"
+      - type: MonospaceElement
+        source_line: 528
+        children: []
+        content: column
+        constraint: constrained
+      - type: TextContent
+        text: "/"
+      - type: MonospaceElement
+        source_line: 528
+        children: []
+        content: path
+        constraint: constrained
+      - type: TextContent
+        text: "). "
+      - type: MonospaceElement
+        source_line: 528
+        children: []
+        content: register
+        constraint: constrained
+      - type: TextContent
+        text: " appends unseen values (or merges unseen keys); "
+      - type: MonospaceElement
+        source_line: 529
+        children: []
+        content: override
+        constraint: constrained
+      - type: TextContent
+        text: " replaces the whole kind."
+      content: A diagnostic carries the format, the layer origin of the convention
+        table, and the caller's position (line/column/path). register appends unseen
+        values (or merges unseen keys); override replaces the whole kind.
+      lines:
+      - A diagnostic carries the format, the layer origin of the convention table,
+        and the caller's position (line/column/path). register appends unseen values
+        (or merges unseen keys); override replaces the whole kind.
+      callouts: []
+    - type: ParagraphBlock
+      source_line: 531
+      children:
       - type: HighlightElement
-        source_line: 498
+        source_line: 531
         children: []
         content: |2+
            Related Documentation
@@ -1402,15 +1523,15 @@ children:
          Bibliography
       callouts: []
     - type: ListBlock
-      source_line: 507
+      source_line: 540
       marker_type: unordered
       marker_level: 1
       items:
       - type: ListItem
-        source_line: 507
+        source_line: 540
         children:
         - type: LinkElement
-          source_line: 507
+          source_line: 540
           children: []
           content: ElementRegistry Source
           target: https://github.com/ceradoc/ceradoc/tree/main/lib/ceradoc/output/adoc/element_registry.rb
@@ -1425,10 +1546,10 @@ children:
         marker: "*"
         content: ElementRegistry Source
       - type: ListItem
-        source_line: 508
+        source_line: 541
         children:
         - type: LinkElement
-          source_line: 508
+          source_line: 541
           children: []
           content: lutaml documentation
           target: https://github.com/lutaml/lutaml

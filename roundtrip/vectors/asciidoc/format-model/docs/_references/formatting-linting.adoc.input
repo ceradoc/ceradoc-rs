@@ -262,7 +262,20 @@ slot is unfilled, or a filled slot is not one the type `allows:`.
 | A `{ path }` interpolation does not resolve against the vocabulary — an
 unresolved interpolation evaluates to nothing, so the text disappears.
 | error
+
+| `SEL004`
+| A section typed with a declared type does not conform to it: its title is
+missing or forbidden, required content is missing, or its content is not
+allowed. The same `Conformance` checker backs the evaluator's
+`schema_violation` diagnostic and the Validation schema.
+| error
 |===
+
+A caller with an externally declared module can bind the rules to that
+module's vocabulary with `Ceradoc::Selagraph::Lint.rules_for(vocabulary)`
+or run them through `Ceradoc::Selagraph.lint(text, modules: [module])`;
+`Ceradoc::Selagraph.validate` runs the same vocabulary's Validation
+schema.
 
 == Adding a formatter or a rule
 

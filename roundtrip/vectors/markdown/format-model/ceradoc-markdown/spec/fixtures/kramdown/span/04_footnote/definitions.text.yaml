@@ -1,0 +1,108 @@
+---
+model: Document
+attributes: []
+blocks:
+- model: Paragraph
+  attributes: []
+  text: Some para.
+  children:
+  - model: Text
+    attributes: []
+    content: Some para.
+- model: Footnote
+  id: footnote
+  attributes: []
+  content: ignored definition
+  backlink: true
+- model: Footnote
+  id: footnote
+  attributes: []
+  content: Some footnote text
+  backlink: true
+- model: Blockquote
+  attributes: []
+  content: blockquote
+- model: Footnote
+  id: other
+  attributes: []
+  content: |-
+    some
+    foot
+  backlink: true
+- model: CodeBlock
+  attributes: []
+  code: note text
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: |-
+      a list
+        with some text
+    children:
+    - model: Text
+      attributes: []
+      content: a list
+    - model: Text
+      attributes: []
+      content: "\n"
+    - model: Text
+      attributes: []
+      content: "  with some text"
+  start_number: 1
+- model: Footnote
+  id: tnote
+  attributes: []
+  content: foot note
+  backlink: true
+- model: List
+  attributes: []
+  ordered: false
+  items:
+  - model: ListItem
+    attributes: []
+    text: |-
+      other list
+      ^
+      code
+    children:
+    - model: Text
+      attributes: []
+      content: other list
+    - model: Text
+      attributes: []
+      content: "\n"
+    - model: Text
+      attributes: []
+      content: "^"
+    - model: Text
+      attributes: []
+      content: "\n"
+    - model: Text
+      attributes: []
+      content: code
+  start_number: 1
+- model: Paragraph
+  attributes: []
+  text: |-
+    [^1]:
+    > a blockquote
+    and some para
+  children:
+  - model: Text
+    attributes: []
+    content: "[^1]:"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: "> a blockquote"
+  - model: Text
+    attributes: []
+    content: "\n"
+  - model: Text
+    attributes: []
+    content: and some para
