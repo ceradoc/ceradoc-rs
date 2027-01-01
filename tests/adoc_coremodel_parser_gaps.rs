@@ -312,3 +312,21 @@ fn table_cell_spec_parses_colspan_before_rowspan() {
     assert_eq!(cell["colspan"], 16, "cell: {cell}");
     assert_eq!(cell["rowspan"], Value::Null, "cell: {cell}");
 }
+
+#[test]
+fn equals_without_space_is_paragraph_text_not_a_heading() {
+    let engine = engine();
+    let core = parse(&engine, "=TCM2_RC_VALUE\n");
+    assert!(
+        find_type(&core, "HeaderElement").is_none(),
+        "no-space equals line must not be a document title: {core}"
+    );
+    let paragraph = find_type(&core, "ParagraphBlock").expect("paragraph");
+    assert_eq!(paragraph["content"], "=TCM2_RC_VALUE");
+
+    let sectionless = parse(&engine, "= T\n\n==NotASection\n\nbody\n");
+    assert!(
+        find_type(&sectionless, "SectionElement").is_none(),
+        "no-space equals line must not be a section title: {sectionless}"
+    );
+}

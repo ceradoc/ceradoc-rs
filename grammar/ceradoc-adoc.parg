@@ -290,7 +290,7 @@ grammar CeradocAdoc version "0.2.0" {
   # empty-item arm (#139): a bare marker line must not be eaten as a
   # continuation line of the previous item.
   literal_space = 1*(" " / "\t")
-  section_prefix = ("=" *("=") (!("\n") any_char))
+  section_prefix = ("=" *("=") space (1*(!"\n" any_char)))
   list_prefix = ((("*" 1*5("*")) / ("." 1*5("."))) " ")
   # Any-depth list markers stop continuation text: a nested list
   # (`** b` under `* a`) attaches as `nested`, not continuation.
@@ -466,7 +466,9 @@ grammar CeradocAdoc version "0.2.0" {
   words = (word (*([*" "] word)))
   email_r = (word "@" word "." word)
   date_r = (2*4(%x30-39) "-" 1*2(%x30-39) "-" 1*2(%x30-39))
-  header_title = ("=" !("=") [*" "] (text as title) newline)
+  # A heading marker must be followed by at least one space: `=TCM2_RC_VALUE`
+  # is paragraph text, not a document title (Asciidoctor 2.0).
+  header_title = ("=" !("=") space (text as title) newline)
   author_r = ((words as first_name) "," [*" "] (words as last_name) [*" "] "<" (email_r as email) ">" newline)
   revision_r = (((word [("." word)]) as number) "," [*" "] (date_r as date) ":" [*" "] (words as remark) newline)
   header = (header_title ([author_r] as author) ([revision_r] as revision) *(newline))
@@ -557,14 +559,14 @@ grammar CeradocAdoc version "0.2.0" {
   endline_r = ((newline as line_break) / ((!(any_char)) as line_break))
   section_header = [(element_id [(attribute_blocks)] / attribute_blocks [(element_id)])]
 
-  section_title_1 = ((("=") as level) !("=") [*" "] (text as text) endline_r)
-  section_title_2 = ((((2*8("="))) as level) !("=") [*" "] (text as text) endline_r)
-  section_title_3 = ((((3*8("="))) as level) !("=") [*" "] (text as text) endline_r)
-  section_title_4 = ((((4*8("="))) as level) !("=") [*" "] (text as text) endline_r)
-  section_title_5 = ((((5*8("="))) as level) !("=") [*" "] (text as text) endline_r)
-  section_title_6 = ((((6*8("="))) as level) !("=") [*" "] (text as text) endline_r)
-  section_title_7 = ((((7*8("="))) as level) !("=") [*" "] (text as text) endline_r)
-  section_title_8 = ((((8*8("="))) as level) !("=") [*" "] (text as text) endline_r)
+  section_title_1 = ((("=") as level) !("=") space (text as text) endline_r)
+  section_title_2 = ((((2*8("="))) as level) !("=") space (text as text) endline_r)
+  section_title_3 = ((((3*8("="))) as level) !("=") space (text as text) endline_r)
+  section_title_4 = ((((4*8("="))) as level) !("=") space (text as text) endline_r)
+  section_title_5 = ((((5*8("="))) as level) !("=") space (text as text) endline_r)
+  section_title_6 = ((((6*8("="))) as level) !("=") space (text as text) endline_r)
+  section_title_7 = ((((7*8("="))) as level) !("=") space (text as text) endline_r)
+  section_title_8 = ((((8*8("="))) as level) !("=") space (text as text) endline_r)
   contents_r = ((1*(bibliography / block_image / tag / comment_block / comment_line / include_directive / embed_directive / admonition_line / plus_paragraph / block_3 / (table as table) / (page_break as page_break) / paragraph / list_1 / (empty_line as line_break))) as contents)
   section_block_2 = (section_header (section_title_2 as title) [(contents_r)])
   section_block_3 = (section_header (section_title_3 as title) [(contents_r)])
