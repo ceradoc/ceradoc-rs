@@ -290,3 +290,25 @@ fn consecutive_block_anchors_keep_section_with_last_authored_id() {
         "anchor lines must not be paragraph text: {core}"
     );
 }
+
+#[test]
+fn table_cell_spec_parses_colspan_before_rowspan() {
+    let engine = engine();
+    let with_rowspan = parse(
+        &engine,
+        "= T\n\n[cols=\"5*\"]\n|===\n3.2+a| Span cell | B | C\n|===\n",
+    );
+    let table = find_type(&with_rowspan, "Table").expect("table");
+    let cell = &table["rows"][0]["cells"][0];
+    assert_eq!(cell["colspan"], 3, "cell: {cell}");
+    assert_eq!(cell["rowspan"], 2, "cell: {cell}");
+
+    let colspan_only = parse(
+        &engine,
+        "= T\n\n[cols=\"16*\"]\n|===\n16+a| Wide cell\n|===\n",
+    );
+    let table = find_type(&colspan_only, "Table").expect("table");
+    let cell = &table["rows"][0]["cells"][0];
+    assert_eq!(cell["colspan"], 16, "cell: {cell}");
+    assert_eq!(cell["rowspan"], Value::Null, "cell: {cell}");
+}

@@ -800,16 +800,19 @@ fn parse_format_hash(format: &Map<String, Value>, opts: &mut Map<String, Value>)
 }
 
 fn parse_format_string(format: &str, opts: &mut Map<String, Value>) -> Option<String> {
-    if starts_with_digits_before(format, '+') {
-        let digits: String = format.chars().take_while(|c| c.is_ascii_digit()).collect();
-        opts.insert(
-            "colspan".to_string(),
-            Value::Number(ruby_to_i(&digits).into()),
-        );
+    // The span prefix before `+` is `[colspan][.rowspan]`: `3.2+a`
+    // carries both a colspan of 3 and a rowspan of 2, `.2+` carries only
+    // the rowspan, and `16+a` carries only the colspan. Parsing the
+    // prefix as a pair keeps a following rowspan from being mistaken for
+    // the whole span spec.
+    let span = format.split('+').next().unwrap_or(format);
+    let mut parts = span.splitn(2, '.');
+    let col = parts.next().unwrap_or("");
+    if !col.is_empty() && col.chars().all(|c| c.is_ascii_digit()) {
+        opts.insert("colspan".to_string(), Value::Number(ruby_to_i(col).into()));
     }
-    if let Some(pos) = format.find('.') {
-        let rest = &format[pos + 1..];
-        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+    if let Some(row) = parts.next() {
+        let digits: String = row.chars().take_while(|c| c.is_ascii_digit()).collect();
         if !digits.is_empty() {
             opts.insert(
                 "rowspan".to_string(),
