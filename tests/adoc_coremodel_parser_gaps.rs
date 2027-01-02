@@ -379,3 +379,31 @@ fn literal_block_closes_on_a_fence_at_least_as_long_as_opening() {
     let paragraph = find_type(&core, "ParagraphBlock").expect("paragraph after closing fence");
     assert_eq!(paragraph["content"], "END");
 }
+
+#[test]
+fn table_cell_parses_cross_line_emphasis_and_hard_breaks() {
+    let engine = engine();
+    let italic = parse(
+        &engine,
+        "= T\n\n|===\na| first\n_emph\nacross_\n|===\n",
+    );
+    let cell = find_type(&italic, "TableCell").expect("table cell");
+    let mut inlines = Vec::new();
+    find_all_type(cell, "ItalicElement", &mut inlines);
+    assert_eq!(inlines.len(), 1, "italic cell: {cell}");
+    assert_eq!(inlines[0]["content"], "emph\nacross");
+
+    let broken = parse(
+        &engine,
+        "= T\n\n|===\na| first +\n_emph\nacross_\n|===\n",
+    );
+    let cell = find_type(&broken, "TableCell").expect("table cell");
+    assert!(
+        find_type(cell, "HardLineBreakElement").is_some(),
+        "hard break cell: {cell}"
+    );
+    let mut inlines = Vec::new();
+    find_all_type(cell, "ItalicElement", &mut inlines);
+    assert_eq!(inlines.len(), 1, "broken cell: {cell}");
+    assert_eq!(inlines[0]["content"], "emph\nacross");
+}

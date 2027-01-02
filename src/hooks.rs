@@ -864,7 +864,7 @@ fn parse_inline_content(
     if style == Some("l") {
         return Ok(vec![text_element("adoc", Value::String(text))]);
     }
-    match env.parse_entry("text_any", &text) {
+    match env.parse_entry("text_multiline", &text) {
         Ok(transformed) => {
             let content_array = match transformed {
                 Value::Array(_) => transformed,
@@ -897,7 +897,7 @@ fn parse_block_content(text: &str, env: &HookEnv) -> Result<Vec<Value>, crate::E
                 let before_list = ruby_strip(&before);
                 let mut before_elements = Vec::new();
                 if !before_list.is_empty() {
-                    before_elements = match env.parse_entry("text_any", &before_list) {
+                    before_elements = match env.parse_entry("text_multiline", &before_list) {
                         Ok(before_transformed) => {
                             let before_array = match before_transformed {
                                 Value::Array(_) => before_transformed,
@@ -914,7 +914,7 @@ fn parse_block_content(text: &str, env: &HookEnv) -> Result<Vec<Value>, crate::E
             }
         }
     }
-    match env.parse_entry("text_any", text) {
+    match env.parse_entry("text_multiline", text) {
         Ok(transformed) => {
             let content_array = match transformed {
                 Value::Array(_) => transformed,
