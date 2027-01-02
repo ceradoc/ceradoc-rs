@@ -351,13 +351,14 @@ fn listing_block_keeps_shorter_delimiter_line_inside_longer_fence() {
 }
 
 #[test]
-fn listing_block_closes_on_a_fence_at_least_as_long_as_opening() {
+fn listing_block_keeps_a_longer_delimiter_run_as_content() {
     let engine = engine();
     let core = parse(&engine, "= T\n\n------------\nline one\n--------------\nEND_SCHEMA\n");
     let block = find_type(&core, "SourceBlock").expect("source block");
-    assert_eq!(block["content"], "line one");
-    let paragraph = find_type(&core, "ParagraphBlock").expect("paragraph after closing fence");
-    assert_eq!(paragraph["content"], "END_SCHEMA");
+    let content = block["content"].as_str().expect("content");
+    assert!(content.starts_with("line one\n--------------"), "content: {content}");
+    assert!(content.contains("END_SCHEMA"), "content: {content}");
+    assert!(find_type(&core, "ParagraphBlock").is_none(), "core: {core}");
 }
 
 #[test]
@@ -371,13 +372,14 @@ fn literal_block_keeps_shorter_dot_line_inside_longer_fence() {
 }
 
 #[test]
-fn literal_block_closes_on_a_fence_at_least_as_long_as_opening() {
+fn literal_block_keeps_a_longer_dot_run_as_content() {
     let engine = engine();
     let core = parse(&engine, "= T\n\n....\nline one\n..........\nEND\n");
     let block = find_type(&core, "LiteralBlock").expect("literal block");
-    assert_eq!(block["content"], "line one");
-    let paragraph = find_type(&core, "ParagraphBlock").expect("paragraph after closing fence");
-    assert_eq!(paragraph["content"], "END");
+    let content = block["content"].as_str().expect("content");
+    assert!(content.starts_with("line one\n.........."), "content: {content}");
+    assert!(content.contains("END"), "content: {content}");
+    assert!(find_type(&core, "ParagraphBlock").is_none(), "core: {core}");
 }
 
 #[test]

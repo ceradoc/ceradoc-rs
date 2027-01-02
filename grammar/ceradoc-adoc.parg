@@ -133,9 +133,9 @@ grammar CeradocAdoc version "0.2.0" {
   md_break = (empty_line as line_break)
   markdown_code_block = (block_header ((set md_fence = (3*"`")) as delimiter md_lang newline (*(md_content / md_break)) as lines [space] (state md_fence) [space] newline))
 
-  # block_style: 4+ identical fence chars; a listing or literal block closes
-  # on a delimiter line of the same character at least as long as the opening
-  # fence (Asciidoctor semantics), while a shorter line stays content (#855).
+  # block_style: 4+ identical fence chars, closes with the same fence run
+  # (Asciidoctor requires a matching delimiter length; shorter runs, such as
+  # the geometric_model_schema separator, stay content, #855).
   # Container delimited blocks nest up to three deep (block_3 -> container_3 ->
   # block_2 -> container_2 -> block_1 -> container_1), so each depth carries its
   # own fence state: an inner block's `set` must not clobber the enclosing
@@ -154,19 +154,19 @@ grammar CeradocAdoc version "0.2.0" {
   state dot_fence: string
 
   eq_content = (!(((state eq_fence_3) block_delim_newline)) verbatim_line)
-  dash_content = (!(((state dash_fence) *("-") block_delim_newline)) verbatim_line)
+  dash_content = (!(((state dash_fence) block_delim_newline)) verbatim_line)
   us_content = (!(((state us_fence_3) block_delim_newline)) verbatim_line)
   ast_content = (!(((state ast_fence_3) block_delim_newline)) verbatim_line)
   plus_content = (!(((state plus_fence) block_delim_newline)) verbatim_line)
-  dot_content = (!(((state dot_fence) *(".") block_delim_newline)) verbatim_line)
+  dot_content = (!(((state dot_fence) block_delim_newline)) verbatim_line)
   vbreak = (empty_line as line_break)
 
   # superseded by depth-unrolled forms: example_block = (block_header ((set eq_fence = (4*"=")) as delimiter block_delim_newline (1*(eq_content / vbreak)) as lines (state eq_fence) newline))
-  source_block = (block_header ((set dash_fence = (4*"-")) as delimiter block_delim_newline (*(dash_content / vbreak)) as lines [(state dash_fence) *("-") block_delim_newline]))
+  source_block = (block_header ((set dash_fence = (4*"-")) as delimiter block_delim_newline (*(dash_content / vbreak)) as lines [(state dash_fence) block_delim_newline]))
   # superseded by depth-unrolled forms: quote_block = (block_header ((set us_fence = (4*"_")) as delimiter block_delim_newline (1*(us_content / vbreak)) as lines (state us_fence) newline))
   # superseded by depth-unrolled forms: sidebar_block = (block_header ((set ast_fence = (4*"*")) as delimiter block_delim_newline (1*(ast_content / vbreak)) as lines (state ast_fence) newline))
   pass_block = (block_header ((set plus_fence = (4*"+")) as delimiter block_delim_newline (*(plus_content / vbreak)) as lines [(state plus_fence) block_delim_newline]))
-  literal_block = (block_header ((set dot_fence = (4*".")) as delimiter block_delim_newline (*(dot_content / vbreak)) as lines [(state dot_fence) *(".") block_delim_newline]))
+  literal_block = (block_header ((set dot_fence = (4*".")) as delimiter block_delim_newline (*(dot_content / vbreak)) as lines [(state dot_fence) block_delim_newline]))
 
   # block_style_exact: open block — EXACTLY 2 dashes
   state open_fence_3: string
@@ -599,7 +599,7 @@ grammar CeradocAdoc version "0.2.0" {
   # as text until a blank line or another block starts (ceradoc-ruby#756).
   # A list at the start of the container or after a blank line is matched by
   # the list_1 alternative before the paragraph run.
-  fence_close = ((state eq_fence_3) block_delim_newline / (state eq_fence_2) block_delim_newline / (state eq_fence_1) block_delim_newline / (state dash_fence) *("-") block_delim_newline / (state us_fence_3) block_delim_newline / (state us_fence_2) block_delim_newline / (state us_fence_1) block_delim_newline / (state ast_fence_3) block_delim_newline / (state ast_fence_2) block_delim_newline / (state ast_fence_1) block_delim_newline / (state plus_fence) block_delim_newline / (state dot_fence) *(".") block_delim_newline / (state open_fence_3) block_delim_newline / (state open_fence_2) block_delim_newline / (state open_fence_1) block_delim_newline / (state md_fence) newline)
+  fence_close = ((state eq_fence_3) block_delim_newline / (state eq_fence_2) block_delim_newline / (state eq_fence_1) block_delim_newline / (state dash_fence) block_delim_newline / (state us_fence_3) block_delim_newline / (state us_fence_2) block_delim_newline / (state us_fence_1) block_delim_newline / (state ast_fence_3) block_delim_newline / (state ast_fence_2) block_delim_newline / (state ast_fence_1) block_delim_newline / (state plus_fence) block_delim_newline / (state dot_fence) block_delim_newline / (state open_fence_3) block_delim_newline / (state open_fence_2) block_delim_newline / (state open_fence_1) block_delim_newline / (state md_fence) newline)
   # Lookahead for the start of a nested delimited block. Parsing the whole
   # `block_2`/`block_1` here re-parses the nested block body on every
   # paragraph line (quadratic on large documents: the SMOL part-41
