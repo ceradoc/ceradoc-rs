@@ -864,15 +864,60 @@ fn parse_inline_content(
     if style == Some("l") {
         return Ok(vec![text_element("adoc", Value::String(text))]);
     }
-    match env.parse_entry("text_any", &text) {
-        Ok(transformed) => {
-            let content_array = match transformed {
+    match parse_cell_inline_entry(env, &text) {
+        Some(transformed) => Ok(vec![text_element("adoc", transformed)]),
+        None => Ok(vec![text_element("adoc", Value::String(text))]),
+    }
+}
+
+/// Parse a table cell's inline content. The single-line entry keeps the
+/// existing format-model shape for every cell it accepts. A multiline cell
+/// switches to the multiline entry only when that parse actually forms an
+/// inline span crossing a line break (or a hard line break), so ordinary
+/// multiline cells keep their previous raw-text model (#839).
+fn parse_cell_inline_entry(env: &HookEnv, text: &str) -> Option<Value> {
+    if let Ok(transformed) = env.parse_entry("text_any", text) {
+        return Some(match transformed {
+            Value::Array(_) => transformed,
+            other => Value::Array(vec![other]),
+        });
+    }
+    if let Ok(transformed) = env.parse_entry("text_multiline", text) {
+        if has_cross_line_inline(&transformed) {
+            return Some(match transformed {
                 Value::Array(_) => transformed,
                 other => Value::Array(vec![other]),
-            };
-            Ok(vec![text_element("adoc", content_array)])
+            });
         }
-        Err(_) => Ok(vec![text_element("adoc", Value::String(text))]),
+    }
+    None
+}
+
+fn has_cross_line_inline(value: &Value) -> bool {
+    match value {
+        Value::Array(items) => items.iter().any(has_cross_line_inline),
+        Value::Object(map) => {
+            if let Some(model) = map.get("model").and_then(Value::as_str) {
+                if model == "TextElement" {
+                    return false;
+                }
+                if model == "Inline::HardLineBreak" {
+                    return true;
+                }
+                return value_contains_newline(value);
+            }
+            map.values().any(has_cross_line_inline)
+        }
+        _ => false,
+    }
+}
+
+fn value_contains_newline(value: &Value) -> bool {
+    match value {
+        Value::Array(items) => items.iter().any(value_contains_newline),
+        Value::Object(map) => map.values().any(value_contains_newline),
+        Value::String(text) => text.contains('\n'),
+        _ => false,
     }
 }
 
@@ -897,15 +942,9 @@ fn parse_block_content(text: &str, env: &HookEnv) -> Result<Vec<Value>, crate::E
                 let before_list = ruby_strip(&before);
                 let mut before_elements = Vec::new();
                 if !before_list.is_empty() {
-                    before_elements = match env.parse_entry("text_any", &before_list) {
-                        Ok(before_transformed) => {
-                            let before_array = match before_transformed {
-                                Value::Array(_) => before_transformed,
-                                other => Value::Array(vec![other]),
-                            };
-                            vec![text_element("adoc", before_array)]
-                        }
-                        Err(_) => vec![text_element("adoc", Value::String(before_list))],
+                    before_elements = match parse_cell_inline_entry(env, &before_list) {
+                        Some(before_array) => vec![text_element("adoc", before_array)],
+                        None => vec![text_element("adoc", Value::String(before_list))],
                     };
                 }
                 let mut out = before_elements;
@@ -914,15 +953,9 @@ fn parse_block_content(text: &str, env: &HookEnv) -> Result<Vec<Value>, crate::E
             }
         }
     }
-    match env.parse_entry("text_any", text) {
-        Ok(transformed) => {
-            let content_array = match transformed {
-                Value::Array(_) => transformed,
-                other => Value::Array(vec![other]),
-            };
-            Ok(vec![text_element("adoc", content_array)])
-        }
-        Err(_) => Ok(vec![text_element("adoc", Value::String(text.to_string()))]),
+    match parse_cell_inline_entry(env, text) {
+        Some(content_array) => Ok(vec![text_element("adoc", content_array)]),
+        None => Ok(vec![text_element("adoc", Value::String(text.to_string()))]),
     }
 }
 

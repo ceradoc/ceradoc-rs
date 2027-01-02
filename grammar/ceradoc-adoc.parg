@@ -133,7 +133,9 @@ grammar CeradocAdoc version "0.2.0" {
   md_break = (empty_line as line_break)
   markdown_code_block = (block_header ((set md_fence = (3*"`")) as delimiter md_lang newline (*(md_content / md_break)) as lines [space] (state md_fence) [space] newline))
 
-  # block_style: 4+ identical fence chars, closes with the exact same run.
+  # block_style: 4+ identical fence chars, closes with the same fence run
+  # (Asciidoctor requires a matching delimiter length; shorter runs, such as
+  # the geometric_model_schema separator, stay content, #855).
   # Container delimited blocks nest up to three deep (block_3 -> container_3 ->
   # block_2 -> container_2 -> block_1 -> container_1), so each depth carries its
   # own fence state: an inner block's `set` must not clobber the enclosing
@@ -284,6 +286,12 @@ grammar CeradocAdoc version "0.2.0" {
   inline_head = (%x22-2B / "<" / %x5B-60 / %x7B-7E / " +" / ("h" "ttp" / "f" ("tp" / "ootnote:") / "c" "ite:" / "l" ("ink:" / "atexmath" / "ang:") / "i" ("mage:" / "ndex-range:" / "ndex:" / "nherit:") / "p" ("ass:" / "referred") / "t" "erm" / "a" ("lt" / "sciimath" / "dmitted" / "utonumber") / "d" ("eprecated" / "omain") / "s" ("tem" / "pan:")))
   text_unformatted = 1*(1*%x80-10FFFF / (!("\\" "<" "<") !(&(inline_head) inline) !("\n") %x01-7F))
   text_any = ((2*((text_formatted / (text_unformatted) as text))) / (1*1(text_formatted)) / text_unformatted)
+  # Inline text for table cells: a soft line break between plain text runs
+  # and formatted spans is content (Asciidoctor allows cross-line `_`
+  # emphasis and hard line breaks), while a blank line still ends the run
+  # (#839).
+  text_multiline_unformatted = 1*(1*%x80-10FFFF / (!("\\" "<" "<") !(&(inline_head) inline) !("\n\n") %x01-7F))
+  text_multiline = ((2*((text_formatted / (text_multiline_unformatted) as text))) / (1*1(text_formatted)) / text_multiline_unformatted)
 
   # ---- paragraph.rb ----
   # list.absent? from the DSL's line_not_text? — ported with the
@@ -647,6 +655,7 @@ grammar CeradocAdoc version "0.2.0" {
   # (TableCellBuilder): cell text runs through the compiled artifact
   # instead of the Ruby-DSL atoms, which cost ~80 us per byte.
   entry text_any: text_any
+  entry text_multiline: text_multiline
   entry list: list_1
 
   test document {

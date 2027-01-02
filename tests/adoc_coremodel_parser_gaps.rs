@@ -330,3 +330,82 @@ fn equals_without_space_is_paragraph_text_not_a_heading() {
         "no-space equals line must not be a section title: {sectionless}"
     );
 }
+
+#[test]
+fn listing_block_keeps_shorter_delimiter_line_inside_longer_fence() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\n[source%unnumbered,subs=\"+macros\"]\n------------\nSCHEMA geometric_model_schema;\n(* remark\n----------\n*)\nEND_SCHEMA;\n------------\n",
+    );
+    let mut blocks = Vec::new();
+    find_all_type(&core, "SourceBlock", &mut blocks);
+    assert_eq!(blocks.len(), 1, "listing blocks: {core}");
+    let content = blocks[0]["content"].as_str().expect("content");
+    assert!(content.contains("(* remark\n----------\n*)"), "content: {content}");
+    assert!(content.contains("END_SCHEMA;"), "content: {content}");
+    assert!(
+        find_type(&core, "ParagraphBlock").is_none(),
+        "shorter dash line must stay inside the listing: {core}"
+    );
+}
+
+#[test]
+fn listing_block_keeps_a_longer_delimiter_run_as_content() {
+    let engine = engine();
+    let core = parse(&engine, "= T\n\n------------\nline one\n--------------\nEND_SCHEMA\n");
+    let block = find_type(&core, "SourceBlock").expect("source block");
+    let content = block["content"].as_str().expect("content");
+    assert!(content.starts_with("line one\n--------------"), "content: {content}");
+    assert!(content.contains("END_SCHEMA"), "content: {content}");
+    assert!(find_type(&core, "ParagraphBlock").is_none(), "core: {core}");
+}
+
+#[test]
+fn literal_block_keeps_shorter_dot_line_inside_longer_fence() {
+    let engine = engine();
+    let core = parse(&engine, "= T\n\n............\nline one\n..........\nEND\n............\n");
+    let mut blocks = Vec::new();
+    find_all_type(&core, "LiteralBlock", &mut blocks);
+    assert_eq!(blocks.len(), 1, "literal blocks: {core}");
+    assert_eq!(blocks[0]["content"], "line one\n..........\nEND");
+}
+
+#[test]
+fn literal_block_keeps_a_longer_dot_run_as_content() {
+    let engine = engine();
+    let core = parse(&engine, "= T\n\n....\nline one\n..........\nEND\n");
+    let block = find_type(&core, "LiteralBlock").expect("literal block");
+    let content = block["content"].as_str().expect("content");
+    assert!(content.starts_with("line one\n.........."), "content: {content}");
+    assert!(content.contains("END"), "content: {content}");
+    assert!(find_type(&core, "ParagraphBlock").is_none(), "core: {core}");
+}
+
+#[test]
+fn table_cell_parses_cross_line_emphasis_and_hard_breaks() {
+    let engine = engine();
+    let italic = parse(
+        &engine,
+        "= T\n\n|===\na| first\n_emph\nacross_\n|===\n",
+    );
+    let cell = find_type(&italic, "TableCell").expect("table cell");
+    let mut inlines = Vec::new();
+    find_all_type(cell, "ItalicElement", &mut inlines);
+    assert_eq!(inlines.len(), 1, "italic cell: {cell}");
+    assert_eq!(inlines[0]["content"], "emph\nacross");
+
+    let broken = parse(
+        &engine,
+        "= T\n\n|===\na| first +\n_emph\nacross_\n|===\n",
+    );
+    let cell = find_type(&broken, "TableCell").expect("table cell");
+    assert!(
+        find_type(cell, "HardLineBreakElement").is_some(),
+        "hard break cell: {cell}"
+    );
+    let mut inlines = Vec::new();
+    find_all_type(cell, "ItalicElement", &mut inlines);
+    assert_eq!(inlines.len(), 1, "broken cell: {cell}");
+    assert_eq!(inlines[0]["content"], "emph\nacross");
+}
