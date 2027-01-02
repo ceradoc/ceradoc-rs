@@ -66,19 +66,38 @@ fn payload_source(payload: &Value) -> String {
 // Ruby string semantics
 // ---------------------------------------------------------------------------
 
-/// Ruby regex `\s`: ASCII whitespace (space, tab, LF, VT, FF, CR).
+/// ECMAScript whitespace: the `String.prototype.trim` / regex `\s` set
+/// (Unicode WhiteSpace + LineTerminator code points, plus U+FEFF). Matches
+/// the CHAM reference implementation (`@hanology/cham`), which trims text
+/// blocks with JavaScript `String#trim`.
+fn js_ws(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0009}'..='\u{000D}'
+            | '\u{0020}'
+            | '\u{00A0}'
+            | '\u{1680}'
+            | '\u{2000}'..='\u{200A}'
+            | '\u{2028}'
+            | '\u{2029}'
+            | '\u{202F}'
+            | '\u{205F}'
+            | '\u{3000}'
+            | '\u{FEFF}'
+    )
+}
+
+/// Whitespace test (the name is kept from the original Ruby-port naming).
 fn ruby_ws(c: char) -> bool {
-    matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{000B}' | '\u{000C}')
+    js_ws(c)
 }
 
 fn ruby_strip(text: &str) -> String {
-    text.trim_matches(|c: char| c == '\0' || ruby_ws(c))
-        .to_string()
+    text.trim_matches(js_ws).to_string()
 }
 
 fn ruby_lstrip(text: &str) -> String {
-    text.trim_start_matches(|c: char| c == '\0' || ruby_ws(c))
-        .to_string()
+    text.trim_start_matches(js_ws).to_string()
 }
 
 /// Ruby `String#lines`: split after each `\n`, keeping the separator; a
@@ -111,73 +130,6 @@ fn ruby_chomp(line: &str) -> String {
     }
 }
 
-/// Ruby `String#split("\n")` (the literal-separator form): split on `\n`,
-/// drop trailing empty fields.
-fn ruby_split_lines(text: &str) -> Vec<&str> {
-    let mut parts: Vec<&str> = text.split('\n').collect();
-    while parts.last().is_some_and(|part| part.is_empty()) {
-        parts.pop();
-    }
-    parts
-}
-
-/// Ruby `String#split(/\n{2}/)` — every pair of consecutive newlines is a
-/// separator (the regex is greedy exact-2), trailing empty fields dropped.
-fn ruby_split_blank_line(text: &str) -> Vec<String> {
-    let chars: Vec<char> = text.chars().collect();
-    let mut out = Vec::new();
-    let mut current = String::new();
-    let mut i = 0usize;
-    while i < chars.len() {
-        if chars[i] == '\n' && i + 1 < chars.len() && chars[i + 1] == '\n' {
-            out.push(std::mem::take(&mut current));
-            i += 2;
-            continue;
-        }
-        current.push(chars[i]);
-        i += 1;
-    }
-    out.push(current);
-    while out.last().is_some_and(|part| part.is_empty()) {
-        out.pop();
-    }
-    out
-}
-
-/// Ruby `String#split(/\n{3,}/)` — a maximal run of three or more newlines
-/// is one separator, trailing empty fields dropped.
-fn ruby_split_section_divider(text: &str) -> Vec<String> {
-    let chars: Vec<char> = text.chars().collect();
-    let mut out = Vec::new();
-    let mut current = String::new();
-    let mut i = 0usize;
-    while i < chars.len() {
-        if chars[i] == '\n' {
-            let mut j = i;
-            while j < chars.len() && chars[j] == '\n' {
-                j += 1;
-            }
-            if j - i >= 3 {
-                out.push(std::mem::take(&mut current));
-                i = j;
-                continue;
-            }
-            for _ in i..j {
-                current.push('\n');
-            }
-            i = j;
-            continue;
-        }
-        current.push(chars[i]);
-        i += 1;
-    }
-    out.push(current);
-    while out.last().is_some_and(|part| part.is_empty()) {
-        out.pop();
-    }
-    out
-}
-
 fn char_count(text: &str) -> usize {
     text.chars().count()
 }
@@ -193,10 +145,25 @@ fn char_slice_from(text: &str, start: usize) -> String {
 /// Materialize a CHAM model wire node from attribute pairs, applying the
 /// generated lutaml writer's rules: an unset scalar, an empty string, an
 /// empty collection and an empty model all serialize as an absent key.
+/// CHAM model attributes whose explicit empty collection survives
+/// serialization (`map 'hierarchy', to: :hierarchy, render_empty: true` in
+/// the Ruby model).
+fn keeps_empty_collection(model: &str, attr: &str) -> bool {
+    model == "Frontmatter" && attr == "hierarchy"
+}
+
+fn drop_empty_attr(model: &str, attr: &str, value: &Value) -> bool {
+    if matches!(value, Value::Array(items) if items.is_empty()) && keeps_empty_collection(model, attr) {
+        false
+    } else {
+        drop_empty(value)
+    }
+}
+
 fn cham_mat<'a>(model: &str, pairs: impl IntoIterator<Item = (&'a str, Value)>) -> Value {
     let attrs: Map<String, Value> = pairs
         .into_iter()
-        .filter(|(_, value)| !drop_empty(value))
+        .filter(|(key, value)| !drop_empty_attr(model, key, value))
         .map(|(key, value)| (key.to_string(), value))
         .collect();
     cham_mat_map(model, &attrs)
@@ -205,12 +172,12 @@ fn cham_mat<'a>(model: &str, pairs: impl IntoIterator<Item = (&'a str, Value)>) 
 fn cham_mat_map(model: &str, attrs: &Map<String, Value>) -> Value {
     let filtered: Map<String, Value> = attrs
         .iter()
-        .filter(|(_, value)| !drop_empty(value))
+        .filter(|(key, value)| !drop_empty_attr(model, key, value))
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect();
     let mut wire = wire::materialize("cham", model, &filtered);
     if let Some(map) = wire.as_object_mut() {
-        map.retain(|_, value| !drop_empty(value));
+        map.retain(|key, value| !drop_empty_attr(model, key, value));
     }
     wire
 }
@@ -339,11 +306,18 @@ fn document(source: &str) -> Result<Value, String> {
 }
 
 fn normalize_representation(body: &str) -> &'static str {
-    if ruby_lines(body).iter().any(|line| {
+    // CHAM's only normative representation is Markdown (`.cham.md`). The
+    // `cham.adoc` extension is inferred only when the body carries no
+    // Markdown annotation heading and does carry an AsciiDoc-style section
+    // heading; a `== ` text line in markdown text is content.
+    let lines = ruby_lines(body);
+    let has_markdown_heading = lines.iter().any(|line| line.starts_with("## "));
+    let has_adoc_heading = lines.iter().any(|line| {
         line.strip_prefix("==")
             .and_then(|rest| rest.chars().next())
             .is_some_and(ruby_ws)
-    }) {
+    });
+    if !has_markdown_heading && has_adoc_heading {
         "adoc"
     } else {
         "markdown"
@@ -436,6 +410,7 @@ fn normalize_alias_key(map: &mut Map<String, Value>, legacy: &str, canonical: &s
 }
 
 fn normalize_entry_list(map: &mut Map<String, Value>, key: &str, required: &[&str]) {
+    let raw_is_empty_array = matches!(map.get(key), Some(Value::Array(items)) if items.is_empty());
     let entries: Vec<Value> = match map.get(key) {
         Some(Value::Array(items)) => items
             .iter()
@@ -457,7 +432,13 @@ fn normalize_entry_list(map: &mut Map<String, Value>, key: &str, required: &[&st
         _ => Vec::new(),
     };
     if entries.is_empty() {
-        map.remove(key);
+        // An explicit empty list (`hierarchy: []`) is data; only drop the
+        // key when the source is not an empty array.
+        if raw_is_empty_array {
+            map.insert(key.to_string(), Value::Array(Vec::new()));
+        } else {
+            map.remove(key);
+        }
     } else {
         map.insert(key.to_string(), Value::Array(entries));
     }
@@ -650,7 +631,7 @@ fn build_model(model: &str, raw: &Value) -> Result<Value, String> {
                     built.push(item.clone());
                 }
             }
-            if !built.is_empty() {
+            if !built.is_empty() || keeps_empty_collection(model, attr) {
                 attrs.insert(attr.to_string(), Value::Array(built));
             }
             continue;
@@ -666,6 +647,13 @@ fn build_model(model: &str, raw: &Value) -> Result<Value, String> {
                     if !drop_empty(&child) {
                         attrs.insert(attr.to_string(), child);
                     }
+                }
+            }
+            "passthrough" => {
+                // Untyped scalar (`id`, `hierarchy[].parent`): keep the
+                // source scalar's type (integer vs string).
+                if !value.is_null() {
+                    attrs.insert(attr.to_string(), value.clone());
                 }
             }
             _ => {
@@ -738,21 +726,17 @@ fn parse_text_body(
         std::collections::HashMap::new();
     let mut active_text_section_index: Option<usize> = None;
     let mut section_counter = 0i64;
-    let mut current_line = base_line;
     let mut global_block_index = 0i64;
 
-    for (section_index, section_text) in ruby_split_section_divider(body).into_iter().enumerate() {
-        let trimmed_section = ruby_strip(&section_text);
-        if trimmed_section.is_empty() {
-            current_line += ruby_split_lines(&section_text).len() as i64;
+    for (section_index, (section_text, section_offset)) in
+        split_newline_runs(body, 3).into_iter().enumerate()
+    {
+        if ruby_strip(&section_text).is_empty() {
             continue;
         }
-        let mut block_line_start = current_line;
-        for block_source in ruby_split_blank_line(&section_text) {
+        for (block_source, block_relative_offset) in split_newline_runs(&section_text, 2) {
             let trimmed = ruby_strip(&block_source);
-            let lines_in_block = ruby_split_lines(&block_source).len() as i64;
             if trimmed.is_empty() {
-                block_line_start += lines_in_block;
                 continue;
             }
             if let Some(header) = parse_structural_heading(&trimmed) {
@@ -768,12 +752,21 @@ fn parse_text_body(
                     start_block: global_block_index,
                     end_block: -1,
                 });
-                block_line_start += lines_in_block + 1;
                 continue;
             }
             let count = section_block_counts.entry(section_index).or_insert(0);
             let block_index_in_section = *count;
             *count += 1;
+            // 1-based file line of the block's first content character.
+            let lead = block_source
+                .char_indices()
+                .find(|(_, c)| !js_ws(*c))
+                .map(|(idx, _)| idx)
+                .unwrap_or(0);
+            let content_offset = section_offset + block_relative_offset + lead;
+            let block_line_start =
+                base_line + body[..content_offset].matches('\n').count() as i64;
+            let lines_in_block = trimmed.split('\n').count() as i64;
             let (clean, positions) = parse_markers(&trimmed, block_line_start, ctx);
             let flat_text: String = clean.chars().filter(|c| *c != '\n').collect();
             let block = cham_mat(
@@ -803,9 +796,7 @@ fn parse_text_body(
                 ctx,
             ));
             global_block_index += 1;
-            block_line_start += lines_in_block + 1;
         }
-        current_line = block_line_start + 1;
     }
     if let Some(active) = active_text_section_index {
         text_sections[active].end_block = global_block_index;
@@ -826,6 +817,36 @@ fn parse_text_body(
         })
         .collect();
     (blocks, markers, text_section_values)
+}
+
+/// Split `text` on maximal runs of at least `min_run` newlines, returning
+/// each chunk with its starting byte offset in `text` (trailing empty
+/// chunks dropped, like Ruby `String#split`).
+fn split_newline_runs(text: &str, min_run: usize) -> Vec<(String, usize)> {
+    let bytes = text.as_bytes();
+    let mut out: Vec<(String, usize)> = Vec::new();
+    let mut chunk_start = 0usize;
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if bytes[i] == b'\n' {
+            let mut j = i;
+            while j < bytes.len() && bytes[j] == b'\n' {
+                j += 1;
+            }
+            if j - i >= min_run {
+                out.push((text[chunk_start..i].to_string(), chunk_start));
+                chunk_start = j;
+            }
+            i = j;
+            continue;
+        }
+        i += 1;
+    }
+    out.push((text[chunk_start..].to_string(), chunk_start));
+    while out.last().is_some_and(|(chunk, _)| chunk.is_empty()) {
+        out.pop();
+    }
+    out
 }
 
 struct StructuralHeading {
@@ -893,9 +914,16 @@ fn non_empty(value: &str) -> Option<String> {
 struct MarkerPos {
     id: i64,
     is_open: bool,
+    /// Character offset within the marker-stripped block text (used for
+    /// slicing); persisted marker offsets are UTF-16 code units.
     offset: usize,
     line: i64,
     column: i64,
+}
+
+/// CHAM §07 offset unit: UTF-16 code units (JavaScript string length).
+fn utf16_len(text: &str) -> usize {
+    text.encode_utf16().count()
 }
 
 fn parse_markers(source: &str, line_start: i64, ctx: &mut Ctx) -> (String, Vec<MarkerPos>) {
@@ -1019,11 +1047,11 @@ fn extract_markers(
     }
     let clean_chars: Vec<char> = clean.chars().collect();
     let flat_chars: Vec<char> = flat_text.chars().collect();
-    let flat_offset = |offset: usize| -> usize {
+    let flat_prefix = |offset: usize| -> String {
         clean_chars[..offset.min(clean_chars.len())]
             .iter()
             .filter(|c| **c != '\n')
-            .count()
+            .collect()
     };
     let mut out = Vec::new();
     for id in ids {
@@ -1037,13 +1065,16 @@ fn extract_markers(
             .map(|(_, pos)| *pos);
         if let (Some(open_pos), Some(close_pos)) = (open_pos, close_pos) {
             if close_pos.offset >= open_pos.offset {
-                let flat_open = flat_offset(open_pos.offset);
-                let flat_close = flat_offset(close_pos.offset);
-                let length = (flat_close - flat_open) as i64;
+                let flat_open = flat_prefix(open_pos.offset);
+                let flat_close = flat_prefix(close_pos.offset);
+                let char_open = flat_open.chars().count();
+                let char_close = flat_close.chars().count();
+                let offset = utf16_len(&flat_open);
+                let length = utf16_len(&flat_close) as i64 - offset as i64;
                 let text: String = flat_chars
                     .iter()
-                    .skip(flat_open)
-                    .take(length.max(0) as usize)
+                    .skip(char_open)
+                    .take(char_close.saturating_sub(char_open))
                     .collect();
                 out.push(cham_mat(
                     "Marker",
@@ -1052,7 +1083,7 @@ fn extract_markers(
                         ("section_index", json_int(section_index)),
                         ("block_index", json_int(block_index)),
                         ("block_index_in_section", json_int(block_index_in_section)),
-                        ("offset", json_int(flat_open as i64)),
+                        ("offset", json_int(offset as i64)),
                         ("length", json_int(length)),
                         ("text", Value::String(text)),
                         ("line", json_int(open_pos.line)),
@@ -1076,7 +1107,7 @@ fn extract_markers(
                 close_pos.line,
                 Some(close_pos.column),
             );
-            let flat_close = flat_offset(close_pos.offset);
+            let flat_close = flat_prefix(close_pos.offset);
             out.push(cham_mat(
                 "Marker",
                 [
@@ -1084,7 +1115,7 @@ fn extract_markers(
                     ("section_index", json_int(section_index)),
                     ("block_index", json_int(block_index)),
                     ("block_index_in_section", json_int(block_index_in_section)),
-                    ("offset", json_int(flat_close as i64)),
+                    ("offset", json_int(utf16_len(&flat_close) as i64)),
                     ("length", json_int(0)),
                     ("line", json_int(close_pos.line)),
                     ("column", json_int(close_pos.column)),

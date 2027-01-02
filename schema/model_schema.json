@@ -482,6 +482,160 @@
             "render_nil": false
           }
         ],
+        "AnnotationSection": [
+          {
+            "name": "id",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "title",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "document_profile",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "source_line",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "element_attributes",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "ElementAttribute",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "metadata_entries",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "MetadataEntry",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "name",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "contributor",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "role",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "dynasty",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "era",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "era_code",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "era_year",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "iso",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "nature",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "extra_params",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "AnnotationParam",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "line",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "column",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "entry_count",
+            "kind": "scalar",
+            "scalar": "integer",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          }
+        ],
         "AnnotationSpan": [
           {
             "name": "id",
@@ -1890,6 +2044,14 @@
             "kind": "model",
             "scalar": null,
             "model_wire": "AnnotationTextSection",
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "annotation_sections",
+            "kind": "model",
+            "scalar": null,
+            "model_wire": "AnnotationSection",
             "collection": true,
             "render_nil": false
           }
@@ -8122,6 +8284,9 @@
         },
         "AnnotationParam": {
           "type": "AnnotationParam"
+        },
+        "AnnotationSection": {
+          "type": "AnnotationSection"
         },
         "AnnotationSpan": {
           "type": "AnnotationSpan"
@@ -16307,6 +16472,14 @@
             "render_nil": false
           },
           {
+            "name": "evaluated",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
             "name": "body",
             "kind": "poly",
             "scalar": null,
@@ -18144,6 +18317,30 @@
             "name": "result",
             "kind": "scalar",
             "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "expressions",
+            "kind": "poly",
+            "scalar": null,
+            "model_wire": null,
+            "collection": true,
+            "render_nil": false
+          },
+          {
+            "name": "source",
+            "kind": "scalar",
+            "scalar": "string",
+            "model_wire": null,
+            "collection": false,
+            "render_nil": false
+          },
+          {
+            "name": "multiline",
+            "kind": "scalar",
+            "scalar": "boolean",
             "model_wire": null,
             "collection": false,
             "render_nil": false
@@ -22955,8 +23152,8 @@
           },
           {
             "name": "id",
-            "kind": "scalar",
-            "scalar": "string",
+            "kind": "passthrough",
+            "scalar": null,
             "model_wire": null,
             "collection": false,
             "render_nil": false
@@ -23135,8 +23332,8 @@
           },
           {
             "name": "parent",
-            "kind": "scalar",
-            "scalar": "string",
+            "kind": "passthrough",
+            "scalar": null,
             "model_wire": null,
             "collection": false,
             "render_nil": false
@@ -23639,9 +23836,7 @@
         "PartConfiguration": {},
         "Registry": {},
         "RegistryEntry": {},
-        "Source": {
-          "relation": "standalone"
-        },
+        "Source": {},
         "SourceRange": {},
         "TextBlock": {},
         "TextSection": {}

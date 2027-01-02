@@ -24,7 +24,9 @@ use crate::wire;
 pub fn cham_to_core(format_model: &Value) -> Result<Value, String> {
     let frontmatter = get(format_model, "frontmatter");
     let mut children: Vec<Value> = Vec::new();
-    children.push(frontmatter_block(format_model, frontmatter)?);
+    if frontmatter.is_some() {
+        children.push(frontmatter_block(format_model, frontmatter)?);
+    }
     for block in items_of(format_model, "text_blocks") {
         let text = get(block, "text").cloned().unwrap_or(Value::Null);
         let text_children = vec![core("TextContent", vec![("text", text.clone())])];
@@ -38,11 +40,13 @@ pub fn cham_to_core(format_model: &Value) -> Result<Value, String> {
 
     let mut root_pairs: Vec<(&str, Value)> = vec![("children", Value::Array(children))];
     if let Some(frontmatter) = frontmatter {
+        // CoreModel `DocumentElement#id` / `#title` are string-typed, so an
+        // integer CHAM id is cast to string at the hub boundary.
         if let Some(id) = get(frontmatter, "id").filter(|v| !v.is_null()) {
-            root_pairs.push(("id", id.clone()));
+            root_pairs.push(("id", Value::String(to_s(Some(id)))));
         }
         if let Some(title) = get(frontmatter, "title").filter(|v| !v.is_null()) {
-            root_pairs.push(("title", title.clone()));
+            root_pairs.push(("title", Value::String(to_s(Some(title)))));
         }
     }
     let mut root = core("DocumentElement", root_pairs);
@@ -64,6 +68,14 @@ pub fn cham_to_core(format_model: &Value) -> Result<Value, String> {
             &mut root,
             "annotation_text_sections",
             Value::Array(text_sections),
+        );
+    }
+    let section_descriptors = annotation_section_descriptors(format_model);
+    if !section_descriptors.is_empty() {
+        set_key(
+            &mut root,
+            "annotation_sections",
+            Value::Array(section_descriptors),
         );
     }
     Ok(root)
@@ -152,10 +164,24 @@ fn core(model: &str, pairs: Vec<(&str, Value)>) -> Value {
 
 /// `wire::materialize` for the CHAM layer (the model's mapping omits an
 /// unset scalar, empty string, empty collection and empty model).
+/// CHAM model attributes whose explicit empty collection survives
+/// serialization (`map 'hierarchy', to: :hierarchy, render_empty: true`).
+fn keeps_empty_collection(model: &str, attr: &str) -> bool {
+    model == "Frontmatter" && attr == "hierarchy"
+}
+
+fn drop_empty_attr(model: &str, attr: &str, value: &Value) -> bool {
+    if matches!(value, Value::Array(items) if items.is_empty()) && keeps_empty_collection(model, attr) {
+        false
+    } else {
+        drop_empty(value)
+    }
+}
+
 fn cham_mat(model: &str, pairs: Vec<(&str, Value)>) -> Value {
     let mut map = Map::new();
     for (key, value) in pairs {
-        if drop_empty(&value) {
+        if drop_empty_attr(model, key, &value) {
             continue;
         }
         map.insert(key.to_string(), value);
@@ -166,12 +192,12 @@ fn cham_mat(model: &str, pairs: Vec<(&str, Value)>) -> Value {
 fn cham_mat_map(model: &str, attrs: &Map<String, Value>) -> Value {
     let filtered: Map<String, Value> = attrs
         .iter()
-        .filter(|(_, value)| !drop_empty(value))
+        .filter(|(key, value)| !drop_empty_attr(model, key, value))
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect();
     let mut wire_value = wire::materialize("cham", model, &filtered);
     if let Some(object) = wire_value.as_object_mut() {
-        object.retain(|_, value| !drop_empty(value));
+        object.retain(|key, value| !drop_empty_attr(model, key, value));
     }
     wire_value
 }
@@ -270,7 +296,7 @@ fn ordered_wire_entries(model: &str, value: &Value) -> Vec<(String, Value)> {
             let Some(item) = object.get(wire_name) else {
                 continue;
             };
-            if drop_empty(item) {
+            if drop_empty_attr(model, name, item) {
                 continue;
             }
             entries.push((wire_name.to_string(), item.clone()));
@@ -636,6 +662,50 @@ fn annotation_text_sections(document: &Value) -> Vec<Value> {
         .collect()
 }
 
+/// CHAM annotation section descriptors carried through the CoreModel so
+/// sections survive the round trip with their metadata, source position and
+/// entry count — including sections with no entries.
+fn annotation_section_descriptors(document: &Value) -> Vec<Value> {
+    items_of(document, "sections")
+        .iter()
+        .map(|section| {
+            let meta = get(section, "meta");
+            let mut pairs: Vec<(&str, Value)> = Vec::new();
+            if let Some(name) = get(section, "name").filter(|v| !v.is_null()) {
+                pairs.push(("name", name.clone()));
+            }
+            if let Some(meta) = meta {
+                for key in [
+                    "contributor", "role", "dynasty", "era", "era_code", "era_year", "iso",
+                    "nature",
+                ] {
+                    if let Some(value) = get(meta, key).filter(|v| !v.is_null()) {
+                        pairs.push((key, value.clone()));
+                    }
+                }
+            }
+            pairs.push((
+                "extra_params",
+                Value::Array(match meta {
+                    Some(meta) => annotation_param_nodes(items_of(meta, "extra")),
+                    None => Vec::new(),
+                }),
+            ));
+            if let Some(line) = get(section, "line").filter(|v| !v.is_null()) {
+                pairs.push(("line", line.clone()));
+            }
+            if let Some(column) = get(section, "column").filter(|v| !v.is_null()) {
+                pairs.push(("column", column.clone()));
+            }
+            pairs.push((
+                "entry_count",
+                Value::Number((items_of(section, "entries").len() as i64).into()),
+            ));
+            core("AnnotationSection", pairs)
+        })
+        .collect()
+}
+
 /// A small helper so a `Value::Null` target is skipped without cloning.
 trait IntoNonNull {
     fn into_non_null(self) -> Option<Value>;
@@ -902,7 +972,7 @@ fn build_cham_model(model: &str, raw: &Value) -> Result<Value, String> {
                     built.push(item.clone());
                 }
             }
-            if !built.is_empty() {
+            if !built.is_empty() || keeps_empty_collection(model, attr) {
                 attrs.insert(attr.to_string(), Value::Array(built));
             }
             continue;
@@ -913,6 +983,14 @@ fn build_cham_model(model: &str, raw: &Value) -> Result<Value, String> {
                 if !drop_empty(&child) {
                     attrs.insert(attr.to_string(), child);
                 }
+            }
+            continue;
+        }
+        if kind == "passthrough" {
+            // Untyped scalar (`id`, `hierarchy[].parent`): keep the source
+            // scalar's type (integer vs string).
+            if !value.is_null() {
+                attrs.insert(attr.to_string(), value.clone());
             }
             continue;
         }
@@ -1114,12 +1192,128 @@ fn text_sections_from_core(core_model: &Value) -> Vec<Value> {
         .collect()
 }
 
+fn param_nodes_from(params: &[Value]) -> Vec<Value> {
+    params
+        .iter()
+        .map(|param| {
+            let mut pairs: Vec<(&str, Value)> = Vec::new();
+            if let Some(key) = get(param, "key").filter(|v| !v.is_null()) {
+                pairs.push(("key", key.clone()));
+            }
+            if let Some(value) = get(param, "value").filter(|v| !v.is_null()) {
+                pairs.push(("value", value.clone()));
+            }
+            cham_mat("AnnotationParam", pairs)
+        })
+        .collect()
+}
+
+/// Section metadata from a section descriptor (or, for legacy cores, the
+/// first span of a section-name group).
+fn section_meta_from(source: &Value) -> Value {
+    let mut pairs: Vec<(&str, Value)> = Vec::new();
+    for (attr, key) in [
+        ("contributor", "contributor"),
+        ("role", "role"),
+        ("dynasty", "dynasty"),
+        ("era", "era"),
+        ("era_code", "era_code"),
+        ("era_year", "era_year"),
+        ("iso", "iso"),
+        ("nature", "nature"),
+    ] {
+        if let Some(value) = get(source, key).filter(|v| !v.is_null()) {
+            pairs.push((attr, value.clone()));
+        }
+    }
+    pairs.push((
+        "extra",
+        Value::Array(param_nodes_from(items_of(source, "extra_params"))),
+    ));
+    cham_mat("AnnotationSectionMeta", pairs)
+}
+
+fn entry_from_span(span: &Value) -> Value {
+    let mut pairs: Vec<(&str, Value)> = Vec::new();
+    pairs.push(("target", parse_target(span)));
+    if let Some(kind) = get(span, "kind").filter(|v| !v.is_null()) {
+        pairs.push(("kind", kind.clone()));
+    }
+    pairs.push((
+        "params",
+        Value::Array(param_nodes_from(items_of(span, "params"))),
+    ));
+    if let Some(headword) = get(span, "headword").filter(|v| !v.is_null()) {
+        pairs.push(("headword", headword.clone()));
+    }
+    if let Some(value) = get(span, "value").filter(|v| !v.is_null()) {
+        pairs.push(("value", value.clone()));
+    }
+    if let Some(line) = get(span, "line").filter(|v| !v.is_null()) {
+        pairs.push(("line", line.clone()));
+    }
+    if let Some(column) = get(span, "column").filter(|v| !v.is_null()) {
+        pairs.push(("column", column.clone()));
+    }
+    cham_mat("AnnotationEntry", pairs)
+}
+
 fn transform_annotations(core_model: &Value) -> Vec<Value> {
-    let spans = if type_of(core_model) == Some("DocumentElement") {
+    let is_document = type_of(core_model) == Some("DocumentElement");
+    let spans: &[Value] = if is_document {
         items_of(core_model, "annotations")
     } else {
         &[]
     };
+    let descriptors: &[Value] = if is_document {
+        items_of(core_model, "annotation_sections")
+    } else {
+        &[]
+    };
+    if descriptors.is_empty() {
+        return transform_annotations_legacy(spans);
+    }
+    let mut remaining: Vec<&Value> = spans.iter().collect();
+    descriptors
+        .iter()
+        .map(|section| {
+            let count = get(section, "entry_count")
+                .and_then(Value::as_i64)
+                .unwrap_or(0)
+                .max(0) as usize;
+            let take = count.min(remaining.len());
+            let group: Vec<&Value> = remaining.drain(..take).collect();
+            let entries: Vec<Value> = group.iter().map(|span| entry_from_span(span)).collect();
+            let section_name = match get(section, "name") {
+                Some(Value::String(name)) => name.clone(),
+                Some(Value::Null) | None => "注釋".to_string(),
+                Some(other) => to_s(Some(other)),
+            };
+            let line = get(section, "line")
+                .filter(|v| !v.is_null())
+                .cloned()
+                .unwrap_or(Value::Null);
+            let column = get(section, "column")
+                .filter(|v| !v.is_null())
+                .cloned()
+                .unwrap_or(Value::Number(1.into()));
+            cham_mat(
+                "AnnotationSection",
+                vec![
+                    ("name", sv(&section_name)),
+                    ("meta", section_meta_from(section)),
+                    ("entries", Value::Array(entries)),
+                    ("line", line),
+                    ("column", column),
+                ],
+            )
+        })
+        .collect()
+}
+
+/// Cores without `annotation_sections` descriptors (legacy): group the
+/// spans by section name, in document order.
+fn transform_annotations_legacy(spans: &[Value]) -> Vec<Value> {
     let mut groups: Vec<(Option<String>, Vec<&Value>)> = Vec::new();
     for span in spans {
         let name = get(span, "section_name").and_then(|v| match v {
@@ -1137,71 +1331,7 @@ fn transform_annotations(core_model: &Value) -> Vec<Value> {
         .into_iter()
         .map(|(name, group)| {
             let first = group[0];
-            let param_nodes = |params: &[Value]| -> Vec<Value> {
-                params
-                    .iter()
-                    .map(|param| {
-                        let mut pairs: Vec<(&str, Value)> = Vec::new();
-                        if let Some(key) = get(param, "key").filter(|v| !v.is_null()) {
-                            pairs.push(("key", key.clone()));
-                        }
-                        if let Some(value) = get(param, "value").filter(|v| !v.is_null()) {
-                            pairs.push(("value", value.clone()));
-                        }
-                        cham_mat("AnnotationParam", pairs)
-                    })
-                    .collect()
-            };
-            let meta_pairs: Vec<(&str, Value)> = {
-                let mut pairs: Vec<(&str, Value)> = Vec::new();
-                for (attr, key) in [
-                    ("contributor", "contributor"),
-                    ("role", "role"),
-                    ("dynasty", "dynasty"),
-                    ("era", "era"),
-                    ("era_code", "era_code"),
-                    ("era_year", "era_year"),
-                    ("iso", "iso"),
-                    ("nature", "nature"),
-                ] {
-                    if let Some(value) = get(first, key).filter(|v| !v.is_null()) {
-                        pairs.push((attr, value.clone()));
-                    }
-                }
-                pairs.push((
-                    "extra",
-                    Value::Array(param_nodes(items_of(first, "extra_params"))),
-                ));
-                pairs
-            };
-            let meta = cham_mat("AnnotationSectionMeta", meta_pairs);
-            let entries: Vec<Value> = group
-                .iter()
-                .map(|span| {
-                    let mut pairs: Vec<(&str, Value)> = Vec::new();
-                    pairs.push(("target", parse_target(span)));
-                    if let Some(kind) = get(span, "kind").filter(|v| !v.is_null()) {
-                        pairs.push(("kind", kind.clone()));
-                    }
-                    pairs.push((
-                        "params",
-                        Value::Array(param_nodes(items_of(span, "params"))),
-                    ));
-                    if let Some(headword) = get(span, "headword").filter(|v| !v.is_null()) {
-                        pairs.push(("headword", headword.clone()));
-                    }
-                    if let Some(value) = get(span, "value").filter(|v| !v.is_null()) {
-                        pairs.push(("value", value.clone()));
-                    }
-                    if let Some(line) = get(span, "line").filter(|v| !v.is_null()) {
-                        pairs.push(("line", line.clone()));
-                    }
-                    if let Some(column) = get(span, "column").filter(|v| !v.is_null()) {
-                        pairs.push(("column", column.clone()));
-                    }
-                    cham_mat("AnnotationEntry", pairs)
-                })
-                .collect();
+            let entries: Vec<Value> = group.iter().map(|span| entry_from_span(span)).collect();
             let line = group
                 .iter()
                 .filter_map(|span| get(span, "line").and_then(Value::as_i64))
@@ -1214,7 +1344,7 @@ fn transform_annotations(core_model: &Value) -> Vec<Value> {
                 "AnnotationSection",
                 vec![
                     ("name", sv(&section_name)),
-                    ("meta", meta),
+                    ("meta", section_meta_from(first)),
                     ("entries", Value::Array(entries)),
                     (
                         "line",
