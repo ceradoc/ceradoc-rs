@@ -2056,12 +2056,103 @@ fn frontmatter_core_properties(document: &Value) -> HashMap<String, String> {
     props
 }
 
+/// Render a CHAM annotation layer carried on a CoreModel `DocumentElement`
+/// as an appendix of paragraphs, grouped under their annotation section
+/// names, so DOCX conversion does not silently drop annotations.
+fn cham_annotation_appendix_xml(core: &Value) -> String {
+    let annotations = value_array(core, "annotations");
+    if annotations.is_empty() || value_type(core) != "DocumentElement" {
+        return String::new();
+    }
+    let mut order: Vec<String> = Vec::new();
+    for annotation in annotations {
+        let name = value_str(annotation, "section_name")
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| "注釋".to_string());
+        if !order.contains(&name) {
+            order.push(name);
+        }
+    }
+    let mut out = String::new();
+    for name in order {
+        out.push_str(&heading_xml(&name, 2));
+        for annotation in annotations {
+            let section_name = value_str(annotation, "section_name")
+                .filter(|name| !name.is_empty())
+                .unwrap_or_else(|| "注釋".to_string());
+            if section_name != name {
+                continue;
+            }
+            let kind = value_str(annotation, "kind").unwrap_or_default();
+            let target = value_str(annotation, "target").unwrap_or_default();
+            let mut params: Vec<String> = value_array(annotation, "params")
+                .iter()
+                .chain(value_array(annotation, "extra_params").iter())
+                .filter_map(|param| {
+                    let key = value_str(param, "key")?;
+                    if key.is_empty() {
+                        return None;
+                    }
+                    let value = value_str(param, "value").unwrap_or_default();
+                    Some(format!("{key}: {value}"))
+                })
+                .collect();
+            let mut meta: Vec<String> = Vec::new();
+            for (key, label) in [
+                ("contributor", "contributor"),
+                ("role", "role"),
+                ("dynasty", "dynasty"),
+                ("era", "era"),
+                ("era_code", "eraCode"),
+                ("era_year", "era_year"),
+                ("iso", "iso"),
+                ("nature", "nature"),
+            ] {
+                if let Some(value) = value_str(annotation, key) {
+                    if !value.is_empty() {
+                        meta.push(format!("{label}: {value}"));
+                    }
+                }
+            }
+            let headword = value_str(annotation, "headword").unwrap_or_default();
+            let value = value_str(annotation, "value")
+                .unwrap_or_default()
+                .replace('\n', " ")
+                .trim()
+                .to_string();
+            let mut runs = String::new();
+            if !kind.is_empty() {
+                runs.push_str(&run_xml(&kind, "<w:rPr><w:b/></w:rPr>"));
+            }
+            if !target.is_empty() {
+                runs.push_str(&run_xml(&format!(" ({target})"), ""));
+            }
+            if !params.is_empty() {
+                params.sort();
+                runs.push_str(&run_xml(&format!(" [{}]", params.join(", ")), ""));
+            }
+            if !headword.is_empty() {
+                runs.push_str(&run_xml(&format!(" {headword}"), "<w:rPr><w:b/></w:rPr>"));
+            }
+            if !value.is_empty() {
+                runs.push_str(&run_xml(&format!(": {value}"), ""));
+            }
+            if !meta.is_empty() {
+                runs.push_str(&run_xml(&format!(" — {}", meta.join(", ")), ""));
+            }
+            out.push_str(&format!("<w:p>{runs}</w:p>"));
+        }
+    }
+    out
+}
+
 fn serialize_document(core: &Value) -> Vec<u8> {
     let mut serializer = Serializer {
         lists: false,
         footnotes: Vec::new(),
     };
-    let body = serializer.document_children(value_array(core, "children"));
+    let mut body = serializer.document_children(value_array(core, "children"));
+    body.push_str(&cham_annotation_appendix_xml(core));
 
     // Core properties: document title first, then frontmatter fields.
     let mut core_props: Vec<(String, String)> = Vec::new();
@@ -2227,5 +2318,47 @@ mod tests {
     #[test]
     fn extract_plain_text_image_without_alt_contributes_nothing() {
         assert_eq!(extract_plain_text(&[core("Image", vec![])]), "");
+    }
+}
+
+#[cfg(test)]
+mod cham_annotation_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn renders_cham_annotation_appendix_into_docx_body() {
+        let core = json!({
+            "type": "DocumentElement",
+            "title": "測試",
+            "children": [{
+                "type": "ParagraphBlock",
+                "content": "第一段。",
+                "children": [{"type": "TextContent", "text": "第一段。"}]
+            }],
+            "annotations": [
+                {
+                    "type": "AnnotationSpan",
+                    "section_name": "注釋",
+                    "target": "@range:block:0-block:0",
+                    "kind": "meaning",
+                    "headword": "全篇",
+                    "value": "整體說明",
+                    "params": [{"type": "AnnotationParam", "key": "lang", "value": "cmn"}],
+                    "contributor": "A001"
+                }
+            ]
+        });
+        let xml = cham_annotation_appendix_xml(&core);
+        assert!(xml.contains("注釋"), "{xml}");
+        assert!(xml.contains("meaning"), "{xml}");
+        assert!(xml.contains("@range:block:0-block:0"), "{xml}");
+        assert!(xml.contains("全篇"), "{xml}");
+        assert!(xml.contains("整體說明"), "{xml}");
+        assert!(xml.contains("lang: cmn"), "{xml}");
+        assert!(xml.contains("contributor: A001"), "{xml}");
+
+        let docx = serialize_document(&core);
+        assert!(docx.starts_with(b"PK"));
     }
 }
