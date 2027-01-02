@@ -32,7 +32,10 @@ pub mod batch;
 pub mod bindings;
 pub mod cham_core;
 mod cham_hooks;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod cham_piece;
 pub mod cham_serialize;
+pub mod cham_validate;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod capi;
 mod citation;
@@ -102,6 +105,7 @@ pub use batch::{
 pub use bindings::{Binding, Inflater, Via};
 pub use cham_core::{cham_from_core, cham_to_core};
 pub use cham_serialize::serialize_cham_model;
+pub use cham_validate::validate_cham;
 pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
 pub use diff::{compare_core, diff_core, diff_core_report, Change, Report, KINDS};
 pub use latex_core::{latex_from_core, latex_to_core};
@@ -519,6 +523,25 @@ impl Engine {
     pub fn parse_cham_to_core(&self, input: &str) -> Result<Value, Error> {
         let format_model = self.parse("document", input)?;
         crate::cham_core::cham_to_core(&format_model)
+    }
+
+    /// Load a CHAM piece folder (native builds): the primary `text.cham.md`
+    /// merged with its secondary `*.cham.md` annotation files and
+    /// `part-*.cham.md` parts, with `contributors` / `date` / `genre`
+    /// inherited from the nearest ancestor `book.yaml` when unset (§04,
+    /// §10, §18). Returns the merged CHAM format-model JSON.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn load_cham_piece(&self, dir: &std::path::Path) -> Result<Value, Error> {
+        crate::cham_piece::load_piece_with(self, dir)
+    }
+
+    /// Validate CHAM input and return the diagnostic list (the JSON array
+    /// of `code` / `anchor` / `line` / `column` / `severity` / `message`
+    /// objects, CHAM001–CHAM012): the Rust counterpart of Ruby
+    /// `Ceradoc::Cham.validate(Ceradoc::Cham.parse(input))`.
+    pub fn validate_cham(&self, input: &str) -> Result<Value, Error> {
+        let format_model = self.parse_cham(input)?;
+        Ok(Value::Array(crate::cham_validate::validate_cham(&format_model)))
     }
 
     /// Serialize CoreModel hub JSON to CHAM text.

@@ -207,3 +207,131 @@ fn cham_to_markdown_and_asciidoc_keep_annotations() {
     assert!(asciidoc.contains("* `{1}` meaning"), "{asciidoc}");
     assert!(asciidoc.contains("泉水的出口。"), "{asciidoc}");
 }
+
+fn diagnostic_codes(diagnostics: &Value) -> Vec<String> {
+    diagnostics
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["code"].as_str().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn validator_accepts_interleaved_markers_and_warns_on_gaps() {
+    let engine = engine();
+    let src = format!(
+        "{}{{1}}力拔{{2}}山兮{{/1}}氣蓋{{/2}}世。\n\n## 注釋\n\n{{1}} meaning [a]\n\n{{2}} meaning [b]\n",
+        frontmatter("1")
+    );
+    let diagnostics = engine.validate_cham(&src).unwrap();
+    assert!(!diagnostic_codes(&diagnostics).contains(&"CHAM011".to_string()));
+    assert!(!diagnostic_codes(&diagnostics).contains(&"CHAM012".to_string()));
+
+    let src = format!(
+        "{}{{1}}abc{{/1}} {{3}}def{{/3}}\n\n## 注釋\n\n{{1}} meaning [a]\n\n{{3}} meaning [b]\n",
+        frontmatter("1")
+    );
+    let diagnostics = engine.validate_cham(&src).unwrap();
+    let gap = diagnostics
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["code"] == "CHAM012")
+        .expect("gap warning");
+    assert_eq!(gap["severity"], "warning");
+    assert!(gap["message"].as_str().unwrap().contains("1 → 3"));
+}
+
+#[test]
+fn validator_reports_frontmatter_and_annotation_errors() {
+    let engine = engine();
+    let diagnostics = engine.validate_cham("abc\n").unwrap();
+    assert!(diagnostics
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|d| d["code"] == "CHAM001" && d["message"] == "missing CHAM frontmatter"));
+
+    let src = "---\nbase: text.cham.md\n---\n\n## 注釋\n";
+    let diagnostics = engine.validate_cham(src).unwrap();
+    let messages: Vec<&str> = diagnostics
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["message"].as_str().unwrap())
+        .collect();
+    assert!(messages.contains(&"secondary CHAM frontmatter missing contributor"), "{messages:?}");
+    assert!(messages.contains(&"secondary CHAM frontmatter missing role"), "{messages:?}");
+
+    let src = format!(
+        "{}{{1}}abc{{/1}}\n\n## 注釋\n\n{{2}} meaning [x]\n",
+        frontmatter("1")
+    );
+    let diagnostics = engine.validate_cham(&src).unwrap();
+    assert!(diagnostic_codes(&diagnostics).contains(&"CHAM005".to_string()));
+
+    let src = "---\npart: 0\ntitle: T\n---\n\n## 注釋\n";
+    let diagnostics = engine.validate_cham(src).unwrap();
+    assert!(diagnostics.as_array().unwrap().iter().any(|d| d["message"]
+        .as_str()
+        .unwrap()
+        == "part CHAM frontmatter missing required field: part (positive integer)"));
+}
+
+#[test]
+fn load_cham_piece_merges_secondary_and_parts() {
+    use std::fs;
+    let root = std::env::temp_dir().join(format!("ceradoc-cham-piece-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    let book = root.join("book");
+    let piece = book.join("001_test");
+    fs::create_dir_all(&piece).unwrap();
+    fs::write(
+        book.join("book.yaml"),
+        "id: b1\ntitle: 詩集\ngenre: poetry\ncontributors:\n  - ref: p1\n    role: author\n",
+    )
+    .unwrap();
+    fs::write(
+        piece.join("text.cham.md"),
+        "---\nid: 1\ntitle: 小池\n---\n\n{1}泉眼{/1}無聲惜細流。\n\n## 注釋\n\n{1} meaning [泉眼][泉水的出口。]\n",
+    )
+    .unwrap();
+    fs::write(
+        piece.join("zhu.cham.md"),
+        "---\nbase: text.cham.md\ncontributor: 某人\nrole: annotator\n---\n\n## 注釋\n\n{1} commentary [註釋內容。]\n",
+    )
+    .unwrap();
+    fs::write(
+        piece.join("part-02.cham.md"),
+        "---\nid: p2\npart: 2\ntitle: 卷二\n---\n\n二。\n",
+    )
+    .unwrap();
+    fs::write(
+        piece.join("part-01.cham.md"),
+        "---\nid: p1\npart: 1\ntitle: 卷一\n---\n\n一。\n",
+    )
+    .unwrap();
+
+    let engine = engine();
+    let doc = engine.load_cham_piece(&piece).unwrap();
+    let sections = doc["sections"].as_array().unwrap();
+    assert_eq!(sections.len(), 2, "primary + secondary sections: {doc}");
+    assert_eq!(sections[1]["entries"][0]["kind"], "commentary");
+    assert_eq!(doc["frontmatter"]["genre"], "poetry");
+    assert_eq!(doc["frontmatter"]["contributors"][0]["ref"], "p1");
+    let parts = doc["parts"].as_array().unwrap();
+    assert_eq!(parts.len(), 2);
+    assert_eq!(parts[0]["frontmatter"]["part"], 1);
+    assert_eq!(parts[1]["frontmatter"]["part"], 2);
+
+    // A secondary file referencing a marker absent from the primary is an error.
+    fs::write(
+        piece.join("bad.cham.md"),
+        "---\nbase: text.cham.md\ncontributor: 某人\nrole: annotator\n---\n\n## 注釋\n\n{9} commentary [x]\n",
+    )
+    .unwrap();
+    let error = engine.load_cham_piece(&piece).unwrap_err();
+    assert!(error.contains("references marker {9}"), "{error}");
+    let _ = fs::remove_dir_all(&root);
+}
