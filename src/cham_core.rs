@@ -548,6 +548,13 @@ fn serialize_target(target: Option<&Value>) -> Value {
             };
             sv(&format!("{prefix}[{}]", to_s(get(target, "quote"))))
         }
+        Some("range") => match crate::cham_target::range_selection_from_target(target) {
+            Some(selection) => match crate::cham_target::serialize_range_selection(&selection) {
+                Ok(text) => sv(&text),
+                Err(_) => Value::Null,
+            },
+            None => Value::Null,
+        },
         _ => Value::Null,
     }
 }
@@ -1393,7 +1400,24 @@ fn parse_target(span: &Value) -> Value {
     if raw == "@full" {
         return cham_mat("AnnotationTarget", vec![("type", sv("full"))]);
     }
+    if raw.starts_with("@range:") {
+        if let Some(selection) = crate::cham_target::parse_range_exact(&raw) {
+            return crate::cham_target::range_target_value(&selection);
+        }
+    }
     if let Some(rest) = raw.strip_prefix("@verse:") {
+        if !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()) {
+            return cham_mat(
+                "AnnotationTarget",
+                vec![
+                    ("type", sv("verse-all")),
+                    (
+                        "line",
+                        Value::Number(rest.parse::<i64>().unwrap_or(0).into()),
+                    ),
+                ],
+            );
+        }
         let parts: Vec<&str> = rest.splitn(2, ':').collect();
         if parts.len() == 2 && !parts[0].is_empty() && parts[0].chars().all(|c| c.is_ascii_digit())
         {

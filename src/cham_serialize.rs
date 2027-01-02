@@ -456,6 +456,11 @@ fn serialize_target(target: &Value) -> Result<String, String> {
             };
             Ok(format!("{prefix}[{}]", to_s(get(target, "quote"))))
         }
+        "range" => {
+            let selection = crate::cham_target::range_selection_from_target(target)
+                .ok_or_else(|| "Malformed CHAM range target".to_string())?;
+            crate::cham_target::serialize_range_selection(&selection)
+        }
         other => Err(format!("Unknown CHAM target type: {other:?}")),
     }
 }

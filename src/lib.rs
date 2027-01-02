@@ -32,6 +32,8 @@ pub mod batch;
 pub mod bindings;
 pub mod cham_core;
 mod cham_hooks;
+mod cham_selection;
+mod cham_target;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cham_piece;
 pub mod cham_serialize;

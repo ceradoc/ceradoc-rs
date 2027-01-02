@@ -88,7 +88,7 @@ fn js_ws(c: char) -> bool {
 }
 
 /// Whitespace test (the name is kept from the original Ruby-port naming).
-fn ruby_ws(c: char) -> bool {
+pub(crate) fn ruby_ws(c: char) -> bool {
     js_ws(c)
 }
 
@@ -160,7 +160,7 @@ fn drop_empty_attr(model: &str, attr: &str, value: &Value) -> bool {
     }
 }
 
-fn cham_mat<'a>(model: &str, pairs: impl IntoIterator<Item = (&'a str, Value)>) -> Value {
+pub(crate) fn cham_mat<'a>(model: &str, pairs: impl IntoIterator<Item = (&'a str, Value)>) -> Value {
     let attrs: Map<String, Value> = pairs
         .into_iter()
         .filter(|(key, value)| !drop_empty_attr(model, key, value))
@@ -1161,6 +1161,9 @@ fn is_annotation_target_line(line: &str) -> bool {
     if boundary_after("title") || boundary_after("full") {
         return true;
     }
+    if rest.starts_with("range:") {
+        return true;
+    }
     if rest.starts_with("verse:") || rest.starts_with("position:") || rest.starts_with("v:") {
         return true;
     }
@@ -1643,6 +1646,10 @@ fn parse_target(line: &str) -> Option<(Value, usize)> {
             5,
         ));
     }
+    if line.starts_with("@range:") {
+        let (selection, consumed) = crate::cham_target::parse_range_target(line)?;
+        return Some((crate::cham_target::range_target_value(&selection), consumed));
+    }
     if line.starts_with("@verse:") || line.starts_with("@position:") {
         let prefix = if line.starts_with("@verse:") {
             "@verse:"
@@ -1699,15 +1706,24 @@ fn parse_target(line: &str) -> Option<(Value, usize)> {
             return None;
         }
         let line_no: String = spec_chars[..digits1].iter().collect();
-        let target = cham_mat(
-            "AnnotationTarget",
-            [
-                ("type", Value::String("verse".to_string())),
-                ("line", json_int(line_no.parse::<i64>().unwrap_or(0))),
-                ("char", json_int(char_offset.unwrap_or(0))),
-                ("end_offset", json_opt_int(end_offset)),
-            ],
-        );
+        let target = match char_offset {
+            Some(char_offset) => cham_mat(
+                "AnnotationTarget",
+                [
+                    ("type", Value::String("verse".to_string())),
+                    ("line", json_int(line_no.parse::<i64>().unwrap_or(0))),
+                    ("char", json_int(char_offset)),
+                    ("end_offset", json_opt_int(end_offset)),
+                ],
+            ),
+            None => cham_mat(
+                "AnnotationTarget",
+                [
+                    ("type", Value::String("verse-all".to_string())),
+                    ("line", json_int(line_no.parse::<i64>().unwrap_or(0))),
+                ],
+            ),
+        };
         return Some((target, prefix_len + spec_chars.len()));
     }
     if line.starts_with("@v:") {
