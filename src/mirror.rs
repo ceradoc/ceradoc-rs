@@ -1259,6 +1259,126 @@ fn metadata_entries(document: &Value) -> Vec<Value> {
     entries
 }
 
+/// Annotation parameter entries (`AnnotationParam`): key/value pairs with
+/// empty keys and values omitted (lutaml omits nil and empty strings).
+fn annotation_params(items: &[Value]) -> Option<Value> {
+    let mut out = Vec::new();
+    for item in items {
+        let key = raw_str(item, "key");
+        let value = raw_str(item, "value");
+        if key.is_empty() && value.is_empty() {
+            continue;
+        }
+        let mut map = Map::new();
+        if !key.is_empty() {
+            map.insert("key".to_string(), Value::String(key));
+        }
+        if !value.is_empty() {
+            map.insert("value".to_string(), Value::String(value));
+        }
+        out.push(Value::Object(map));
+    }
+    if out.is_empty() {
+        None
+    } else {
+        Some(Value::Array(out))
+    }
+}
+
+fn annotation_section_name(annotation: &Value) -> String {
+    match str_opt(annotation, "section_name") {
+        Some(name) => name,
+        None => "注釋".to_string(),
+    }
+}
+
+/// Section-level attrs shared by `annotation_section` nodes, read from an
+/// `AnnotationSection` descriptor or (legacy/descriptor-less cores) from
+/// the first `AnnotationSpan` in the group.
+fn annotation_section_attrs(source: &Value) -> Attrs {
+    let mut attrs = Attrs::new();
+    let name = str_opt(source, "name")
+        .or_else(|| str_opt(source, "section_name"))
+        .unwrap_or_else(|| "注釋".to_string());
+    attrs.str("name", Some(name));
+    for key in ["contributor", "role", "dynasty", "era", "era_code", "nature"] {
+        attrs.str(key, str_opt(source, key));
+    }
+    for key in ["era_year", "iso"] {
+        attrs.int(key, int_of(source, key));
+    }
+    attrs.raw("extra_params", annotation_params(array(source, "extra_params")));
+    attrs
+}
+
+fn annotation_node(annotation: &Value) -> Value {
+    let mut attrs = Attrs::new();
+    attrs.str("target", str_opt(annotation, "target"));
+    attrs.str("kind", str_opt(annotation, "kind"));
+    attrs.int("marker_id", int_of(annotation, "marker_id"));
+    attrs.raw("params", annotation_params(array(annotation, "params")));
+    attrs.str("headword", str_opt(annotation, "headword"));
+    attrs.str("value", str_opt(annotation, "value"));
+    node("annotation", attrs, vec![], vec![])
+}
+
+fn annotation_section_node(source: &Value, annotations: &[&Value]) -> Value {
+    let content: Vec<Value> = annotations.iter().map(|a| annotation_node(a)).collect();
+    node(
+        "annotation_section",
+        annotation_section_attrs(source),
+        content,
+        vec![],
+    )
+}
+
+/// CHAM annotation layer as Mirror nodes: one `annotation_section` node per
+/// annotation section, each carrying its `annotation` entry nodes. When the
+/// CoreModel has section descriptors (`annotation_sections`), entries are
+/// grouped by each descriptor's `entry_count` exactly as the CHAM
+/// FromCoreModel serializer does; otherwise entries are grouped by
+/// `section_name` in first-seen order.
+fn document_annotation_nodes(document: &Value) -> Vec<Value> {
+    if type_of(document) != "DocumentElement" {
+        return vec![];
+    }
+    let spans = array(document, "annotations");
+    let descriptors = array(document, "annotation_sections");
+    if descriptors.is_empty() {
+        if spans.is_empty() {
+            return vec![];
+        }
+        let mut order: Vec<String> = Vec::new();
+        for span in spans {
+            let name = annotation_section_name(span);
+            if !order.contains(&name) {
+                order.push(name);
+            }
+        }
+        let mut out = Vec::new();
+        for name in order {
+            let group: Vec<&Value> = spans
+                .iter()
+                .filter(|span| annotation_section_name(span) == name)
+                .collect();
+            if let Some(first) = group.first() {
+                out.push(annotation_section_node(first, &group));
+            }
+        }
+        return out;
+    }
+    let mut out = Vec::new();
+    let mut cursor = 0usize;
+    for descriptor in descriptors {
+        let entry_count = int_of(descriptor, "entry_count").unwrap_or(0).max(0) as usize;
+        let end = (cursor + entry_count).min(spans.len());
+        let group: Vec<&Value> = spans[cursor..end].iter().collect();
+        cursor = end;
+        out.push(annotation_section_node(descriptor, &group));
+    }
+    out
+}
+
 fn document_attrs(document: &Value) -> Attrs {
     let mut attrs = Attrs::new();
     attrs.str("title", str_opt(document, "title"));
@@ -1281,6 +1401,7 @@ pub fn core_to_mirror(core: &Value) -> Result<Value, String> {
     if let Some(footnotes) = ctx.flush_footnotes() {
         content.push(footnotes);
     }
+    content.extend(document_annotation_nodes(core));
     let attrs = document_attrs(core);
     Ok(node("doc", attrs, content, vec![]))
 }
