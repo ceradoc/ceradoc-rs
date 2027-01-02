@@ -2850,20 +2850,8 @@ impl<'a> Xf<'a> {
             Some(Value::Null) | None => vec![],
             Some(other) => vec![other.clone()],
         };
-        let def_text: String = contents_items
-            .iter()
-            .map(|c| adoc_text_element_to_s(c))
-            .filter(|s| !s.is_empty())
-            .collect::<Vec<_>>()
-            .join(" ");
-        let has_definition = !def_text.is_empty();
-
-        let def_children: Vec<Value> = if has_definition {
-            let parsed_defs = self.parse_inline_text(&def_text)?;
-            self.transform_inline_content(&Value::Array(parsed_defs))?
-        } else {
-            vec![]
-        };
+        let def_children = self.inline_visit_content(&Value::Array(contents_items))?;
+        let has_definition = !def_children.is_empty();
         let attached_children = self.transform_attached(item)?;
         let primary_term = term_strings.first().cloned().unwrap_or_default();
 

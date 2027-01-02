@@ -348,7 +348,8 @@ impl Engine {
     /// ports (the Rust counterpart of Ruby
     /// `Ceradoc::AsciiDoc.serialize(Ceradoc.parse(input, format: :asciidoc))`).
     pub fn to_adoc(&self, input: &str) -> Result<String, Error> {
-        let core = self.parse_to_core(input)?;
+        let parsed = self.parse("document", input)?;
+        let core = crate::adoc_core::transform_with_engine_rich(self, &parsed)?;
         crate::adoc_serialize::adoc_to_adoc(&core)
     }
 

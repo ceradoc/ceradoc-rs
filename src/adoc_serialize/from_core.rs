@@ -1609,11 +1609,20 @@ fn transform_definition_item(item: &Value, depth: usize) -> Result<Value, String
             .map(|t| sv(&definition_term_text(&value_to_s(t))))
             .collect()
     };
-    let mut contents = Vec::new();
-    for defn in ruby_array(get(item, "definitions")) {
-        let text = value_to_s(&defn);
-        contents.push(adoc_model("TextElement", vec![("content", sv(&text))]));
-    }
+    let rich_definitions = ruby_array(get(item, "definition_children"));
+    let contents = if !rich_definitions.is_empty() {
+        match create_text_elements(&Value::Array(rich_definitions))? {
+            Value::Array(items) => items,
+            other => vec![other],
+        }
+    } else {
+        let mut out = Vec::new();
+        for defn in ruby_array(get(item, "definitions")) {
+            let text = value_to_s(&defn);
+            out.push(adoc_model("TextElement", vec![("content", sv(&text))]));
+        }
+        out
+    };
     let mut nested_list: Vec<Value> = Vec::new();
     let nested_val = get(item, "nested").cloned().unwrap_or(Value::Null);
     let nested_items = attr_array(&nested_val, "items");
@@ -1623,6 +1632,7 @@ fn transform_definition_item(item: &Value, depth: usize) -> Result<Value, String
     Ok(adoc_model(
         "List::DefinitionItem",
         vec![
+            ("id", get(item, "id").cloned().unwrap_or(Value::Null)),
             ("terms", Value::Array(term_strings)),
             ("contents", Value::Array(contents)),
             ("delimiter", sv(&delimiter)),
