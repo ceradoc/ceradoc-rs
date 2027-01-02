@@ -269,6 +269,25 @@ pub struct Engine {
     pub layer: &'static str,
 }
 
+fn strip_definition_term_children(value: &mut Value) {
+    match value {
+        Value::Array(items) => {
+            for item in items {
+                strip_definition_term_children(item);
+            }
+        }
+        Value::Object(map) => {
+            if map.get("type").and_then(Value::as_str) == Some("DefinitionItem") {
+                map.remove("term_children");
+            }
+            for item in map.values_mut() {
+                strip_definition_term_children(item);
+            }
+        }
+        _ => {}
+    }
+}
+
 impl Engine {
     pub fn new(artifact_json: &str) -> Result<Self, Error> {
         let parg =
@@ -349,7 +368,12 @@ impl Engine {
     /// `Ceradoc::AsciiDoc.serialize(Ceradoc.parse(input, format: :asciidoc))`).
     pub fn to_adoc(&self, input: &str) -> Result<String, Error> {
         let parsed = self.parse("document", input)?;
-        let core = crate::adoc_core::transform_with_engine_rich(self, &parsed)?;
+        let mut core = crate::adoc_core::transform_with_engine_rich(self, &parsed)?;
+        // The rich parse carries definition-list inline children. Only the
+        // definition children are serialized: term markup stays on the
+        // recorded `terms` strings, matching the Ruby serializer wire
+        // (ceradoc-ruby#861).
+        strip_definition_term_children(&mut core);
         crate::adoc_serialize::adoc_to_adoc(&core)
     }
 
