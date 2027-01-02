@@ -4050,14 +4050,12 @@ fn fold_cell_newlines(text: &str) -> String {
                     break;
                 }
             }
-            if !out.is_empty() && !out.ends_with(' ') {
-                out.push(' ');
-            }
+            out.push(' ');
         } else {
             out.push(c);
         }
     }
-    out.trim_end().to_string()
+    out
 }
 
 const ESCAPABLE_DELIMITERS: &str = "!\"#$%&'()*+,-./:;=?@[]^_`{|}~";
