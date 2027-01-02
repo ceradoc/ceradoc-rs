@@ -2850,7 +2850,27 @@ impl<'a> Xf<'a> {
             Some(Value::Null) | None => vec![],
             Some(other) => vec![other.clone()],
         };
-        let def_children = self.inline_visit_content(&Value::Array(contents_items))?;
+        // Inline images are only carried by the raw format-model subtree, so
+        // take the direct rich path for it. Ordinary text keeps the
+        // escape-normalizing string round trip (an escaped delimiter emitted
+        // by the serializer must re-parse to the same literal text; see
+        // ceradoc-ruby#861).
+        let def_children = if contents_items.iter().any(contains_inline_image) {
+            self.inline_visit_content(&Value::Array(contents_items))?
+        } else {
+            let def_text: String = contents_items
+                .iter()
+                .map(|c| adoc_text_element_to_s(c))
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join(" ");
+            if def_text.is_empty() {
+                vec![]
+            } else {
+                let parsed_defs = self.parse_inline_text(&def_text)?;
+                self.transform_inline_content(&Value::Array(parsed_defs))?
+            }
+        };
         let has_definition = !def_children.is_empty();
         let attached_children = self.transform_attached(item)?;
         let primary_term = term_strings.first().cloned().unwrap_or_default();
@@ -4221,6 +4241,17 @@ fn core_inline_type_for(format_type: &str) -> &'static str {
 // ---------------------------------------------------------------------------
 // AsciiDoc model to_s / to_adoc subset
 // ---------------------------------------------------------------------------
+
+fn contains_inline_image(value: &Value) -> bool {
+    match value {
+        Value::Array(items) => items.iter().any(contains_inline_image),
+        Value::Object(map) => {
+            model_of(value) == Some("Image::InlineImage")
+                || map.values().any(contains_inline_image)
+        }
+        _ => false,
+    }
+}
 
 fn adoc_text_element_to_s(value: &Value) -> String {
     if model_of(value) != Some("TextElement") {
