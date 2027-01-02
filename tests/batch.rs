@@ -324,3 +324,28 @@ fn parallel_mixed_batch_keeps_request_order() {
         }
     }
 }
+
+const CHAM: &str = "---\nid: 1\ntitle: 小池\ngenre: poetry\n---\n\n{1}泉眼{/1}無聲惜細流。\n\n## 注釋\n\n{1} meaning [泉眼][泉水的出口。]\n";
+
+#[test]
+fn cham_is_a_batch_format() {
+    let requests = [
+        request(CHAM, "cham", "markdown"),
+        request(CHAM, "cham", "asciidoc"),
+        request("# T\n\nSome **text**.\n", "markdown", "cham"),
+        request(CHAM, "cham", "cham"),
+    ];
+    let results = convert_many(&requests);
+    assert_eq!(results.len(), 4);
+    for (index, result) in results.iter().enumerate() {
+        assert!(result.is_ok(), "request {index} failed: {:?}", result.error);
+    }
+    let cham_engine = Engine::new(ceradoc::CHAM_ARTIFACT).expect("cham engine");
+    assert_eq!(
+        results[3].output(),
+        Some(cham_engine.to_cham(CHAM).unwrap().as_str())
+    );
+    assert!(results[0].output().unwrap().contains("泉眼無聲惜細流"));
+    assert!(results[1].output().unwrap().contains("泉眼無聲惜細流"));
+    assert!(results[2].output().unwrap().contains("---"));
+}

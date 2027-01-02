@@ -20,6 +20,16 @@ use crate::wire;
 // Public entry points
 // ---------------------------------------------------------------------------
 
+/// The crate-embedded CHAM engine (sealed grammar artifact), built once.
+pub(crate) fn embedded_engine() -> Result<&'static crate::Engine, String> {
+    static EMBEDDED: std::sync::OnceLock<Result<crate::Engine, String>> =
+        std::sync::OnceLock::new();
+    match EMBEDDED.get_or_init(|| crate::Engine::new(crate::CHAM_ARTIFACT)) {
+        Ok(engine) => Ok(engine),
+        Err(err) => Err(err.clone()),
+    }
+}
+
 /// Transform a CHAM format-model `Document` into the CoreModel hub JSON.
 pub fn cham_to_core(format_model: &Value) -> Result<Value, String> {
     let frontmatter = get(format_model, "frontmatter");

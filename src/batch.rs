@@ -20,15 +20,16 @@
 //! | `selagraph` | `sel` |
 //! | `latex` | `tex` |
 //! | `rst` | `restructuredtext` |
+//! | `cham` | `cham.md` |
 //!
-//! Every pair of the five formats is routed through the CoreModel hub:
+//! Every pair of the six formats is routed through the CoreModel hub:
 //! the source lane parses the document to the CoreModel and the target
 //! lane serializes it (AsciiDoc to Markdown takes the dedicated
 //! `convert_asciidoc_to_markdown` lane, which carries the in-memory
 //! definition-list children the Markdown serializer reads). A document
 //! the target lane cannot model — an AsciiDoc header on the LaTeX lane,
 //! say — is a [`CONVERSION_FAILED`] item error, exactly as the
-//! single-document hub path returns it; no pair of the five is an
+//! single-document hub path returns it; no pair of the six is an
 //! unsupported conversion. The HTML layer exists only on native builds
 //! (the WASM build compiles it out), so `html` stays a single-document
 //! lane and is not a batch format: a request naming it fails with
@@ -56,7 +57,7 @@ pub const CONVERSION_FAILED: &str = "conversion_failed";
 
 /// The format names a batch request accepts, in the order the
 /// documentation lists them.
-const FORMATS: [&str; 5] = ["asciidoc", "markdown", "selagraph", "latex", "rst"];
+const FORMATS: [&str; 6] = ["asciidoc", "markdown", "selagraph", "latex", "rst", "cham"];
 
 /// One unit of batch work: a document, its source format and its target
 /// format.
@@ -64,8 +65,8 @@ const FORMATS: [&str; 5] = ["asciidoc", "markdown", "selagraph", "latex", "rst"]
 pub struct ConvertRequest {
     /// The document text.
     pub input: String,
-    /// The source format: `asciidoc`, `markdown`, `selagraph`, `latex`
-    /// or `rst` (the Ruby format aliases are accepted).
+    /// The source format: `asciidoc`, `markdown`, `selagraph`, `latex`,
+    /// `rst` or `cham` (the Ruby format aliases are accepted).
     pub from: String,
     /// The target format, from the same set as `from`.
     pub to: String,
@@ -146,7 +147,7 @@ impl ConvertResult {
     }
 }
 
-/// The five format lanes a batch request may name.
+/// The six format lanes a batch request may name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Format {
     Asciidoc,
@@ -154,6 +155,7 @@ enum Format {
     Selagraph,
     Latex,
     Rst,
+    Cham,
 }
 
 impl Format {
@@ -165,6 +167,7 @@ impl Format {
             "selagraph" | "sel" => Some(Self::Selagraph),
             "latex" | "tex" => Some(Self::Latex),
             "rst" | "restructuredtext" => Some(Self::Rst),
+            "cham" | "cham.md" => Some(Self::Cham),
             _ => None,
         }
     }
@@ -244,6 +247,10 @@ impl Converter {
     fn rst(&self) -> Result<&'static Engine, String> {
         crate::rst_core::embedded_engine()
     }
+
+    fn cham(&self) -> Result<&'static Engine, String> {
+        crate::cham_core::embedded_engine()
+    }
 }
 
 /// Convert one request: a format error, a conversion error and a
@@ -313,6 +320,7 @@ fn parse_to_core(converter: &Converter, format: Format, input: &str) -> Result<V
         Format::Selagraph => converter.selagraph()?.parse_selagraph_to_core(input),
         Format::Latex => converter.latex()?.parse_latex_to_core(input),
         Format::Rst => converter.rst()?.parse_rst_to_core(input),
+        Format::Cham => converter.cham()?.parse_cham_to_core(input),
     }
 }
 
@@ -326,6 +334,7 @@ fn serialize_core(converter: &Converter, format: Format, core: &Value) -> Result
         Format::Selagraph => converter.selagraph()?.serialize_core_to_selagraph(core),
         Format::Latex => converter.latex()?.serialize_core_to_latex(core),
         Format::Rst => converter.rst()?.serialize_core_to_rst(core),
+        Format::Cham => converter.cham()?.serialize_core_to_cham(core),
     }
 }
 
