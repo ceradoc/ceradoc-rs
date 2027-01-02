@@ -1250,17 +1250,22 @@ children:
           source_line: 158
           children:
           - type: TextContent
-            text: |-
-              Not canonical, by design: these are parser inputs that exercise
-                non-canonical spellings. For reStructuredText and Selagraph the formatter
-                already agrees with the serializer's canonical output exactly
-                (`fmt(x) == serialize(parse(x))`); for Markdown and LaTeX it adds the
-                documented layout policy on top.
+            text: 'Not canonical, by design: these are parser inputs that exercise
+              non-canonical spellings. For reStructuredText and Selagraph the formatter
+              already agrees with the serializer''s canonical output exactly ('
+          - type: MonospaceElement
+            source_line: 4
+            children: []
+            content: fmt(x) == serialize(parse(x))
+            constraint: constrained
+          - type: TextContent
+            text: "); for Markdown and LaTeX it adds the documented layout policy
+              on top."
           content: |-
             Not canonical, by design: these are parser inputs that exercise
               non-canonical spellings. For reStructuredText and Selagraph the formatter
               already agrees with the serializer's canonical output exactly
-              (`fmt(x) == serialize(parse(x))`); for Markdown and LaTeX it adds the
+              (fmt(x) == serialize(parse(x))); for Markdown and LaTeX it adds the
               documented layout policy on top.
           header: false
         header: false
@@ -1371,13 +1376,19 @@ children:
           source_line: 170
           children:
           - type: TextContent
-            text: |-
-              Sealed round-trip vectors, not a formatting corpus. Their contract is the
-                canonical form of `roundtrip/CANONICAL_FORM.md`, which is model identity
-                rather than byte identity with the committed text.
+            text: 'Sealed round-trip vectors, not a formatting corpus. Their contract
+              is the canonical form of '
+          - type: MonospaceElement
+            source_line: 2
+            children: []
+            content: roundtrip/CANONICAL_FORM.md
+            constraint: constrained
+          - type: TextContent
+            text: ", which is model identity rather than byte identity with the committed
+              text."
           content: |-
             Sealed round-trip vectors, not a formatting corpus. Their contract is the
-              canonical form of `roundtrip/CANONICAL_FORM.md`, which is model identity
+              canonical form of roundtrip/CANONICAL_FORM.md, which is model identity
               rather than byte identity with the committed text.
           header: false
         header: false
@@ -1439,11 +1450,17 @@ children:
           source_line: 185
           children:
           - type: TextContent
-            text: |-
-              The parser canonicalizes indentation into nested `List` nodes, so the
-                source indentation is gone by the time a rule reads the tree.
+            text: 'The parser canonicalizes indentation into nested '
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: List
+            constraint: constrained
+          - type: TextContent
+            text: " nodes, so the source indentation is gone by the time a rule reads
+              the tree."
           content: |-
-            The parser canonicalizes indentation into nested `List` nodes, so the
+            The parser canonicalizes indentation into nested List nodes, so the
               source indentation is gone by the time a rule reads the tree.
           header: false
         header: false
@@ -1460,13 +1477,25 @@ children:
           source_line: 189
           children:
           - type: TextContent
-            text: |-
-              The Markdown model does not carry reference definitions at all: a
-                `[text][ref]` arrives as literal text, and a `[ref]: url` line as a
-                paragraph. There is nothing for a rule to read.
+            text: 'The Markdown model does not carry reference definitions at all:
+              a '
+          - type: MonospaceElement
+            source_line: 2
+            children: []
+            content: "[text][ref]"
+            constraint: constrained
+          - type: TextContent
+            text: " arrives as literal text, and a "
+          - type: MonospaceElement
+            source_line: 2
+            children: []
+            content: "[ref]: url"
+            constraint: constrained
+          - type: TextContent
+            text: " line as a paragraph. There is nothing for a rule to read."
           content: |-
             The Markdown model does not carry reference definitions at all: a
-              `[text][ref]` arrives as literal text, and a `[ref]: url` line as a
+              [text][ref] arrives as literal text, and a [ref]: url line as a
               paragraph. There is nothing for a rule to read.
           header: false
         header: false
@@ -1489,15 +1518,39 @@ children:
         - type: TableCell
           source_line: 194
           children:
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: ceradoc-latex.parg
+            constraint: constrained
           - type: TextContent
-            text: |-
-              `ceradoc-latex.parg` does not capture a float's optional placement
-                argument, so a rule about `[h]` versus `[t]` would have nothing to read.
-                `LATEX003` checks the nesting, which the model does carry.
+            text: " does not capture a float's optional placement argument, so a rule
+              about "
+          - type: MonospaceElement
+            source_line: 2
+            children: []
+            content: "[h]"
+            constraint: constrained
+          - type: TextContent
+            text: " versus "
+          - type: MonospaceElement
+            source_line: 2
+            children: []
+            content: "[t]"
+            constraint: constrained
+          - type: TextContent
+            text: " would have nothing to read. "
+          - type: MonospaceElement
+            source_line: 3
+            children: []
+            content: LATEX003
+            constraint: constrained
+          - type: TextContent
+            text: " checks the nesting, which the model does carry."
           content: |-
-            `ceradoc-latex.parg` does not capture a float's optional placement
-              argument, so a rule about `[h]` versus `[t]` would have nothing to read.
-              `LATEX003` checks the nesting, which the model does carry.
+            ceradoc-latex.parg does not capture a float's optional placement
+              argument, so a rule about [h] versus [t] would have nothing to read.
+              LATEX003 checks the nesting, which the model does carry.
           header: false
         header: false
       - type: TableRow
@@ -1517,15 +1570,32 @@ children:
         - type: TableCell
           source_line: 199
           children:
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: LATEX002
+            constraint: constrained
           - type: TextContent
-            text: |-
-              `LATEX002` checks only a document that carries its own `thebibliography`
-                environment, because that is the one whose keys the model knows. An
-                external `.bib` keeps its keys outside the file.
+            text: " checks only a document that carries its own "
+          - type: MonospaceElement
+            source_line: 1
+            children: []
+            content: thebibliography
+            constraint: constrained
+          - type: TextContent
+            text: " environment, because that is the one whose keys the model knows.
+              An external "
+          - type: MonospaceElement
+            source_line: 3
+            children: []
+            content: ".bib"
+            constraint: constrained
+          - type: TextContent
+            text: " keeps its keys outside the file."
           content: |-
-            `LATEX002` checks only a document that carries its own `thebibliography`
+            LATEX002 checks only a document that carries its own thebibliography
               environment, because that is the one whose keys the model knows. An
-              external `.bib` keeps its keys outside the file.
+              external .bib keeps its keys outside the file.
           header: false
         header: false
       - type: TableRow
@@ -1541,14 +1611,19 @@ children:
           source_line: 204
           children:
           - type: TextContent
-            text: |-
-              The parser assigns every section its level from the order its adornment
-                style first appears, so a level can never skip. `RST003` checks the
-                observable half instead: an adornment reused for the document title, or
-                two adornments on one level.
+            text: 'The parser assigns every section its level from the order its adornment
+              style first appears, so a level can never skip. '
+          - type: MonospaceElement
+            source_line: 2
+            children: []
+            content: RST003
+            constraint: constrained
+          - type: TextContent
+            text: " checks the observable half instead: an adornment reused for the
+              document title, or two adornments on one level."
           content: |-
             The parser assigns every section its level from the order its adornment
-              style first appears, so a level can never skip. `RST003` checks the
+              style first appears, so a level can never skip. RST003 checks the
               observable half instead: an adornment reused for the document title, or
               two adornments on one level.
           header: false
@@ -1566,12 +1641,18 @@ children:
           source_line: 210
           children:
           - type: TextContent
-            text: |-
-              Not a finding: the canonical serializer re-derives every underline from
-                the title it sits under, so `ceradoc fmt` fixes it.
+            text: 'Not a finding: the canonical serializer re-derives every underline
+              from the title it sits under, so '
+          - type: MonospaceElement
+            source_line: 2
+            children: []
+            content: ceradoc fmt
+            constraint: constrained
+          - type: TextContent
+            text: " fixes it."
           content: |-
             Not a finding: the canonical serializer re-derives every underline from
-              the title it sits under, so `ceradoc fmt` fixes it.
+              the title it sits under, so ceradoc fmt fixes it.
           header: false
         header: false
       - type: TableRow

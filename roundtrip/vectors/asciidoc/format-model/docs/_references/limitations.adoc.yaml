@@ -2083,12 +2083,31 @@ sections:
           content:
           - model: TextElement
             content:
-            - |-
-              Not canonical, by design: these are parser inputs that exercise
-                non-canonical spellings. For reStructuredText and Selagraph the formatter
-                already agrees with the serializer's canonical output exactly
-                (`fmt(x) == serialize(parse(x))`); for Markdown and LaTeX it adds the
-                documented layout policy on top.
+            - model: TextElement
+              source_line: 1
+              content:
+              - |-
+                Not canonical, by design: these are parser inputs that exercise
+                  non-canonical spellings. For reStructuredText and Selagraph the formatter
+                  already agrees with the serializer's canonical output exactly
+                  (
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 4
+              content:
+              - model: TextElement
+                source_line: 4
+                content:
+                - fmt(x) == serialize(parse(x))
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 4
+              content:
+              - |-
+                ); for Markdown and LaTeX it adds the
+                  documented layout policy on top.
+              line_break: ''
             line_break: ''
           repeat: false
           colrowattr: ''
@@ -2231,10 +2250,28 @@ sections:
           content:
           - model: TextElement
             content:
-            - |-
-              Sealed round-trip vectors, not a formatting corpus. Their contract is the
-                canonical form of `roundtrip/CANONICAL_FORM.md`, which is model identity
-                rather than byte identity with the committed text.
+            - model: TextElement
+              source_line: 1
+              content:
+              - "Sealed round-trip vectors, not a formatting corpus. Their contract
+                is the\n  canonical form of "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 2
+              content:
+              - model: TextElement
+                source_line: 2
+                content:
+                - roundtrip/CANONICAL_FORM.md
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 2
+              content:
+              - |-
+                , which is model identity
+                  rather than byte identity with the committed text.
+              line_break: ''
             line_break: ''
           repeat: false
           colrowattr: ''
@@ -2325,9 +2362,27 @@ sections:
           content:
           - model: TextElement
             content:
-            - |-
-              The parser canonicalizes indentation into nested `List` nodes, so the
-                source indentation is gone by the time a rule reads the tree.
+            - model: TextElement
+              source_line: 1
+              content:
+              - 'The parser canonicalizes indentation into nested '
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - List
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - |2-
+                 nodes, so the
+                  source indentation is gone by the time a rule reads the tree.
+              line_break: ''
             line_break: ''
           repeat: false
           colrowattr: ''
@@ -2350,10 +2405,42 @@ sections:
           content:
           - model: TextElement
             content:
-            - |-
-              The Markdown model does not carry reference definitions at all: a
-                `[text][ref]` arrives as literal text, and a `[ref]: url` line as a
-                paragraph. There is nothing for a rule to read.
+            - model: TextElement
+              source_line: 1
+              content:
+              - "The Markdown model does not carry reference definitions at all: a\n
+                \ "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 2
+              content:
+              - model: TextElement
+                source_line: 2
+                content:
+                - "[text][ref]"
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 2
+              content:
+              - " arrives as literal text, and a "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 2
+              content:
+              - model: TextElement
+                source_line: 2
+                content:
+                - "[ref]: url"
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 2
+              content:
+              - |2-
+                 line as a
+                  paragraph. There is nothing for a rule to read.
+              line_break: ''
             line_break: ''
           repeat: false
           colrowattr: ''
@@ -2394,10 +2481,63 @@ sections:
           content:
           - model: TextElement
             content:
-            - |-
-              `ceradoc-latex.parg` does not capture a float's optional placement
-                argument, so a rule about `[h]` versus `[t]` would have nothing to read.
-                `LATEX003` checks the nesting, which the model does carry.
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - ceradoc-latex.parg
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - " does not capture a float's optional placement\n  argument, so a
+                rule about "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 2
+              content:
+              - model: TextElement
+                source_line: 2
+                content:
+                - "[h]"
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 2
+              content:
+              - " versus "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 2
+              content:
+              - model: TextElement
+                source_line: 2
+                content:
+                - "[t]"
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 2
+              content:
+              - " would have nothing to read.\n  "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 3
+              content:
+              - model: TextElement
+                source_line: 3
+                content:
+                - LATEX003
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 3
+              content:
+              - " checks the nesting, which the model does carry."
+              line_break: ''
             line_break: ''
           repeat: false
           colrowattr: ''
@@ -2433,10 +2573,49 @@ sections:
           content:
           - model: TextElement
             content:
-            - |-
-              `LATEX002` checks only a document that carries its own `thebibliography`
-                environment, because that is the one whose keys the model knows. An
-                external `.bib` keeps its keys outside the file.
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - LATEX002
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - " checks only a document that carries its own "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 1
+              content:
+              - model: TextElement
+                source_line: 1
+                content:
+                - thebibliography
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 1
+              content:
+              - "\n  environment, because that is the one whose keys the model knows.
+                An\n  external "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 3
+              content:
+              - model: TextElement
+                source_line: 3
+                content:
+                - ".bib"
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 3
+              content:
+              - " keeps its keys outside the file."
+              line_break: ''
             line_break: ''
           repeat: false
           colrowattr: ''
@@ -2459,11 +2638,29 @@ sections:
           content:
           - model: TextElement
             content:
-            - |-
-              The parser assigns every section its level from the order its adornment
-                style first appears, so a level can never skip. `RST003` checks the
-                observable half instead: an adornment reused for the document title, or
-                two adornments on one level.
+            - model: TextElement
+              source_line: 1
+              content:
+              - "The parser assigns every section its level from the order its adornment\n
+                \ style first appears, so a level can never skip. "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 2
+              content:
+              - model: TextElement
+                source_line: 2
+                content:
+                - RST003
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 2
+              content:
+              - |2-
+                 checks the
+                  observable half instead: an adornment reused for the document title, or
+                  two adornments on one level.
+              line_break: ''
             line_break: ''
           repeat: false
           colrowattr: ''
@@ -2486,9 +2683,26 @@ sections:
           content:
           - model: TextElement
             content:
-            - |-
-              Not a finding: the canonical serializer re-derives every underline from
-                the title it sits under, so `ceradoc fmt` fixes it.
+            - model: TextElement
+              source_line: 1
+              content:
+              - "Not a finding: the canonical serializer re-derives every underline
+                from\n  the title it sits under, so "
+              line_break: ''
+            - model: Inline::Monospace
+              source_line: 2
+              content:
+              - model: TextElement
+                source_line: 2
+                content:
+                - ceradoc fmt
+                line_break: ''
+              unconstrained: false
+            - model: TextElement
+              source_line: 2
+              content:
+              - " fixes it."
+              line_break: ''
             line_break: ''
           repeat: false
           colrowattr: ''
