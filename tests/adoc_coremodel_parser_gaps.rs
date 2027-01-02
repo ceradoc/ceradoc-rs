@@ -436,3 +436,60 @@ fn inline_and_block_images_keep_non_ascii_path() {
         );
     }
 }
+
+#[test]
+fn footnote_body_keeps_keyword_words_as_text() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\nText footnote:nm[Body deprecated.] after.\n",
+    );
+    let mut footnotes = Vec::new();
+    find_all_type(&core, "FootnoteElement", &mut footnotes);
+    assert_eq!(footnotes.len(), 1, "footnotes: {core}");
+    assert_eq!(footnotes[0]["target"], "nm");
+    assert_eq!(footnotes[0]["content"], "Body deprecated.");
+    let para = find_type(&core, "ParagraphBlock").expect("paragraph");
+    assert_eq!(para["content"], "Text Body deprecated. after.");
+}
+
+#[test]
+fn footnote_body_allows_nested_inline_macro_brackets() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\nText footnote:[x span:requirement[shall not] y.] after.\n",
+    );
+    let mut footnotes = Vec::new();
+    find_all_type(&core, "FootnoteElement", &mut footnotes);
+    assert_eq!(footnotes.len(), 1, "footnotes: {core}");
+    assert_eq!(footnotes[0]["content"], "x shall not y.");
+    let child = find_type(&footnotes[0], "SpanElement");
+    assert!(child.is_some(), "footnote keeps span child: {core}");
+    let para = find_type(&core, "ParagraphBlock").expect("paragraph");
+    assert_eq!(
+        para["content"],
+        "Text x span:requirement[shall not] y. after."
+    );
+}
+
+#[test]
+fn footnote_named_body_handles_macros_and_deprecated_word() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\n|===\n| Cell footnote:deprecated_subfilters[The values were deprecated in PDF 2.0.] span:requirement[shall] be used. footnote:deprecated_subfilters[] |\n|===\n",
+    );
+    let mut footnotes = Vec::new();
+    find_all_type(&core, "FootnoteElement", &mut footnotes);
+    assert_eq!(footnotes.len(), 2, "footnotes: {core}");
+    assert_eq!(
+        footnotes[0]["content"],
+        "The values were deprecated in PDF 2.0."
+    );
+    assert_eq!(footnotes[1]["target"], "deprecated_subfilters");
+    assert_eq!(
+        footnotes[1]["content"],
+        "The values were deprecated in PDF 2.0."
+    );
+}

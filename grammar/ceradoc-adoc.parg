@@ -220,12 +220,15 @@ grammar CeradocAdoc version "0.2.0" {
   term_inline = (term_type ":[" ((1*(!("]") any_char))) as term "]")
   term_inline2 = ("[" term_type "]" "#" ((1*(!("#") any_char))) as term2 "#")
 
-  macro_kw = ("term" / "admitted" / "preferred" / "alt" / "deprecated" / "domain" / "stem" / "latexmath" / "asciimath")
-  macro_content = 1*((!(macro_kw) !("]") any_char) / (macro_kw ":" "[" macro_content "]"))
+  # Footnote body: any character except the closing bracket, or a nested
+  # balanced bracket run (inline macros such as `span:requirement[...]`
+  # carry their own brackets). Keyword words like `deprecated` inside the
+  # body are plain text; the outer close is the first unmatched `]`.
+  macro_content_opt = *((("[" macro_content_opt "]") / (!("]") any_char)))
+  macro_content = 1*((("[" macro_content_opt "]") / (!("]") any_char)))
   # `footnote:name[]` references an already-defined named footnote
   # (ceradoc-ruby#756); the empty bracket is only a footnote marker when the
   # name is present, so an anonymous `footnote:[]` stays literal text.
-  macro_content_opt = *((!(macro_kw) !("]") any_char) / (macro_kw ":" "[" macro_content "]"))
   footnote = ("footnote:" ((keyword) as id) "[" ((macro_content_opt) as footnote) "]" / "footnote:" "[" ((macro_content)) as footnote "]")
 
   citation = ("cite:[" ((*((!("]" / "\n") any_char))) as citation) "]")
