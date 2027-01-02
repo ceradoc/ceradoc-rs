@@ -457,7 +457,67 @@ fn build_metadata(document: &Value) -> Value {
             Value::String(DEFAULT_OSCAL_VERSION.to_string()),
         );
     }
+    if let Some(annotations) = annotation_remarks(document) {
+        let remarks = match metadata.get("remarks").and_then(Value::as_str) {
+            Some(existing) if !existing.is_empty() => format!("{existing}\n{annotations}"),
+            _ => annotations,
+        };
+        metadata.insert("remarks".to_string(), Value::String(remarks));
+    }
     Value::Object(metadata)
+}
+
+/// Render a CHAM annotation layer carried on a CoreModel `DocumentElement`
+/// into OSCAL metadata `remarks`, so catalog output does not silently drop
+/// annotations.
+fn annotation_remarks(document: &Value) -> Option<String> {
+    let annotations = items_of(document, "annotations");
+    if annotations.is_empty() || type_of(document) != Some("DocumentElement") {
+        return None;
+    }
+    let mut lines: Vec<String> = Vec::new();
+    for annotation in annotations {
+        let section = to_s(get(annotation, "section_name"));
+        let section = if section.is_empty() {
+            "注釋".to_string()
+        } else {
+            section
+        };
+        let kind = to_s(get(annotation, "kind"));
+        let target = to_s(get(annotation, "target"));
+        let headword = to_s(get(annotation, "headword"));
+        let value = to_s(get(annotation, "value"))
+            .replace('\n', " ")
+            .trim()
+            .to_string();
+        let mut line = format!("[{section}] {kind}");
+        if !target.is_empty() {
+            line.push_str(&format!(" ({target})"));
+        }
+        let params: Vec<String> = items_of(annotation, "params")
+            .iter()
+            .chain(items_of(annotation, "extra_params").iter())
+            .filter_map(|param| {
+                let key = to_s(get(param, "key"));
+                if key.is_empty() {
+                    return None;
+                }
+                let value = to_s(get(param, "value"));
+                Some(format!("{key}: {value}"))
+            })
+            .collect();
+        if !params.is_empty() {
+            line.push_str(&format!(" [{}]", params.join(", ")));
+        }
+        if !headword.is_empty() {
+            line.push_str(&format!(" {headword}"));
+        }
+        if !value.is_empty() {
+            line.push_str(&format!(": {value}"));
+        }
+        lines.push(line);
+    }
+    Some(lines.join("\n"))
 }
 
 fn build_property(item: &Value) -> Option<Value> {
@@ -671,4 +731,40 @@ pub(crate) fn push_json_string(text: &str, out: &mut String) {
         }
     }
     out.push('"');
+}
+
+#[cfg(test)]
+mod cham_annotation_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn carries_cham_annotations_into_metadata_remarks() {
+        let core = json!({
+            "type": "DocumentElement",
+            "title": "測試",
+            "children": [{
+                "type": "SectionElement",
+                "title": "第一章",
+                "children": [{
+                    "type": "ParagraphBlock",
+                    "content": "正文。",
+                    "children": [{"type": "TextContent", "text": "正文。"}]
+                }]
+            }],
+            "annotations": [{
+                "type": "AnnotationSpan",
+                "section_name": "注釋",
+                "target": "@range:block:0-block:0",
+                "kind": "meaning",
+                "headword": "全篇",
+                "value": "整體說明"
+            }]
+        });
+        let catalog = oscal_from_core(&core).unwrap();
+        let remarks = catalog["metadata"]["remarks"].as_str().unwrap();
+        assert!(remarks.contains("[注釋] meaning"), "{remarks}");
+        assert!(remarks.contains("@range:block:0-block:0"), "{remarks}");
+        assert!(remarks.contains("全篇: 整體說明"), "{remarks}");
+    }
 }

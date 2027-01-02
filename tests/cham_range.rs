@@ -262,3 +262,18 @@ fn range_fixture_parse_matches_sealed_format_model_vector() {
     let actual = engine.parse_cham(&input).unwrap();
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn cham_annotations_reach_docx_and_oscal_outputs() {
+    let engine = engine();
+    let src = base_source("@range:block:0-block:2 meaning [全篇][整體說明]");
+    let core = engine.parse_cham_to_core(&src).unwrap();
+
+    let docx = engine.serialize_core_to_docx(&core).unwrap();
+    assert_eq!(&docx[..2], b"PK");
+
+    let oscal = engine.core_to_oscal(&core, "json", true, None).unwrap();
+    assert!(oscal.contains("[注釋] meaning"), "{oscal}");
+    assert!(oscal.contains("@range:block:0-block:2"), "{oscal}");
+    assert!(oscal.contains("全篇: 整體說明"), "{oscal}");
+}
