@@ -249,10 +249,48 @@ sections:
         content:
         - model: TextElement
           content:
-          - |-
-            CoreModel — `Ceradoc.parse(text, format:)`; for the container formats the
-            package bytes through `Ceradoc.parse(bytes, format: :odt)` /
-            `Ceradoc::Docx.parse_to_core`
+          - model: TextElement
+            source_line: 1
+            content:
+            - 'CoreModel — '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - Ceradoc.parse(text, format:)
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - "; for the container formats the\npackage bytes through "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 2
+            content:
+            - model: TextElement
+              source_line: 2
+              content:
+              - 'Ceradoc.parse(bytes, format: :odt)'
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 2
+            content:
+            - " /\n"
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 3
+            content:
+            - model: TextElement
+              source_line: 3
+              content:
+              - Ceradoc::Docx.parse_to_core
+              line_break: ''
+            unconstrained: false
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -283,13 +321,115 @@ sections:
         content:
         - model: TextElement
           content:
-          - |-
-            The grammar's own output model, before the transform to CoreModel —
-            `Ceradoc::AsciiDoc.parse`, `Ceradoc::Markdown.parse`,
-            `Ceradoc::Latex.parse`, `Ceradoc::Rst.parse`, `Ceradoc::Selagraph.parse`,
-            `Ceradoc::Cham.parse`
-            (HTML has no format-model layer; nor do ODT and DOCX, which have no `.parg`
-            grammar)
+          - model: TextElement
+            source_line: 1
+            content:
+            - 'The grammar''s own output model, before the transform to CoreModel
+              —
+
+              '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 2
+            content:
+            - model: TextElement
+              source_line: 2
+              content:
+              - Ceradoc::AsciiDoc.parse
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 2
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 2
+            content:
+            - model: TextElement
+              source_line: 2
+              content:
+              - Ceradoc::Markdown.parse
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 2
+            content:
+            - ",\n"
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 3
+            content:
+            - model: TextElement
+              source_line: 3
+              content:
+              - Ceradoc::Latex.parse
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 3
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 3
+            content:
+            - model: TextElement
+              source_line: 3
+              content:
+              - Ceradoc::Rst.parse
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 3
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 3
+            content:
+            - model: TextElement
+              source_line: 3
+              content:
+              - Ceradoc::Selagraph.parse
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 3
+            content:
+            - ",\n"
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 4
+            content:
+            - model: TextElement
+              source_line: 4
+              content:
+              - Ceradoc::Cham.parse
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 4
+            content:
+            - "\n(HTML has no format-model layer; nor do ODT and DOCX, which have
+              no "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 5
+            content:
+            - model: TextElement
+              source_line: 5
+              content:
+              - ".parg"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 5
+            content:
+            - |2-
+
+              grammar)
+            line_break: ''
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -320,14 +460,70 @@ sections:
         content:
         - model: TextElement
           content:
-          - |-
-            The serializer-side projection of the CoreModel hub —
-            `Ceradoc::Mirror.transform(Ceradoc.parse(text, format:))`, the
-            ProseMirror-compatible Mirror node tree. The sealed layer is serializer-side
-            only; the Ruby Mirror lane also reads Mirror JSON/YAML back to CoreModel
-            (`Ceradoc.parse(text, format: :mirror_json)` / `:mirror_yaml`). The layer is
-            sealed for the formats whose Mirror vectors are listed in
-            `Ceradoc::Roundtrip::Vector::Capabilities::LAYERS`
+          - model: TextElement
+            source_line: 1
+            content:
+            - 'The serializer-side projection of the CoreModel hub —
+
+              '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 2
+            content:
+            - model: TextElement
+              source_line: 2
+              content:
+              - Ceradoc::Mirror.transform(Ceradoc.parse(text, format:))
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 2
+            content:
+            - |-
+              , the
+              ProseMirror-compatible Mirror node tree. The sealed layer is serializer-side
+              only; the Ruby Mirror lane also reads Mirror JSON/YAML back to CoreModel
+              (
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 5
+            content:
+            - model: TextElement
+              source_line: 5
+              content:
+              - 'Ceradoc.parse(text, format: :mirror_json)'
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 5
+            content:
+            - " / "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 5
+            content:
+            - model: TextElement
+              source_line: 5
+              content:
+              - ":mirror_yaml"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 5
+            content:
+            - |
+              ). The layer is
+              sealed for the formats whose Mirror vectors are listed in
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 7
+            content:
+            - model: TextElement
+              source_line: 7
+              content:
+              - Ceradoc::Roundtrip::Vector::Capabilities::LAYERS
+              line_break: ''
+            unconstrained: false
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -1303,7 +1499,7 @@ sections:
           - model: TextElement
             source_line: 2
             content:
-            - ": covered (native lane; 127 vectors)"
+            - ": covered (native lane; 130 vectors)"
             line_break: ''
           - model: Inline::HardLineBreak
             source_line: 2
@@ -1319,7 +1515,7 @@ sections:
           - model: TextElement
             source_line: 3
             content:
-            - ": covered (native lane; 127 vectors)"
+            - ": covered (native lane; 130 vectors)"
             line_break: ''
           - model: Inline::HardLineBreak
             source_line: 3
@@ -1789,7 +1985,7 @@ sections:
           - model: TextElement
             source_line: 2
             content:
-            - ": covered (native lane; 250 vectors)"
+            - ": covered (native lane; 254 vectors)"
             line_break: ''
           - model: Inline::HardLineBreak
             source_line: 2
@@ -1805,7 +2001,7 @@ sections:
           - model: TextElement
             source_line: 3
             content:
-            - ": covered (native lane; 250 vectors)"
+            - ": covered (native lane; 254 vectors)"
             line_break: ''
           - model: Inline::HardLineBreak
             source_line: 3
@@ -2841,10 +3037,28 @@ sections:
         content:
         - model: TextElement
           content:
-          - |-
-            Bistable ratchet. `(vector, serialization)` pairs whose generated loader
-            cannot reload the sealed bytes. The spec `pending`s a listed gap and fails on
-            an unlisted one, so the list can only shrink.
+          - model: TextElement
+            source_line: 1
+            content:
+            - 'Bistable ratchet. '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - "(vector, serialization)"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - |2-
+               pairs whose generated loader
+              cannot reload the sealed bytes. The spec `pending`s a listed gap and fails on
+              an unlisted one, so the list can only shrink.
+            line_break: ''
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -2928,10 +3142,28 @@ sections:
         content:
         - model: TextElement
           content:
-          - |-
-            Cases whose *current* output is sealed on purpose, because a documented
-            format limitation or a filed defect makes it lossy today. Hand-maintained:
-            an entry says "this output is expected and someone wrote down why".
+          - model: TextElement
+            source_line: 1
+            content:
+            - 'Cases whose '
+            line_break: ''
+          - model: Inline::Bold
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - current
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - |2-
+               output is sealed on purpose, because a documented
+              format limitation or a filed defect makes it lossy today. Hand-maintained:
+              an entry says "this output is expected and someone wrote down why".
+            line_break: ''
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -3146,10 +3378,118 @@ sections:
         content:
         - model: TextElement
           content:
-          - |-
-            `\hline`, `\toprule`, `\midrule` and `\bottomrule` rules are not modelled
-            (the `\multicolumn` span is carried as the cell's `colspan`); the `tabular`
-            preamble survives as `cols` (documented)
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - "\\hline"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - "\\toprule"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - ", "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - "\\midrule"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - " and "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - "\\bottomrule"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - " rules are not modelled\n(the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 2
+            content:
+            - model: TextElement
+              source_line: 2
+              content:
+              - "\\multicolumn"
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 2
+            content:
+            - " span is carried as the cell's "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 2
+            content:
+            - model: TextElement
+              source_line: 2
+              content:
+              - colspan
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 2
+            content:
+            - "); the "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 2
+            content:
+            - model: TextElement
+              source_line: 2
+              content:
+              - tabular
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 2
+            content:
+            - "\npreamble survives as "
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 3
+            content:
+            - model: TextElement
+              source_line: 3
+              content:
+              - cols
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 3
+            content:
+            - " (documented)"
+            line_break: ''
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -3194,9 +3534,27 @@ sections:
         content:
         - model: TextElement
           content:
-          - |-
-            A simple table is `CoreModel::Table` too, so it comes back as a grid table
-            (documented)
+          - model: TextElement
+            source_line: 1
+            content:
+            - 'A simple table is '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - CoreModel::Table
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - |2-
+               too, so it comes back as a grid table
+              (documented)
+            line_break: ''
           line_break: ''
         repeat: false
         colrowattr: ''
@@ -3241,9 +3599,27 @@ sections:
         content:
         - model: TextElement
           content:
-          - |-
-            A non-docinfo field list is a `CoreModel::DefinitionList` and comes back as
-            one (documented)
+          - model: TextElement
+            source_line: 1
+            content:
+            - 'A non-docinfo field list is a '
+            line_break: ''
+          - model: Inline::Monospace
+            source_line: 1
+            content:
+            - model: TextElement
+              source_line: 1
+              content:
+              - CoreModel::DefinitionList
+              line_break: ''
+            unconstrained: false
+          - model: TextElement
+            source_line: 1
+            content:
+            - |2-
+               and comes back as
+              one (documented)
+            line_break: ''
           line_break: ''
         repeat: false
         colrowattr: ''

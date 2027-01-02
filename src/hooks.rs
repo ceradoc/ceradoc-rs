@@ -872,9 +872,10 @@ fn parse_inline_content(
 
 /// Parse a table cell's inline content. The single-line entry keeps the
 /// existing format-model shape for every cell it accepts. A multiline cell
-/// switches to the multiline entry only when that parse actually forms an
-/// inline span crossing a line break (or a hard line break), so ordinary
-/// multiline cells keep their previous raw-text model (#839).
+/// switches to the multiline entry only when that parse forms inline markup
+/// (a formatted span, macro, or hard line break), so ordinary multiline
+/// cells keep their previous raw-text model while `a|` cells parse nested
+/// markup and cross-line emphasis (#839, #869).
 fn parse_cell_inline_entry(env: &HookEnv, text: &str) -> Option<Value> {
     if let Ok(transformed) = env.parse_entry("text_any", text) {
         return Some(match transformed {
@@ -883,7 +884,7 @@ fn parse_cell_inline_entry(env: &HookEnv, text: &str) -> Option<Value> {
         });
     }
     if let Ok(transformed) = env.parse_entry("text_multiline", text) {
-        if has_cross_line_inline(&transformed) {
+        if has_inline_markup(&transformed) {
             return Some(match transformed {
                 Value::Array(_) => transformed,
                 other => Value::Array(vec![other]),
@@ -893,30 +894,15 @@ fn parse_cell_inline_entry(env: &HookEnv, text: &str) -> Option<Value> {
     None
 }
 
-fn has_cross_line_inline(value: &Value) -> bool {
+fn has_inline_markup(value: &Value) -> bool {
     match value {
-        Value::Array(items) => items.iter().any(has_cross_line_inline),
+        Value::Array(items) => items.iter().any(has_inline_markup),
         Value::Object(map) => {
             if let Some(model) = map.get("model").and_then(Value::as_str) {
-                if model == "TextElement" {
-                    return false;
-                }
-                if model == "Inline::HardLineBreak" {
-                    return true;
-                }
-                return value_contains_newline(value);
+                return model != "TextElement";
             }
-            map.values().any(has_cross_line_inline)
+            map.values().any(has_inline_markup)
         }
-        _ => false,
-    }
-}
-
-fn value_contains_newline(value: &Value) -> bool {
-    match value {
-        Value::Array(items) => items.iter().any(value_contains_newline),
-        Value::Object(map) => map.values().any(value_contains_newline),
-        Value::String(text) => text.contains('\n'),
         _ => false,
     }
 }

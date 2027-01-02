@@ -1,7 +1,9 @@
 //! A table cell's wrapped paragraph: the AsciiDoc serializer must spell the
-//! cell text the way Ruby's `Ceradoc::AsciiDoc::Serializer` does, and neither
-//! may lose a continuation line's indentation
-//! (ceradoc/ceradoc-rs#44).
+//! cell text the way Ruby's `Ceradoc::AsciiDoc::Serializer` does. The direct
+//! serializer still edge-trims and keeps interior indentation
+//! (ceradoc/ceradoc-rs#44); the CoreModel transform now folds soft line
+//! breaks in a cell that carries inline markup into single spaces so a
+//! continuation line can never re-parse as a list (ceradoc/ceradoc-ruby#871).
 //!
 //! Ruby's `Serializers::TableCell#to_adoc` passes single-string cell content
 //! through `Ceradoc.strip_unicode`, whose contract is string-**edge** trimming
@@ -34,26 +36,23 @@ const WRAPPED_CELL: &str = r#"[cols="2,3"]
 |===
 "#;
 
-// `Ceradoc::AsciiDoc::Serializer.serialize(FromCoreModel(core))` in Ruby,
-// with `Ceradoc.strip_unicode` edge-anchored: every continuation line keeps
-// the two spaces the source gave it. The column specification is written back
-// on the block attribute line (ceradoc-ruby#727).
+// `Ceradoc::AsciiDoc::Serializer.serialize(FromCoreModel(core))` in Ruby:
+// the wrapped cell's soft line breaks fold to single spaces, keeping the
+// inline monospace markup intact (#871). The column specification is written
+// back on the block attribute line (ceradoc-ruby#727).
 const WRAPPED_CELL_EXPECTED: &str = concat!(
     "\n\n",
     r#"[cols="2,3"]
 |===
 | Corpus | Status
 
-| `ceradoc/spec/fixtures/` | Not canonical, by design: these are parser inputs that exercise
-  non-canonical spellings. For reStructuredText the formatter
-  already agrees with the serializer output exactly
-  (`fmt(x) == serialize(parse(x))`).
+| `ceradoc/spec/fixtures/` | Not canonical, by design: these are parser inputs that exercise non-canonical spellings. For reStructuredText the formatter already agrees with the serializer output exactly (`fmt(x) == serialize(parse(x))`).
 |===
 "#
 );
 
 #[test]
-fn table_cell_keeps_every_continuation_lines_indentation() {
+fn table_cell_folds_continuation_lines_with_inline_markup() {
     let actual = engine().to_adoc(WRAPPED_CELL).expect("to_adoc");
     assert_eq!(actual, WRAPPED_CELL_EXPECTED);
 }
@@ -62,16 +61,20 @@ fn table_cell_keeps_every_continuation_lines_indentation() {
 fn wrapped_table_cell_survives_parse_serialize_parse() {
     let engine = engine();
     let once = engine.to_adoc(WRAPPED_CELL).expect("to_adoc");
-    // The cell text the re-parse reads back still carries the indentation, so
-    // the CoreModel is unchanged — the property the line-anchored rule broke.
+    // The folded cell text re-parses to the same single-line text, so the
+    // CoreModel is unchanged and no continuation line can become a list.
     let reparsed = engine.parse_to_core(&once).expect("re-parse");
     let mut texts = Vec::new();
     collect_text_content(&reparsed, &mut texts);
     assert!(
         texts
             .iter()
-            .any(|t| t.contains("exercise\n  non-canonical")),
+            .any(|t| t.contains("exercise non-canonical")),
         "re-parsed TextContent values: {texts:?}"
+    );
+    assert!(
+        texts.iter().all(|t| !t.contains('\n')),
+        "re-parsed cell text keeps a raw newline: {texts:?}"
     );
     // And serialization is a fixed point of parse + serialize.
     assert_eq!(engine.to_adoc(&once).expect("to_adoc again"), once);
