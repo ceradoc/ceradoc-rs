@@ -99,6 +99,20 @@ fn drop_empty(value: &Value) -> bool {
     }
 }
 
+/// CHAM model attributes whose explicit empty collection survives
+/// serialization (`map 'hierarchy', to: :hierarchy, render_empty: true`).
+fn keeps_empty_collection(model: &str, attr: &str) -> bool {
+    model == "Frontmatter" && attr == "hierarchy"
+}
+
+fn drop_empty_attr(model: &str, attr: &str, value: &Value) -> bool {
+    if matches!(value, Value::Array(items) if items.is_empty()) && keeps_empty_collection(model, attr) {
+        false
+    } else {
+        drop_empty(value)
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Frontmatter (Psych-compatible YAML)
 // ---------------------------------------------------------------------------
@@ -177,7 +191,7 @@ fn ordered_model_entries(model: &str, value: &Value) -> Vec<(String, FmVal)> {
             let Some(item) = object.get(wire_name) else {
                 continue;
             };
-            if drop_empty(item) {
+            if drop_empty_attr(model, name, item) {
                 continue;
             }
             let fm_value = model_value_fm(record, kind, collection, item);
@@ -299,6 +313,21 @@ fn serialize_text_blocks(document: &Value) -> Result<String, String> {
     Ok(lines.join("\n"))
 }
 
+/// Convert a UTF-16 code-unit offset (CHAM §07) into a character index.
+fn utf16_to_char_index(text: &str, units: i64) -> usize {
+    if units <= 0 {
+        return 0;
+    }
+    let mut acc: i64 = 0;
+    for (index, c) in text.chars().enumerate() {
+        if acc >= units {
+            return index;
+        }
+        acc += c.len_utf16() as i64;
+    }
+    text.chars().count()
+}
+
 fn insert_markers(text: &str, markers: &[&Value]) -> String {
     let mut events: std::collections::BTreeMap<i64, (Vec<i64>, Vec<i64>)> =
         std::collections::BTreeMap::new();
@@ -307,10 +336,13 @@ fn insert_markers(text: &str, markers: &[&Value]) -> String {
         if length <= 0 {
             continue;
         }
-        let offset = int_of(get(marker, "offset"));
+        // Marker offsets/lengths are UTF-16 code units; map them to
+        // character indices for splicing.
+        let offset = utf16_to_char_index(text, int_of(get(marker, "offset"))) as i64;
+        let end = utf16_to_char_index(text, int_of(get(marker, "offset")) + length) as i64;
         let id = int_of(get(marker, "id"));
         events.entry(offset).or_default().1.push(id);
-        events.entry(offset + length).or_default().0.push(id);
+        events.entry(end).or_default().0.push(id);
     }
     if events.is_empty() {
         return text.to_string();

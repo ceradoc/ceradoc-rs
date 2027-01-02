@@ -32,7 +32,10 @@ pub mod batch;
 pub mod bindings;
 pub mod cham_core;
 mod cham_hooks;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod cham_piece;
 pub mod cham_serialize;
+pub mod cham_validate;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod capi;
 mod citation;
@@ -102,6 +105,7 @@ pub use batch::{
 pub use bindings::{Binding, Inflater, Via};
 pub use cham_core::{cham_from_core, cham_to_core};
 pub use cham_serialize::serialize_cham_model;
+pub use cham_validate::validate_cham;
 pub use compile::{compile_artifact, embed_model_bindings, seal_artifact};
 pub use diff::{compare_core, diff_core, diff_core_report, Change, Report, KINDS};
 pub use latex_core::{latex_from_core, latex_to_core};
@@ -521,6 +525,25 @@ impl Engine {
         crate::cham_core::cham_to_core(&format_model)
     }
 
+    /// Load a CHAM piece folder (native builds): the primary `text.cham.md`
+    /// merged with its secondary `*.cham.md` annotation files and
+    /// `part-*.cham.md` parts, with `contributors` / `date` / `genre`
+    /// inherited from the nearest ancestor `book.yaml` when unset (§04,
+    /// §10, §18). Returns the merged CHAM format-model JSON.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn load_cham_piece(&self, dir: &std::path::Path) -> Result<Value, Error> {
+        crate::cham_piece::load_piece_with(self, dir)
+    }
+
+    /// Validate CHAM input and return the diagnostic list (the JSON array
+    /// of `code` / `anchor` / `line` / `column` / `severity` / `message`
+    /// objects, CHAM001–CHAM012): the Rust counterpart of Ruby
+    /// `Ceradoc::Cham.validate(Ceradoc::Cham.parse(input))`.
+    pub fn validate_cham(&self, input: &str) -> Result<Value, Error> {
+        let format_model = self.parse_cham(input)?;
+        Ok(Value::Array(crate::cham_validate::validate_cham(&format_model)))
+    }
+
     /// Serialize CoreModel hub JSON to CHAM text.
     pub fn serialize_core_to_cham(&self, core: &Value) -> Result<String, Error> {
         let format_model = crate::cham_core::cham_from_core(core)?;
@@ -552,14 +575,38 @@ impl Engine {
     /// engine.
     pub fn convert_cham_to_markdown(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_cham_to_core(input)?;
-        self.serialize_core_to_markdown(&core)
+        let mut markdown = self.serialize_core_to_markdown(&core)?;
+        let appendix = crate::cham_core::cham_annotation_appendix(&core, false);
+        if !appendix.is_empty() {
+            if !markdown.is_empty() && !markdown.ends_with('\n') {
+                markdown.push('\n');
+            }
+            if !markdown.is_empty() {
+                markdown.push('\n');
+            }
+            markdown.push_str(&appendix);
+            markdown.push('\n');
+        }
+        Ok(markdown)
     }
 
     /// Bytes-in → bytes-out CHAM to AsciiDoc conversion through the shared
     /// engine.
     pub fn convert_cham_to_asciidoc(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_cham_to_core(input)?;
-        crate::adoc_serialize::adoc_to_adoc(&core)
+        let mut asciidoc = crate::adoc_serialize::adoc_to_adoc(&core)?;
+        let appendix = crate::cham_core::cham_annotation_appendix(&core, true);
+        if !appendix.is_empty() {
+            if !asciidoc.is_empty() && !asciidoc.ends_with('\n') {
+                asciidoc.push('\n');
+            }
+            if !asciidoc.is_empty() {
+                asciidoc.push('\n');
+            }
+            asciidoc.push_str(&appendix);
+            asciidoc.push('\n');
+        }
+        Ok(asciidoc)
     }
 
     /// Bytes-in → bytes-out CHAM to HTML conversion through the shared
