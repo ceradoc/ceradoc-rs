@@ -151,3 +151,59 @@ fn frontmatter_round_trip_preserves_types_and_empties() {
     let value: Value = engine.parse_cham(&out).unwrap();
     assert_eq!(value["frontmatter"]["hierarchy"], Value::Array(vec![]));
 }
+
+#[test]
+fn cham_to_html_renders_markers_and_annotations() {
+    let engine = engine();
+    let src = "---\nid: '85'\ntitle: 小池\ngenre: poetry\n---\n\n{1}泉眼{/1}無聲{2}惜{/2}細流。\n\n## 注釋\n\n{1} meaning [泉眼][泉水的出口。]\n\n{2} pron type:pinyin lang:cmn [xī]\n";
+    let html = engine.convert_cham_to_html(src).unwrap();
+    assert!(
+        html.contains("data-marker-ids=\"1\""),
+        "marker span missing: {html}"
+    );
+    assert!(
+        html.contains("data-ann-ids=\"1\""),
+        "annotation span missing: {html}"
+    );
+    assert!(
+        html.contains("data-marker-ids=\"2\""),
+        "second marker span missing: {html}"
+    );
+    assert!(
+        html.contains("class=\"annotation-kind\">meaning<"),
+        "annotation entry missing: {html}"
+    );
+    assert!(
+        html.contains("泉水的出口。"),
+        "annotation value missing: {html}"
+    );
+    assert!(
+        html.contains("data-kind=\"pron\""),
+        "pron annotation missing: {html}"
+    );
+    assert!(
+        html.contains("class=\"annotations\""),
+        "notes section missing: {html}"
+    );
+    assert!(
+        html.contains(">泉眼</span>"),
+        "marked text not wrapped: {html}"
+    );
+}
+
+#[test]
+fn cham_to_markdown_and_asciidoc_keep_annotations() {
+    let engine = engine();
+    let src = "---\nid: '85'\ntitle: 小池\ngenre: poetry\n---\n\n{1}泉眼{/1}無聲惜細流。\n\n## 注釋\n\n{1} meaning [泉眼][泉水的出口。]\n";
+    let markdown = engine.convert_cham_to_markdown(src).unwrap();
+    assert!(markdown.contains("泉眼無聲惜細流"), "{markdown}");
+    assert!(markdown.contains("## 注釋"), "{markdown}");
+    assert!(markdown.contains("`{1}` meaning"), "{markdown}");
+    assert!(markdown.contains("泉水的出口。"), "{markdown}");
+
+    let asciidoc = engine.convert_cham_to_asciidoc(src).unwrap();
+    assert!(asciidoc.contains("泉眼無聲惜細流"), "{asciidoc}");
+    assert!(asciidoc.contains("== 注釋"), "{asciidoc}");
+    assert!(asciidoc.contains("* `{1}` meaning"), "{asciidoc}");
+    assert!(asciidoc.contains("泉水的出口。"), "{asciidoc}");
+}

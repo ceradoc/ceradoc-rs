@@ -542,6 +542,437 @@ fn node_to_element(node: &Value) -> Result<ElementSpec, String> {
     })
 }
 
+
+// ---------------------------------------------------------------------------
+// CHAM annotation rendering
+// ---------------------------------------------------------------------------
+
+/// Convert a UTF-16 code-unit offset (CHAM §07) to a character index.
+fn cham_utf16_to_char_index(text: &str, units: i64) -> usize {
+    if units <= 0 {
+        return 0;
+    }
+    let mut acc: i64 = 0;
+    for (index, c) in text.chars().enumerate() {
+        if acc >= units {
+            return index;
+        }
+        acc += c.len_utf16() as i64;
+    }
+    text.chars().count()
+}
+
+/// One annotated range within a text block (character offsets).
+#[derive(Debug, Clone)]
+struct ChamRange {
+    start: usize,
+    end: usize,
+    ann_ids: Vec<i64>,
+    marker_ids: Vec<i64>,
+}
+
+/// The CHAM annotation layer carried on a CoreModel `DocumentElement`
+/// (`annotations`, `annotation_markers`): rendered as inline marker spans
+/// around the marked text and a notes section listing every annotation.
+#[derive(Debug, Default)]
+struct ChamHtmlContext {
+    annotations: Vec<Value>,
+    block_ranges: Vec<Vec<ChamRange>>,
+    title_ann_ids: Vec<i64>,
+    full_ann_ids: Vec<i64>,
+}
+
+impl ChamHtmlContext {
+    fn build(core: &Value) -> Option<Self> {
+        let annotations: Vec<Value> = array_field(core, "annotations").to_vec();
+        if annotations.is_empty() {
+            return None;
+        }
+        let block_texts: Vec<String> = array_field(core, "children")
+            .iter()
+            .filter(|child| type_of(child) == "ParagraphBlock")
+            .map(paragraph_plain_text)
+            .collect();
+        let mut block_ranges: Vec<Vec<ChamRange>> = vec![Vec::new(); block_texts.len()];
+
+        let mut title_ann_ids = Vec::new();
+        let mut full_ann_ids = Vec::new();
+
+        for (index, annotation) in annotations.iter().enumerate() {
+            let ann_id = (index + 1) as i64;
+            let target = str_field(annotation, "target");
+            if target == "@title" {
+                title_ann_ids.push(ann_id);
+                continue;
+            }
+            if target == "@full" {
+                full_ann_ids.push(ann_id);
+                continue;
+            }
+            if let Some(rest) = target.strip_prefix('{').and_then(|r| r.strip_suffix('}')) {
+                if let Ok(marker_id) = rest.parse::<i64>() {
+                    // Attach to the marker range(s) with that id.
+                    let mut attached = false;
+                    for marker in array_field(core, "annotation_markers") {
+                        if int_field(marker, "id") != Some(marker_id) {
+                            continue;
+                        }
+                        let Some(block) = int_field(marker, "block_index") else {
+                            continue;
+                        };
+                        let Some(text) = block_texts.get(block as usize) else {
+                            continue;
+                        };
+                        let offset = int_field(marker, "offset").unwrap_or(0);
+                        let length = int_field(marker, "length").unwrap_or(0);
+                        let start = cham_utf16_to_char_index(text, offset);
+                        let end = cham_utf16_to_char_index(text, offset + length);
+                        block_ranges[block as usize].push(ChamRange {
+                            start,
+                            end,
+                            ann_ids: vec![ann_id],
+                            marker_ids: vec![marker_id],
+                        });
+                        attached = true;
+                    }
+                    if attached {
+                        continue;
+                    }
+                }
+            }
+            if let Some((block, start, end)) = resolve_cham_range(&target, &block_texts) {
+                block_ranges[block].push(ChamRange {
+                    start,
+                    end,
+                    ann_ids: vec![ann_id],
+                    marker_ids: Vec::new(),
+                });
+            }
+        }
+        // Merge ranges sharing the same (block, start, end, marker set) so a
+        // marker annotated by several entries renders as one span.
+        for ranges in &mut block_ranges {
+            let mut merged: Vec<ChamRange> = Vec::new();
+            for range in ranges.drain(..) {
+                if let Some(existing) = merged.iter_mut().find(|r| {
+                    r.start == range.start && r.end == range.end && r.marker_ids == range.marker_ids
+                }) {
+                    existing.ann_ids.extend(range.ann_ids);
+                    existing.ann_ids.sort_unstable();
+                    existing.ann_ids.dedup();
+                } else {
+                    merged.push(range);
+                }
+            }
+            *ranges = merged;
+        }
+        Some(Self {
+            annotations,
+            block_ranges,
+            title_ann_ids,
+            full_ann_ids,
+        })
+    }
+
+    fn ranges_for_block(&self, block: usize) -> &[ChamRange] {
+        self.block_ranges
+            .get(block)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    fn notes_element(&self) -> ElementSpec {
+        let mut section =
+            with_attr(element("section"), "id", "annotations").attr(
+                QName::local("class"),
+                "annotations",
+            );
+        let mut order: Vec<String> = Vec::new();
+        for annotation in &self.annotations {
+            let name = str_field(annotation, "section_name");
+            let name = if name.is_empty() {
+                "Annotations".to_string()
+            } else {
+                name
+            };
+            if !order.contains(&name) {
+                order.push(name);
+            }
+        }
+        for name in order {
+            push_element(
+                &mut section,
+                element("h2")
+                    .attr(QName::local("class"), "annotations-section")
+                    .text(&name),
+            );
+            for (index, annotation) in self.annotations.iter().enumerate() {
+                let section_name = str_field(annotation, "section_name");
+                let section_name = if section_name.is_empty() {
+                    "Annotations".to_string()
+                } else {
+                    section_name
+                };
+                if section_name != name {
+                    continue;
+                }
+                let ann_id = index + 1;
+                let kind = str_field(annotation, "kind");
+                let target = str_field(annotation, "target");
+                let mut article = element("article");
+                article = with_attr(article, "id", &format!("ann-{ann_id}"));
+                article = with_attr(article, "class", "annotation");
+                article = with_attr(article, "data-ann-id", &ann_id.to_string());
+                article = with_attr(article, "data-kind", &kind);
+                article = with_attr(article, "data-target", &target);
+                if let Some(marker_id) = int_field(annotation, "marker_id") {
+                    article = with_attr(article, "data-marker-id", &marker_id.to_string());
+                }
+                let mut header = element("header");
+                header = with_attr(header, "class", "annotation-header");
+                push_element(
+                    &mut header,
+                    element("span")
+                        .attr(QName::local("class"), "annotation-kind")
+                        .text(&kind),
+                );
+                push_element(
+                    &mut header,
+                    element("span")
+                        .attr(QName::local("class"), "annotation-target")
+                        .text(&target),
+                );
+                push_element(&mut article, header);
+
+                let params = array_field(annotation, "params");
+                let extra_params = array_field(annotation, "extra_params");
+                if !params.is_empty() || !extra_params.is_empty() {
+                    let mut dl = element("dl").attr(QName::local("class"), "annotation-params");
+                    for param in params.iter().chain(extra_params.iter()) {
+                        let key = str_field(param, "key");
+                        let value = str_field(param, "value");
+                        if key.is_empty() {
+                            continue;
+                        }
+                        push_element(&mut dl, element("dt").text(&key));
+                        push_element(&mut dl, element("dd").text(&value));
+                    }
+                    push_element(&mut article, dl);
+                }
+
+                let headword = str_field(annotation, "headword");
+                let value = str_field(annotation, "value");
+                if !headword.is_empty() || !value.is_empty() {
+                    let mut p = element("p").attr(QName::local("class"), "annotation-value");
+                    if !headword.is_empty() {
+                        let mut hw = element("span");
+                        hw = with_attr(hw, "class", "annotation-headword");
+                        push_text(&mut hw, &headword);
+                        push_element(&mut p, hw);
+                    }
+                    let value = value.trim_start_matches('\n').trim_end_matches('\n');
+                    push_text(&mut p, value);
+                    push_element(&mut article, p);
+                }
+
+                let meta_fields: [(&str, &str); 8] = [
+                    ("contributor", "contributor"),
+                    ("role", "role"),
+                    ("dynasty", "dynasty"),
+                    ("era", "era"),
+                    ("era_code", "eraCode"),
+                    ("era_year", "era_year"),
+                    ("iso", "iso"),
+                    ("nature", "nature"),
+                ];
+                let present: Vec<(&str, String)> = meta_fields
+                    .iter()
+                    .filter_map(|(key, label)| {
+                        let value = str_field(annotation, key);
+                        if value.is_empty() {
+                            None
+                        } else {
+                            Some((*label, value))
+                        }
+                    })
+                    .collect();
+                if !present.is_empty() {
+                    let mut dl = element("dl").attr(QName::local("class"), "annotation-meta");
+                    for (label, value) in present {
+                        push_element(&mut dl, element("dt").text(label));
+                        push_element(&mut dl, element("dd").text(&value));
+                    }
+                    push_element(&mut article, dl);
+                }
+                push_element(&mut section, article);
+            }
+        }
+        section
+    }
+}
+
+fn paragraph_plain_text(node: &Value) -> String {
+    let children = array_field(node, "children");
+    if children.is_empty() {
+        return str_field(node, "content");
+    }
+    let mut out = String::new();
+    for child in children {
+        if type_of(child) == "TextContent" {
+            out.push_str(&str_field(child, "text"));
+        } else {
+            out.push_str(&str_field(child, "content"));
+        }
+    }
+    if out.is_empty() {
+        str_field(node, "content")
+    } else {
+        out
+    }
+}
+
+/// Resolve a positional CHAM target (`@verse:L:C[-E]`, `@position:…`,
+/// `@v:L`, `@[quote]`, `@L[quote]`) to `(block, start_char, end_char)`.
+fn resolve_cham_range(target: &str, blocks: &[String]) -> Option<(usize, usize, usize)> {
+    if let Some(rest) = target
+        .strip_prefix("@verse:")
+        .or_else(|| target.strip_prefix("@position:"))
+    {
+        let mut parts = rest.splitn(2, ':');
+        let line = parts.next()?.parse::<usize>().ok()?;
+        let text = blocks.get(line)?;
+        let spec = parts.next().unwrap_or("");
+        let (char_part, end_part) = match spec.split_once('-') {
+            Some((c, e)) => (c, Some(e)),
+            None => (spec, None),
+        };
+        let char_offset = if char_part.is_empty() {
+            0
+        } else {
+            char_part.parse::<i64>().ok()?
+        };
+        let end_utf16 = match end_part {
+            Some(end) => end.parse::<i64>().ok()?,
+            None => char_offset + 1,
+        };
+        let start = cham_utf16_to_char_index(text, char_offset);
+        let end = cham_utf16_to_char_index(text, end_utf16);
+        return Some((line, start, end.max(start)));
+    }
+    if let Some(rest) = target.strip_prefix("@v:") {
+        let line = rest.parse::<usize>().ok()?;
+        let text = blocks.get(line)?;
+        return Some((line, 0, text.chars().count()));
+    }
+    if let Some(rest) = target.strip_prefix('@') {
+        if let Some(open) = rest.find('[') {
+            if rest.ends_with(']') {
+                let hint = &rest[..open];
+                let quote = &rest[open + 1..rest.len() - 1];
+                if quote.is_empty() {
+                    return None;
+                }
+                let candidates: Vec<(usize, usize, usize)> = blocks
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| hint.is_empty() || hint.parse::<usize>().ok() == Some(*index))
+                    .filter_map(|(index, text)| {
+                        let char_start = text.find(quote)?;
+                        let char_index = text[..char_start].chars().count();
+                        let char_len = quote.chars().count();
+                        Some((index, char_index, char_index + char_len))
+                    })
+                    .collect();
+                if candidates.len() == 1 {
+                    return Some(candidates[0]);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Push `text` into `parent`, wrapping ranges covered by CHAM annotation
+/// ranges in `<span class="cham-annotation" data-marker-ids="…"
+/// data-ann-ids="…">`.
+fn push_annotated_text(parent: &mut ElementSpec, text: &str, ranges: &[ChamRange]) {
+    if ranges.is_empty() {
+        push_text(parent, text);
+        return;
+    }
+    let chars: Vec<char> = text.chars().collect();
+    let mut boundaries: Vec<usize> = vec![0, chars.len()];
+    for range in ranges {
+        boundaries.push(range.start.min(chars.len()));
+        boundaries.push(range.end.min(chars.len()));
+    }
+    boundaries.sort_unstable();
+    boundaries.dedup();
+    for pair in boundaries.windows(2) {
+        let (start, end) = (pair[0], pair[1]);
+        if start >= end {
+            continue;
+        }
+        let mut ann_ids: Vec<i64> = Vec::new();
+        let mut marker_ids: Vec<i64> = Vec::new();
+        for range in ranges {
+            if range.start <= start && end <= range.end && range.end > range.start {
+                ann_ids.extend(range.ann_ids.iter().copied());
+                marker_ids.extend(range.marker_ids.iter().copied());
+            }
+        }
+        ann_ids.sort_unstable();
+        ann_ids.dedup();
+        marker_ids.sort_unstable();
+        marker_ids.dedup();
+        let segment: String = chars[start..end].iter().collect();
+        if ann_ids.is_empty() && marker_ids.is_empty() {
+            push_text(parent, &segment);
+        } else {
+            let mut span = element("span").attr(QName::local("class"), "cham-annotation");
+            if !marker_ids.is_empty() {
+                span = with_attr(
+                    span,
+                    "data-marker-ids",
+                    &marker_ids
+                        .iter()
+                        .map(|id| id.to_string())
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                );
+            }
+            if !ann_ids.is_empty() {
+                span = with_attr(
+                    span,
+                    "data-ann-ids",
+                    &ann_ids
+                        .iter()
+                        .map(|id| id.to_string())
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                );
+            }
+            push_text(&mut span, &segment);
+            push_element(parent, span);
+        }
+    }
+}
+
+fn cham_annotated_span(ann_ids: &[i64], text: &str) -> ElementSpec {
+    let mut span = element("span").attr(QName::local("class"), "cham-annotation");
+    span = with_attr(
+        span,
+        "data-ann-ids",
+        &ann_ids
+            .iter()
+            .map(|id| id.to_string())
+            .collect::<Vec<_>>()
+            .join(" "),
+    );
+    push_text(&mut span, text);
+    span
+}
+
 /// Convert a CoreModel document (or node) to HTML through moxml-rs +
 /// leptris-rs.
 pub fn core_to_html(core: &Value) -> Result<String, String> {
@@ -570,14 +1001,59 @@ pub fn core_to_html(core: &Value) -> Result<String, String> {
     }
     push_element(&mut html, head);
 
+    let cham_ctx = if is_document {
+        ChamHtmlContext::build(core)
+    } else {
+        None
+    };
+
     let mut body = element("body");
     let mut container = element("div").attr(QName::local("class"), "document");
     if is_document {
-        if !title.is_empty() {
-            push_element(&mut container, element("h1").text(&title));
+        if let Some(ctx) = &cham_ctx {
+            if !ctx.full_ann_ids.is_empty() {
+                container = with_attr(
+                    container,
+                    "data-ann-ids",
+                    &ctx.full_ann_ids
+                        .iter()
+                        .map(|id| id.to_string())
+                        .collect::<Vec<_>>()
+                        .join(" "),
+                );
+            }
         }
+        if !title.is_empty() {
+            let mut h1 = element("h1");
+            match &cham_ctx {
+                Some(ctx) if !ctx.title_ann_ids.is_empty() => {
+                    push_element(&mut h1, cham_annotated_span(&ctx.title_ann_ids, &title));
+                }
+                _ => push_text(&mut h1, &title),
+            }
+            push_element(&mut container, h1);
+        }
+        let mut paragraph_index = 0usize;
         for child in array_field(core, "children") {
-            append_node(&mut container, child)?;
+            let is_paragraph = type_of(child) == "ParagraphBlock";
+            let ranges: &[ChamRange] = match &cham_ctx {
+                Some(ctx) if is_paragraph => ctx.ranges_for_block(paragraph_index),
+                _ => &[],
+            };
+            if !ranges.is_empty() {
+                let mut para = with_attr(element("p"), "id", &str_field(child, "id"));
+                para = with_attr(para, "title", &str_field(child, "title"));
+                push_annotated_text(&mut para, &paragraph_plain_text(child), ranges);
+                push_element(&mut container, para);
+            } else {
+                append_node(&mut container, child)?;
+            }
+            if is_paragraph {
+                paragraph_index += 1;
+            }
+        }
+        if let Some(ctx) = &cham_ctx {
+            push_element(&mut container, ctx.notes_element());
         }
     } else {
         append_node(&mut container, core)?;

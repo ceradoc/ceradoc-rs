@@ -552,14 +552,38 @@ impl Engine {
     /// engine.
     pub fn convert_cham_to_markdown(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_cham_to_core(input)?;
-        self.serialize_core_to_markdown(&core)
+        let mut markdown = self.serialize_core_to_markdown(&core)?;
+        let appendix = crate::cham_core::cham_annotation_appendix(&core, false);
+        if !appendix.is_empty() {
+            if !markdown.is_empty() && !markdown.ends_with('\n') {
+                markdown.push('\n');
+            }
+            if !markdown.is_empty() {
+                markdown.push('\n');
+            }
+            markdown.push_str(&appendix);
+            markdown.push('\n');
+        }
+        Ok(markdown)
     }
 
     /// Bytes-in → bytes-out CHAM to AsciiDoc conversion through the shared
     /// engine.
     pub fn convert_cham_to_asciidoc(&self, input: &str) -> Result<String, Error> {
         let core = self.parse_cham_to_core(input)?;
-        crate::adoc_serialize::adoc_to_adoc(&core)
+        let mut asciidoc = crate::adoc_serialize::adoc_to_adoc(&core)?;
+        let appendix = crate::cham_core::cham_annotation_appendix(&core, true);
+        if !appendix.is_empty() {
+            if !asciidoc.is_empty() && !asciidoc.ends_with('\n') {
+                asciidoc.push('\n');
+            }
+            if !asciidoc.is_empty() {
+                asciidoc.push('\n');
+            }
+            asciidoc.push_str(&appendix);
+            asciidoc.push('\n');
+        }
+        Ok(asciidoc)
     }
 
     /// Bytes-in → bytes-out CHAM to HTML conversion through the shared

@@ -1471,3 +1471,105 @@ fn parse_target(span: &Value) -> Value {
     }
     cham_mat("AnnotationTarget", pairs)
 }
+
+/// Render the CHAM annotation layer as a text appendix so CHAM -> Markdown
+/// and CHAM -> AsciiDoc conversions do not silently drop annotations.
+/// Markdown uses `##` headings and `-` bullets; AsciiDoc uses `==` and `*`.
+pub(crate) fn cham_annotation_appendix(core: &Value, asciidoc: bool) -> String {
+    let is_document = type_of(core) == Some("DocumentElement");
+    let annotations: &[Value] = if is_document {
+        items_of(core, "annotations")
+    } else {
+        &[]
+    };
+    if annotations.is_empty() {
+        return String::new();
+    }
+    let heading = if asciidoc { "==" } else { "##" };
+    let bullet = if asciidoc { "*" } else { "-" };
+    let mut order: Vec<String> = Vec::new();
+    for annotation in annotations {
+        let name = section_name_of(annotation);
+        if !order.contains(&name) {
+            order.push(name);
+        }
+    }
+    let mut out = String::new();
+    for name in order {
+        if !out.is_empty() {
+            out.push_str("\n\n");
+        }
+        out.push_str(&format!("{heading} {name}\n"));
+        for annotation in annotations {
+            if section_name_of(annotation) != name {
+                continue;
+            }
+            let kind = to_s(get(annotation, "kind"));
+            let target = to_s(get(annotation, "target"));
+            let params: Vec<String> = items_of(annotation, "params")
+                .iter()
+                .map(|param| {
+                    format!(
+                        "{}:{}",
+                        to_s(get(param, "key")),
+                        to_s(get(param, "value"))
+                    )
+                })
+                .collect();
+            let headword = to_s(get(annotation, "headword"));
+            let value = to_s(get(annotation, "value"))
+                .replace('\n', " ")
+                .trim()
+                .to_string();
+            let mut line = format!("{bullet} `{target}` {kind}");
+            if !params.is_empty() {
+                line.push_str(&format!(" ({})", params.join(", ")));
+            }
+            if !headword.is_empty() {
+                if asciidoc {
+                    line.push_str(&format!(" *{headword}*"));
+                } else {
+                    line.push_str(&format!(" **{headword}**"));
+                }
+            }
+            if !value.is_empty() {
+                line.push_str(&format!(": {value}"));
+            }
+            let meta: Vec<String> = [
+                ("contributor", "contributor"),
+                ("role", "role"),
+                ("dynasty", "dynasty"),
+                ("era", "era"),
+                ("era_code", "eraCode"),
+                ("era_year", "era_year"),
+                ("iso", "iso"),
+                ("nature", "nature"),
+            ]
+            .iter()
+            .filter_map(|(key, label)| {
+                let value = to_s(get(annotation, key));
+                if value.is_empty() {
+                    None
+                } else {
+                    Some(format!("{label}={value}"))
+                }
+            })
+            .collect();
+            if !meta.is_empty() {
+                line.push_str(&format!(" — {}", meta.join(", ")));
+            }
+            out.push_str(&line);
+            out.push('\n');
+        }
+    }
+    out.trim_end().to_string()
+}
+
+fn section_name_of(annotation: &Value) -> String {
+    let name = to_s(get(annotation, "section_name"));
+    if name.is_empty() {
+        "注釋".to_string()
+    } else {
+        name
+    }
+}
