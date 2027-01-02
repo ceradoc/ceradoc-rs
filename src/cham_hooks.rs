@@ -1071,6 +1071,14 @@ fn extract_markers(
                 let char_close = flat_close.chars().count();
                 let offset = utf16_len(&flat_open);
                 let length = utf16_len(&flat_close) as i64 - offset as i64;
+                if length == 0 {
+                    ctx.diagnostic(
+                        "CHAM007",
+                        &format!("zero-length CHAM marker {{{id}}}"),
+                        open_pos.line,
+                        Some(open_pos.column),
+                    );
+                }
                 let text: String = flat_chars
                     .iter()
                     .skip(char_open)

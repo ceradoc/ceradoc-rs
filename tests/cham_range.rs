@@ -277,3 +277,37 @@ fn cham_annotations_reach_docx_and_oscal_outputs() {
     assert!(oscal.contains("@range:block:0-block:2"), "{oscal}");
     assert!(oscal.contains("全篇: 整體說明"), "{oscal}");
 }
+
+#[test]
+fn cham_annotations_reach_mirror_output() {
+    let engine = engine();
+    let src = concat!(
+        "---\nid: 1\ntitle: T\ngenre: prose\n---\n\n",
+        "第一段甲乙丙丁戊。\n\n第二段己庚辛壬癸。\n\n第三段子丑寅卯辰。\n\n",
+        "## 注釋\n@contributor: A001\n@nature: zhu\n\n",
+        "@range:block:0-block:2 meaning [全篇][整體說明]\n\n",
+        "@title pron type:pinyin lang:cmn [題][tí]"
+    ).to_string();
+    let core = engine.parse_cham_to_core(&src).unwrap();
+    let mirror = engine.core_to_mirror(&core).unwrap();
+    let content = mirror["content"].as_array().unwrap();
+    let sections: Vec<&serde_json::Value> = content
+        .iter()
+        .filter(|node| node["type"] == "annotation_section")
+        .collect();
+    assert_eq!(sections.len(), 1, "{mirror:#}");
+    let section = sections[0];
+    assert_eq!(section["attrs"]["name"], "注釋");
+    assert_eq!(section["attrs"]["contributor"], "A001");
+    assert_eq!(section["attrs"]["nature"], "zhu");
+    let entries = section["content"].as_array().unwrap();
+    assert_eq!(entries.len(), 2, "{section:#}");
+    assert_eq!(entries[0]["type"], "annotation");
+    assert_eq!(entries[0]["attrs"]["target"], "@range:block:0-block:2");
+    assert_eq!(entries[0]["attrs"]["kind"], "meaning");
+    assert_eq!(entries[0]["attrs"]["headword"], "全篇");
+    assert_eq!(entries[0]["attrs"]["value"], "整體說明");
+    assert_eq!(entries[1]["attrs"]["target"], "@title");
+    assert_eq!(entries[1]["attrs"]["params"][0]["key"], "type");
+    assert_eq!(entries[1]["attrs"]["params"][0]["value"], "pinyin");
+}
