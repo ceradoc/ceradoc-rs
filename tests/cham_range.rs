@@ -248,3 +248,17 @@ fn html_renders_multi_block_range_segments() {
     let html = engine.convert_cham_to_html(&src).unwrap();
     assert!(html.contains("data-ann-ids=\"1\""), "{html}");
 }
+
+#[test]
+fn range_fixture_parse_matches_sealed_format_model_vector() {
+    let engine = engine();
+    let root = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/roundtrip/vectors/cham/format-model/ceradoc/spec/fixtures/cham/range-selection.cham"
+    );
+    let input = std::fs::read_to_string(format!("{root}.input")).unwrap();
+    let expected: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(format!("{root}.json")).unwrap()).unwrap();
+    let actual = engine.parse_cham(&input).unwrap();
+    assert_eq!(actual, expected);
+}
