@@ -594,6 +594,7 @@ impl ChamHtmlContext {
             .map(paragraph_plain_text)
             .collect();
         let mut block_ranges: Vec<Vec<ChamRange>> = vec![Vec::new(); block_texts.len()];
+        let selection_context = cham_selection_context(core, &block_texts);
 
         let mut title_ann_ids = Vec::new();
         let mut full_ann_ids = Vec::new();
@@ -607,6 +608,45 @@ impl ChamHtmlContext {
             }
             if target == "@full" {
                 full_ann_ids.push(ann_id);
+                continue;
+            }
+            if target.starts_with("@range:") {
+                if let Some(selection) = crate::cham_target::range_selection_from_raw(&target) {
+                    if let Ok(resolved) =
+                        crate::cham_selection::resolve_range(&selection_context, &selection)
+                    {
+                        match resolved.space {
+                            crate::cham_selection::SelectionSpace::Title => {
+                                title_ann_ids.push(ann_id);
+                            }
+                            crate::cham_selection::SelectionSpace::Notes => {}
+                            crate::cham_selection::SelectionSpace::Text => {
+                                for segment in resolved.segments {
+                                    let Some(text) = block_texts.get(segment.block) else {
+                                        continue;
+                                    };
+                                    let start = crate::cham_selection::utf16_to_char_index(
+                                        text,
+                                        segment.start,
+                                    );
+                                    let end = crate::cham_selection::utf16_to_char_index(
+                                        text,
+                                        segment.end,
+                                    );
+                                    if end <= start {
+                                        continue;
+                                    }
+                                    block_ranges[segment.block].push(ChamRange {
+                                        start,
+                                        end,
+                                        ann_ids: vec![ann_id],
+                                        marker_ids: Vec::new(),
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
                 continue;
             }
             if let Some(rest) = target.strip_prefix('{').and_then(|r| r.strip_suffix('}')) {
@@ -831,6 +871,49 @@ fn paragraph_plain_text(node: &Value) -> String {
     }
 }
 
+fn cham_selection_context(core: &Value, blocks: &[String]) -> crate::cham_selection::SelectionContext {
+    use crate::cham_selection::{
+        SelectionBlock, SelectionContext, SelectionMarker, SelectionTextSection,
+    };
+    let markers = array_field(core, "annotation_markers")
+        .iter()
+        .filter_map(|marker| {
+            Some(SelectionMarker {
+                id: int_field(marker, "id")?,
+                block_index: int_field(marker, "block_index")?,
+                offset: int_field(marker, "offset")?,
+                length: int_field(marker, "length")?,
+            })
+        })
+        .collect();
+    let text_sections = array_field(core, "annotation_text_sections")
+        .iter()
+        .filter_map(|section| {
+            Some(SelectionTextSection {
+                index: int_field(section, "index")?,
+                start_block: int_field(section, "start_block")?,
+                end_block: int_field(section, "end_block")?,
+            })
+        })
+        .collect();
+    let section_entry_counts = array_field(core, "annotation_sections")
+        .iter()
+        .map(|section| int_field(section, "entry_count").unwrap_or(0).max(0) as usize)
+        .collect();
+    SelectionContext {
+        blocks: blocks
+            .iter()
+            .map(|text| SelectionBlock {
+                text: text.clone(),
+                display: text.clone(),
+            })
+            .collect(),
+        markers,
+        text_sections,
+        section_entry_counts,
+    }
+}
+
 /// Resolve a positional CHAM target (`@verse:L:C[-E]`, `@position:…`,
 /// `@v:L`, `@[quote]`, `@L[quote]`) to `(block, start_char, end_char)`.
 fn resolve_cham_range(target: &str, blocks: &[String]) -> Option<(usize, usize, usize)> {
@@ -841,7 +924,10 @@ fn resolve_cham_range(target: &str, blocks: &[String]) -> Option<(usize, usize, 
         let mut parts = rest.splitn(2, ':');
         let line = parts.next()?.parse::<usize>().ok()?;
         let text = blocks.get(line)?;
-        let spec = parts.next().unwrap_or("");
+        let spec = match parts.next() {
+            Some(spec) => spec,
+            None => return Some((line, 0, text.chars().count())),
+        };
         let (char_part, end_part) = match spec.split_once('-') {
             Some((c, e)) => (c, Some(e)),
             None => (spec, None),

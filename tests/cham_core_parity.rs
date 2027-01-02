@@ -19,8 +19,8 @@ use std::path::{Path, PathBuf};
 
 use ceradoc::{cham_from_core, cham_to_core, serialize_cham_model};
 
-/// The sealed CHAM vector set: 19 cases per layer.
-const VECTORS: usize = 19;
+/// The sealed CHAM vector set: 20 cases per layer.
+const VECTORS: usize = 20;
 
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))

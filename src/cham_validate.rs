@@ -325,6 +325,7 @@ fn validate_annotations(format_model: &Value, anchor: &str, diagnostics: &mut Ve
         .iter()
         .filter_map(|marker| int_field(marker, "id"))
         .collect();
+    let selection_context = selection_context(format_model);
     for section in array_field(format_model, "sections") {
         let section_line = int_field(section, "line");
         let section_column = int_field(section, "column");
@@ -345,7 +346,8 @@ fn validate_annotations(format_model: &Value, anchor: &str, diagnostics: &mut Ve
             let line = int_field(entry, "line");
             let column = int_field(entry, "column");
             if let Some(target) = get(entry, "target") {
-                if str_field(target, "type") == "marker" {
+                let target_type = str_field(target, "type");
+                if target_type == "marker" {
                     if let Some(marker_id) = int_field(target, "marker_id") {
                         if !marker_ids.contains(&marker_id) {
                             diagnostics.push(diagnostic(
@@ -361,6 +363,27 @@ fn validate_annotations(format_model: &Value, anchor: &str, diagnostics: &mut Ve
                         }
                     }
                 }
+                if target_type == "range" {
+                    match crate::cham_target::range_selection_from_target(target) {
+                        Some(selection) => {
+                            if let Err(error) =
+                                crate::cham_selection::resolve_range(&selection_context, &selection)
+                            {
+                                diagnostics.push(diagnostic(
+                                    error.code, &error.message, anchor, line, column, "error",
+                                ));
+                            }
+                        }
+                        None => diagnostics.push(diagnostic(
+                            "CHAM013",
+                            "malformed CHAM range target",
+                            anchor,
+                            line,
+                            column,
+                            "error",
+                        )),
+                    }
+                }
             }
             if str_field(entry, "kind").is_empty() {
                 diagnostics.push(diagnostic(
@@ -373,5 +396,49 @@ fn validate_annotations(format_model: &Value, anchor: &str, diagnostics: &mut Ve
                 ));
             }
         }
+    }
+}
+
+fn selection_context(format_model: &Value) -> crate::cham_selection::SelectionContext {
+    use crate::cham_selection::{
+        SelectionBlock, SelectionContext, SelectionMarker, SelectionTextSection,
+    };
+    let blocks = array_field(format_model, "text_blocks")
+        .iter()
+        .map(|block| SelectionBlock {
+            text: str_field(block, "text"),
+            display: str_field(block, "display"),
+        })
+        .collect();
+    let markers = array_field(format_model, "markers")
+        .iter()
+        .filter_map(|marker| {
+            Some(SelectionMarker {
+                id: int_field(marker, "id")?,
+                block_index: int_field(marker, "block_index")?,
+                offset: int_field(marker, "offset")?,
+                length: int_field(marker, "length")?,
+            })
+        })
+        .collect();
+    let text_sections = array_field(format_model, "text_sections")
+        .iter()
+        .filter_map(|section| {
+            Some(SelectionTextSection {
+                index: int_field(section, "index")?,
+                start_block: int_field(section, "start_block")?,
+                end_block: int_field(section, "end_block")?,
+            })
+        })
+        .collect();
+    let section_entry_counts = array_field(format_model, "sections")
+        .iter()
+        .map(|section| array_field(section, "entries").len())
+        .collect();
+    SelectionContext {
+        blocks,
+        markers,
+        text_sections,
+        section_entry_counts,
     }
 }
