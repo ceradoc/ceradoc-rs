@@ -195,7 +195,11 @@ grammar CeradocAdoc version "0.2.0" {
   link_tail = (link_path [("[" ((1*(!("]") any_char))) as text "]")])
   link = ((&(("http" / "https" / "ftp")) link_tail) as link / (&("link:") "link:" link_tail) as link)
 
-  inline_image = (&("image:") "image:" !(":") ((1*uri_char)) as path [attribute_list]) as inline_image
+  # Asciidoctor's InlineImageMacroRx target accepts any character except
+  # whitespace and `[` (so non-ASCII and Unicode paths survive); uri_char
+  # stays ASCII-only for URL targets.
+  inline_image_char = (!("[" / " " / "\t" / "\r" / "\n") any_char)
+  inline_image = (&("image:") "image:" !(":") ((1*inline_image_char) as path) [attribute_list]) as inline_image
 
   inline_passthrough = ((("+++" ((1*(!("+++") !("\n") any_char))) as raw "+++")) as inline_passthrough / (&("pass:") "pass:" *(%x41-5A / %x61-7A / "+" / ",") "[" ((1*(!("]]") !("]" / "\n") any_char))) as raw "]") as inline_passthrough)
 

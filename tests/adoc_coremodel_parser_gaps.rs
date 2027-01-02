@@ -409,3 +409,30 @@ fn table_cell_parses_cross_line_emphasis_and_hard_breaks() {
     assert_eq!(inlines.len(), 1, "broken cell: {cell}");
     assert_eq!(inlines[0]["content"], "emph\nacross");
 }
+
+#[test]
+fn inline_and_block_images_keep_non_ascii_path() {
+    let engine = engine();
+    let path = "Figure-017/Cubic_Bézier_curves_generated_by_the_v_operator.svg";
+    let core = parse(
+        &engine,
+        &format!("= T\n\nimage:{path}[\"alt inline\"]\n\nimage::{path}[\"alt block\"]\n"),
+    );
+    let mut images = Vec::new();
+    find_all_type(&core, "Image", &mut images);
+    assert_eq!(images.len(), 2, "images: {core}");
+    assert_eq!(images[0]["src"], path);
+    assert_eq!(images[0]["inline"], true);
+    assert_eq!(images[1]["src"], path);
+    assert_eq!(images[1]["inline"], false);
+
+    let mut texts = Vec::new();
+    find_all_type(&core, "TextElement", &mut texts);
+    for text in texts {
+        let content = text["content"].as_str().unwrap_or("");
+        assert!(
+            !content.contains("zier_curves"),
+            "inline image path must not leak into text: {core}"
+        );
+    }
+}
