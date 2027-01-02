@@ -2994,7 +2994,18 @@ impl<'a> Xf<'a> {
 
     fn transform_table_cell(&self, cell: &Value) -> Result<Value, String> {
         let content_val = field_or_null(cell, "content");
-        let children = self.transform_inline_content(&content_val)?;
+        let mut children = self.transform_inline_content(&content_val)?;
+        if children.len() != 1 || type_of(&children[0]) != Some("TextContent") {
+            for child in &mut children {
+                if type_of(child) == Some("TextContent") {
+                    if let Value::Object(map) = child {
+                        if let Some(Value::String(text)) = map.get_mut("text") {
+                            *text = fold_cell_newlines(text);
+                        }
+                    }
+                }
+            }
+        }
         let content_text = extract_text(&content_val);
         let alignment = match str_field(cell, "halign") {
             Some(h) => match h.as_str() {
@@ -3164,6 +3175,34 @@ impl<'a> Xf<'a> {
         }
     }
 
+    /// Reparse the body of an italic span with a synthetic word-boundary
+    /// sentinel around it. The outer `_` delimiter is a WORD character, so
+    /// constrained marks touching either edge stay literal, matching
+    /// Asciidoctor (`_*foo* bar_` keeps `*foo*` literal, `_x *y* z_` nests
+    /// bold). The sentinel is a control character no other inline rule
+    /// accepts, and is stripped from the resulting edge text runs.
+    fn parse_nested_inline_children_bounded(&self, text: &str) -> Result<Vec<Value>, String> {
+        if text.is_empty() {
+            return Ok(vec![]);
+        }
+        let wrapped = format!("\u{1}{text}\u{1}");
+        let parsed = self.parse_and_transform_inline(&wrapped)?;
+        let Value::Array(mut items) = parsed else {
+            return Ok(vec![]);
+        };
+        strip_nested_sentinel(&mut items);
+        let has_marks = items.iter().any(|child| {
+            type_of(child)
+                .map(is_core_inline_element_type)
+                .unwrap_or(false)
+        });
+        if has_marks {
+            Ok(items)
+        } else {
+            Ok(vec![])
+        }
+    }
+
     fn transform_inline(&self, inline: &Value, format_type: &str) -> Result<Value, String> {
         let core_type = core_inline_type_for(format_type);
         let content = field_or_null(inline, "content");
@@ -3192,12 +3231,20 @@ impl<'a> Xf<'a> {
             if has_marks {
                 (text, transformed)
             } else {
-                let reparsed = self.parse_nested_inline_children(&text)?;
+                let reparsed = if format_type == "italic" {
+                    self.parse_nested_inline_children_bounded(&text)?
+                } else {
+                    self.parse_nested_inline_children(&text)?
+                };
                 (text, reparsed)
             }
         } else {
             let raw = extract_text(&content);
-            let children = self.parse_nested_inline_children(&raw)?;
+            let children = if format_type == "italic" {
+                self.parse_nested_inline_children_bounded(&raw)?
+            } else {
+                self.parse_nested_inline_children(&raw)?
+            };
             (raw, children)
         };
         let mut attrs: Vec<(&str, Value)> = vec![
@@ -3930,6 +3977,87 @@ fn fold_soft_break(result: &mut Vec<Value>, transformed: Vec<Value>) {
         result.push(text_content(" "));
         result.extend(transformed);
     }
+}
+
+fn strip_nested_sentinel(items: &mut Vec<Value>) {
+    fn strip_prefix(value: &mut Value) {
+        if type_of(value) != Some("TextContent") {
+            return;
+        }
+        let Value::Object(map) = value else {
+            return;
+        };
+        if let Some(Value::String(text)) = map.get_mut("text") {
+            if let Some(rest) = text.strip_prefix('\u{1}') {
+                *text = rest.to_string();
+            }
+        }
+    }
+    fn strip_suffix(value: &mut Value) {
+        if type_of(value) != Some("TextContent") {
+            return;
+        }
+        let Value::Object(map) = value else {
+            return;
+        };
+        if let Some(Value::String(text)) = map.get_mut("text") {
+            if let Some(rest) = text.strip_suffix('\u{1}') {
+                *text = rest.to_string();
+            }
+        }
+    }
+    fn is_empty_text(value: &Value) -> bool {
+        type_of(value) == Some("TextContent")
+            && get(value, "text")
+                .and_then(Value::as_str)
+                .is_some_and(str::is_empty)
+    }
+    if let Some(first) = items.first_mut() {
+        strip_prefix(first);
+    }
+    if items.first().is_some_and(is_empty_text) {
+        items.remove(0);
+    }
+    if let Some(last) = items.last_mut() {
+        strip_suffix(last);
+    }
+    if items.last().is_some_and(is_empty_text) {
+        items.pop();
+    }
+}
+
+/// Collapse line breaks and surrounding horizontal whitespace inside a
+/// table cell's top-level text run into one space, matching the legacy
+/// front end's paragraph text for multiline cells.
+fn fold_cell_newlines(text: &str) -> String {
+    if !text.contains('\n') && !text.contains('\r') {
+        return text.to_string();
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\n' || c == '\r' {
+            if c == '\r' && matches!(chars.peek(), Some('\n')) {
+                chars.next();
+            }
+            while out.ends_with(' ') || out.ends_with('\t') {
+                out.pop();
+            }
+            while let Some(&next) = chars.peek() {
+                if next == '\n' || next == '\r' || next == ' ' || next == '\t' {
+                    chars.next();
+                } else {
+                    break;
+                }
+            }
+            if !out.is_empty() && !out.ends_with(' ') {
+                out.push(' ');
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out.trim_end().to_string()
 }
 
 const ESCAPABLE_DELIMITERS: &str = "!\"#$%&'()*+,-./:;=?@[]^_`{|}~";

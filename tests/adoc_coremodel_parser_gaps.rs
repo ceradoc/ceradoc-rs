@@ -493,3 +493,110 @@ fn footnote_named_body_handles_macros_and_deprecated_word() {
         "The values were deprecated in PDF 2.0."
     );
 }
+
+#[test]
+fn multiline_table_cell_parses_nested_inline_markup_in_emphasis() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\n[cols=\"1a\"]\n|===\na| (_Optional; meaningful only if *Cap* is span:pdf-keyword[true]; PDF 1.7_) An array that span:requirement[shall] be used.\n\nDefault value: `[ 0.0 0.0 ]`.\n|===\n",
+    );
+    let cell = find_type(&core, "TableCell").expect("table cell");
+    let italic = find_type(cell, "ItalicElement").expect("italic");
+    assert_eq!(
+        italic["content"],
+        "Optional; meaningful only if *Cap* is span:pdf-keyword[true]; PDF 1.7"
+    );
+    let mut bold = Vec::new();
+    find_all_type(italic, "BoldElement", &mut bold);
+    assert_eq!(bold.len(), 1, "nested bold inside italic: {italic}");
+    assert_eq!(bold[0]["content"], "Cap");
+    let span = find_type(italic, "SpanElement").expect("nested span inside italic");
+    assert_eq!(span["content"], "true");
+    let mut spans = Vec::new();
+    find_all_type(cell, "SpanElement", &mut spans);
+    assert!(spans.iter().any(|s| s["content"] == "shall"), "outer span: {cell}");
+
+    let texts: Vec<&str> = cell["children"]
+        .as_array()
+        .expect("cell children")
+        .iter()
+        .filter(|child| child["type"] == "TextContent")
+        .filter_map(|child| child["text"].as_str())
+        .collect();
+    assert!(
+        texts.iter().any(|text| text.contains("be used. Default value:")),
+        "cell text: {cell}"
+    );
+    assert!(
+        texts.iter().all(|text| !text.contains('\n')),
+        "cell text keeps no raw newline: {cell}"
+    );
+}
+
+#[test]
+fn italic_keeps_constrained_bold_adjacent_to_its_delimiters_literal() {
+    let engine = engine();
+    for (source, literal) in [
+        ("_*foo* bar_", true),
+        ("_bar *foo*_", true),
+        ("_x *foo*_", true),
+        ("_*(Note: OCEAN CHARTS ...)*_", true),
+        ("_x *y* z_", false),
+    ] {
+        let core = parse(&engine, &format!("= T\n\n{source}\n"));
+        let italic = find_type(&core, "ItalicElement").expect("italic");
+        let mut bold = Vec::new();
+        find_all_type(italic, "BoldElement", &mut bold);
+        assert_eq!(
+            !bold.is_empty(),
+            !literal,
+            "{source} bold nodes: {italic}"
+        );
+    }
+
+    let mixed = parse(&engine, "= T\n\n_*foo* x *bar* y_\n");
+    let italic = find_type(&mixed, "ItalicElement").expect("italic");
+    let mut bold = Vec::new();
+    find_all_type(italic, "BoldElement", &mut bold);
+    assert_eq!(bold.len(), 1, "only the inner bold parses: {italic}");
+    assert_eq!(bold[0]["content"], "bar");
+    let children = italic["children"].as_array().expect("italic children");
+    assert_eq!(children.len(), 3, "mixed children: {italic}");
+    assert_eq!(children[0]["type"], "TextContent");
+    assert_eq!(children[0]["text"], "*foo* x ");
+    assert_eq!(children[1]["type"], "BoldElement");
+    assert_eq!(children[1]["content"], "bar");
+    assert_eq!(children[2]["type"], "TextContent");
+    assert_eq!(children[2]["text"], " y");
+}
+
+#[test]
+fn hard_break_continuation_line_stays_paragraph_text_in_multiline_cell() {
+    let engine = engine();
+    let core = parse(
+        &engine,
+        "= T\n\n[cols=\"4*\"]\n|===\n4+| NOTES: 1. \\* The scale bands may be varied to suit regional needs. +\n2. The blocks of numbers listed above include numbers already in use. +\n3. In the event of 4 digits not providing sufficient INT numbers for a region, a\n5th digit may be added at the unit end of the existing allocated 4 digit numbers.\nAlphabetical prefixes or suffixes should not be used.\n|===\n",
+    );
+    let cell = find_type(&core, "TableCell").expect("table cell");
+    assert!(
+        find_type(cell, "ListBlock").is_none(),
+        "continuation line must not become a list: {cell}"
+    );
+    let mut breaks = Vec::new();
+    find_all_type(cell, "HardLineBreakElement", &mut breaks);
+    assert_eq!(breaks.len(), 2, "hard breaks: {cell}");
+    let last = cell["children"]
+        .as_array()
+        .expect("cell children")
+        .last()
+        .expect("last child");
+    assert_eq!(last["type"], "TextContent");
+    let text = last["text"].as_str().expect("text");
+    assert!(
+        text.starts_with("3. In the event of 4 digits") &&
+            text.contains(" a 5th digit may be added") &&
+            !text.contains('\n'),
+        "continuation text: {text:?}"
+    );
+}

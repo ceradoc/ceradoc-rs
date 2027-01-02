@@ -268,16 +268,20 @@ grammar CeradocAdoc version "0.2.0" {
   index_term_concealed = ("(" "(" "(" (index_inner as index_term_concealed) ")" ")" ")")
 
   # constrained/unstrained marks — content keeps Ruby's .as(:text).repeat(1,1)
-  # array wrap (1*1) except where Ruby uses a bare .as
-  bold_constrained = ((!< WORD "*" !("*") (1*1(((1*(fmt_opaque / !("*" / "\n") any_char))) as text)) "*" !("*") !(WORD))) as bold_constrained
+  # array wrap (1*1) except where Ruby uses a bare .as. The %x01 checks are
+  # the synthetic word-boundary sentinel the nested inline reparse wraps
+  # around an enclosing emphasis body, so constrained marks touching the
+  # outer delimiter stay literal (Asciidoctor `_*foo* bar_` => em literal
+  # `*foo* bar`, while `_x *y* z_` nests bold).
+  bold_constrained = ((!< WORD !< %x01 "*" !("*") (1*1(((1*(fmt_opaque / !("*" / "\n") any_char))) as text)) "*" !("*") !(WORD) !(%x01))) as bold_constrained
   bold_unconstrained = (("*" "*" (1*1(((1*(fmt_opaque / !("*") any_char))) as text)) "*" "*")) as bold_unconstrained
-  span_constrained = (attribute_list "#" ((1*(!("#" / "\n") any_char))) as text "#" !("#") !(WORD)) as span_constrained
+  span_constrained = (attribute_list "#" ((1*(!("#" / "\n") any_char))) as text "#" !("#") !(WORD) !(%x01)) as span_constrained
   span_unconstrained = (attribute_list "#" "#" ((1*(!("#" / "\n") any_char))) as text "#" "#") as span_unconstrained
-  italic_constrained = ((!< WORD "_" !("_") (1*1(((1*(fmt_opaque / !("_" / "\n\n") any_char))) as text)) "_" !("_") !(WORD))) as italic_constrained
+  italic_constrained = ((!< WORD !< %x01 "_" !("_") (1*1(((1*(fmt_opaque / !("_" / "\n\n") any_char))) as text)) "_" !("_") !(WORD) !(%x01))) as italic_constrained
   italic_unconstrained = (("_" "_" (1*1(((1*(fmt_opaque / !("_") any_char))) as text)) "_" "_")) as italic_unconstrained
-  highlight_constrained = ((!< WORD "#" !("#") (1*1(((1*(fmt_opaque / !("#" / "\n") any_char))) as text)) "#" !("#") !(WORD))) as highlight_constrained
+  highlight_constrained = ((!< WORD !< %x01 "#" !("#") (1*1(((1*(fmt_opaque / !("#" / "\n") any_char))) as text)) "#" !("#") !(WORD) !(%x01))) as highlight_constrained
   highlight_unconstrained = (("#" "#" (1*1(((1*(fmt_opaque / !("#") any_char))) as text)) "#" "#")) as highlight_unconstrained
-  monospace_constrained = ((!< WORD "`" !("`") (1*1((1*(fmt_opaque / !("`" / "\n") any_char / ("`" "`"))) as text)) "`" !("`") !(WORD))) as monospace_constrained
+  monospace_constrained = ((!< WORD !< %x01 "`" !("`") (1*1((1*(fmt_opaque / !("`" / "\n") any_char / ("`" "`"))) as text)) "`" !("`") !(WORD) !(%x01))) as monospace_constrained
   monospace_unconstrained = (("`" "`" (1*1(((1*(fmt_opaque / !("`") any_char))) as text)) "`" "`")) as monospace_unconstrained
   superscript = ("^" (1*1(((1*(!("^" / "\n") any_char))) as text)) "^") as superscript
   subscript = ("~" (1*1(((1*(!("~" / "\n") any_char))) as text)) "~") as subscript
@@ -293,11 +297,11 @@ grammar CeradocAdoc version "0.2.0" {
   inline_head = (%x22-2B / "<" / %x5B-60 / %x7B-7E / " +" / ("h" "ttp" / "f" ("tp" / "ootnote:") / "c" "ite:" / "l" ("ink:" / "atexmath" / "ang:") / "i" ("mage:" / "ndex-range:" / "ndex:" / "nherit:") / "p" ("ass:" / "referred") / "t" "erm" / "a" ("lt" / "sciimath" / "dmitted" / "utonumber") / "d" ("eprecated" / "omain") / "s" ("tem" / "pan:")))
   text_unformatted = 1*(1*%x80-10FFFF / (!("\\" "<" "<") !(&(inline_head) inline) !("\n") %x01-7F))
   text_any = ((2*((text_formatted / (text_unformatted) as text))) / (1*1(text_formatted)) / text_unformatted)
-  # Inline text for table cells: a soft line break between plain text runs
-  # and formatted spans is content (Asciidoctor allows cross-line `_`
-  # emphasis and hard line breaks), while a blank line still ends the run
-  # (#839).
-  text_multiline_unformatted = 1*(1*%x80-10FFFF / (!("\\" "<" "<") !(&(inline_head) inline) !("\n\n") %x01-7F))
+  # Inline text for table cells: soft and blank line breaks between text runs
+  # and formatted spans are content (Asciidoctor parses inline markup in
+  # multi-paragraph `a|` cells and allows hard line breaks / cross-line
+  # emphasis) (#839, #869).
+  text_multiline_unformatted = 1*(1*%x80-10FFFF / (!("\\" "<" "<") !(&(inline_head) inline) %x01-7F))
   text_multiline = ((2*((text_formatted / (text_multiline_unformatted) as text))) / (1*1(text_formatted)) / text_multiline_unformatted)
 
   # ---- paragraph.rb ----
